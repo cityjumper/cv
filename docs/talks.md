@@ -33,6 +33,13 @@ img.ev-logo { height: 18px; width: auto; max-width: 44px; vertical-align: -4px; 
 
 <p class="ev-year">2026</p>
 
+<div class="ev-item" id="vibe-coding-the-good-the-bad-and-the-ugly" style="--ev-color:#3f51b5"><div class="ev-dot"></div>
+<p class="ev-date">Aug 27, 2026 · AI, AI Everywhere @ Conflux Connect · Utrecht, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
+<p class="ev-title">Vibe Coding: The Good, the Bad &amp; the Ugly</p>
+<p class="ev-meta">Explored how AI-powered "vibe coding" accelerates development from concept to prototype, using examples from building <a href="https://www.meetello.events" target="_blank" rel="noreferrer noopener">Meetello.events</a> with GitHub Copilot and Claude — where AI genuinely helps, where its limitations emerge, and how to manage technical debt, debug AI-generated code, and balance AI tools with sound engineering practice.</p>
+<p class="ev-links"><a href="assets/VibeCoding.pdf">View slides (PDF)</a> · <a href="https://www.meetup.com/conflux-connect-the-future-of-it/events/315295442/" target="_blank" rel="noreferrer noopener">View event on Meetup</a></p>
+</div>
+
 <div class="ev-item" id="top-10-lessons-learnt-in-adopting-playwright" style="--ev-color:#2eab6d"><div class="ev-dot"></div>
 <p class="ev-date">May 19, 2026 · Playwright Evening @ ProRail · Utrecht, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
 <p class="ev-title"><img class="ev-logo" src="assets/logos/playwright.svg" alt="Playwright"> Top 10 Lessons Learnt in Adopting Playwright</p>
