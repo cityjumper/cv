@@ -9,7 +9,7 @@ Twenty years spanning engineering, technical sales, entrepreneurship, and consul
 Supporting delivery and consulting work in the Eindhoven area.
 
 - **ProRail** — Front-end Tester and Architect for [railmaps.nl](https://www.railmaps.nl).
-- **ProRail** — Senior Data Engineer, responsible for Data Quality of internal GIS data, ensuring adherence to ISO standards for GIS datasets, and maintaining SLA contracts with stakeholders.
+- **ProRail** — Senior Data Engineer / Data Architect, responsible for Data Quality of internal GIS data, ensuring adherence to ISO standards for GIS datasets, and maintaining SLA contracts with stakeholders.
 
 **Director Consulting Services** · Mar 2025 – Feb 2026 · 1 yr · Eindhoven Area, Netherlands :flag_nl:
 
