@@ -46,11 +46,39 @@ img.ev-logo { height: 18px; width: auto; max-width: 44px; vertical-align: -4px; 
 <a id="playwright-netherlands" class="ev-chip" style="--ev-color:#2eab6d" href="https://luma.com/7xuqf1sj" target="_blank" rel="noreferrer noopener"><img src="assets/logos/playwright.svg" alt="Playwright Netherlands"><span class="ev-chip-text"><span class="ev-chip-name">Playwright Netherlands</span><span class="ev-chip-role">Host</span></span></a>
 <a id="foss4gnl" class="ev-chip" style="--ev-color:#6d4c41" href="https://foss4g.nl" target="_blank" rel="noreferrer noopener"><span class="ev-chip-text"><span class="ev-chip-name">FOSS4GNL</span><span class="ev-chip-role">Moderator</span></span></a>
 <a id="tedxeindhoven" class="ev-chip" style="--ev-color:#e62b1e" href="https://www.tedxeindhoven.nl" target="_blank" rel="noreferrer noopener"><img src="assets/logos/tedxeindhoven.png" alt="TEDxEindhoven"><span class="ev-chip-text"><span class="ev-chip-name">TEDxEindhoven</span><span class="ev-chip-role">Sponsor Manager (part-time volunteer)</span></span></a>
+<a id="pycon-nl" class="ev-chip" style="--ev-color:#3776ab" href="https://www.pycon-nl.org" target="_blank" rel="noreferrer noopener"><img src="assets/logos/pyconnl.png" alt="PyCon NL"><span class="ev-chip-text"><span class="ev-chip-name">PyCon NL</span><span class="ev-chip-role">Volunteer &amp; Organizing Team</span></span></a>
 </p>
 
 <div class="ev-timeline">
 
 <p class="ev-year">2026</p>
+
+<div class="ev-item" style="--ev-color:#2e7bcf"><div class="ev-dot"></div>
+<p class="ev-date">Nov 17, 2026 · AI Innovation Center, High Tech Campus, Eindhoven</p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/asml.png" alt="ASML"> AI Meetup: Agents Together @ AI Innovation Center</p>
+<ul>
+<li>"We've Got GitHub Copilot at Home" — Mark Hu, ASML</li>
+<li>"Making PRs from the Bathroom" — Sjuul Jannsen, Arrakis Technologies</li>
+</ul>
+<p class="ev-links"><a href="https://www.meetup.com/dutch-cloud-native/events/317251257/" target="_blank" rel="noreferrer noopener">View event on Meetup</a></p>
+</div>
+
+<div class="ev-item" style="--ev-color:#3776ab"><div class="ev-dot"></div>
+<p class="ev-date">Oct 15, 2026 · Jaarbeurs, Utrecht</p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/pyconnl.png" alt="PyCon NL"> PyCon NL 2026</p>
+<p class="ev-meta">Volunteered and helped organize the Dutch national Python conference. Also ran the <a href="talks.md#community-organizers-sprint">Community Organizers Sprint</a> workshop.</p>
+<p class="ev-links"><a href="https://www.pycon-nl.org" target="_blank" rel="noreferrer noopener">View event</a></p>
+</div>
+
+<div class="ev-item" style="--ev-color:#2e7bcf"><div class="ev-dot"></div>
+<p class="ev-date">Sep 24, 2026 · Kabisa, Weert</p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/kabisa.svg" alt="Kabisa"> Cloud Native @Kabisa: Running k8s on a Container Ship</p>
+<ul>
+<li>"Running k8s at Sea" — Pascal Widdershoven &amp; Luk van den Borne, Kabisa</li>
+<li>"How to Find a Kernel Network Bug" — Manuel Mascarenhas &amp; Ronald van Zandvoort, ASML</li>
+</ul>
+<p class="ev-links"><a href="https://www.meetup.com/dutch-cloud-native/events/316128065/" target="_blank" rel="noreferrer noopener">View event on Meetup</a></p>
+</div>
 
 <div class="ev-item" style="--ev-color:#6d4c41"><div class="ev-dot"></div>
 <p class="ev-date">Jul 8–9, 2026 · Groningen</p>

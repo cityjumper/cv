@@ -33,6 +33,27 @@ img.ev-logo { height: 18px; width: auto; max-width: 44px; vertical-align: -4px; 
 
 <p class="ev-year">2026</p>
 
+<div class="ev-item" id="ai-the-good-the-bad-and-the-ugly" style="--ev-color:#e65100"><div class="ev-dot"></div>
+<p class="ev-date">Nov 27, 2026 · Conversations that Matter @ Expat Spouses Initiative · Eindhoven, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/esi.png" alt="Expat Spouses Initiative"> Keynote: AI — The Good, the Bad &amp; the Ugly</p>
+<p class="ev-meta">Keynote at the Talent100 Edition VIII / Face of Change Network event on how AI is changing the world of work — where AI can support careers, strengthen society and make everyday life easier, alongside its challenges and risks, and how to use it thoughtfully rather than fear it or blindly accept it.</p>
+<p class="ev-links"><a href="assets/AI The Good The Bad The Ugly.pdf">View slides (PDF)</a> · <a href="https://expatspousesinitiative.org/event/conversations-that-matter-nov2026/" target="_blank" rel="noreferrer noopener">View event</a></p>
+</div>
+
+<div class="ev-item" id="q-bites-from-software-ip-to-quantum-startup" style="--ev-color:#6a1b9a"><div class="ev-dot"></div>
+<p class="ev-date">Nov 25, 2026 · Q-bites by QDNL @ TU/e · Eindhoven, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/qdnl.png" alt="Quantum Delta NL"> Opening Keynote: From Software IP to Quantum Startup</p>
+<p class="ev-meta">Opening keynote, and moderator, at a Quantum Delta NL afternoon on turning research, software and technology into quantum-relevant companies. It offered a perspective on turning innovative ideas into business opportunities and building a community of future founders.</p>
+<p class="ev-links"><a href="assets/Quantum Keynote.pdf">View slides (PDF)</a> · <a href="https://luma.com/a5o7x3s7" target="_blank" rel="noreferrer noopener">View event on Luma</a></p>
+</div>
+
+<div class="ev-item" id="community-organizers-sprint" style="--ev-color:#3776ab"><div class="ev-dot"></div>
+<p class="ev-date">Oct 15, 2026 · PyCon NL 2026 @ Jaarbeurs · Utrecht, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/pyconnl.png" alt="PyCon NL"> Community Organizers Sprint (Workshop)</p>
+<p class="ev-meta">A two-part interactive workshop for Python community organizers and leaders from across the Netherlands on what makes a community thrive beyond running events: finding and supporting speakers, growing participation, recruiting volunteers and avoiding organizer burnout, sponsorship and funding, inclusive culture, and not depending on one or two people. Run as peer sharing and discussion rather than slides — "Different communities. Same Python. Stronger together."</p>
+<p class="ev-links"><a href="https://www.pycon-nl.org/talks/2026/12" target="_blank" rel="noreferrer noopener">View session on PyCon NL</a></p>
+</div>
+
 <div class="ev-item" id="vibe-coding-the-good-the-bad-and-the-ugly" style="--ev-color:#3f51b5"><div class="ev-dot"></div>
 <p class="ev-date">Aug 27, 2026 · AI, AI Everywhere @ Conflux Connect · Utrecht, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
 <p class="ev-title">Vibe Coding: The Good, the Bad &amp; the Ugly</p>
