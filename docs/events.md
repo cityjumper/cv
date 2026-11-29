@@ -66,7 +66,8 @@ img.ev-logo { height: 18px; width: auto; max-width: 44px; vertical-align: -4px; 
 <div class="ev-item" style="--ev-color:#3776ab"><div class="ev-dot"></div>
 <p class="ev-date">Oct 15, 2026 · Jaarbeurs, Utrecht</p>
 <p class="ev-title"><img class="ev-logo" src="assets/logos/pyconnl.png" alt="PyCon NL"> PyCon NL 2026</p>
-<p class="ev-meta">Volunteered and helped organize the Dutch national Python conference. Also ran the <a href="talks.md#community-organizers-sprint">Community Organizers Sprint</a> workshop.</p>
+<p class="ev-meta">Volunteered and helped organize the Dutch national Python conference. Also ran the <a href="talks.md#community-organizers-sprint">Community Organizers Sprint</a> workshop and helped produce the official aftermovie.</p>
+<div class="yt-thumb-row"><a class="yt-thumb" href="https://youtu.be/O-Zb6BA6RN0" target="_blank" rel="noreferrer noopener"><img src="assets/thumbnails/pyconnl-aftermovie-2026.jpg" alt="PyCon NL 2026 aftermovie"><span>Aftermovie</span></a></div>
 <p class="ev-links"><a href="https://www.pycon-nl.org" target="_blank" rel="noreferrer noopener">View event</a></p>
 </div>
 
