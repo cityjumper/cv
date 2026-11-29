@@ -20,6 +20,11 @@ A full history of conference talks, meetup sessions, and podcast guest appearanc
 .ev-dot { position: absolute; left: 0; top: .3rem; width: 10px; height: 10px; border-radius: 50%; background: var(--ev-color, #2e7bcf); border: 2px solid var(--md-default-bg-color, #fff); box-shadow: 0 0 0 2px var(--ev-color, #2e7bcf); }
 .ev-date { font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; opacity: .6; margin: 0 0 .1rem; }
 .ev-title { font-weight: 600; margin: 0 0 .15rem; color: var(--ev-color, #2e7bcf); }
+.ev-tag { display: inline-block; font-size: .62em; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .15em .55em; border-radius: 999px; margin-left: .45rem; vertical-align: 2px; color: #fff; background: var(--ev-color, #2e7bcf); }
+.ev-tag--keynote { background: #c9a227; color: #1a1a1a; }
+.ev-tag--workshop, .ev-tag--panel, .ev-tag--podcast { background: transparent; color: var(--ev-color, #2e7bcf); box-shadow: inset 0 0 0 1.5px currentColor; }
+.ev-item.ev-keynote { background: linear-gradient(90deg, rgba(201,162,39,.12), transparent 70%); border-radius: 6px; padding-top: .5rem; margin-left: -.5rem; padding-left: 2.2rem; }
+.ev-item.ev-keynote .ev-dot { left: .5rem; top: .8rem; background: #c9a227; box-shadow: 0 0 0 2px #c9a227, 0 0 8px 2px rgba(201,162,39,.6); }
 img.ev-logo { height: 18px; width: auto; max-width: 44px; vertical-align: -4px; margin-right: .4rem; border-radius: 3px; background: #fff; padding: 1px; object-fit: contain; }
 .ev-meta { font-size: .85em; margin: 0 0 .3rem; opacity: .9; }
 .ev-item ul { margin: .2rem 0 .4rem 1.1rem; padding: 0; font-size: .85em; }
@@ -33,23 +38,23 @@ img.ev-logo { height: 18px; width: auto; max-width: 44px; vertical-align: -4px; 
 
 <p class="ev-year">2026</p>
 
-<div class="ev-item" id="ai-the-good-the-bad-and-the-ugly" style="--ev-color:#e65100"><div class="ev-dot"></div>
+<div class="ev-item ev-keynote" id="ai-the-good-the-bad-and-the-ugly" style="--ev-color:#e65100"><div class="ev-dot"></div>
 <p class="ev-date">Nov 27, 2026 · Conversations that Matter @ Expat Spouses Initiative · Eindhoven, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
-<p class="ev-title"><img class="ev-logo" src="assets/logos/esi.png" alt="Expat Spouses Initiative"> Keynote: AI — The Good, the Bad &amp; the Ugly</p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/esi.png" alt="Expat Spouses Initiative"> AI — The Good, the Bad &amp; the Ugly <span class="ev-tag ev-tag--keynote">Keynote</span></p>
 <p class="ev-meta">Keynote at the Talent100 Edition VIII / Face of Change Network event on how AI is changing the world of work — where AI can support careers, strengthen society and make everyday life easier, alongside its challenges and risks, and how to use it thoughtfully rather than fear it or blindly accept it.</p>
 <p class="ev-links"><a href="assets/AI The Good The Bad The Ugly.pdf">View slides (PDF)</a> · <a href="https://expatspousesinitiative.org/event/conversations-that-matter-nov2026/" target="_blank" rel="noreferrer noopener">View event</a></p>
 </div>
 
-<div class="ev-item" id="q-bites-from-software-ip-to-quantum-startup" style="--ev-color:#6a1b9a"><div class="ev-dot"></div>
+<div class="ev-item ev-keynote" id="q-bites-from-software-ip-to-quantum-startup" style="--ev-color:#6a1b9a"><div class="ev-dot"></div>
 <p class="ev-date">Nov 25, 2026 · Q-bites by QDNL @ TU/e · Eindhoven, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
-<p class="ev-title"><img class="ev-logo" src="assets/logos/qdnl.png" alt="Quantum Delta NL"> Opening Keynote: From Software IP to Quantum Startup</p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/qdnl.png" alt="Quantum Delta NL"> From Software IP to Quantum Startup <span class="ev-tag ev-tag--keynote">Opening Keynote</span></p>
 <p class="ev-meta">Opening keynote, and moderator, at a Quantum Delta NL afternoon on turning research, software and technology into quantum-relevant companies. It offered a perspective on turning innovative ideas into business opportunities and building a community of future founders.</p>
 <p class="ev-links"><a href="assets/Quantum Keynote.pdf">View slides (PDF)</a> · <a href="https://luma.com/a5o7x3s7" target="_blank" rel="noreferrer noopener">View event on Luma</a></p>
 </div>
 
 <div class="ev-item" id="community-organizers-sprint" style="--ev-color:#3776ab"><div class="ev-dot"></div>
 <p class="ev-date">Oct 15, 2026 · PyCon NL 2026 @ Jaarbeurs · Utrecht, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
-<p class="ev-title"><img class="ev-logo" src="assets/logos/pyconnl.png" alt="PyCon NL"> Community Organizers Sprint (Workshop)</p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/pyconnl.png" alt="PyCon NL"> Community Organizers Sprint <span class="ev-tag ev-tag--workshop">Workshop</span></p>
 <p class="ev-meta">A two-part interactive workshop for Python community organizers and leaders from across the Netherlands on what makes a community thrive beyond running events: finding and supporting speakers, growing participation, recruiting volunteers and avoiding organizer burnout, sponsorship and funding, inclusive culture, and not depending on one or two people. Run as peer sharing and discussion rather than slides — "Different communities. Same Python. Stronger together."</p>
 <p class="ev-links"><a href="https://www.pycon-nl.org/talks/2026/12" target="_blank" rel="noreferrer noopener">View session on PyCon NL</a></p>
 </div>
@@ -86,7 +91,7 @@ img.ev-logo { height: 18px; width: auto; max-width: 44px; vertical-align: -4px; 
 
 <div class="ev-item" id="the-engineered-mind-podcast-147-matlab-vs-python-vs-julia-the-hidden-truths" style="--ev-color:#ab47bc"><div class="ev-dot"></div>
 <p class="ev-date">Feb 26, 2025 · Podcast guest appearance</p>
-<p class="ev-title">The Engineered-Mind Podcast — #147: MATLAB vs. Python vs. Julia: The Hidden Truths</p>
+<p class="ev-title">The Engineered-Mind Podcast — #147: MATLAB vs. Python vs. Julia: The Hidden Truths <span class="ev-tag ev-tag--podcast">Podcast</span></p>
 <p class="ev-meta">Guest appearance discussing software versioning and language transitions across MATLAB, Python, and Julia, with practical examples from automotive, aerospace, and finance, plus code generation, AI integration, and DevOps. With host <a href="https://www.linkedin.com/in/jousefmurad/" target="_blank" rel="noreferrer noopener">Jousef Murad</a>.</p>
 <div class="yt-thumb-row"><a class="yt-thumb" href="https://www.youtube.com/watch?v=Aa5VbiWUyts" target="_blank" rel="noreferrer noopener"><img src="assets/thumbnails/engineered-mind-147.jpg" alt="The Engineered-Mind Podcast #147"><span>Watch</span></a></div>
 <p class="ev-links"><a href="https://www.engineered-mind.com/podcast/matlab-vs-python-vs-julia-the-hidden-truths-gareth-thomas-podcast-147/" target="_blank" rel="noreferrer noopener">Read/listen</a> · <a href="https://www.youtube.com/watch?v=Aa5VbiWUyts" target="_blank" rel="noreferrer noopener">Watch on YouTube</a> · <a href="https://creators.spotify.com/pod/profile/jousef-murad/episodes/MATLAB-vs--Python-vs--Julia-The-Hidden-Truths---Gareth-Thomas--Podcast-147-e2vdsag" target="_blank" rel="noreferrer noopener">Listen on Spotify</a></p>
@@ -111,7 +116,7 @@ img.ev-logo { height: 18px; width: auto; max-width: 44px; vertical-align: -4px; 
 
 <div class="ev-item" id="arraycast-episode-79-matlab" style="--ev-color:#ab47bc"><div class="ev-dot"></div>
 <p class="ev-date">May 11, 2024 · Podcast guest appearance</p>
-<p class="ev-title"><img class="ev-logo" src="assets/logos/arraycast.png" alt="ArrayCast"> ArrayCast — Episode 79: MATLAB</p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/arraycast.png" alt="ArrayCast"> ArrayCast — Episode 79: MATLAB <span class="ev-tag ev-tag--podcast">Podcast</span></p>
 <p class="ev-meta">Guest panelist alongside fellow former MathWorks colleagues Steve Wilcockson and David Bergstein, discussing MATLAB's history, design philosophy, and place in the scientific computing ecosystem — from Cleve Moler's original matrix algebra system to Julia and the "two-language problem."</p>
 <p class="ev-links"><a href="https://www.arraycast.com/2024/05/11/MATLAB.html" target="_blank" rel="noreferrer noopener">Listen on arraycast.com</a></p>
 </div>
