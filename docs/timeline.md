@@ -144,8 +144,9 @@ Twenty years, mapped end to end — including the years running two ventures and
 <p class="fb-card-date">Jan 2026 – Present</p>
 <p class="fb-card-body">Eindhoven Area, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /> — hands-on delivery and client consulting, including Front-end Tester and Architect work for ProRail's railmaps.nl.</p>
 <p class="fb-badges"><span class="fb-badge">Playwright</span><span class="fb-badge">Testing &amp; Test Automation</span></p>
-<p class="fb-xline"><b>Talks</b><a href="talks.md#top-10-lessons-learnt-in-adopting-playwright">Top 10 Lessons Learnt in Adopting Playwright</a></p>
-<p class="fb-xline"><b>Events</b><a href="events.md#playwright-netherlands">Playwright Netherlands</a> · <a href="events.md#java-eindhoven">JAVA Eindhoven</a> · <a href="events.md#dutch-cloud-native-ai-community">Dutch Cloud Native &amp; AI Community</a></p>
+<p class="fb-xline"><b>Keynotes</b><a href="talks.md#ai-the-good-the-bad-and-the-ugly">AI — The Good, the Bad &amp; the Ugly</a> · <a href="talks.md#q-bites-from-software-ip-to-quantum-startup">From Software IP to Quantum Startup</a></p>
+<p class="fb-xline"><b>Talks</b><a href="talks.md#community-organizers-sprint">Community Organizers Sprint (PyCon NL workshop)</a> · <a href="talks.md#vibe-coding-the-good-the-bad-and-the-ugly">Vibe Coding: The Good, the Bad &amp; the Ugly</a> · <a href="talks.md#top-10-lessons-learnt-in-adopting-playwright">Top 10 Lessons Learnt in Adopting Playwright</a></p>
+<p class="fb-xline"><b>Events</b><a href="events.md#pycon-nl">PyCon NL</a> (volunteer &amp; organizer) · <a href="events.md#playwright-netherlands">Playwright Netherlands</a> · <a href="events.md#java-eindhoven">JAVA Eindhoven</a> · <a href="events.md#dutch-cloud-native-ai-community">Dutch Cloud Native &amp; AI Community</a></p>
 </div></div>
 
 <div class="fb-item fb-right" style="--fb-color:#2e7bcf"><div class="fb-dot"></div><div class="fb-card">
@@ -162,7 +163,7 @@ Twenty years, mapped end to end — including the years running two ventures and
 <div class="fb-item fb-left" style="--fb-color:#ab47bc"><div class="fb-dot"></div><div class="fb-card">
 <p class="fb-logos"><img src="assets/logos/inspiringcomputing.jpg" alt="Inspiring Computing"></p>
 <p class="fb-card-title">Podcaster · Inspiring Computing</p>
-<p class="fb-card-date">Jan 2023 – Present · 3 yrs 7 mo</p>
+<p class="fb-card-date">Jan 2023 – Present · 3 yrs 11 mo</p>
 <p class="fb-card-body">Co-hosts a podcast on technology, computing, and inspiration — running alongside full-time consulting work. Eindhoven Area, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
 <p class="fb-badges"><span class="fb-badge">Giving Presentations</span><span class="fb-badge">Inspiring People to Give Talks</span></p>
 <p class="fb-xline"><b>As a guest</b><a href="talks.md#arraycast-episode-79-matlab">ArrayCast — Episode 79: MATLAB</a> · <a href="talks.md#the-engineered-mind-podcast-147-matlab-vs-python-vs-julia-the-hidden-truths">The Engineered-Mind Podcast #147</a></p>
@@ -171,10 +172,10 @@ Twenty years, mapped end to end — including the years running two ventures and
 <div class="fb-item fb-right" style="--fb-color:#00bfa5"><div class="fb-dot"></div><div class="fb-card">
 <p class="fb-logos"><img src="assets/logos/pydata.png" alt="PyData Eindhoven"></p>
 <p class="fb-card-title">Organizing Committee Chair &amp; Community Manager · PyData Eindhoven</p>
-<p class="fb-card-date">Jan 2020 – Present · 6 yrs 7 mo</p>
+<p class="fb-card-date">Jan 2020 – Present · 6 yrs 11 mo</p>
 <p class="fb-card-body">Chairs the region's data &amp; Python community, running continuously through every career change since. Eindhoven Area, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
 <p class="fb-badges"><span class="fb-badge">Python</span><span class="fb-badge">Organizing Events</span><span class="fb-badge">Inspiring People to Give Talks</span></p>
-<p class="fb-xline"><b>Talks</b><a href="talks.md#getting-started-with-soccer-analytics">Getting Started with Soccer Analytics</a></p>
+<p class="fb-xline"><b>Talks</b><a href="talks.md#getting-started-with-soccer-analytics">Getting Started with Soccer Analytics</a> · <a href="talks.md#community-organizers-sprint">Community Organizers Sprint (PyCon NL)</a></p>
 <p class="fb-xline"><b>Events</b><a href="events.md#pydata-eindhoven">Full PyData Eindhoven history</a> — 1,210 members, 15+ meetups since 2022</p>
 <p class="fb-xline"><b>Learning</b><a href="education.md#linkedin-learning-courses">Advanced Python: Build Hands-On Projects with Design Patterns</a></p>
 </div></div>

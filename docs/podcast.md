@@ -28,7 +28,7 @@
 
 ## ![Inspiring Computing](assets/logos/inspiringcomputing.jpg){ width="60" } Inspiring Computing
 
-**Podcaster** · Jan 2023 – Present · 3 yrs 7 mo · Eindhoven Area, Netherlands :flag_nl:
+**Podcaster** · Jan 2023 – Present · 3 yrs 11 mo · Eindhoven Area, Netherlands :flag_nl:
 
 *"Where computing meets the real world"* — conversations with advanced users of MATLAB, Python, and Julia who use these tools to deepen understanding and gain insight, from open-source maintainers to founders and researchers. The continuation of **Tangible Computing** (below), under a new name.
 
