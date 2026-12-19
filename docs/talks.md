@@ -38,6 +38,13 @@ img.ev-logo { height: 18px; width: auto; max-width: 44px; vertical-align: -4px; 
 
 <p class="ev-year">2026</p>
 
+<div class="ev-item" id="vibe-coding-the-good-the-bad-and-the-ugly-edc" style="--ev-color:#0f238c"><div class="ev-dot"></div>
+<p class="ev-date">Dec 16, 2026 · Eindhoven Data Community @ ASML · Veldhoven, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
+<p class="ev-title"><img class="ev-logo" src="assets/logos/asml.png" alt="ASML"> Vibe Coding: The Good, the Bad &amp; the Ugly</p>
+<p class="ev-meta">An updated version of the talk for an audience of over 300 at the Eindhoven Data Community event hosted by ASML. It covered where AI-assisted "vibe coding" genuinely speeds up development, where it falls short, and how to keep sound engineering practice in the loop.</p>
+<p class="ev-links"><a href="assets/Vibe Coding The Good The Bad The Ugly.pdf">View slides (PDF)</a> · <a href="https://www.linkedin.com/posts/maxvankasteren_eindhovendatacommunity-edcxxl-dataandai-ugcPost-7539355131570712576-TsJV/" target="_blank" rel="noreferrer noopener">Watch the aftermovie on LinkedIn</a></p>
+</div>
+
 <div class="ev-item ev-keynote" id="ai-the-good-the-bad-and-the-ugly" style="--ev-color:#e65100"><div class="ev-dot"></div>
 <p class="ev-date">Nov 27, 2026 · Conversations that Matter @ Expat Spouses Initiative · Eindhoven, Netherlands <img alt="🇳🇱" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1f3-1f1f1.svg" title=":flag_nl:" /></p>
 <p class="ev-title"><img class="ev-logo" src="assets/logos/esi.png" alt="Expat Spouses Initiative"> AI — The Good, the Bad &amp; the Ugly <span class="ev-tag ev-tag--keynote">Keynote</span></p>
