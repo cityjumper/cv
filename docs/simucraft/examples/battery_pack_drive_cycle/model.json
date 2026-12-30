@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "description": "Battery pack on a drive cycle: a 12s2p lithium-ion pack (e-bike size) supplies a varying load current with regenerative pulses. State of charge, terminal voltage and the pack's self-heating.",
+  "sim": {
+    "stop_time": "1800",
+    "step": "1",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Constant",
+      "name": "Average load",
+      "pos": [
+        30,
+        30
+      ],
+      "params": {
+        "value": "I_avg"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sine Wave",
+      "name": "Hills",
+      "pos": [
+        30,
+        100
+      ],
+      "params": {
+        "amplitude": "5",
+        "frequency": "0.01",
+        "units": "rad/s"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Pulse Generator",
+      "name": "Regen braking",
+      "pos": [
+        30,
+        170
+      ],
+      "params": {
+        "amplitude": "-15",
+        "period": "120",
+        "width": "8",
+        "delay": "60"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Sum",
+      "name": "Load current",
+      "pos": [
+        160,
+        90
+      ],
+      "params": {
+        "signs": "+++"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Controlled Current Source",
+      "name": "Motor drive",
+      "pos": [
+        280,
+        130
+      ],
+      "params": {}
+    },
+    {
+      "id": 6,
+      "type": "Current Sensor",
+      "name": "Pack current",
+      "pos": [
+        420,
+        30
+      ],
+      "params": {}
+    },
+    {
+      "id": 7,
+      "type": "Battery",
+      "name": "Pack",
+      "pos": [
+        420,
+        160
+      ],
+      "params": {
+        "capacity": "2.5",
+        "n_series": "12",
+        "n_parallel": "2",
+        "soc0": "90",
+        "hA": "0.08"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Electrical Reference",
+      "name": "Ground",
+      "pos": [
+        300,
+        290
+      ],
+      "params": {}
+    },
+    {
+      "id": 9,
+      "type": "Voltage Sensor",
+      "name": "Pack voltage",
+      "pos": [
+        560,
+        160
+      ],
+      "params": {}
+    },
+    {
+      "id": 10,
+      "type": "Scope",
+      "name": "Voltage and current",
+      "pos": [
+        760,
+        40
+      ],
+      "params": {
+        "num_inputs": "2",
+        "layout": "Stacked"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Scope",
+      "name": "SOC and temperature",
+      "pos": [
+        760,
+        160
+      ],
+      "params": {
+        "num_inputs": "2",
+        "layout": "Stacked"
+      }
+    },
+    {
+      "id": 12,
+      "type": "3D Scene",
+      "name": "3D view",
+      "pos": [
+        760,
+        290
+      ],
+      "params": {
+        "title": "Battery pack",
+        "view": "3D",
+        "orientation": "as drawn"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        4,
+        1
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        2
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "demand"
+    },
+    {
+      "src": [
+        7,
+        1000
+      ],
+      "dst": [
+        6,
+        1000
+      ]
+    },
+    {
+      "src": [
+        6,
+        1001
+      ],
+      "dst": [
+        5,
+        1001
+      ]
+    },
+    {
+      "src": [
+        5,
+        1000
+      ],
+      "dst": [
+        7,
+        1001
+      ]
+    },
+    {
+      "src": [
+        7,
+        1001
+      ],
+      "dst": [
+        8,
+        1000
+      ]
+    },
+    {
+      "src": [
+        9,
+        1000
+      ],
+      "dst": [
+        7,
+        1000
+      ]
+    },
+    {
+      "src": [
+        9,
+        1001
+      ],
+      "dst": [
+        8,
+        1000
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ],
+      "name": "voltage",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        10,
+        1
+      ],
+      "name": "current",
+      "log": true
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ],
+      "name": "SOC",
+      "log": true
+    },
+    {
+      "src": [
+        7,
+        1
+      ],
+      "dst": [
+        11,
+        1
+      ],
+      "name": "temperature"
+    }
+  ],
+  "workspace": "I_avg = 8   # A"
+}

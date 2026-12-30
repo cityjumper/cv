@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>工厂传感器数据：质量检查、连接与汇总 - SimuCraft 示例</title>
+<meta content="Three machines on a factory floor log their load, temperature and vibration every 10 s into the SQLite file data/factory.db: 1083 measurement rows in all. Some temperature readings are missing. This pipeline reads the rows with a Query Table, rejects the rows without a temperature, adds each machine's name, summarises every machine and writes the result to CSV. The rejects go to a second CSV, so nothing is dropped silently." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="工厂传感器数据：质量检查、连接与汇总 - SimuCraft 示例" property="og:title"/>
+<meta content="Three machines on a factory floor log their load, temperature and vibration every 10 s into the SQLite file data/factory.db: 1083 measurement rows in all. Some temperature readings are missing. This pipeline reads the rows with a Query Table, rejects the rows without a temperature, adds each machine's name, summarises every machine and writes the result to CSV. The rejects go to a second CSV, so nothing is dropped silently." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Factory sensor data: quality check, join and summary</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">工厂传感器数据：质量检查、连接与汇总</h1>
+<div class="lead" lang="zh"><p>工厂车间的三台机器每 10 s 将其负载、温度和振动记录到 SQLite 文件 <code>data/factory.db</code> 中：共 1083 行测量数据。部分温度读数缺失。本流程用 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Query Table</a>（查询表）读取各行，剔除没有温度的行，添加每台机器的名称，汇总每台机器的数据并将结果写入 CSV。被剔除的行写入第二个 CSV，因此不会有任何数据被无声丢弃。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-etl">ETL</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">ETL</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="etl_factory_quality.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=etl_factory_quality">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/etl_factory_quality.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_factory_quality-diagram-dark.webp"/> <img alt="模型的模块图：Factory sensor data: quality check, join and summary" decoding="async" fetchpriority="high" height="362" loading="eager" src="../../../static/gallery/etl_factory_quality-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/etl_factory_quality-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/etl_factory_quality-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Measurements</em>（Query Table）</td>
+<td><code>SELECT machine_id, t, load_kw, temperature_c, vibration_mm_s FROM measurements ORDER BY machine_id, t</code></td>
+</tr>
+<tr>
+<td><em>Check temperature</em>（Data Quality）</td>
+<td>规则 <code>not_null(temperature_c)</code>；输出 1 = 通过的行，输出 2 = 被拒绝的行（带有 <code>_rule</code> 列），输出 3 = 计数 <code>[passed, rejected]</code></td>
+</tr>
+<tr>
+<td><em>Machines</em>（Query Table）</td>
+<td><code>SELECT id, name, kind FROM machines</code></td>
+</tr>
+<tr>
+<td><em>Add machine</em>（Join）</td>
+<td><code>machine_id = id</code>，左连接：即使机器未在列表中，每条测量数据也保留其行</td>
+</tr>
+<tr>
+<td><em>Per machine</em>（Aggregate）</td>
+<td>按 <code>name</code> 分组；<code>samples = count(*)</code>、<code>mean_temperature_c = round(avg(temperature_c), 2)</code>、<code>max_temperature_c</code>、<code>max_vibration_mm_s</code></td>
+</tr>
+<tr>
+<td><em>Summary CSV</em>、<em>Rejects CSV</em>（Write Table）</td>
+<td><code>out/factory_quality_summary.csv</code> 和 <code>out/factory_quality_rejects.csv</code></td>
+</tr>
+<tr>
+<td><em>Passed / rejected</em>（Display）</td>
+<td>来自输出 3 的计数</td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学背景</h2>
+<p>数据质量规则是作用于每一行 <math display="inline"><mrow><mi>r</mi></mrow></math> 的谓词 <math display="inline"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo></mrow></math>。只有当每条规则都成立时，该行才通过。这里只有一条规则，即"温度存在"：<math display="inline"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">[</mo><mspace></mspace><msub><mtext>temperature</mtext><mi>r</mi></msub><mo>≠</mo><mtext>NULL</mtext><mspace></mspace><mo stretchy="false">]</mo></mrow></math>。在 SQL 的三值逻辑中，缺失值既不为真也不为假，因此该规则将其视为失败，该行进入拒绝输出。</p>
+<p>汇总是一个分组聚合。对于机器 <math display="inline"><mrow><mi>m</mi></mrow></math>，设其通过的样本为 <math display="inline"><mrow><mi>i</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub></mrow></math>：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mover><mi>T</mi><mo stretchy="true">¯</mo></mover><mi>m</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mo stretchy="false">|</mo><msub><mi>S</mi><mi>m</mi></msub><mo stretchy="false">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub></mrow></munder><msub><mi>T</mi><mrow><mi>m</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><mspace></mspace><msubsup><mi>T</mi><mi>m</mi><mrow><mo>max</mo></mrow></msubsup><mo>=</mo><msub><mo>max</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub></mrow></msub><msub><mi>T</mi><mrow><mi>m</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow></math></div>
+<p>检查的两个输出对输入进行划分：每一行恰好进入其中一个，因此 <math display="inline"><mrow><mn>1071</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>1083</mn></mrow></math>。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>运行模型后，各机器的汇总如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>机器</th>
+<th>样本数</th>
+<th>平均温度（degC）</th>
+<th>最高温度（degC）</th>
+<th>最大振动（mm/s）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compressor C-301</td>
+<td>357</td>
+<td>40.05</td>
+<td>49.381</td>
+<td>5.711</td>
+</tr>
+<tr>
+<td>Fan F-201</td>
+<td>357</td>
+<td>34.63</td>
+<td>40.984</td>
+<td>2.456</td>
+</tr>
+<tr>
+<td>Pump P-101</td>
+<td>357</td>
+<td>38.41</td>
+<td>47.024</td>
+<td>2.996</td>
+</tr>
+</tbody>
+</table></div>
+<p>Display 显示 <strong>1071 passed</strong> 和 <strong>12 rejected</strong>。12 个被拒绝的行每台机器各 4 个（机器编号 1、2 和 3）。例如，机器 1 在 440 s、2980 s 和 3040 s 时缺少温度值。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_factory_quality-plot-dark.webp"/> <img alt="Factory sensor data: quality check, join and summary仿真运行的信号图" decoding="async" height="300" loading="lazy" src="../../../static/gallery/etl_factory_quality-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.29 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">counts[0]</th><td>1071</td><td>1071</td><td>1071</td></tr>
+<tr><th scope="row">counts[1]</th><td>12</td><td>12</td><td>12</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">动手试试</h2>
+<ol>
+<li>运行模型。打开 <code>out/factory_quality_summary.csv</code> 和 <code>out/factory_quality_rejects.csv</code>（<code>out/</code> 文件夹在模型所在文件夹中创建）。</li>
+<li>打开被拒绝行的文件。每行的 <code>_rule</code> 列应为 <code>not_null(temperature_c)</code>。</li>
+<li>在 <em>Check temperature</em> 中，于新的一行添加第二条规则：<code>range(vibration_mm_s, 0, 5)</code>。再次运行，并在 Display 上读取新的计数。同时未通过两条规则的行，会被归入其未通过的第一条规则下。</li>
+<li>打开 <em>Machines</em> 中的 <code>machines</code> 查询，读取三个名称。连接为每行添加了 <code>name</code>，汇总每个名称一行。将 <em>Add machine</em> 改为内连接（<em>How</em> = <code>inner</code>），可看到未列出机器的行被丢弃，而不是被保留。</li>
+<li>将汇总与直接查询进行比较，例如使用 <code>sqlite3 data/factory.db</code> 执行测试所用的 <code>GROUP BY</code>（<code>examples/tests/test_etl_examples.py</code>）。测试会将 CSV 与该查询进行核对。</li>
+</ol>
+<p><strong>测试：</strong> <code>examples/tests/test_etl_examples.py</code>。</p>
+<p>有关模块及其背后的厂商概念，参见 <a href="../../../zh/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">ETL 指南</a>。</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">参考资料</h2>
+<ul>
+<li>R. Kimball 和 J. Caserta，<em>The Data Warehouse ETL Toolkit</em>，Wiley，2004：清理与统一阶段</li>
+<li><a href="https://www.sqlite.org/lang_select.html" rel="nofollow ugc noopener noreferrer">SQLite 查询语言：SELECT</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Three-valued_logic" rel="nofollow ugc noopener noreferrer">三值逻辑（维基百科）</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Aggregate</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Data Quality</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Display</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Join</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Query Table</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Write Table</a></li> </ul>
+</section>
+<nav aria-label="ETL中的更多示例" class="pager">
+<a class="button button-secondary" href="../../etl_heater_measured_vs_model/zh/" rel="next">下一个：Heater step test: measured data against a first-order model</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

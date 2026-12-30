@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>高程路线：车辆行驶在 DEM 之上 - SimuCraft 示例</title>
+<meta content="Raster ETL in one model. A small digital elevation model (DEM, data/gis_dem.tif) is a GeoTIFF in longitude and latitude (EPSG:4326): 52 by 13 cells of 0.0004 by 0.0003 degrees, about 28 m by 33 m. A vehicle simulated with two integrators drives a straight route in UTM zone 30N metres (EPSG:32630). Points From Columns turns each position into a point, and Sample Raster reprojects the points to the DEM and interpolates the elevation (Method bilinear). A Derived Column with SQL window functions turns the samples into a profile with the distance along the route and the gradient, and an Aggregate gives the total climb and the steepest grade. Raster Statistics summarises the DEM, and Zonal Statistics gives the elevation inside the three zones of the geofence example. The DEM is made by the script examples/data/make_gis_dem.py." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="高程路线：车辆行驶在 DEM 之上 - SimuCraft 示例" property="og:title"/>
+<meta content="Raster ETL in one model. A small digital elevation model (DEM, data/gis_dem.tif) is a GeoTIFF in longitude and latitude (EPSG:4326): 52 by 13 cells of 0.0004 by 0.0003 degrees, about 28 m by 33 m. A vehicle simulated with two integrators drives a straight route in UTM zone 30N metres (EPSG:32630). Points From Columns turns each position into a point, and Sample Raster reprojects the points to the DEM and interpolates the elevation (Method bilinear). A Derived Column with SQL window functions turns the samples into a profile with the distance along the route and the gradient, and an Aggregate gives the total climb and the steepest grade. Raster Statistics summarises the DEM, and Zonal Statistics gives the elevation inside the three zones of the geofence example. The DEM is made by the script examples/data/make_gis_dem.py." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Elevation route: a vehicle over a DEM</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">高程路线：车辆行驶在 DEM 之上</h1>
+<div class="lead" lang="zh"><p>同一个模型中的栅格 ETL。一个小型数字高程模型（DEM，<code>data/gis_dem.tif</code>）是经纬度（EPSG:4326）的 GeoTIFF：52 × 13 个单元格，每个 0.0004 × 0.0003 度，约 28 m × 33 m。一辆用两个积分器仿真的车辆，沿 UTM 30N 带（EPSG:32630，单位为米）的直线路线行驶。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Points From Columns</a> 将每个位置转换为一个点，<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Sample Raster</a> 将这些点重投影到 DEM 的坐标系，并插值得到高程（<em>Method</em> 为 <code>bilinear</code>）。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Derived Column</a> 使用 SQL 窗口函数将采样转换为剖面，包括沿路线的距离和坡度；<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Aggregate</a> 给出总爬升和最大坡度。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Raster Statistics</a> 汇总 DEM，<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Zonal Statistics</a> 给出<a href="../../gis_vehicle_geofence/zh/" rel="nofollow ugc noopener noreferrer">地理围栏示例</a>中三个区域的高程。DEM 由脚本 <code>examples/data/make_gis_dem.py</code> 生成。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-etl">ETL</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">ETL</span><span class="chip">GIS</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="gis_elevation_route.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=gis_elevation_route">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/gis_elevation_route.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_elevation_route-diagram-dark.webp"/> <img alt="模型的模块图：Elevation route: a vehicle over a DEM" decoding="async" fetchpriority="high" height="405" loading="eager" src="../../../static/gallery/gis_elevation_route-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/gis_elevation_route-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/gis_elevation_route-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Speed x</em>、<em>x</em>，<em>Speed y</em>、<em>y</em>（Constant，Integrator）</td>
+<td>从 <code>E0 = 500000</code>、<code>N0 = 5710000</code> m 出发，速度 7 m/s 和 0.5 m/s</td>
+</tr>
+<tr>
+<td><em>Route</em>（Signals To Table）</td>
+<td>列 <code>x, y</code>，每秒一行</td>
+</tr>
+<tr>
+<td><em>Route points</em>（Points From Columns）</td>
+<td><code>x</code>、<code>y</code>，坐标系 <code>EPSG:32630</code></td>
+</tr>
+<tr>
+<td><em>Elevation</em>（Sample Raster）</td>
+<td><code>data/gis_dem.tif</code>，波段 1，<code>bilinear</code>，列 <code>elevation</code></td>
+</tr>
+<tr>
+<td><em>Profile</em>（Derived Column）</td>
+<td><code>step</code>、<code>distance</code>（<code>step</code> 的累计和）、<code>rise</code>，以及 <code>gradient = 100 * rise / step</code>（百分比）</td>
+</tr>
+<tr>
+<td><em>Profile columns</em>、<em>Profile CSV</em></td>
+<td><code>t, distance, elevation, rise, gradient</code>，输出到 <code>out/gis_route_profile.csv</code></td>
+</tr>
+<tr>
+<td><em>Route summary</em>、<em>Summary CSV</em></td>
+<td>起点和终点高程、最高点、总爬升、最大坡度，输出到 <code>out/gis_route_summary.csv</code></td>
+</tr>
+<tr>
+<td><em>DEM overview</em>、<em>DEM CSV</em>（Raster Statistics）</td>
+<td>输出到 <code>out/gis_dem_stats.csv</code></td>
+</tr>
+<tr>
+<td><em>Zones</em>、<em>Zone elevation</em>、<em>Zone columns</em>、<em>Zone CSV</em></td>
+<td><code>data/gis_zones.geojson</code>；平均值、最小值、最大值和计数，前缀 <code>elev_</code>，输出到 <code>out/gis_zone_elevation.csv</code></td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学背景</h2>
+<p>DEM 下的地形是关于 UTM 偏移量 <math display="inline"><mrow><mi>e</mi><mo>=</mo><mi>E</mi><mo>−</mo><msub><mi>E</mi><mn>0</mn></msub></mrow></math> 和 <math display="inline"><mrow><mi>n</mi><mo>=</mo><mi>N</mi><mo>−</mo><msub><mi>N</mi><mn>0</mn></msub></mrow></math>（米）的光滑曲面：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>z</mi><mo stretchy="false">(</mo><mi>e</mi><mo>,</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mn>20</mn><mo>+</mo><mn>0.05</mn><mspace></mspace><mi>e</mi><mo>+</mo><mn>0.02</mn><mspace></mspace><mi>n</mi><mo>+</mo><mn>25</mn><mspace></mspace><mi>exp</mi><mspace></mspace><mrow><mo fence="true" stretchy="true">(</mo><mo>−</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>e</mi><mo>−</mo><mn>400</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><msup><mi>n</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo>·</mo><msup><mn>150</mn><mn>2</mn></msup></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>这是一个向东北方向爬升的平面，加上位于原点以东 400 m 处、高 25 m 的山丘。生成器在单元格中心求值。车辆满足 <math display="inline"><mrow><mi>e</mi><mo>=</mo><mn>7</mn><mi>t</mi></mrow></math>，<math display="inline"><mrow><mi>n</mi><mo>=</mo><mn>0.5</mn><mspace></mspace><mi>t</mi></mrow></math>，因此每秒移动 <math display="inline"><mrow><msqrt><mrow><msup><mn>7</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.5</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>7.018</mn></mrow></math> m，120 s 后路线在 UTM 地图上长 842.1 m（在 WGS84 椭球面上测量为 842.48 m，多 0.04 %）。双线性插值对平面的重现是精确的，对曲面的误差在 <math display="inline"><mrow><msup><mi>h</mi><mn>2</mn></msup><msup><mi>f</mi><mi>″</mi></msup><mo>/</mo><mn>8</mn></mrow></math> 以内，对于 30 m 的单元格和这座山丘，误差为几厘米到 0.14 m；模型测试检验 0.2 m 的误差。剖面每秒采样一次，因此坡度是 7 m 上的差分（DEM 外侧半个单元格内的点会取边缘的值，此处插值被钳制）：采样显示的最大坡度略低于真实的最大坡度。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>从运行中复制（模型测试会根据地形公式重新计算）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>时间 (s)</th>
+<th>距离 (m)</th>
+<th>高程 (m)</th>
+<th>坡度 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0.00</td>
+<td>20.73</td>
+<td>无（第一个采样）</td>
+</tr>
+<tr>
+<td>30</td>
+<td>210.54</td>
+<td>41.89</td>
+<td>14.11</td>
+</tr>
+<tr>
+<td>60</td>
+<td>421.07</td>
+<td>65.76</td>
+<td>3.07</td>
+</tr>
+<tr>
+<td>90</td>
+<td>631.61</td>
+<td>59.76</td>
+<td>-2.29</td>
+</tr>
+<tr>
+<td>120</td>
+<td>842.14</td>
+<td>63.52</td>
+<td>4.42</td>
+</tr>
+</tbody>
+</table></div>
+<p>路线从 20.73 m 开始，沿山丘西侧爬升至最高点 66.14 m（在 65 s，456.2 m 处），终点为 63.52 m。总爬升（正升高量之和）为 49.82 m，比净升高 42.79 m 多，因为路线在山丘后面有一小段下坡。最大坡度为 15.0 %，出现在 35 s（245.6 m）处；同一批采样上地形的解析最大坡度为 15.06 %。</p>
+<p>DEM 有 672 个有数据的单元格和 4 个无数据单元格（东北角的 2 × 2 块，路线未经过），最小值 9.61 m，最大值 87.00 m，平均值 53.39 m。各区域（单元格中心位于区域内的单元格，每个区域 42 个）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>平均值 (m)</th>
+<th>最小值 (m)</th>
+<th>最大值 (m)</th>
+<th>单元格数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>depot</td>
+<td>41.27</td>
+<td>28.94</td>
+<td>54.02</td>
+<td>42</td>
+</tr>
+<tr>
+<td>yard</td>
+<td>59.05</td>
+<td>56.46</td>
+<td>62.11</td>
+<td>42</td>
+</tr>
+<tr>
+<td>annex</td>
+<td>75.01</td>
+<td>69.19</td>
+<td>80.84</td>
+<td>42</td>
+</tr>
+</tbody>
+</table></div>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_elevation_route-plot-dark.webp"/> <img alt="Elevation route: a vehicle over a DEM仿真运行的信号图" decoding="async" height="984" loading="lazy" src="../../../static/gallery/gis_elevation_route-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（1.07 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">Speed x:1</th><td>7</td><td>7</td><td>7</td></tr>
+<tr><th scope="row">x</th><td>5.008e+05</td><td>5e+05</td><td>5.008e+05</td></tr>
+<tr><th scope="row">Speed y:1</th><td>0.5</td><td>0.5</td><td>0.5</td></tr>
+<tr><th scope="row">y</th><td>5.71e+06</td><td>5.71e+06</td><td>5.71e+06</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">动手试试</h2>
+<ol>
+<li>运行模型，并选中 <em>Elevation</em> 之后的那条连线。数据标签页会在 <code>elevation</code> 列旁边显示 <code>geometry(EPSG:32630)</code> 列。剖面位于 <code>out/gis_route_profile.csv</code>。</li>
+<li>将 <em>Elevation</em> 的 <em>Method</em> 改为 <code>nearest</code>：剖面变成阶梯状。120 个步长中有 88 个完全没有爬升，最大坡度为 36 s 时的 58.9 %：高程在一个 7 m 步长内于单元格边界处跃升 4.14 m。这是阶梯状采样的假象，而非地形（取自一次运行）。</li>
+<li>打开 <em>Zone elevation</em> 的 <em>All cells touched</em>（触及的所有单元格）：每个区域现在统计其面积所触及的 56 个单元格，而不是 42 个，depot 的平均值变为 39.07 m（取自一次运行）。</li>
+</ol>
+<p><strong>测试：</strong> <code>examples/tests/test_gis_elevation_route.py</code>。</p>
+<p>栅格模块以及栅格与几何列的关系，参见 <a href="../../../zh/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">ETL 指南</a>。</p>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Aggregate</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Constant</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Derived Column</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Integrator</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Points From Columns</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Raster Statistics</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Read Features</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sample Raster</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Select Columns</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Signals To Table</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Write Table</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Zonal Statistics</a></li> </ul>
+</section>
+<nav aria-label="ETL中的更多示例" class="pager">
+<a class="button button-secondary" href="../../gis_vehicle_geofence/zh/" rel="prev">上一个：Vehicle geofence: zones, UTM and enter and exit events</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

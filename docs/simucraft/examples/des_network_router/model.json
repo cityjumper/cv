@@ -1,0 +1,349 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "200",
+  "step": "0.05",
+  "solver": "ode1"
+ },
+ "workspace": "# A router output port over 200 ms (time in milliseconds)\nlink_rate = 10       # Mbit/s\nbuffer = 10          # packets the output buffer holds\n# bytes per ms on a 10 Mbit/s link: 1250; a 1500-byte packet takes 1.2 ms\n",
+ "description": "A router output port: voice, video and bursty bulk data share one 10 Mbit/s link through a priority buffer of 30 packets. Voice has the highest priority and bulk data the lowest; a full buffer drops arriving packets. The bulk traffic comes in on-off bursts (a Pulse Generator sets its rate). Shows priority scheduling, packet loss and per-class latency, and the animation without a scene file (laid out like the diagram).",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Pulse Generator",
+   "name": "Bulk bursts (packets/ms)",
+   "pos": [
+    40,
+    330
+   ],
+   "params": {
+    "amplitude": "0.8",
+    "period": "40",
+    "width": "40",
+    "delay": "5"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Entity Generator",
+   "name": "Voice",
+   "pos": [
+    40,
+    60
+   ],
+   "params": {
+    "interarrival": "uniform(0.9, 1.1)",
+    "etype": "Voice",
+    "icon": "●",
+    "color": "#4fc3f7",
+    "attributes": "priority = 1\nsize = 200"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Entity Generator",
+   "name": "Video",
+   "pos": [
+    40,
+    180
+   ],
+   "params": {
+    "interarrival": "exponential(2)",
+    "etype": "Video",
+    "icon": "●",
+    "color": "#ba68c8",
+    "attributes": "priority = 2\nsize = 1200"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Entity Generator",
+   "name": "Bulk data",
+   "pos": [
+    40,
+    280
+   ],
+   "params": {
+    "rate_input": "true",
+    "etype": "Data",
+    "icon": "●",
+    "color": "#ffb74d",
+    "attributes": "priority = 3\nsize = 1500"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Entity Queue",
+   "name": "Output buffer",
+   "pos": [
+    230,
+    180
+   ],
+   "params": {
+    "discipline": "Priority",
+    "priority": "priority",
+    "capacity": "buffer",
+    "when_full": "Discard",
+    "outputs": "n, dropped"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Entity Server",
+   "name": "Link",
+   "pos": [
+    400,
+    180
+   ],
+   "params": {
+    "capacity": "1",
+    "service": "size * 8 / (link_rate * 1000)",
+    "outputs": "util"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Entity Output Switch",
+   "name": "By class",
+   "pos": [
+    560,
+    180
+   ],
+   "params": {
+    "n": "3",
+    "criterion": "By expression",
+    "route": "priority"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Entity Terminator",
+   "name": "Voice delivered",
+   "pos": [
+    720,
+    60
+   ],
+   "params": {
+    "outputs": "count, tis"
+   }
+  },
+  {
+   "id": 9,
+   "type": "Entity Terminator",
+   "name": "Video delivered",
+   "pos": [
+    720,
+    180
+   ],
+   "params": {
+    "outputs": "count, tis"
+   }
+  },
+  {
+   "id": 10,
+   "type": "Entity Terminator",
+   "name": "Data delivered",
+   "pos": [
+    720,
+    300
+   ],
+   "params": {
+    "outputs": "count, tis"
+   }
+  },
+  {
+   "id": 11,
+   "type": "Scope",
+   "name": "Buffer",
+   "pos": [
+    400,
+    360
+   ],
+   "params": {
+    "num_inputs": "2",
+    "title": "Packets in the buffer, packets dropped"
+   }
+  },
+  {
+   "id": 12,
+   "type": "Scope",
+   "name": "Latency",
+   "pos": [
+    900,
+    180
+   ],
+   "params": {
+    "num_inputs": "3",
+    "title": "Mean latency (ms): voice, video, data"
+   }
+  },
+  {
+   "id": 13,
+   "type": "Entity Animation",
+   "name": "Animation",
+   "pos": [
+    230,
+    40
+   ],
+   "params": {
+    "speed": "5",
+    "time_unit": "ms",
+    "title": "Router output port"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    2,
+    1000
+   ],
+   "dst": [
+    5,
+    1000
+   ]
+  },
+  {
+   "src": [
+    3,
+    1000
+   ],
+   "dst": [
+    5,
+    1000
+   ]
+  },
+  {
+   "src": [
+    4,
+    1000
+   ],
+   "dst": [
+    5,
+    1000
+   ]
+  },
+  {
+   "src": [
+    5,
+    1001
+   ],
+   "dst": [
+    6,
+    1000
+   ]
+  },
+  {
+   "src": [
+    6,
+    1001
+   ],
+   "dst": [
+    7,
+    1000
+   ]
+  },
+  {
+   "src": [
+    7,
+    1001
+   ],
+   "dst": [
+    8,
+    1000
+   ]
+  },
+  {
+   "src": [
+    7,
+    1002
+   ],
+   "dst": [
+    9,
+    1000
+   ]
+  },
+  {
+   "src": [
+    7,
+    1003
+   ],
+   "dst": [
+    10,
+    1000
+   ]
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    4,
+    0
+   ],
+   "name": "bulk rate",
+   "log": true
+  },
+  {
+   "src": [
+    5,
+    0
+   ],
+   "dst": [
+    11,
+    0
+   ],
+   "name": "buffered",
+   "log": true
+  },
+  {
+   "src": [
+    5,
+    1
+   ],
+   "dst": [
+    11,
+    1
+   ],
+   "name": "dropped",
+   "log": true
+  },
+  {
+   "src": [
+    8,
+    1
+   ],
+   "dst": [
+    12,
+    0
+   ],
+   "name": "voice latency",
+   "log": true
+  },
+  {
+   "src": [
+    9,
+    1
+   ],
+   "dst": [
+    12,
+    1
+   ],
+   "name": "video latency",
+   "log": true
+  },
+  {
+   "src": [
+    10,
+    1
+   ],
+   "dst": [
+    12,
+    2
+   ],
+   "name": "data latency",
+   "log": true
+  }
+ ]
+}

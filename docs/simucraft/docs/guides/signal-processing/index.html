@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Signal processing - SimuCraft guides</title>
+<meta content="The Signal Processing blocks that work on frames let a model look at a signal the way a spectrum analyser does: collect samples into a frame, taper it with a window, take its Fourier transform, change the spectrum and g…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/signal-processing" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/signal-processing" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/signal-processing" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/signal-processing" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/signal-processing" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/signal-processing" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/signal-processing" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Signal processing - SimuCraft guides" property="og:title"/>
+<meta content="The Signal Processing blocks that work on frames let a model look at a signal the way a spectrum analyser does: collect samples into a frame, taper it with a window, take its Fourier transform, change the spectrum and g…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/signal-processing" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-domains">Domains</a></li>
+<li aria-current="page" lang="en">Signal processing</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Signal processing</h1>
+<p class="lead" lang="en">The Signal Processing blocks that work on frames let a model look at a signal the way a spectrum analyser does: collect samples into a frame, taper it with a window, take its Fourier transform, change the spectrum and g…</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/signal-processing/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/signal-processing/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/signal-processing/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/signal-processing/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#frames">Frames</a></li>
+<li class="toc-2"><a href="#windows">Windows</a></li>
+<li class="toc-2"><a href="#the-fft-and-the-ifft">The FFT and the IFFT</a></li>
+<li class="toc-2"><a href="#power-spectral-density-and-correlation">Power spectral density and correlation</a></li>
+<li class="toc-2"><a href="#filter-design">Filter design</a></li>
+<li class="toc-2"><a href="#multirate">Multirate</a></li>
+<li class="toc-2"><a href="#code-generation">Code generation</a></li>
+<li class="toc-2"><a href="#examples">Examples</a></li>
+<li class="toc-2"><a href="#limits">Limits</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>The <strong>Signal Processing</strong> blocks that work on <strong>frames</strong> let a model look at a signal the way a spectrum analyser
+does: collect samples into a frame, taper it with a window, take its Fourier transform, change the spectrum and go
+back. This guide covers the frame blocks. The audio blocks (<a href="../audio-processing/" rel="nofollow ugc noopener noreferrer">audio processing</a>) use the same
+frames.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Buffer</a></td>
+<td>samples in, frames of <math display="inline"><mrow><mi>N</mi></mrow></math> samples out, with an overlap</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Unbuffer</a></td>
+<td>frames in, samples out</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Function</a></td>
+<td>multiplies each frame by a Hann, Hamming, Blackman, Kaiser, flat-top or rectangular window</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">FFT</a></td>
+<td>discrete Fourier transform of each frame, one- or two-sided, with a frequency output</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">IFFT</a></td>
+<td>the inverse transform, real or complex output</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Power Spectral Density</a></td>
+<td>Welch or periodogram estimate of the power per hertz, with its frequency vector</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Convolution</a></td>
+<td>a frame filtered by a kernel, per channel</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Cross-correlation</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Autocorrelation</a></td>
+<td>similarity at every lag: delay and period finding</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">RMS</a></td>
+<td>root-mean-square per frame or running</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Peak Finder</a></td>
+<td>the <math display="inline"><mrow><mi>K</mi></mrow></math> best local maxima, with values, indices and a count</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Envelope Detector</a></td>
+<td>Hilbert envelope per frame, or a peak-hold follower</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Upsample</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Decimate</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resample</a></td>
+<td>change the sample rate by <math display="inline"><mrow><mi>L</mi></mrow></math>, <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>M</mi></mrow></math> or <math display="inline"><mrow><mi>p</mi><mo>/</mo><mi>q</mi></mrow></math>, with the anti-aliasing filter built in</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Filter Design</a></td>
+<td>an IIR filter from its specification (family, response, order, cutoffs), run as second-order sections, with a response preview</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="frames">Frames</h2>
+<p>A frame is a vector <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mo stretchy="false">)</mo></mrow></math> for one channel or a matrix <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mi>C</mi><mo stretchy="false">)</mo></mrow></math> for <math display="inline"><mrow><mi>C</mi></mrow></math> channels: the samples run along the first axis,
+the channels are the columns (see <a href="../signals-and-dimensions/" rel="nofollow ugc noopener noreferrer">signals and dimensions</a>). A frame carries its sample
+rate <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub></mrow></math> with it, through arithmetic and through the blocks that keep the samples (Window Function, IFFT), so a block
+that needs it (the FFT's frequency output) reads it from its input: <em>Sample rate</em> = <code>inherit</code>. Where there is no rate, type
+the number in Hz instead; without either the block stops with an error that says so.</p>
+<p>The <strong>Frame Buffer</strong> turns a stream of samples at <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> into frames. With <math display="inline"><mrow><mi>N</mi></mrow></math> samples per frame and an <em>Overlap</em> of <math display="inline"><mrow><mi>L</mi></mrow></math>
+samples a new frame is complete every <math display="inline"><mrow><mi>h</mi><mo>=</mo><mi>N</mi><mo>−</mo><mi>L</mi></mrow></math> samples, so the frame rate is <math display="inline"><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>h</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math> and the line after the block is
+at <math display="inline"><mrow><msubsup><mi>T</mi><mi>s</mi><mi>′</mi></msubsup><mo>=</mo><mi>h</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></math>. A vector input of <math display="inline"><mrow><mi>C</mi></mrow></math> elements gives frames of <math display="inline"><mrow><mi>C</mi></mrow></math> channels. The first frame is emitted after <math display="inline"><mrow><mi>h</mi></mrow></math> samples and is padded with the <em>Initial condition</em>
+(its first <math display="inline"><mrow><mi>L</mi></mrow></math> samples); before it the output is a frame of the initial condition. A model with a Ramp at <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.01</mn></mrow></math> s into a Frame Buffer with <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>8</mn></mrow></math> and an overlap of 4,
+then a Window Function, shows the line after the buffer at <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.04</mn></mrow></math> s: the <em>Sample time colors</em> display and the
+compile info say so. See <a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">sample times</a> for how a multirate block is checked.</p>
+<p>The <strong>Frame Unbuffer</strong> goes the other way and runs at the sample time you give it, which is the frame period divided by
+<math display="inline"><mrow><mi>N</mi></mrow></math> (<math display="inline"><mrow><mn>1</mn><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></math> of the frame); it warns when they differ. A Frame Buffer then a Frame Unbuffer returns the signal <math display="inline"><mrow><mi>N</mi></mrow></math>
+samples later, the length of a frame, with the initial condition first. The Unbuffer needs frames that do not overlap
+(no <em>Overlap</em> in the buffer) and warns when a new frame arrives early.</p>
+<h2 id="windows">Windows</h2>
+<p>An FFT assumes the frame repeats forever. A tone with a whole number of cycles in the frame does, and its spectrum is
+one clean line. Any other tone has a jump where the frame ends and begins again, and its energy <strong>leaks</strong> into the bins
+around it. A window tapers the frame edges to remove the jump, at the price of a wider main lobe and a lower
+amplitude.</p>
+<p>Take a sine of amplitude 1 at 130 Hz, sampled at <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math> kHz, in frames of <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>64</mn></mrow></math>: the bins are <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mi>N</mi><mo>=</mo><mn>15.625</mn></mrow></math> Hz
+apart, and 130 Hz falls between bin 8 (125 Hz) and bin 9 (140.6 Hz). One-sided FFT with scaling <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>N</mi></mrow></math> at the last frame of a
+0.3 s run:</p>
+<p>| Window | Peak (bin 8) | Amplitude read as <math display="inline"><mrow><mn>2</mn><mspace></mspace><mo stretchy="false">|</mo><mi>X</mi><mo stretchy="false">|</mo><mo>/</mo><mtext>coherent gain</mtext></mrow></math> | Bin 18, ten bins away, relative to the peak |
+| --- | --- | --- | --- |
+| Rectangular | 0.4129 | 0.826 | -26.2 dB |
+| Hann | 0.2339 | 0.936 | -69.9 dB |</p>
+<p>The Hann window reads the amplitude within 7% against 17% for the rectangular one, and its leakage ten bins away is
+lower by 44 dB. The cost is the main lobe: Hann has an equivalent noise bandwidth of 1.5 bins. The window table in the
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Function</a> page lists the coherent gain and noise bandwidth of each window. For a frame
+analysed again and again use <strong>periodic</strong> windows (the default); <strong>symmetric</strong> ones are for FIR filter design. A tone
+at exactly 125 Hz (8 cycles in 64 samples) gives all of its energy to bin 8 with the rectangular window; with Hann the two
+neighbouring bins hold half of the line's value and the rest are zero.</p>
+<h2 id="the-fft-and-the-ifft">The FFT and the IFFT</h2>
+<p>The <strong>FFT</strong> works on each frame along its samples (each channel of an <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mi>C</mi><mo stretchy="false">)</mo></mrow></math> frame separately). It matches
+<code>numpy.fft</code> to rounding, so the model and a Python script agree.</p>
+<ul>
+<li><strong>Complex values are two real signals.</strong> The block has one input, the real part, and <em>Imaginary input</em> adds a second port for a
+complex signal. The outputs are the real and imaginary parts, or the magnitude and the phase (in radians), as you choose.
+<em>Frequency output</em> adds a third output with the frequency of each bin in Hz.</li>
+<li><strong>One-sided or two-sided.</strong> A real signal's spectrum is symmetric, so a one-sided spectrum keeps the bins from 0 to
+<math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mn>2</mn></mrow></math> (<math display="inline"><mrow><mi>⌊</mi><mi>N</mi><mo>/</mo><mn>2</mn><mi>⌋</mi><mo>+</mo><mn>1</mn></mrow></math> of them). A two-sided spectrum keeps all <math display="inline"><mrow><mi>N</mi></mrow></math>, in the order of numpy: 0 up to
+just below <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mn>2</mn></mrow></math>, then the negative frequencies.</li>
+<li><strong>Scaling</strong> none, <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>N</mi></mrow></math> or orthonormal (<math display="inline"><mrow><mn>1</mn><mo>/</mo><msqrt><mi>N</mi></msqrt></mrow></math>), and <strong>FFT length</strong>: a number zero-pads or truncates the frame.</li>
+<li>The <strong>spectrum frames carry the sample rate of the time signal</strong>, so the IFFT after them can give it to its output.</li>
+</ul>
+<p>The <strong>IFFT</strong> is its mirror. Pick the scaling that undoes the FFT's (the default, <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>N</mi></mrow></math>, undoes none); for a one-sided
+spectrum of a signal of odd length give the <em>Output length</em>. FFT followed by IFFT returns the frame to rounding:
+for the 130 Hz sine above, buffered, transformed, inverted and unbuffered, the largest difference from the buffered and
+unbuffered signal is <math display="inline"><mrow><mn>4.4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math>.</p>
+<p>Changing the spectrum in between (a mask, a gain per band) is the point of the pair; keep it conjugate symmetric (or
+one-sided) and the output stays real.</p>
+<h2 id="power-spectral-density-and-correlation">Power spectral density and correlation</h2>
+<p>An FFT amplitude depends on the frame length and the window. The <strong>power spectral density</strong> (PSD) does not: it is the power per
+hertz, in <math display="inline"><mrow><msup><mtext>V</mtext><mn>2</mn></msup><mo>/</mo><mtext>Hz</mtext></mrow></math>, so the area under it between two frequencies is the power in that band. The
+<strong>Power Spectral Density</strong> block gives it by <strong>Welch's method</strong> (the frame is cut into overlapping segments, each is
+detrended, windowed and transformed, and the periodograms are averaged: a smoother estimate, with the resolution
+<math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mtext>segment</mtext></mrow></math>) or by one <strong>periodogram</strong> of the whole frame. It has two outputs, Pxx and the frequency of each bin,
+and it matches <code>scipy.signal.welch</code> and <code>periodogram</code>. Take the sine of amplitude 1 at 125 Hz at <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math> kHz, in frames of
+256 samples and a Welch segment of 64 samples (Hann): there are 33 bins 15.625 Hz apart, the peak is at 125 Hz with
+<math display="inline"><mrow><mn>0.02133</mn><mtext> </mtext><msup><mtext>V</mtext><mn>2</mn></msup><mo>/</mo><mtext>Hz</mtext></mrow></math> (<math display="inline"><mrow><mo>−</mo><mn>16.71</mn></mrow></math> dB/Hz), and <math display="inline"><mrow><mo>∑</mo><msub><mi>P</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mspace></mspace><mi>Δ</mi><mi>f</mi><mo>=</mo><mn>0.5</mn><mtext> </mtext><msup><mtext>V</mtext><mn>2</mn></msup></mrow></math>, the power of a sine of amplitude 1 (its
+RMS is <math display="inline"><mrow><mn>0.7071</mn></mrow></math>, from the <strong>RMS</strong> block). The one-sided spectrum folds the negative frequencies onto the positive ones, so the
+sum is the total power with no factor of two to remember.</p>
+<p>The <strong>Autocorrelation</strong> compares a frame with itself shifted by every lag. For the same sine (8 samples per cycle) with the
+<em>Coefficient</em> scaling it is 1 at lag 0, <math display="inline"><mrow><mo>−</mo><mn>0.9844</mn></mrow></math> at lag 4 (half a cycle) and <math display="inline"><mrow><mn>0.9688</mn></mrow></math> at lag 8 (a whole cycle): a
+periodic signal shows its period as the first peak after lag 0. The <strong>Cross-correlation</strong> compares two frames: if the
+second sine is delayed by 3 samples, the value at lag <math display="inline"><mrow><mo>−</mo><mn>3</mn></mrow></math> is <math display="inline"><mrow><mn>0.9844</mn></mrow></math> against <math display="inline"><mrow><mo>−</mo><mn>0.7071</mn></mrow></math> at lag 0, so the peak gives the
+delay. A periodic signal repeats the peak every period (here at lag 5 too), so use noise or pulses when the delay may be
+longer than one period. The <em>Lag output</em> gives the lag of every sample, in samples; divide by <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub></mrow></math> for seconds. The
+modes are those of numpy and scipy: <em>full</em> (<math display="inline"><mrow><mi>N</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></mrow></math> lags), <em>same</em> (<math display="inline"><mrow><mi>N</mi></mrow></math>) and <em>valid</em> (only where the two overlap
+completely), per channel.</p>
+<p>The <strong>Convolution</strong> filters a frame with a kernel, such as a moving average of 4 samples (a Constant of
+<code>np.ones((4, 1)) / 4</code>: a column; a row <code>[a b c]</code> is one sample of three channels, not a kernel). In <em>Valid</em> mode the 256-sample frame gives 253
+samples, and the largest of them is <math display="inline"><mrow><mn>0.6036</mn></mrow></math> for the 125 Hz sine, the filter gain <math display="inline"><mrow><mn>0.653</mn></mrow></math> times <math display="inline"><mrow><mi>cos</mi><mo stretchy="false">(</mo><mi>π</mi><mo>/</mo><mn>8</mn><mo stretchy="false">)</mo></mrow></math> for where the
+samples fall on the cycle.</p>
+<p>The <strong>Peak Finder</strong> reports the <math display="inline"><mrow><mi>K</mi></mrow></math> best peaks of a frame in outputs of a fixed size: the values (NaN where unused), the
+indices (-1 where unused) and the count. With <em>Max peaks</em> 3 and <em>Min height</em> 0.9 it finds the peaks of the sine at indices
+2, 10 and 18, 8 samples apart. The <strong>Envelope Detector</strong> follows the outline of an oscillation: the Hilbert mode is the
+magnitude of the analytic signal of each frame (1 to <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math> for this sine, which has whole cycles in the frame), and the peak hold
+is a follower with an <em>Attack time</em> and a <em>Release time</em> that works sample by sample (an attack of 0.5 ms and a release of
+20 ms leave a ripple between 0.9167 and 0.9887 on the sine). RMS and the peak-hold follower also run on a stream of samples (<em>Running</em> and
+<em>Peak hold</em>), at their own <em>Sample time</em>; the other modes take the rate of their input.</p>
+<h2 id="filter-design">Filter design</h2>
+<p>The <strong>Filter Design</strong> block turns a specification into a filter: choose the <em>Family</em> (Butterworth, Chebyshev I or II, elliptic, Bessel), the <em>Response</em> (low-pass, high-pass, band-pass, band-stop), the <em>Order</em> and the cutoff frequencies in Hz, and the block designs the filter with <code>scipy.signal</code> and runs it as second-order sections, one per pole pair (the layout of the <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete SOS Filter</a>, whose code generation it shares). <em>Sample rate</em> <strong>inherit</strong> designs for <math display="inline"><mrow><mn>1</mn><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math> of the block's <em>Sample time</em>. A cutoff at or above half the sample rate is an error with the reason.</p>
+<p>Select the block and the Properties panel plots the magnitude (dB) and phase of the designed response. A 4th order Butterworth low-pass at 100 Hz with a sample time of 1 ms is 2 sections, with a gain of <math display="inline"><mrow><mo>−</mo><mn>3.03</mn><mspace></mspace><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">B</mi></mrow></mrow></math> at 100 Hz and <math display="inline"><mrow><mo>−</mo><mn>50.1</mn><mspace></mspace><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">B</mi></mrow></mrow></math> at 300 Hz; a sine of amplitude 1 at 300 Hz leaves with a peak of 0.0030. <strong>Add as Discrete SOS Filter block</strong> adds a plain Discrete SOS Filter with the same coefficients below the block (the Filter Design block stays). The <a href="../control-design/" rel="nofollow ugc noopener noreferrer">Filter Designer</a> tool designs FIR filters and filters by minimum order, and inserts them into a model.</p>
+<h2 id="multirate">Multirate</h2>
+<p><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Upsample</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Decimate</a> and <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resample</a> change the sample rate of a signal. They are <strong>sample-based</strong> (a scalar, a vector or a matrix, element by element, like <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Downsample</a>), not frame blocks: a frame at the input is an error that points to the Frame Unbuffer.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Output sample time</th>
+<th>The block is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upsample, factor <math display="inline"><mrow><mi>L</mi></mrow></math></td>
+<td><math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>L</mi></mrow></math></td>
+<td>zero-stuffing or hold: <code>Zeros</code> is <math display="inline"><mrow><mi>y</mi><mo stretchy="false">[</mo><mi>n</mi><mi>L</mi><mo stretchy="false">]</mo><mo>=</mo><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo></mrow></math> and 0 elsewhere</td>
+</tr>
+<tr>
+<td>Decimate, factor <math display="inline"><mrow><mi>M</mi></mrow></math></td>
+<td><math display="inline"><mrow><mi>M</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></math></td>
+<td><code>lfilter(h, 1, x)[::M]</code>, <math display="inline"><mrow><mi>h</mi></mrow></math> = Hamming FIR <code>firwin(order + 1, 1 / M)</code> or your own</td>
+</tr>
+<tr>
+<td>Resample, <math display="inline"><mrow><mi>p</mi><mo>/</mo><mi>q</mi></mrow></math></td>
+<td><math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mspace></mspace><mi>q</mi><mo>/</mo><mi>p</mi></mrow></math></td>
+<td><code>upfirdn(h, x, p, q)</code>, <math display="inline"><mrow><mi>h</mi></mrow></math> = the <code>resample_poly</code> Kaiser filter</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sample time</strong> is always the period of the <strong>input</strong>. Inside, a multirate block runs at the faster of its input and output rates (Upsample at <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>L</mi></mrow></math>, Resample at <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>p</mi></mrow></math>, Decimate at <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math>) and counts steps to know when to take an input and when to make an output; the compile info and the <em>Sample time colors</em> display show the <strong>output</strong> rate, so the block after it is checked against that: a Unit Delay after a Decimate with <math display="inline"><mrow><mi>M</mi><mo>=</mo><mn>4</mn></mrow></math> takes <math display="inline"><mrow><mn>4</mn><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></math>, and one at <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> gets the usual rate warning. The fixed step of the model must divide the internal period (for <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math> ms and Resample 3/2, a step of 1/3 ms).</p>
+<p>The filters are <strong>causal and not delay-compensated</strong>: the output lags the input by the group delay, <math display="inline"><mrow><mtext>order</mtext><mo>/</mo><mn>2</mn></mrow></math> input samples for the Decimate default and <math display="inline"><mrow><mn>10</mn><mo>max</mo><mo stretchy="false">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false">)</mo><mo>/</mo><mi>p</mi></mrow></math> for Resample (<code>resample_poly</code> shifts its result to remove this delay; a block in a running model cannot). The filters run as polyphase sums, so a Decimate computes only the one output in <math display="inline"><mrow><mi>M</mi></mrow></math> it keeps.</p>
+<p>Aliasing is the reason for the filter. A sine of 200 Hz and amplitude 1 sampled at 1 kHz and reduced by <math display="inline"><mrow><mi>M</mi><mo>=</mo><mn>4</mn></mrow></math> (a new rate of 250 Hz, so 200 Hz is above the new Nyquist frequency of 125 Hz) leaves a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Downsample</a> as an alias at 50 Hz with a peak of 0.9511, and leaves a Decimate with the default filter (order 30) with a peak of 0.0028. A 10 Hz sine passes the Decimate with a peak of 1.0011 (the filter's passband ripple) and the Downsample with 0.9980. A 100 Hz sine through Resample 3/2 leaves with a peak of 0.9942 on the grid of the output. (Peaks of the last 0.2 s of a 0.4 s run.) The Decimate filter has a DC gain of exactly 1, so a constant input comes out unchanged once the filter has filled; for Resample it is about 1 (a small ripple from the polyphase filter).</p>
+<h2 id="code-generation">Code generation</h2>
+<p><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Buffer</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Unbuffer</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Function</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">FFT</a> and <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">IFFT</a> are generated in C, C++, Rust, Python and Julia, so a chain such as Frame Buffer, Window Function, FFT, IFFT and Frame Unbuffer runs in the generated program and is compared with the engine in the tests. A frame is a flat array, row by row, with the channels as columns. The transform is a direct sum with a table of cosines and sines, run once per frame (on the sample that completes it), so it agrees with the engine to rounding, not to the last bit; the buffer, the window and the unbuffer agree to the rounding of their source. A transform of more than 16384 points or more than <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>28</mn></mrow></msup></mrow></math> products (points, bins and channels), a convolution or correlation of more than <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>28</mn></mrow></msup></mrow></math> products (input rows, output rows and channels), a frame, a running RMS window or a filter of more than <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>20</mn></mrow></msup></mrow></math> elements, and a frequency output without a sample rate are refused with G522. HDL is not generated for these blocks (an HDL target is refused), and they take no fixed-point signals. <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Convolution</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Cross-correlation</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Autocorrelation</a> and <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">RMS</a> are generated as well, as a direct sum over the full result with the engine's modes (Same starts at row <math display="inline"><mrow><mo stretchy="false">(</mo><mi>M</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math> of the full result, so an odd frame with an even kernel agrees), scalings and lag output, run once per frame; a kernel of one channel is used for every channel, and the sums agree with the engine to rounding. The running RMS is a moving average of the squares. <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Upsample</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Decimate</a> and <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resample</a> run on the block's internal sample time (the input period for Decimate, divided by <math display="inline"><mrow><mi>L</mi></mrow></math> for Upsample and by <math display="inline"><mrow><mi>p</mi></mrow></math> for Resample), so their output equals the engine's at every step and is held between the output instants; the filters of Decimate and Resample sum in another order than the engine, so they agree to rounding. The PSD, Peak Finder and Envelope Detector are refused with G521 (see <a href="../code-generation-process/" rel="nofollow ugc noopener noreferrer">code generation limitations</a>).</p>
+<h2 id="examples">Examples</h2>
+<ul>
+<li><a href="../../#example-spectrum_round_trip" rel="nofollow ugc noopener noreferrer">Spectrum round trip</a>: Frame Buffer, Window Function, FFT, a frequency mask, IFFT and Frame Unbuffer; with a rectangular window, no overlap and tones on exact bins the kept tones come back to rounding error and the removed tone and the noise are gone. It is generated in full.</li>
+<li><a href="../../#example-filter_design_multirate" rel="nofollow ugc noopener noreferrer">Anti-alias filtering before decimation</a>: Filter Design and Decimate against a plain Downsample, with the interferer's suppression and the SNR measured from the Power Spectral Density blocks (which are not generated yet, G521).</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Code generation does not cover the PSD, Peak Finder and Envelope Detector yet; it refuses them with G521 (see
+<a href="../code-generation-process/" rel="nofollow ugc noopener noreferrer">code generation limitations</a>).</li>
+<li>A row <math display="inline"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></math> (a Constant <code>[a b c]</code>) is one sample of <math display="inline"><mrow><mi>N</mi></mrow></math> channels, not a frame; the Window Function, FFT and IFFT warn
+about it, and the Frame Buffer reads it as <math display="inline"><mrow><mi>N</mi></mrow></math> channels (a warning above 16).</li>
+<li>Window Function, FFT and IFFT cache their output on the identity of the input array: a custom block that changes its
+output array in place gives stale results.</li>
+<li>A frame is a signal like any other: logging a large frame at every step makes the scopes and the Data Inspector
+heavy, so log only what you need.</li>
+</ul>
+</div>
+<nav aria-label="More guides in Domains" class="pager">
+<a class="button button-secondary" href="../audio-processing/" rel="prev">Previous: Audio processing</a><a class="button button-secondary" href="../image-processing/" rel="next">Next: Image processing</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/signal-processing/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/signal-processing/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/signal-processing/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/signal-processing/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

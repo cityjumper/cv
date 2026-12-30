@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Julia、Rust 和 C 的环境（Environments） - SimuCraft 指南</title>
+<meta content="用 Julia、Rust 或 C 编写的 Co-Simulation 模块或组件，要在本机运行前需要一个工具链：一个 Julia 程序、一对 Cargo 与 rustc，或一个 C 编译器。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/environments" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/environments" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/environments" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/environments" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/environments" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/environments" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/environments" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Julia、Rust 和 C 的环境（Environments） - SimuCraft 指南" property="og:title"/>
+<meta content="用 Julia、Rust 或 C 编写的 Co-Simulation 模块或组件，要在本机运行前需要一个工具链：一个 Julia 程序、一对 Cargo 与 rustc，或一个 C 编译器。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/environments" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-integration">集成</a></li>
+<li aria-current="page" lang="zh">Julia、Rust 和 C 的环境（Environments）</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">Julia、Rust 和 C 的环境（Environments）</h1>
+<p class="lead" lang="zh">用 Julia、Rust 或 C 编写的 Co-Simulation 模块或组件，要在本机运行前需要一个工具链：一个 Julia 程序、一对 Cargo 与 rustc，或一个 C 编译器。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/environments/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/environments/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/environments/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/environments/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#各语言需要什么">各语言需要什么</a></li>
+<li class="toc-2"><a href="#environments-标签页">Environments 标签页</a></li>
+<li class="toc-3"><a href="#工具链">工具链</a></li>
+<li class="toc-3"><a href="#blocks-and-components模块和组件">Blocks and components（模块和组件）</a></li>
+<li class="toc-3"><a href="#environments环境">Environments（环境）</a></li>
+<li class="toc-2"><a href="#设置set-up">设置（Set up）</a></li>
+<li class="toc-2"><a href="#安装缺失的工具链">安装缺失的工具链</a></li>
+<li class="toc-2"><a href="#清理clean">清理（Clean）</a></li>
+<li class="toc-2"><a href="#pin-and-the-lock-diff">Pin and the lock diff</a></li>
+<li class="toc-2"><a href="#settings设置">Settings（设置）</a></li>
+<li class="toc-2"><a href="#命令行simucraft-env">命令行：simucraft env</a></li>
+<li class="toc-2"><a href="#mcp-工具environment_report">MCP 工具：environment_report</a></li>
+<li class="toc-2"><a href="#模型-sbom">模型 SBOM</a></li>
+<li class="toc-3"><a href="#spdx">SPDX</a></li>
+<li class="toc-2"><a href="#问题排查">问题排查</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>用 Julia、Rust 或 C 编写的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> 模块或组件，要在本机运行前需要一个工具链：一个 Julia 程序、一对 Cargo 与 rustc，或一个 C 编译器。每个模块还有自己的环境，即安装其软件包并构建其程序的文件夹。本指南说明每种语言需要什么，如何在一处查看所有语言的状态，如何安装缺少的部分，以及如何清理构建文件夹。</p>
+<p>同样的信息可以在四个地方查看，且彼此一致：</p>
+<ul>
+<li><strong>Environments</strong> 标签页（<strong>Tools &gt; Environments…</strong>），供在应用中工作的用户使用；</li>
+<li>命令行，即 <code>simucraft env doctor</code> 及其同类命令；</li>
+<li>MCP 工具 <code>environment_report</code>，供需要告诉你缺少什么的助手使用；</li>
+<li>以上三者背后的 JSON 报告（schema <code>simucraft.env-report/1</code>）。</li>
+</ul>
+<p>这里不介绍 Python 模块。它们在 SimuCraft 自己的 Python 环境中运行，其状态显示在 Settings 中。模型自己的 Python 环境（在 <em>Python environment</em> 中指定的 uv 项目）则不同：IDE 会在首次运行 <code>uv sync</code> 之前询问你，其虚拟环境保存在你的缓存文件夹（<code>&lt;cache&gt;/simucraft/model-envs/</code>）中，而不会保存在模型附带的 <code>.venv</code> 文件夹里。<strong>Environments</strong> 标签页会列出这些文件夹，并显示各自所属的项目、大小和上次使用时间，还可以清理其中一个或全部（见下文<strong>清理</strong>）。参见<a href="../co-simulation/#批准模型启动的程序" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a>。</p>
+<p>当首次 <code>uv run</code> 只写入项目的 <code>uv.lock</code> 时，SimuCraft 会自行批准新的锁文件。锁文件的改动与项目的其他改动（其 <code>pyproject.toml</code>、某个源或某个构建文件）同时出现时，会再次询问你。如果环境未获批准，状态会显示 <em>Python environment not approved</em>，程序徽章也会被清除，因此不会有过时的徽章。</p>
+<h2 id="各语言需要什么">各语言需要什么</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>本机需要</th>
+<th>安装方式</th>
+<th>环境文件夹</th>
+<th>锁文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Julia</strong></td>
+<td><code>julia</code> 程序</td>
+<td><a href="https://github.com/JuliaLang/juliaup" rel="nofollow ugc noopener noreferrer">juliaup</a>，<code>juliaup add 1.11</code></td>
+<td>Julia 项目（<code>Project.toml</code>、<code>Manifest.toml</code>）</td>
+<td><code>Manifest.toml</code></td>
+</tr>
+<tr>
+<td><strong>Rust</strong></td>
+<td><code>cargo</code> 和 <code>rustc</code></td>
+<td><a href="https://rustup.rs" rel="nofollow ugc noopener noreferrer">rustup</a>，<code>rustup toolchain install stable</code></td>
+<td>Cargo 项目（<code>Cargo.toml</code>、<code>Cargo.lock</code>）</td>
+<td><code>Cargo.lock</code> 和 <code>rust-toolchain.toml</code></td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td>C 编译器：<code>cc</code>、<code>clang</code> 或 <code>gcc</code>（暂不支持 MSVC <code>cl.exe</code>）</td>
+<td>你的系统或包管理器</td>
+<td>组件的 <code>c/build.json</code></td>
+<td><code>c/toolchain.lock</code></td>
+</tr>
+<tr>
+<td><strong>Container</strong></td>
+<td>docker 或 podman，当模块在容器中运行时</td>
+<td>见 <a href="../containers/" rel="nofollow ugc noopener noreferrer">容器</a></td>
+<td>镜像</td>
+<td>镜像摘要（digest）</td>
+</tr>
+</tbody>
+</table></div>
+<p>模块也会请求一个版本，写在其 <strong>Version</strong> 字段或项目文件中。Julia 模块请求一个 juliaup 通道（<code>1.11</code>、<code>lts</code>、<code>release</code>）。Rust 模块请求一个 rustup 工具链（<code>stable</code>、<code>1.84.0</code>），或 <code>Cargo.toml</code> 中的最低 Rust 版本。C 模块请求一个编译器。SimuCraft 从不悄悄换用其他版本：如果模块所请求的版本未安装，该模块处于 <strong>missing toolchain</strong> 状态，报告会说明需要安装什么。</p>
+<p>构建输出写入模型旁边的 <code>.simucraft/</code> 中，位于为你的用户准备的文件夹内，因此共享同一模型文件夹的两个人不会覆盖彼此的构建结果。联合仿真环境的详细信息见<a href="../co-simulation/#环境版本与容器" rel="nofollow ugc noopener noreferrer">联合仿真</a>。</p>
+<h2 id="environments-标签页">Environments 标签页</h2>
+<p>在 <strong>Tools &gt; Environments…</strong> 中打开它。标签页顶部有一个 <strong>Scope</strong> 选项：</p>
+<ul>
+<li><strong>This model</strong>：当前标签页中模型所需的内容（默认）；</li>
+<li><strong>Whole project</strong>：打开的文件夹中的每个模型，以及 <code>components/</code> 或 <code>my-components/</code> 下的每个组件。</li>
+</ul>
+<p><strong>Refresh</strong> 会重新检查工具链和每个模块。它既不构建也不安装任何内容，因此随时使用都是安全的。该标签页分为三个部分。</p>
+<p>如果检查本身失败（例如未安装 uv），标签页只显示错误信息，以及 <strong>Retry</strong> 按钮；对于 uv，还会显示安装链接。各部分会被隐藏，因此空表格不会错误地提示无需设置。</p>
+<h3 id="工具链">工具链</h3>
+<p>每个工具一行：其语言、工具、版本、<strong>Source</strong> 及其路径。<strong>Source</strong> 说明 SimuCraft 从哪里找到它：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>environment variable</td>
+<td>设置了环境变量，例如 <code>SIMUCRAFT_RUSTC</code>；它优先于其他一切</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>你在 <strong>Settings &gt; Python &amp; environments</strong> 下输入的路径</td>
+</tr>
+<tr>
+<td>juliaup or rustup</td>
+<td>由该管理器安装</td>
+</tr>
+<tr>
+<td>PATH</td>
+<td>在程序搜索路径上找到</td>
+</tr>
+<tr>
+<td>usual install folder</td>
+<td>在 <code>~/.cargo/bin</code> 或 <code>/opt/homebrew/bin</code> 等文件夹中找到</td>
+</tr>
+</tbody>
+</table></div>
+<p>当某个工具缺失时，它所在的行会说明原因，并且 <strong>Open install page</strong> 会链接到官方页面。</p>
+<h3 id="blocks-and-components模块和组件">Blocks and components（模块和组件）</h3>
+<p>每个 Julia、Rust 和 C 的联合仿真模块，以及 Model Reference 所放置的每个组件，各占一行。各列为名称、模型、语言、所 <strong>Requested</strong> 的版本、其 <strong>State</strong> 以及 <strong>Reason</strong>。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>含义</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ready</strong></td>
+<td>工具已安装，且最近一次设置与源代码、项目文件和版本一致</td>
+<td>无；<strong>Rebuild</strong> 会从头重新设置</td>
+</tr>
+<tr>
+<td><strong>needs set up</strong></td>
+<td>尚无设置记录，或环境已被清理</td>
+<td><strong>Set up</strong></td>
+</tr>
+<tr>
+<td><strong>out of date</strong></td>
+<td>锁文件已过时，或源代码、项目文件或请求的版本自上次设置后已改变</td>
+<td><strong>Set up</strong></td>
+</tr>
+<tr>
+<td><strong>missing toolchain</strong></td>
+<td>工具，或模块所请求的版本未安装</td>
+<td>安装它（见下文），然后 <strong>Set up</strong></td>
+</tr>
+<tr>
+<td><strong>failed</strong></td>
+<td>上次设置因错误而中止</td>
+<td>阅读原因并修正，然后 <strong>Set up</strong>；<strong>Open log</strong> 显示完整输出</td>
+</tr>
+</tbody>
+</table></div>
+<p>组件的状态来自同样的检查。拥有自身环境的组件不会为了确定状态而被导入或运行。</p>
+<h3 id="environments环境">Environments（环境）</h3>
+<p>SimuCraft 创建的构建文件夹、设置记录、Julia 项目副本和模型的 Python 环境，附有其类型、<strong>Size</strong>、<strong>Last used</strong> 和 <strong>Owner</strong>。属于同一台机器上另一位用户的文件夹会被列出，但绝不会被清理。</p>
+<p><em>Python environment</em> 行是模型自己的 uv 项目的虚拟环境，即 <code>&lt;cache&gt;/simucraft/model-envs/</code> 中的一个 <code>&lt;hash&gt;</code> 文件夹。<strong>Model</strong> 显示它所属的项目文件夹：SimuCraft 在创建环境时，会在该文件夹旁边的一个小文件里记下这一点。在该文件出现之前创建的环境没有这个文件：其行会显示 <em>unknown project</em>，但仍会像其他文件夹一样被列出、统计大小并可被清理。<strong>Last used</strong> 是某次运行最后一次使用它的时间。行上的 <strong>Clean…</strong> 只删除该环境，表格上方的 <strong>Clean all model environments…</strong> 则删除全部；两者都会打开已经完成预览的 Clean 对话框。 最近十分钟内使用或更改过的环境可能正被运行中的仿真使用，因此不会被清理，而是连同原因 <em>in use</em> 列在 <em>Left alone</em> 下。</p>
+<h2 id="设置set-up">设置（Set up）</h2>
+<p><strong>Set up all</strong> 会依次为下方每个尚未就绪的模块和组件进行设置。每次设置都会显示一条通知，其中写明当前步骤，例如 <em>Installing Julia packages (Pkg.instantiate)…</em> 或 <em>Fetching and building the Rust crate (cargo build)…</em>。设置就绪后，通知会写出模块名称。如果某次设置失败，其通知会给出原因以及 <strong>Show log</strong>，详见<a href="../co-simulation/#环境版本与容器" rel="nofollow ugc noopener noreferrer">联合仿真</a>。没有需要设置的内容时，<strong>Set up all</strong> 处于禁用状态。</p>
+<p>每行都有一个主要按钮：模块未就绪时为 <strong>Set up</strong>，已就绪时为 <strong>Rebuild</strong>。它只设置该模块。无法在本标签页中设置的行（例如没有任何模型放置它的组件）其按钮会被禁用，提示框会说明原因；<strong>Set up all</strong> 会跳过它。<strong>⋯</strong> 菜单包含其他操作：</p>
+<ul>
+<li><strong>Open log</strong>：其上次设置的输出。在模块设置过一次之前，此项处于禁用状态；</li>
+<li><strong>Show block</strong>：在其模型中选中该模块。需要先打开该模型；</li>
+<li><strong>Pin…</strong>：将组件的锁文件更新为此处已安装的工具链。参见 <a href="#pin-and-the-lock-diff" rel="nofollow ugc noopener noreferrer">Pin</a>。</li>
+</ul>
+<p>模型第一次启动程序时，会要求你批准设置，详见<a href="../co-simulation/#批准模型启动的程序" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a>。设置会下载软件包并运行程序自身的构建步骤，因此只对你信任的模型进行设置。</p>
+<h2 id="安装缺失的工具链">安装缺失的工具链</h2>
+<p>当某个工具链缺失时，<strong>Blocks and components</strong> 中它所在的行会显示确切的命令。例如：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>缺失项</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Julia 1.11</td>
+<td><code>juliaup add 1.11</code></td>
+</tr>
+<tr>
+<td>Rust 1.84.0</td>
+<td><code>rustup toolchain install 1.84.0</code></td>
+</tr>
+<tr>
+<td>Rust <code>stable</code></td>
+<td><code>rustup toolchain install stable</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>每个命令有三个按钮：</p>
+<ul>
+<li><strong>Copy</strong> 将命令复制到剪贴板。将其粘贴到你自己的终端中并在那里运行。</li>
+<li><strong>Run in terminal…</strong> 会打开确认对话框 <em>Run this command in the terminal?</em>。它显示确切的命令、是哪个模块请求的，以及其版本的来源。对话框说明该命令会以你的权限在本计算机上安装软件，并在 SimuCraft 的集成 Terminal 面板中运行。在你按下 <strong>Run</strong> 之前不会运行任何内容。<strong>Cancel</strong> 则不做任何事。</li>
+<li><strong>Open install page</strong> 在 juliaup 或 rustup 本身缺失时显示。它会打开官方页面（<a href="https://julialang.org/install/" rel="nofollow ugc noopener noreferrer">juliaup</a>、<a href="https://rustup.rs" rel="nofollow ugc noopener noreferrer">rustup</a>）。SimuCraft 不会安装该管理器。</li>
+</ul>
+<p>SimuCraft 从不静默安装任何东西，并且只运行两种形式的命令：<code>juliaup add &lt;version&gt;</code> 和 <code>rustup toolchain install &lt;version&gt;</code>。版本名称只能包含字母、数字以及 <code>. _ + -</code>；模块版本字段中的任何其他文本都会被报告为错误，并且绝不会传递给工具。安装完成后，按 <strong>Refresh</strong>，然后按 <strong>Set up</strong>。</p>
+<p>C 编译器不由 SimuCraft 安装。请用你的系统安装一个（macOS 上为 Xcode 命令行工具，Linux 上为 <code>build-essential</code> 或 <code>clang</code>，Windows 上为 MSYS2 或 LLVM），然后按 <strong>Refresh</strong>。</p>
+<h2 id="清理clean">清理（Clean）</h2>
+<p><strong>Clean…</strong> 会删除构建输出和缓存。它绝不会在未经预览的情况下运行。删除是永久性的：这些文件夹不会进入回收站。</p>
+<ol>
+<li>选择要清理的内容：范围（<strong>This model</strong> 或 <strong>Whole project</strong>；对话框会写出所涉及的模型或项目）、<strong>Only folders not used for</strong> <em>N</em> 天（默认关闭；天数仅在其复选框开启时生效），以及 <strong>Also the Julia project copies in the user cache</strong> 和 <strong>Also the Python environments of models</strong>（均默认关闭）。</li>
+<li>按下 <strong>Preview</strong>。对话框会列出每个将被删除的文件夹，包括其类型（<em>Build output</em>、<em>Set-up records</em>、<em>Julia project copy</em> 或 <em>Python environment</em>）、大小和路径。未被处理的文件夹会列在 <em>Left alone</em> 下并注明原因。</li>
+<li>按下 <strong>Delete, frees …</strong>，删除预览中列出的内容，且仅此而已。在有预览之前该按钮处于禁用状态；更改任何选项后必须重新预览，以确保预览始终与实际删除的内容一致。</li>
+</ol>
+<p>Clean 可能删除的内容：</p>
+<ul>
+<li>每个模型旁 <code>.simucraft/</code> 下的 <code>build</code> 文件夹，以及 <code>env/</code> 下的设置记录；</li>
+<li>开启该选项时，用户缓存中的 Julia 项目副本；</li>
+<li>开启该选项时（或从 <em>Python environment</em> 行操作时），<code>&lt;cache&gt;/simucraft/model-envs/</code> 中模型的虚拟环境：只包括直接位于其中的 <code>&lt;hash&gt;</code> 文件夹，绝不包括链接，也绝不会使用文件夹旁小文件所指的路径（该文件只用于显示，绝不用来决定删除什么）。删除环境时也会删除该文件。下次该模型的运行需要时，环境会重新构建。</li>
+</ul>
+<p>Clean 绝不会删除的内容：</p>
+<ul>
+<li>组件源代码、测试和文档，以及任何模型文件；</li>
+<li>锁文件和项目文件，例如 <code>Manifest.toml</code>、<code>Cargo.lock</code>、<code>toolchain.lock</code>、<code>uv.lock</code> 和 <code>pyproject.toml</code>；</li>
+<li>其他用户的文件夹；</li>
+<li>通过符号链接或连接点（junction）访问的任何内容。不会跟随链接，指向链接的文件夹会被拒绝。</li>
+</ul>
+<p>删除设置记录也会删除上次设置的记录，因此受影响的模块会再次显示 <strong>needs set up</strong>。这是正确的：它们的环境已经不存在。需要时请重新设置它们。</p>
+<h2 id="pin-and-the-lock-diff">Pin and the lock diff</h2>
+<p>组件上的 <strong>Pin…</strong> 会将其锁文件更新为此处已安装的工具链：Julia 清单、Cargo 锁或 C 的 <code>toolchain.lock</code>。这是一项应先仔细阅读的改动。对话框会显示差异 <strong>Change to &lt;lock file&gt;</strong>，只有 <strong>Apply</strong> 会写入它。<strong>Close</strong> 会使文件保持原样。</p>
+<p>当你有意切换到新的工具链，并希望组件记录这一变化时，才使用 Pin。不要用它来掩盖你未预料到的改动：差异会显示锁文件将记录的内容，而编译器或 Julia 版本的改变可能会影响结果。</p>
+<h2 id="settings设置">Settings（设置）</h2>
+<p>打开 <strong>Settings &gt; Python &amp; environments</strong>（参见 <a href="../settings/" rel="nofollow ugc noopener noreferrer">Settings</a>）。各行如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>行</th>
+<th>默认值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Julia program</strong></td>
+<td>空</td>
+<td>使用的 <code>julia</code> 程序；为空时自动查找（juliaup、PATH、常用文件夹）</td>
+</tr>
+<tr>
+<td><strong>Rust compiler (rustc)</strong></td>
+<td>空</td>
+<td>Rust 模块和组件使用的 <code>rustc</code> 程序</td>
+</tr>
+<tr>
+<td><strong>Cargo</strong></td>
+<td>空</td>
+<td><code>cargo</code> 程序；为空时在 rustc 旁或 PATH 中查找</td>
+</tr>
+<tr>
+<td><strong>C compiler</strong></td>
+<td>空</td>
+<td>C 模块和组件使用的 <code>cc</code>、<code>clang</code>、<code>gcc</code> 或 MSVC</td>
+</tr>
+<tr>
+<td><strong>Default Julia channel</strong></td>
+<td>空</td>
+<td>新建 Julia 组件所请求的通道，例如 <code>1.11</code> 或 <code>lts</code>；为空时使用已安装的版本</td>
+</tr>
+<tr>
+<td><strong>Default Rust toolchain</strong></td>
+<td>空</td>
+<td>新建 Rust 组件所请求的工具链，例如 <code>stable</code> 或 <code>1.84.0</code>；为空时使用已安装的版本</td>
+</tr>
+<tr>
+<td><strong>Set up environments when a model opens</strong></td>
+<td>关闭</td>
+<td>打开模型时立即设置其 Julia、Rust 和 C 环境</td>
+</tr>
+<tr>
+<td><strong>Container engine</strong></td>
+<td>Automatic</td>
+<td>用于容器模块的 docker 或 podman；Automatic 使用第一个有响应的引擎</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用 <strong>Browse…</strong> 选择程序文件。更改会立即保存。</p>
+<p><strong>环境变量仍然优先。</strong> <code>SIMUCRAFT_JULIA</code>、<code>SIMUCRAFT_RUSTC</code>、<code>SIMUCRAFT_CARGO</code>、<code>SIMUCRAFT_CC</code> 和 <code>SIMUCRAFT_CONTAINER_ENGINE</code> 会覆盖对应的设置，因此脚本、CI 任务或 shell 无需更改应用即可选择工具。当某个环境变量生效时，Toolchains 表格会将其显示为 <em>environment variable</em> 来源。</p>
+<p>如果你设置的路径指向一个不存在的任何内容，该工具即为<strong>缺失</strong>。SimuCraft 不会悄悄改用另一个工具，因此报告会显示问题本身。空的、缺失的或已损坏的设置文件会被忽略，旧版设置文件则照常加载。</p>
+<p><strong>Set up environments when a model opens</strong> 默认关闭。只有当你希望 SimuCraft 在打开模型时立即下载并构建时才开启它。无论此项是否开启，Environments 标签页都会显示缺少的内容。</p>
+<h2 id="命令行simucraft-env">命令行：<code>simucraft env</code></h2>
+<p>同样的报告和同样的操作也可以在命令行中使用，位于 SimuCraft 的 Python 项目中。以 <code>uv run --project &lt;SimuCraft&gt;/python python -m simucraft env …</code> 的形式运行它们；以下示例省略了该前缀。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>simucraft env doctor PATH [--project] [--json]</code></td>
+<td>工具链、每个模块和组件所需的内容及其状态、构建文件夹，以及修复缺失内容的命令。不进行任何构建</td>
+</tr>
+<tr>
+<td><code>simucraft env setup PATH [--block KEY]… [--json]</code></td>
+<td>设置尚未就绪的模块，或仅设置用 <code>--block</code> 指定的模块。<code>SIMUCRAFT_PROGRESS=1</code> 会为每个模块输出一行</td>
+</tr>
+<tr>
+<td><code>simucraft env clean PATH [--project] [--older-than DAYS] [--user-cache] [--model-envs] [--json]</code></td>
+<td>预览将被删除的内容，并为每个文件夹给出一个 id</td>
+</tr>
+<tr>
+<td><code>simucraft env clean PATH --apply --ids a,b</code></td>
+<td>删除带有预览中 id 的文件夹。这些 id 会被再次检查；自预览以来已改变的文件夹会被拒绝</td>
+</tr>
+<tr>
+<td><code>simucraft env pin COMPONENT [--apply] [--json]</code></td>
+<td>组件的锁文件差异。<code>--apply</code> 会写入它</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>PATH</code> 是一个模型文件。使用 <code>--project</code> 时，它是一个文件夹，其中的每个模型和组件都会被包括在内。对于 <code>doctor</code>，<code>-</code> 表示从标准输入读取模型，<code>--model-path FILE</code> 则指定它所代表的文件。</p>
+<p><code>--json</code> 输出 JSON 报告而不是文本。其字段为 <code>schema</code>、<code>scope</code>、<code>toolchains</code>、<code>managers</code>、<code>needs</code>、<code>environments</code> 和 <code>install</code>。schema 文件为 <code>python/src/simucraft/envs/report.schema.json</code>。增加字段不需要改动 schema；重命名或删除字段则需要仓库 ADR 中的新决定。</p>
+<p>退出状态：命令成功时为 <code>0</code>，设置或 pin 失败时为 <code>1</code>，命令行错误时为 <code>2</code>。</p>
+<p>示例：在一台机器上对 <a href="../../../../examples/cosim_envs/zh/" rel="nofollow ugc noopener noreferrer">cosim_envs</a> 示例生成的报告（你的版本和路径会有所不同；<code>~</code> 代表你的主文件夹）：</p>
+<pre tabindex="0"><code class="language-text">$ python -m simucraft env doctor examples/cosim_envs/envs_local.json
+Toolchains
+  Julia      1.13.4       ~/.juliaup/bin/julia  (juliaup)
+  Rust       1.100.0      ~/.cargo/bin/rustc  (rustup)
+  C          21.0.0       /usr/bin/cc  (path)
+  Container  Docker version 29.1.3  /usr/local/bin/docker  (path)
+
+Needed by
+  needs set up       Julia 1.13.0-alpha2  PI controller (Julia)  [envs_local.json#2]  no set-up has been recorded for this block
+  out of date        Rust  DC motor (Rust)  [envs_local.json#5]  in Cargo.toml but not in Cargo.lock: simucraft-component
+  needs set up       C  Tachometer (C)  [envs_local.json#6]  no set-up has been recorded for this block
+
+Then: simucraft env setup MODEL
+</code></pre>
+<p>Julia、Rust 和 C 在此处均已安装。这三个模块显示了它们尚未完成的事项：尚未记录任何设置，并且 Rust crate 的锁文件未列出 <code>Cargo.toml</code> 中所指定的一个依赖，因此该模块处于 <strong>out of date</strong> 状态。请在你自己的模型上运行该命令以查看你的状态。</p>
+<h2 id="mcp-工具environment_report">MCP 工具：<code>environment_report</code></h2>
+<p><a href="../claude-mcp-server/" rel="nofollow ugc noopener noreferrer">MCP 服务器</a>为本指南提供一个工具，即 <code>environment_report</code>。其参数为 <code>model</code>（服务器根目录内的模型路径）和 <code>project</code>（为 <code>true</code> 时包括项目文件夹中的每个模型和组件）。它返回与 <code>simucraft env doctor --json</code> 相同的报告，并且只读：不会构建、安装、设置或删除任何内容。例如，可以询问助手 <em>"What does this model need before it can run?"</em>（这个模型在运行前需要什么？）。回复会列出缺失的工具链及安装命令，由你自己运行这些命令。</p>
+<h2 id="模型-sbom">模型 SBOM</h2>
+<p><strong>软件物料清单</strong>（SBOM）列出模型运行所需的一切，包括版本、哈希值和许可证：这是客户、审计人员或构建系统会索取的清单。<strong>File &gt; Export SBOM…</strong> 会为当前已保存的模型写出该清单（即已保存的版本，与 Export FMU… 相同）；<code>simucraft sbom</code> 在命令行中做同样的事；MCP 工具 <code>model_sbom</code> 供助手使用。它只读取文件，不启动也不探测任何工具链、脚本或环境（唯一运行的程序是对模型文件的只读 <code>git log</code>）。格式为 CycloneDX 1.6 JSON，与<a href="../code-generation/01-generating/#sbom" rel="nofollow ugc noopener noreferrer">生成代码的 SBOM</a>相同，或在你要求时为 SPDX 2.3 JSON（见下文的 <a href="#spdx" rel="nofollow ugc noopener noreferrer">SPDX</a>）。<strong>Export SBOM…</strong> 会先询问选择哪一种，然后再询问保存位置。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>列出的内容</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型使用的模块类型，附带 SimuCraft 版本以及每个模块导入的包</td>
+<td>Block Library</td>
+</tr>
+<tr>
+<td>已安装的组件和组合包：版本、归档文件的 SHA-256、树哈希，以及已安装清单的许可证</td>
+<td><code>components.lock</code></td>
+</tr>
+<tr>
+<td>Python 包的版本和 SHA-256 哈希，以及 Python 版本</td>
+<td>环境中的 <code>uv.lock</code> 或 <code>pylock.toml</code>（PEP 751）</td>
+</tr>
+<tr>
+<td>Rust crate 和 Julia 包</td>
+<td><code>Cargo.lock</code>、<code>Manifest.toml</code></td>
+</tr>
+<tr>
+<td>Python 包的许可证</td>
+<td>环境的 <code>dist-info</code>（若此处存在，即运行过 <code>uv sync</code>）</td>
+</tr>
+<tr>
+<td>FMU：文件的 SHA-256（若为文件夹，则为其中各文件的哈希）、FMI 版本、GUID 或实例化令牌</td>
+<td>Co-Simulation 模块</td>
+</tr>
+<tr>
+<td>容器镜像：按摘要列出；没有摘要的镜像会标记为 <code>unpinned</code></td>
+<td>Co-Simulation 模块</td>
+</tr>
+<tr>
+<td>联合仿真源代码，以及模型声明的工具链（语言和版本文本）与该工具是否在 <code>PATH</code> 中</td>
+<td>Co-Simulation 模块</td>
+</tr>
+<tr>
+<td>模块读取的数据文件（附 SHA-256），以及 URDF 所引用的网格文件（模块写入的文件不列出）</td>
+<td><code>file</code>、<code>database</code> 及类似参数</td>
+</tr>
+<tr>
+<td>被引用的模型，递归列出：Model Reference、Variant Model、Model Under Test；项目中的组件文件夹还会列出其入口文件和环境（lock 文件）</td>
+<td>模型文件、组件的 manifest</td>
+</tr>
+</tbody>
+</table></div>
+<p>路径始终相对于项目文件夹（模型所在的文件夹，或 <code>components.lock</code> 所在的文件夹）。指向其外的路径（通过 <code>..</code>、绝对路径或链接）绝不会被读取：它会作为一个组件列出，状态为 <code>outside-project</code>，没有名称、哈希和路径，并附带警告 S017。只对普通文件计算哈希（绝不对链接、FIFO 或设备），且不超过下方的上限。模型的文件哈希和 git 修订版是 SBOM 的根，相同的输入会得到相同的字节：组件和属性均已排序，时间戳默认不写入，除非你要求（<code>--timestamp</code> 或 <code>SOURCE_DATE_EPOCH</code>）。</p>
+<pre tabindex="0"><code class="language-text">simucraft sbom examples/oci_dc_motor.json
+</code></pre>
+<p>该命令会将 <code>oci_dc_motor.sbom.cdx.json</code> 写到模型旁边，打印其路径，并在标准错误输出中给出缺失的内容：</p>
+<pre tabindex="0"><code class="language-text">warning S012: the container image 'localhost/simucraft/oci-dc-motor:latest' of DC motor (OCI image) is not pinned by digest: it can change under the same tag
+</code></pre>
+<p>该 SBOM 包含 8 个组件：6 个模块类型、镜像和一个 Python 包。<a href="../containers/#pinning-an-image-to-a-digest" rel="nofollow ugc noopener noreferrer">为镜像固定摘要</a>（在 <em>Image</em> 旁边点击 <strong>Pin</strong>），警告即会消失。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--out FILE</code></td>
+<td>写入的位置；<code>--out -</code> 将 SBOM 写到标准输出（不能与 <code>--json</code> 同用）。绝不会覆盖模型或模型读取的文件，已存在的目标必须是普通文件</td>
+</tr>
+<tr>
+<td><code>--no-recurse</code></td>
+<td>列出被引用的模型（附其哈希），但不读取它们</td>
+</tr>
+<tr>
+<td><code>--timestamp</code></td>
+<td>在 SBOM 中写入时间</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>有警告时退出码为 4（文件仍会写入）</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>输出摘要（<code>path</code>、<code>summary.components</code>、<code>summary.by_kind</code>、<code>warnings</code>），而非路径</td>
+</tr>
+<tr>
+<td><code>--format cyclonedx|spdx</code></td>
+<td>格式：CycloneDX 1.6（默认）或 <a href="#spdx" rel="nofollow ugc noopener noreferrer">SPDX 2.3</a>；默认文件名为 <code>&lt;model&gt;.sbom.cdx.json</code> 或 <code>&lt;model&gt;.sbom.spdx.json</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>找不到的事实会以警告和 <code>simucraft:status</code> 属性（<code>outside-project</code>、<code>missing</code>、<code>changed</code>、<code>unhashed</code>、<code>unpinned</code>、<code>licence-unknown</code>；一个组件只有一个此类属性，其状态经排序后以逗号连接）的形式报告，从不导致失败。代码含义如下：S007 锁文件或模型缺失、损坏或过大；S008 包没有哈希；S009 许可证未知；S010 模块类型不在库中；S011 文件、FMU、文件夹或组件缺失；S012 镜像未按摘要固定；S013 数据文件超出上限（2000 个文件、256 MiB），或数据文件夹、FMU 的文件夹总数超过 20000 个、单个文件夹的条目超过 20000 个，仍会列出但没有哈希；URDF 引用的网格文件超过 200 个时，只列出前 200 个；S014 模型引用了自身，或模型嵌套超过 32 层；S015 环境没有锁文件；S016 在 <code>PATH</code> 中未找到工具链；S017 路径指向项目文件夹之外。S001 至 S006 是代码 SBOM 的警告（例如模型未提交）。</p>
+<p>MCP 工具 <code>model_sbom(path, write=false, format="cyclonedx")</code> 返回按类别统计的组件数量和警告，并在 SBOM 文本不超过 200 KB 时返回其内容。设置 <code>write=true</code> 时，它会将 <code>&lt;model&gt;.sbom.cdx.json</code>（使用 <code>format="spdx"</code> 时为 <code>.sbom.spdx.json</code>）保存在模型旁边，且仅限服务器根目录内。模型的项目文件夹（若上层有 <code>components.lock</code>，则为其所在文件夹）也必须位于服务器根目录内，读取时同样如此。</p>
+<p><strong>Export SBOM…</strong> 带有复选框 <strong>Put the time in the SBOM</strong>（与 <code>--timestamp</code> 相同）：默认关闭，因此相同的输入得到相同的字节；将鼠标悬停其上可查看帮助文字。超过 4 MiB 的 <code>components.lock</code> 会被拒绝并给出错误。文件夹、<code>.fmu</code> 文件和压缩包按上限读取：含有超过 20000 个文件夹的 FMU 或数据文件夹会被列出但不附哈希；zip 目录超过 20000 个条目或 8 MiB 的 <code>.fmu</code> 会计算哈希，但不读取其 FMI 版本和 GUID。</p>
+<h3 id="spdx">SPDX</h3>
+<p><code>simucraft sbom model.json --format spdx</code>（或在 Export SBOM… 对话框中选择 <strong>SPDX 2.3</strong>）会将同一份 SBOM 写为 SPDX 2.3 JSON 文档。它由 CycloneDX 文档构建，因此两者绝不会不一致，上文所有规则（不读取项目之外的内容，不覆盖模型或其所读取的文件，相同输入得到相同字节）均保持不变。映射关系如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>CycloneDX</th>
+<th>SPDX 2.3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型（<code>metadata.component</code>）、每个组件和工具</td>
+<td>各为一个包，<code>SPDXRef-Package-&lt;bom-ref&gt;</code>（字母、数字、<code>.</code> 和 <code>-</code> 之外的字符变为 <code>-</code>；冲突或过长的名称会附加短哈希，使 id 唯一）</td>
+</tr>
+<tr>
+<td>FMU、数据文件、lock 文件和其他文件</td>
+<td>带有 purpose <code>FILE</code> 和 <code>packageFileName</code> 的包：SPDX 2.3 要求每个<em>文件</em>都有 SHA-1，而 SBOM 不保存它（其哈希为 SHA-256），这里也不编造</td>
+</tr>
+<tr>
+<td><code>purl</code>、<code>version</code>、<code>publisher</code>、<code>hashes</code></td>
+<td><code>PACKAGE-MANAGER</code> 引用（类型 <code>purl</code>）、<code>versionInfo</code>、<code>supplier</code>、<code>checksums</code>（<code>SHA256</code>，大写）</td>
+</tr>
+<tr>
+<td><code>licenses</code></td>
+<td><code>licenseDeclared</code>：标识符或表达式；未知或不是有效 SPDX 表达式时为 <code>NOASSERTION</code>（文本保留在 <code>licenseComments</code> 中）；<code>licenseConcluded</code> 始终为 <code>NOASSERTION</code></td>
+</tr>
+<tr>
+<td><code>dependencies</code></td>
+<td><code>DEPENDS_ON</code>（从根到代码生成所写文件为 <code>CONTAINS</code>）；文档 <code>DESCRIBES</code> 模型</td>
+</tr>
+<tr>
+<td><code>simucraft:*</code> 属性和 <code>bom-ref</code></td>
+<td>包的 <code>comment</code>，每行一个</td>
+</tr>
+<tr>
+<td><code>serialNumber</code>、<code>metadata.timestamp</code></td>
+<td><code>documentNamespace</code> <code>https://simucraft.invalid/spdx/&lt;uuid&gt;</code>；<code>created</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>created</code> 取 CycloneDX 的时间戳（如有，即 <code>--timestamp</code>），否则为 <code>SOURCE_DATE_EPOCH</code>，再否则为 <code>1970-01-01T00:00:00Z</code>。SPDX 要求提供时间，而时钟会使每次生成的文件都不同，因此最后一种是占位值：<code>creationInfo.comment</code> 注明它不是创建时间。SimuCraft 不知道的包、下载位置和许可证字段均为 <code>NOASSERTION</code>，符合 SPDX 的本意。对于 <code>examples/oci_dc_motor.json</code>，CycloneDX 文件有 8 个组件，SPDX 文件有 10 个包（这 8 个组件、模型和 SimuCraft）以及 12 个关系：文档 <code>DESCRIBES</code> 模型，并 <code>GENERATED_FROM</code> SimuCraft，另有 10 个 <code>DEPENDS_ON</code> 关系。</p>
+<h2 id="问题排查">问题排查</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>你看到的</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>missing toolchain</em>：未找到该工具</td>
+<td>使用所示命令安装它，或在 Settings 中设置其路径</td>
+</tr>
+<tr>
+<td><em>missing toolchain</em>：Settings 中的某个路径指向不存在的任何内容</td>
+<td>更正该路径，或将其清空以便 SimuCraft 自行查找该工具</td>
+</tr>
+<tr>
+<td><em>missing toolchain</em>：<code>the Rust toolchain X (rust-toolchain.toml) is not installed</code></td>
+<td>使用所示命令安装该版本；该版本是项目所要求的</td>
+</tr>
+<tr>
+<td><em>missing toolchain</em>：<code>… is not a version name</code></td>
+<td>版本字段包含不允许的字符；请只使用字母、数字以及 <code>. _ + -</code></td>
+</tr>
+<tr>
+<td><em>out of date</em>，而你没有做任何改动</td>
+<td>锁文件比源代码旧；请 Rebuild，若你有意切换到此工具链则使用 Pin</td>
+</tr>
+<tr>
+<td><em>failed</em></td>
+<td><strong>Open log</strong> 显示输出；第一行错误通常就是原因</td>
+</tr>
+<tr>
+<td>Environments 标签页为空</td>
+<td>检查范围；该模型可能没有 Julia、Rust 或 C 模块</td>
+</tr>
+<tr>
+<td>在 Clean 中某个文件夹显示 <em>left alone</em></td>
+<td>它是一个链接、属于其他用户，或包含源代码或锁文件；SimuCraft 不会删除它</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<nav aria-label="集成中的更多指南" class="pager">
+<a class="button button-secondary" href="../co-simulation/" rel="prev">上一篇：联合仿真</a><a class="button button-secondary" href="../containers/" rel="next">下一篇：容器（OCI）：Docker、Podman 与 nerdctl</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/environments/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/environments/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/environments/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/environments/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

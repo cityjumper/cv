@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>用 EMT 计算铜的晶格常数与体模量 - SimuCraft 示例</title>
+<meta content='How big is the unit cell of copper, and how stiff is the crystal? The model answers with the effective medium theory (EMT) potential of ASE, in two ways that must agree. The top branch sweeps the lattice constant $a$ with a Ramp and draws the energy per atom against $a$ in the XY Graph "E(a)". The bottom branch lets Equation of State fit the energy of a strained cell and read off the equilibrium lattice constant $a_0$, the energy $E_0$ and the bulk modulus $B$; Structure Properties adds the space group and the nearest-neighbour distance.' name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/materials_copper_lattice_eos/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/materials_copper_lattice_eos" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/materials_copper_lattice_eos/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/materials_copper_lattice_eos/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/materials_copper_lattice_eos/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/materials_copper_lattice_eos/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/materials_copper_lattice_eos" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="用 EMT 计算铜的晶格常数与体模量 - SimuCraft 示例" property="og:title"/>
+<meta content='How big is the unit cell of copper, and how stiff is the crystal? The model answers with the effective medium theory (EMT) potential of ASE, in two ways that must agree. The top branch sweeps the lattice constant $a$ with a Ramp and draws the energy per atom against $a$ in the XY Graph "E(a)". The bottom branch lets Equation of State fit the energy of a strained cell and read off the equilibrium lattice constant $a_0$, the energy $E_0$ and the bulk modulus $B$; Structure Properties adds the space group and the nearest-neighbour distance.' property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/materials_copper_lattice_eos/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-physical-modelling">物理建模</a></li>
+<li aria-current="page" lang="en">Copper lattice constant and bulk modulus with EMT</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">用 EMT 计算铜的晶格常数与体模量</h1>
+<div class="lead" lang="zh"><p>铜的晶胞有多大，晶体有多硬？模型用 ASE 的有效介质理论（EMT）势给出答案，并通过两种方式得到结果，二者必须一致。上方分支用 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Ramp</a> 扫描晶格常数 <math display="inline"><mrow><mi>a</mi></mrow></math>，并在 XY Graph "E(a)" 中绘制每个原子的能量随 <math display="inline"><mrow><mi>a</mi></mrow></math> 的变化。下方分支让 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Equation of State</a> 拟合应变晶胞的能量，并读出平衡晶格常数 <math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math>、能量 <math display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math> 和体模量 <math display="inline"><mrow><mi>B</mi></mrow></math>；<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Structure Properties</a> 则补充空间群和最近邻距离。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-physical-modelling">物理建模</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Materials</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="materials_copper_lattice_eos.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=materials_copper_lattice_eos">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/materials_copper_lattice_eos.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/materials_copper_lattice_eos-diagram-dark.webp"/> <img alt="模型的模块图：Copper lattice constant and bulk modulus with EMT" decoding="async" fetchpriority="high" height="855" loading="eager" src="../../../static/gallery/materials_copper_lattice_eos-diagram-light.webp" width="709"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/materials_copper_lattice_eos-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/materials_copper_lattice_eos-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">模型</h2>
+<ul>
+<li><strong>扫描：</strong> "a sweep" 以 0.6 Å/s 的斜率从 3.3 Å 开始斜坡变化 1 s（步长 0.01 s），因此 <math display="inline"><mrow><mi>a</mi></mrow></math> 从 3.3 变化到 3.9 Å，共 101 个点，每个点相隔 0.006 Å。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Crystal Structure</a> "Cu swept"（fcc 铜，开启 <strong>Lattice constant from input</strong>）在每一步重建晶胞，<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">EMT Energy</a> "E sweep" 给出每个原子的能量。</li>
+<li><strong>拟合：</strong> "Cu fit" 是 <math display="inline"><mrow><mi>a</mi><mo>=</mo><mn>3.6</mn></mrow></math> Å 的 fcc 铜，刻意与答案略有偏差。"EOS" 将晶胞从 -2 % 到 +2 % 缩放，取 9 个点，计算每个点的 EMT 能量，并拟合 Birch-Murnaghan 状态方程。显示器给出 <math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math>、<math display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math> 和 <math display="inline"><mrow><mi>B</mi></mrow></math>。</li>
+<li><strong>对称性：</strong> "Props" 读取同一结构：空间群编号（spglib）以及两原子间的最短距离。</li>
+</ul>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学背景</h2>
+<p><strong>EMT。</strong> 有效介质理论给出一个原子的能量，它来自其近邻在该位置产生的电子密度，外加一个对势项。它是一种廉价、快速的势，拟合于少数金属（Cu、Ag、Au、Ni、Pd、Pt、Al）；它不是第一性原理计算。</p>
+<p><strong>状态方程。</strong> 应变晶胞的能量 <math display="inline"><mrow><mi>E</mi><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">)</mo></mrow></math> 用 Birch-Murnaghan 形式拟合。其极小值给出平衡体积 <math display="inline"><mrow><msub><mi>V</mi><mn>0</mn></msub></mrow></math> 和能量 <math display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math>，体模量则是极小值处的曲率：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>B</mi><mo>=</mo><msub><mi>V</mi><mn>0</mn></msub><msub><mrow><mo fence="true" stretchy="true"></mo><mfrac><mrow><msup><mo>∂</mo><mn>2</mn></msup><mi>E</mi></mrow><mrow><mo>∂</mo><msup><mi>V</mi><mn>2</mn></msup></mrow></mfrac><mo fence="true" stretchy="true">|</mo></mrow><mrow><msub><mi>V</mi><mn>0</mn></msub></mrow></msub></mrow></math></div>
+<p>对于立方晶体 <math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><msub><mi>a</mi><mtext>in</mtext></msub><mspace></mspace><mo stretchy="false">(</mo><msub><mi>V</mi><mn>0</mn></msub><mo>/</mo><msub><mi>V</mi><mtext>in</mtext></msub><msup><mo stretchy="false">)</mo><mrow><mn>1</mn><mo>/</mo><mn>3</mn></mrow></msup></mrow></math>，其中 <math display="inline"><mrow><msub><mi>a</mi><mtext>in</mtext></msub></mrow></math> 和 <math display="inline"><mrow><msub><mi>V</mi><mtext>in</mtext></msub></mrow></math> 属于输入结构。扫描无需拟合，直接从数据中找到同一极小值。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>来自模型的模拟（EMT，铜，fcc）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平衡晶格常数 <math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math></td>
+<td>3.5898 Å</td>
+</tr>
+<tr>
+<td>能量 <math display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math></td>
+<td>-0.007035 eV/原子</td>
+</tr>
+<tr>
+<td>体模量 <math display="inline"><mrow><mi>B</mi></mrow></math></td>
+<td>134.39 GPa</td>
+</tr>
+<tr>
+<td>空间群</td>
+<td>225 (Fm-3m)</td>
+</tr>
+<tr>
+<td>最近邻距离（<math display="inline"><mrow><mi>a</mi><mo>=</mo><mn>3.6</mn></mrow></math> Å 时）</td>
+<td>2.5456 Å，等于 <math display="inline"><mrow><mi>a</mi><mo>/</mo><msqrt><mrow><mn>2</mn></mrow></msqrt></mrow></math></td>
+</tr>
+<tr>
+<td>扫描的最低点</td>
+<td><math display="inline"><mrow><mi>a</mi></mrow></math> = 3.588 Å，-0.007025 eV/原子</td>
+</tr>
+</tbody>
+</table></div>
+<p>扫描中最低的采样点位于 <math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math> 的一个斜坡步长（0.006 Å）之内；最低采样能量略高于 <math display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math>，因为扫描每隔 0.006 Å 采样 <math display="inline"><mrow><mi>a</mi></mrow></math>，并没有恰好落在极小值上。模型测试还将 <math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math> 与 ASE 自身的状态方程、以及用 BFGS 弛豫晶胞的结果（3.5898 Å）进行比较，并将 <math display="inline"><mrow><mi>B</mi></mrow></math> 与 ASE 的值比较。</p>
+<p>文献中的参考值（未经模拟）：实验测得铜的 <math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math> 约为 3.615 Å，体模量约为 140 GPa。EMT 与前者相差 0.7 % 以内，与后者相差 4 % 以内：对于如此廉价的势而言这是很好的结果，但并不精确。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/materials_copper_lattice_eos-plot-dark.webp"/> <img alt="Copper lattice constant and bulk modulus with EMT仿真运行的信号图" decoding="async" height="1896" loading="lazy" src="../../../static/gallery/materials_copper_lattice_eos-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（1.01 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">a</th><td>3.9</td><td>3.3</td><td>3.9</td></tr>
+<tr><th scope="row">E</th><td>0.2416</td><td>-0.007025</td><td>0.3571</td></tr>
+<tr><th scope="row">E sweep:2</th><td>1.408e-15</td><td>7.563e-16</td><td>4.549e-14</td></tr>
+<tr><th scope="row">E sweep:3</th><td>-19.25</td><td>-19.25</td><td>56.3</td></tr>
+<tr><th scope="row">a0</th><td>3.59</td><td>3.59</td><td>3.59</td></tr>
+<tr><th scope="row">E0</th><td>-0.007035</td><td>-0.007035</td><td>-0.007035</td></tr>
+<tr><th scope="row">B</th><td>134.4</td><td>134.4</td><td>134.4</td></tr>
+<tr><th scope="row">EOS:4</th><td>11.57</td><td>11.57</td><td>11.57</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">试一试</h2>
+<ol>
+<li>运行模型：XY Graph "E(a)" 显示一个类似抛物线的谷，显示器给出 <math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math>、<math display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math> 和 <math display="inline"><mrow><mi>B</mi></mrow></math>。</li>
+<li>在 "Cu fit" 中将 <strong>Lattice constant</strong> 改为 3.55 或 3.65 Å：<math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math> 分别保持在 3.5899 和 3.5898 Å，<math display="inline"><mrow><mi>B</mi></mrow></math> 分别为 134.82 和 134.24 GPa，因此拟合几乎不依赖于起始点。若为 3.4 Å，极小值位于 <math display="inline"><mrow><mi>±</mi><mn>2</mn><mspace></mspace><mi>%</mi></mrow></math> 的应变范围之外，模块会停止并报错，提示增大应变。</li>
+<li>将 "EOS" 的 <strong>Strain</strong> 从 0.02 提高到 0.1：<math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math> = 3.5893 Å，<math display="inline"><mrow><mi>B</mi></mrow></math> = 131.55 GPa。将应变改回 0.02，并选择 <strong>Vinet</strong> 代替 Birch-Murnaghan：<math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math> = 3.5898 Å，<math display="inline"><mrow><mi>B</mi></mrow></math> = 134.46 GPa。应变为 0.1 时用 Vinet：<math display="inline"><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math> = 3.5889 Å，<math display="inline"><mrow><mi>B</mi></mrow></math> = 133.46 GPa。这里方程形式影响很小（应变 0.02 时相差 0.07 GPa）；应变范围使 <math display="inline"><mrow><mi>B</mi></mrow></math> 变化约 3 GPa，因为 EMT 的能量在近邻壳层进入截断半径处有细小的折点，所以较小的应变更好。应变为 0.05 时 <math display="inline"><mrow><mi>B</mi></mrow></math> = 133.54 GPa。</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">参考资料</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Effective_medium_approximations" rel="nofollow ugc noopener noreferrer">有效介质理论（维基百科）</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Birch%E2%80%93Murnaghan_equation_of_state" rel="nofollow ugc noopener noreferrer">Birch-Murnaghan 状态方程（维基百科）</a></li>
+<li><a href="https://ase-lib.org/" rel="nofollow ugc noopener noreferrer">ASE 文档</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Bulk_modulus" rel="nofollow ugc noopener noreferrer">体模量（维基百科）</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Crystal Structure</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Display</a></li><li><a class="chip" href="../../../zh/docs/#blocks">EMT Energy</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Equation of State</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Ramp</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Structure Properties</a></li><li><a class="chip" href="../../../zh/docs/#blocks">XY Graph</a></li> </ul>
+</section>
+<nav aria-label="物理建模中的更多示例" class="pager">
+<a class="button button-secondary" href="../../dynamics_double_pendulum/zh/" rel="prev">上一个：Double pendulum from its Lagrangian</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

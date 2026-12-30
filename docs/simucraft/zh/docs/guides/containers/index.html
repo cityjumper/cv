@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>容器（OCI）：Docker、Podman 与 nerdctl - SimuCraft 指南</title>
+<meta content="OCI 容器（Open Container Initiative：镜像、分发与运行时规范）是一个打包好的、可复现的系统。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/containers" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/containers" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/containers" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/containers" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/containers" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/containers" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/containers" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="容器（OCI）：Docker、Podman 与 nerdctl - SimuCraft 指南" property="og:title"/>
+<meta content="OCI 容器（Open Container Initiative：镜像、分发与运行时规范）是一个打包好的、可复现的系统。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/containers" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-integration">集成</a></li>
+<li aria-current="page" lang="zh">容器（OCI）：Docker、Podman 与 nerdctl</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">容器（OCI）：Docker、Podman 与 nerdctl</h1>
+<p class="lead" lang="zh">OCI 容器（Open Container Initiative：镜像、分发与运行时规范）是一个打包好的、可复现的系统。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/containers/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/containers/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/containers/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/containers/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#引擎">引擎</a></li>
+<li class="toc-2"><a href="#runs-incontainer">Runs in：Container</a></li>
+<li class="toc-3"><a href="#容器获得什么">容器获得什么</a></li>
+<li class="toc-2"><a href="#将镜像固定到摘要">将镜像固定到摘要</a></li>
+<li class="toc-2"><a href="#将模型导出为-oci-镜像">将模型导出为 OCI 镜像</a></li>
+<li class="toc-2"><a href="#运行镜像language-image">运行镜像：Language Image</a></li>
+<li class="toc-2"><a href="#批准">批准</a></li>
+<li class="toc-2"><a href="#安全">安全</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>OCI 容器</strong>（Open Container Initiative：镜像、分发与运行时规范）是一个打包好的、可复现的系统。OCI 是打包与运行时格式，而不是通信协议：SimuCraft 不会另外发明一种与容器对话的方式。容器运行一个<a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">联合仿真</a>组件，主控端（SimuCraft 引擎）使用它已有的协议与之通信（通过标准输入与输出的 Text 和 Binary、基于 UDP 的 DCP、经由桥接的 FMI 3.0），而 <strong>Docker、Podman 与 nerdctl</strong> 则是启动它的、可以互换的几种方式。</p>
+<p>本指南涵盖引擎、容器能获得什么、将镜像固定到摘要、把模型导出为镜像、把镜像作为模块运行、各部分之间的通信关系，以及安全限制。</p>
+<h2 id="引擎">引擎</h2>
+<p>SimuCraft 使用第一个对 <code>version</code> 有响应的 <strong>docker、podman 与 nerdctl</strong>。若要指定，可将 <code>SIMUCRAFT_CONTAINER_ENGINE</code> 设为某个名称（<code>podman</code>）或程序的路径。引擎是机器的属性，而不是模型的属性，因此在公司用 Docker 能运行的模型，在家里用 Podman 同样能运行。模块的 <em>Runs in</em> 会显示找到的引擎及其版本；若没有找到任何引擎，则会说明如何安装。</p>
+<p>也可以在 <strong>Settings &gt; Python &amp; environments &gt; Container engine</strong> 中选择：<strong>Automatic</strong>（默认）、<strong>Docker</strong> 或 <strong>Podman</strong>。环境变量仍然优先于该设置。该设置不提供 nerdctl，因此若要使用 nerdctl，请通过环境变量选择。Environments 标签页会列出找到的引擎；如果没有找到，则会列出需要安装的内容：参见 <a href="../environments/" rel="nofollow ugc noopener noreferrer">Julia、Rust 和 C 的环境</a>。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>平台</th>
+<th>需要安装的内容</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td>Docker Desktop，或 Podman（<code>brew install podman</code>，然后 <code>podman machine init</code> 与 <code>podman machine start</code>）</td>
+<td>容器运行在 Linux 虚拟机中；模型所在文件夹必须位于该机器共享的文件夹内（你的主文件夹即是）</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>Docker Desktop，或 Podman（<code>winget install RedHat.Podman</code>，<code>podman machine init</code>，<code>podman machine start</code>）</td>
+<td>绑定挂载使用该机器的路径格式；请将模型放在你的用户文件夹下</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Docker Engine，或你的发行版提供的 Podman</td>
+<td>Podman 可以无根运行（无守护进程，无需 root）：SimuCraft 会在版本号旁显示 <code>(rootless)</code>。在启用 SELinux 的系统上，Podman 的绑定挂载会加上 <code>:z</code>，以便容器能读取模型文件夹</td>
+</tr>
+</tbody>
+</table></div>
+<p>当 <code>docker</code> 不在 PATH 中时，SimuCraft 也会找到位于 <code>/Applications/Docker.app</code> 中的 Docker Desktop 的 <code>docker</code>，并且仍然遵循 <code>SIMUCRAFT_DOCKER</code>。</p>
+<h2 id="runs-incontainer">Runs in：Container</h2>
+<p>Co-Simulation 模块的 <em>Runs in</em> 可选 <strong>Local</strong> 或 <strong>Container</strong>。在此次更改之前创建的模型写的是 <code>Docker</code>：它是 Container 的一个别名，将被永久接受且从不改写，因此旧模型仍可工作，其文件也不会改变。</p>
+<p>在 Properties 中，Container 模块具有：</p>
+<ul>
+<li><strong>Image</strong>：一个 OCI 引用（<code>python:3.13-slim</code>、<code>ghcr.io/astral-sh/uv:python3.13-bookworm-slim</code>、<code>localhost/motor@sha256:…</code>）。留空则使用该语言的默认镜像，或由环境文件夹中的 <code>Dockerfile</code> 构建的镜像。其旁的 <strong>Pin</strong> 会固定该镜像（见下文）。</li>
+<li><strong>Network</strong>：容器加入的用户网络（默认 <code>simucraft</code>，不存在时自动创建）。<code>none</code> 表示容器完全没有网络。</li>
+<li><strong>Memory</strong> 与 <strong>CPUs</strong>：如 <code>512m</code>、<code>1g</code>、<code>0.5</code>、<code>2</code> 之类的限制；留空则使用引擎的默认值。</li>
+</ul>
+<p>一个模型中的多个 Container 模块，已经构成类似 compose 的多容器运行：每个容器都与主控端通信，而 DCP 组件还能在共享网络上互相看到。</p>
+<h3 id="容器获得什么">容器获得什么</h3>
+<p>每个组件容器在所有引擎上都使用相同的参数启动：</p>
+<ul>
+<li><code>--security-opt no-new-privileges</code>：进程不能获得额外权限，例如通过 set-uid 程序；</li>
+<li><code>--pids-limit 512</code>（为 C 与 Rust 的构建步骤使用 4096，因为它们会启动大量编译器进程）：分叉炸弹会在此停止。将 <code>SIMUCRAFT_PIDS_LIMIT</code> 设为其他数字即可同时更改两者；</li>
+<li><code>--cap-drop ALL</code>，然后只加回 <code>CHOWN</code>、<code>DAC_OVERRIDE</code>、<code>FOWNER</code>、<code>SETUID</code> 与 <code>SETGID</code>（包管理器或向模型文件夹写入的构建所需的权限）；</li>
+<li>当模块设置了时，使用 <code>--memory</code> 与 <code>--cpus</code>；</li>
+<li>对于 <strong>Image</strong> 模块，完全不加回任何能力（只有 <code>--cap-drop ALL</code>），根文件系统为只读，并在内存中挂载 <code>/tmp</code>（<code>--read-only --tmpfs /tmp</code>）；</li>
+<li>当模块的 Network 为 <code>none</code> 时，使用 <code>--network none</code>。Text、Binary 与 FMI 3.0 只需要标准输入与输出，因此无需网络即可工作。默认值仍为 <code>simucraft</code>，因为 Julia 的 <code>Pkg.instantiate</code> 与 uv 会在首次运行时下载软件包。</li>
+</ul>
+<p><strong>迁移旧模型。</strong> 在此更改之前，容器使用引擎的默认设置运行。依赖更多能力的组件（绑定 1024 以下的端口、对其他用户的文件执行 <code>chown</code>、原始套接字）、依赖 set-uid 辅助程序的组件，或需要超过 512 个进程的组件，现在会因权限错误而失败：请将该依赖加入镜像，或改用用户级的等效方案。使用 SimuCraft 辅助工具构建的组件不受影响。</p>
+<p><strong>接受的内容。</strong> <em>Image</em> 必须是 OCI 引用：字母、数字以及 <code>. _ - / : @</code>，且不能以 <code>-</code> 开头（否则引擎会将其视为参数）；SimuCraft 还会在其前面传入 <code>--</code>。<em>Network</em> 必须是 <code>none</code>、<code>simucraft</code> 或普通的用户网络名称（小写字母、数字、<code>. _ -</code>）；<code>host</code> 与 <code>container:&lt;id&gt;</code> 会被拒绝，因为它们会共享宿主机或另一个容器的网络。<em>Memory</em> 与 <em>CPUs</em> 必须是数字（<code>512m</code>、<code>1g</code>、<code>0.5</code>）。值不被允许的模块会在 Properties 中给出原因，并且不会运行。</p>
+<h2 id="将镜像固定到摘要">将镜像固定到摘要</h2>
+<p><code>python:3.13-slim</code> 这样的标签是一个移动的目标：同一个名称明天可能对应不同的镜像。<strong>摘要</strong>（<code>@sha256:…</code>）则指向确切的字节。选中模块并点击 <em>Image</em> 旁的 <strong>Pin</strong>（或运行 <code>simucraft cosim pin &lt;model.json&gt; &lt;block&gt;</code>）：SimuCraft 会用引擎解析该镜像（若缺失则先拉取），并把 <code>name:tag@sha256:…</code> 写入 <em>Image</em>。<code>--check</code> 只打印摘要而不写入模型。模型检查器会以信息级规则 <code>SC401</code>（<code>cosim-unpinned-image</code>，见<a href="../model-linter/" rel="nofollow ugc noopener noreferrer">模型检查器</a>）报告镜像没有摘要的 Container 模块；由 <code>Dockerfile</code> 构建的模块则应在 Dockerfile 中固定（<code>FROM name@sha256:…</code>）。</p>
+<p>没有仓库摘要的本地镜像（即你自己构建的镜像）会以其镜像 id（<code>sha256:…</code>）固定，这同样算作已固定。固定记录的是你固定时标签所指的内容：在本机上已过期的标签会被固定为过期的内容，因此如果你想要最新的镜像，请先拉取。签名（cosign、notation）与来源证明尚未校验：在此版本中，摘要就是完整性保证。</p>
+<p>由于固定会更改 <em>Image</em> 字段，用某个标签获得批准的模型，在你固定之后会再询问一次（见<a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a>）。</p>
+<p><strong>Pin</strong> 和 <strong>Set up</strong> 在后台运行，并以通知报告。运行期间，步骤行显示 <em>Pinning the image to its digest…</em>；设置则显示 <em>Pulling the container image…</em> 和 <em>Checking the container image…</em>。固定成功时显示 <strong>Image pinned</strong> 以及短摘要（<code>sha256:</code> 加 12 个字符）。设置成功时显示 <strong>Container image ready</strong> 以及镜像引用。固定失败时显示 <em>Couldn't pin the container image</em>，设置失败时显示 <em>Couldn't set up the co-simulation environment</em>；两者都附带原因、<strong>Show block</strong> 和 <strong>Show log</strong>（<em>Environments</em>）。</p>
+<h2 id="将模型导出为-oci-镜像">将模型导出为 OCI 镜像</h2>
+<pre tabindex="0"><code class="language-text">simucraft export-oci &lt;model.json&gt; &lt;out&gt; [--build] [--tag NAME] [--format context|oci-archive] [--base REF] [--step h] [--params a,b]
+</code></pre>
+<p>模型顶层的 Inport 与 Outport 模块成为组件的输入与输出（具有唯一名称的标量 double 端口，规则与 <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">export-fmu</a> 相同），其数值型工作区变量成为参数。</p>
+<ul>
+<li><strong><code>context</code></strong>（默认值，无需引擎）会在 <code>&lt;out&gt;</code> 中写入一个构建上下文：<code>Containerfile</code>、<code>model/</code>（模型及其引用的文件）、<code>python/simucraft/</code>（本软件包的副本）、<code>requirements.txt</code>（带哈希的 numpy，通过 <code>pip --require-hashes</code> 安装）以及 <code>.containerignore</code>。任何 OCI 构建器都可以构建它：<code>docker build</code>、<code>podman build</code>、buildah、kaniko、BuildKit。基础镜像为 <code>python:&lt;你的版本&gt;-slim</code>，<strong>按摘要固定</strong>；镜像以非 root 用户 65532 运行，其入口点为 <code>python -m simucraft fmu-slave /model/&lt;model&gt;.json</code>。</li>
+<li><strong><code>--build</code></strong> 还会用找到的引擎构建并标记镜像（<code>--tag</code>，默认为 <code>simucraft/&lt;model&gt;:latest</code>）。</li>
+<li><strong><code>--format oci-archive</code></strong> 会构建并保存为 <code>&lt;out&gt;/&lt;model&gt;.oci.tar</code>，这是一个可复制到其他机器的 OCI 镜像布局（<code>import-oci</code> 会读取它）。</li>
+</ul>
+<p>同一模型的两次导出在模型文件、SimuCraft 版本与 Python 版本相同时逐字节一致：镜像日期取自 <code>SOURCE_DATE_EPOCH</code> 或模型的修改时间（设置 <code>SOURCE_DATE_EPOCH</code> 可在每台机器上得到相同的日期，并请注意被复制的文件会获得新的修改时间）；若不指定 <code>--base</code>，基础镜像摘要来自随 SimuCraft 一同发布的表格，而从不取自引擎。<code>requirements.txt</code> 的哈希来自 PyPI（无法访问 PyPI 时 <code>--hashes require</code> 会失败，<code>off</code> 则跳过哈希；默认情况下只写入版本固定并给出警告）。只有模型文件夹下的文件会进入镜像：引用了其他位置文件的模型会被拒绝并给出该文件的名称，并且会遵循 <code>.containerignore</code>。该命令会打印一份 JSON 摘要：镜像、其摘要、输入、输出与参数、归档文件以及任何警告。</p>
+<p>镜像携带<strong>标签</strong>，这是导入时读取的约定（完整列表见联合仿真协议第 7 节，<code>python/src/simucraft/cosim/PROTOCOL.md</code>）：标准的 <code>org.opencontainers.image.title</code>、<code>.version</code>、<code>.created</code> 与 <code>.source</code>，以及 <code>io.simucraft.cosim.version</code>、<code>.protocols</code>、<code>.inputs</code>、<code>.outputs</code>、<code>.step</code> 与 <code>.parameters</code>。任何写入这些标签并在标准输入与输出上使用该协议的东西，都是一个组件。</p>
+<h2 id="运行镜像language-image">运行镜像：Language Image</h2>
+<p>在 Co-Simulation 模块上选择 <em>Language</em> = <strong>Image</strong>：组件即是该镜像自身的 <code>ENTRYPOINT</code>。没有源代码，也没有构建步骤，模型文件夹<strong>不会</strong>被挂载（攻击面最小），并且 Text 或 Binary 组件在模块未指定网络时使用 <code>--network none</code>。<em>Runs in</em> 始终为 Container。镜像若不存在，绝不会被隐式拉取：<strong>Set up</strong>（或 <code>import-oci --pull</code>）会将其取回。</p>
+<pre tabindex="0"><code class="language-text">simucraft import-oci &lt;ref | oci-layout-dir | archive.tar&gt; [--into model.json] [--name NAME] [--pull] [--inputs N --outputs M]
+</code></pre>
+<p><code>import-oci</code> 将归档文件或 OCI 布局文件夹加载到引擎中（只有带 <code>--pull</code> 时才会拉取引用），<strong>将其重新标记为 <code>localhost/imported/&lt;短 id&gt;</code></strong>（归档内部的名称不可信，且名称已是本地镜像的归档会被拒绝，以免它替换该镜像），<strong>将其固定到摘要</strong>，读取标签（并进行检查：参数名必须是标识符，值必须是有限数字，且数量与大小受限），并打印模块参数：<code>protocol</code> 为 Text，<code>language</code> 为 Image，<code>runtime</code> 为 Container，<code>image</code> 为 <code>name@sha256:…</code>，<code>network</code> 为 none，<code>num_inputs</code>、<code>num_outputs</code>、<code>parameters</code>（<code>Kp = 5.0</code> 形式的行）以及 <code>comm_step</code>。若给出 <code>--into model.json</code>，它会将 Co-Simulation 模块追加到该模型中。没有 <code>io.simucraft.cosim.*</code> 标签的镜像会报错，要求提供接口：给出 <code>--inputs</code> 与 <code>--outputs</code>（即模块的 <em>Inputs</em> 与 <em>Outputs</em>），并确保该镜像遵循协议。</p>
+<p>示例 <a href="../../../../examples/oci_dc_motor/zh/" rel="nofollow ugc noopener noreferrer">oci_dc_motor</a> 完整演示了整个流程：导出电机模型，构建它，将其作为 Image 模块运行，并得到与将同一模型内联引用时逐位相同的结果。</p>
+<h2 id="批准">批准</h2>
+<p>容器块会启动一个程序，因此与本地块一样，SimuCraft 会在其首次运行前询问（<code>C866</code>；见<a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a>）。<strong>Language Image</strong> 块总是会询问，且永远不会被视为随附示例：镜像的内容不属于被批准的范围。批准涵盖镜像名称以及该块的网络、内存和 CPU 设置。同名的重新构建镜像不会再次询问；名称、摘要或任何设置的更改则会。容器中的 Python、Julia、C 或 Rust 块与本地块以同样方式批准，其脚本文件夹和环境计入摘要。</p>
+<h2 id="安全">安全</h2>
+<p>在此处，容器<strong>不是安全边界</strong>。上述参数只能减少组件的能力，但模型文件夹以可写方式挂载（Image 模块除外，它不挂载任何东西），除非镜像另有指定，否则容器以 root 运行，并且缓存卷由模型的各组件共享。只运行你信任的组件，并优先使用按摘要固定的镜像。只读挂载、非 root 用户以及每个组件独立的卷已在规划之中；参见 ADR 0016 与 ADR 0034。</p>
+<h2 id="限制">限制</h2>
+<ul>
+<li>导出的镜像仅限 <code>linux/&lt;本机架构&gt;</code>。</li>
+<li>需要 numpy 之外软件包的模型需要手工编辑的构建上下文（编辑 <code>requirements.txt</code>）。</li>
+<li>容器之间不直接交换任何数据；主控端位于它们之间。</li>
+<li>主控端本身尚未在容器中运行，也还没有 compose 或 Kubernetes 清单生成器。</li>
+</ul>
+</div>
+<nav aria-label="集成中的更多指南" class="pager">
+<a class="button button-secondary" href="../environments/" rel="prev">上一篇：Julia、Rust 和 C 的环境（Environments）</a><a class="button button-secondary" href="../ssp/" rel="next">下一篇：SSP：系统结构与参数化</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/containers/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/containers/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/containers/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/containers/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

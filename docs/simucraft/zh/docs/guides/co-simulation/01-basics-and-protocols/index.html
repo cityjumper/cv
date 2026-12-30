@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>基础与协议 - 联合仿真 - SimuCraft 指南</title>
+<meta content="仿真开始时，模块会在需要时构建组件（C 和 Rust），在模型所在文件夹中启动它，并向它发送 init。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation/01-basics-and-protocols" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/01-basics-and-protocols" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation/01-basics-and-protocols" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/co-simulation/01-basics-and-protocols" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/co-simulation/01-basics-and-protocols" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/co-simulation/01-basics-and-protocols" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/01-basics-and-protocols" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="基础与协议 - 联合仿真 - SimuCraft 指南" property="og:title"/>
+<meta content="仿真开始时，模块会在需要时构建组件（C 和 Rust），在模型所在文件夹中启动它，并向它发送 init。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation/01-basics-and-protocols" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">示例</a>
+
+<a href="../../../../languages/">语言</a>
+<a aria-current="true" href="../../../">文档</a>
+<a href="../../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../../">文档</a></li>
+<li><a href="../../../#group-integration">集成</a></li>
+<li><a href="../">联合仿真</a></li>
+<li aria-current="page" lang="zh">基础与协议</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">基础与协议</h1>
+<p class="lead" lang="zh">仿真开始时，模块会在需要时构建组件（C 和 Rust），在模型所在文件夹中启动它，并向它发送 init。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/co-simulation/01-basics-and-protocols/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../../hi/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../../es/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../../fr/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="章节" class="guide-chapters">
+<h2 class="guide-side-h">章节</h2>
+<ol>
+<li><a href="../">联合仿真</a></li>
+<li><span aria-current="page" lang="zh">基础与协议</span></li>
+<li><a href="../02-writing-components/">组件的编写与环境</a></li>
+<li><a href="../03-approving-and-testing/">批准与测试</a></li>
+<li><a href="../04-fmu-and-ssp/">FMU 与 SSP</a></li>
+</ol>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#工作原理">工作原理</a></li>
+<li class="toc-2"><a href="#在模型中添加组件">在模型中添加组件</a></li>
+<li class="toc-2"><a href="#向量与矩阵端口">向量与矩阵端口</a></li>
+<li class="toc-2"><a href="#时序通信步长与单步延迟">时序：通信步长与单步延迟</a></li>
+<li class="toc-2"><a href="#协议">协议</a></li>
+<li class="toc-2"><a href="#协议textbinaryfmi-20fmi-30-和-dcp">协议：Text、Binary、FMI 2.0、FMI 3.0 和 DCP</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<h2 id="工作原理">工作原理</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>主控端</th>
+<th>组件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是什么</td>
+<td>SimuCraft 仿真引擎</td>
+<td>你的程序，每个 Co-Simulation 模块一个进程</td>
+</tr>
+<tr>
+<td>掌管</td>
+<td>时间、求解器、所有其他模块</td>
+<td>它自己的状态</td>
+</tr>
+<tr>
+<td>通信方式</td>
+<td>组件的标准输入</td>
+<td>组件的标准输出</td>
+</tr>
+</tbody>
+</table></div>
+<p>仿真开始时，模块会在需要时构建组件（C 和 Rust），在模型所在文件夹中启动它，并向它发送 <code>init</code>。然后，在每个<strong>通信点</strong> <code>t0, t0 + h, t0 + 2h, …</code>，它用 <code>step</code> 发送模块的输入，并读回输出。最后发送 <code>quit</code>。每条消息都是一行文本，因此组件只需要读写行即可。</p>
+<p>多个 Co-Simulation 模块会运行多个进程。它们之间从不直接通信：它们的信号通过模型的连线传递，与其他模块的信号一样。</p>
+<h2 id="在模型中添加组件">在模型中添加组件</h2>
+<ol>
+<li>把一个 <strong>Co-Simulation</strong> 模块（Ports &amp; Subsystems）拖入模型。</li>
+<li>选择它的 <strong>Language</strong>（Python、Julia、C、Rust，或用于其他任意程序的 Executable），并选择 <strong>Source file</strong>，路径相对于模型文件，例如 <code>cosim/plant.c</code>。如果文件尚不存在，Properties 中的 <strong>Create from template</strong> 会生成一个可运行的组件（一个增益加一阶惯性环节），作为起点。</li>
+<li>将 <strong>Inputs</strong> 和 <strong>Outputs</strong> 设置为组件的输入数和输出数。（承载向量或矩阵的端口在此只算作一个端口：见 <a href="#向量与矩阵端口" rel="nofollow ugc noopener noreferrer">向量与矩阵端口</a>。）</li>
+<li>编写它的 <strong>Parameters</strong>，每行一个 <code>name = value</code>。取值可以使用工作区变量（<code>gain = Kp * 2</code>）；仿真开始时它们会被发送给组件。</li>
+<li>选择 <strong>Communication step</strong>：数值交换的频率（见下文的时序）。</li>
+<li>运行。C 或 Rust 组件的第一次运行会先编译它；之后的运行会复用该程序，直到源代码发生变化。每个程序的第一次运行都会要求你批准（见 <a href="../03-approving-and-testing/#批准模型启动的程序" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a>）。</li>
+</ol>
+<p>Properties 在 <strong>Runs with</strong> 下显示在本机上将运行该模块的内容：编译器或运行时、其路径和确切版本，或者它无法运行的原因。</p>
+<p>使用 Julia、Rust 或 C 组件 SDK 编写的组件以相同方式运行，通过 <strong>Model Reference</strong> 模块实现，其 <em>Execution</em> = Co-simulation，且模型为该组件的文件夹。参见 <a href="../../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">用 Julia 编写组件</a>、<a href="../../rust-component-sdk/" rel="nofollow ugc noopener noreferrer">用 Rust 编写组件</a> 和 <a href="../../c-component-sdk/" rel="nofollow ugc noopener noreferrer">用 C 编写组件</a>。</p>
+<h2 id="向量与矩阵端口">向量与矩阵端口</h2>
+<p>默认情况下每个端口都是标量。要通过一个端口发送向量或矩阵，请在 Properties 中的 <strong>Input shapes</strong>（<code>in_dims</code>）和 <strong>Output shapes</strong>（<code>out_dims</code>）里给出形状，每个端口一项，用 <code>;</code> 分隔：<code>1</code> 或留空为标量，<code>3</code> 或 <code>[3]</code> 为长度为 3 的向量，<code>[2 3]</code>（或 <code>2x3</code>）为 2 行 3 列的矩阵。没有条目的端口保持标量，因此没有这些条目的模型不变。每个方向最多承载 4096 个元素。</p>
+<ul>
+<li>模块把所有输入的全部元素按 <strong>一个扁平列表、逐行排列</strong> 发送（形状为 <code>[2 3]</code> 的输入是 6 个数：第 1 行，然后第 2 行），并把组件返回的扁平列表重新整形为输出的形状。</li>
+<li>组件计算的是 <strong>元素</strong>，而不是端口。当 <code>in_dims</code> = <code>[3]; [2 2]</code> 且 <code>out_dims</code> = <code>[2 2]; 1</code> 时，它的 <code>ready</code> 回复是 <code>ready 7 5</code>。模块的 Inputs 和 Outputs 仍为端口数（此处分别为 2 和 2）。</li>
+<li>模块会检查形状。信号的形状与 <code>in_dims</code> 中的不一致，会产生一个指明模块的错误；组件的元素个数与形状不一致也是如此（对于报告 7 个输入和 6 个输出的组件 <code>comp.py</code>：<em>Component: in_dims / out_dims give 7 input and 5 output element(s) (every element of every array counts) but comp.py has 7 / 6: set the shapes (or Inputs and Outputs) to match</em>）。回复的数值个数与声明不符时，运行会停止。</li>
+<li>FMU 或通过 FMI 3.0 桥运行的组件会把每个元素暴露为一个标量变量：端口 <code>k</code> 的第 <code>i</code> 个元素（从 1 开始计，逐行）对于输入是 <code>uk[i]</code>，对于输出是 <code>yk[i]</code>，例如端口 2 上 2 x 2 矩阵输入对应 <code>u2[1]</code> 到 <code>u2[4]</code>。标量端口仍为 <code>uk</code> 或 <code>yk</code>。你加载的 FMU 保留其自身的变量名：其变量按模型描述中的顺序就是各个元素，形状只是对它们分组。</li>
+<li>协议不变：<code>PROTOCOL.md</code> 第 12 节给出了组件的规则。</li>
+</ul>
+<h2 id="时序通信步长与单步延迟">时序：通信步长与单步延迟</h2>
+<p>模块只在通信点交换数值。在两个通信点之间，所有值都保持不变：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>交换时刻</th>
+<th>发送的输入</th>
+<th>接收的输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t0</code></td>
+<td>零（尚未计算任何值），或 FMU 的 <code>t0</code> 输入（见下文）</td>
+<td>组件的初始输出（它不前进）</td>
+</tr>
+<tr>
+<td><code>t0 + h</code></td>
+<td><code>t0</code> 时刻的输入，在 <code>[t0, t0 + h]</code> 上保持</td>
+<td><code>t0 + h</code> 时刻的输出</td>
+</tr>
+<tr>
+<td><code>t0 + 2h</code></td>
+<td><code>t0 + h</code> 时刻的输入，在 <code>[t0 + h, t0 + 2h]</code> 上保持</td>
+<td><code>t0 + 2h</code> 时刻的输出</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此，<strong>组件的输出比其输入滞后一个通信步长</strong>，但 <code>t0</code> 时刻的 FMU 除外。</p>
+<p><strong><code>t0</code> 时刻的 FMU。</strong> FMU 可以根据其输入计算初始输出。当其 <code>ModelStructure</code>（FMI 3.0）或 <code>InitialUnknowns</code>（FMI 2.0）说明某个输出依赖于某个输入时，SimuCraft 会在 FMU 初始化结束之前设置模块在 <code>t0</code> 时刻的输入，因此其 <code>t0</code> 输出使用 <code>t0</code> 时刻的输入，与 fmpy 中的做法一致。未列出其依赖关系的 FMU 被假定依赖于所有输入。之后的每次交换都遵循上表。如果模块位于反馈回路中，<code>t0</code> 时刻的输入会形成代数环，因此 FMU 对该模块保留旧的时序：其 <code>t0</code> 输出来自其输入初始值，其输入从第一步开始到达它，模型检查会说明这一点。</p>
+<p>延迟有三个后果：</p>
+<ul>
+<li><code>t0</code> 之后，Co-Simulation 模块没有直接馈通：它可以闭合反馈回路，且不产生代数环。</li>
+<li>经过 <math display="inline"><mrow><mi>n</mi></mrow></math> 个联合仿真模块的回路会增加 <math display="inline"><mrow><mi>n</mi><mspace></mspace><mi>h</mi></mrow></math> 的延迟。在回路的穿越频率 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> 处，这会损失约 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mspace></mspace><mi>n</mi><mspace></mspace><mi>h</mi></mrow></math> 弧度的相位裕度。若 <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow></math> ms、四个模块且 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>=</mo><mn>10</mn></mrow></math> rad/s，则损失为 0.04 rad（2°）；若 <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>50</mn></mrow></math> ms，则损失超过 100°，回路将振荡。</li>
+<li>选择的 <math display="inline"><mrow><mi>h</mi></mrow></math> 至少比交换需要跟随的最快时间常数小 10 到 20 倍。若组件自身的动态比 <math display="inline"><mrow><mi>h</mi></mrow></math> 更快，它会在内部以更小的子步积分（示例中的电机每次交换使用十个 RK4 子步）。</li>
+</ul>
+<h2 id="协议">协议</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>主控端发送</th>
+<th>组件回复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init &lt;t0&gt; &lt;h&gt; &lt;n&gt; &lt;name_1&gt; &lt;value_1&gt; … &lt;name_n&gt; &lt;value_n&gt;</code></td>
+<td><code>ready &lt;n_in&gt; &lt;n_out&gt; [description]</code></td>
+</tr>
+<tr>
+<td><code>step &lt;t&gt; &lt;u_1&gt; … &lt;u_n_in&gt;</code></td>
+<td><code>y &lt;y_1&gt; … &lt;y_n_out&gt;</code></td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td>（以状态 0 退出，无回复）</td>
+</tr>
+<tr>
+<td>任何请求</td>
+<td><code>error &lt;message&gt;</code>：仿真停止并显示该消息</td>
+</tr>
+</tbody>
+</table></div>
+<p>数字的写法如 <code>1</code>、<code>-0.25</code>、<code>1.5e-3</code>、<code>inf</code> 或 <code>nan</code>。参数名为一个单词。描述（<code>ready</code> 行中的其余部分）会显示给用户，例如 <code>Rust, rustc 1.84.0</code>。</p>
+<p>组件必须遵守的规则：</p>
+<ol>
+<li>每个请求对应一行回复，按顺序，并立即刷新输出。</li>
+<li>标准输出中不能有其他内容：日志和调试输出都进入标准错误。</li>
+<li><code>ready</code> 给出真实的输入数和输出数（端口为向量或矩阵时按元素计）；它们必须与模块一致。</li>
+<li>每个输入和输出值都是数字；模块的端口 1 是第一个值，向量或矩阵端口的元素按行依次排列。</li>
+<li><code>init</code> 设置状态，并为每个参数提供默认值。</li>
+<li><code>step t</code> 在输入保持不变的情况下，从上一步的时间推进到 <code>t</code>，然后给出 <code>t</code> 时刻的输出。第一步在 <code>t0</code> 时刻，<code>dt = 0</code>：给出初始输出而不前进。</li>
+<li>收到 <code>quit</code> 或标准输入结束时以状态 0 退出；遇到错误时回复 <code>error &lt;message&gt;</code>，而不是崩溃。</li>
+<li>不要依赖挂钟时间或实时节拍。</li>
+</ol>
+<h2 id="协议textbinaryfmi-20fmi-30-和-dcp">协议：Text、Binary、FMI 2.0、FMI 3.0 和 DCP</h2>
+<p>模块的 <strong>Protocol</strong> 决定数值如何到达组件。四种方式的结果完全相同，精确到最后一位：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>协议</th>
+<th>组件是</th>
+<th>数值的传输形式</th>
+<th>适用于</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Text</strong></td>
+<td>使用 SimuCraft 辅助库构建的程序，可用任何语言编写</td>
+<td>文本行（如上）</td>
+<td>最简单的组件，便于手动测试</td>
+</tr>
+<tr>
+<td><strong>Binary</strong></td>
+<td>同一程序，无需修改</td>
+<td>64 位 IEEE 754 浮点数</td>
+<td>每次交换的工作量略少；NaN 载荷</td>
+</tr>
+<tr>
+<td><strong>FMI 2.0</strong></td>
+<td>FMI 2.0 的联合仿真 FMU</td>
+<td>仿真进程内的函数调用</td>
+<td>仍为 FMI 2.0 的众多 FMU 和 SSP，包含 Real、Integer 和 Boolean 变量</td>
+</tr>
+<tr>
+<td><strong>FMI 3.0</strong></td>
+<td>FMI 3.0 的联合仿真 FMU（功能性模型单元，Functional Mock-up Unit）</td>
+<td>仿真进程内的函数调用</td>
+<td>由其他工具（Modelica、框图工具等）导出的模型，包含 Float64、Int32 和 Boolean 变量</td>
+</tr>
+<tr>
+<td><strong>DCP</strong></td>
+<td>DCP 1.0 从站，位于本机或其他机器</td>
+<td>UDP 数据报</td>
+<td>独立的设备或计算机，已有的 DCP 从站</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Text 不会损失精度。</strong> 每个数字都写成能读回相同 64 位值的最短十进制形式（Rust <code>{:?}</code>、Julia <code>string</code>、Python <code>repr</code>、C <code>%.17g</code>），因此文本可以精确地承载双精度数；测试会将数千个随机值、次正规数、±0、±inf 以及极值发送到每种语言中，并逐位检查。你自己编写的组件也必须这样做（绝不能使用 <code>%g</code> 或 <code>%f</code>）。</p>
+<p><strong>Binary。</strong> 使用 <em>Binary</em> 时，SimuCraft 在 <code>ready</code> 之后发送 <code>binary</code>；辅助库回复 <code>ok binary</code>，双方切换为小端序双精度帧：<code>S</code>、<code>t</code> 和输入；然后是 <code>Y</code> 和输出（<code>Q</code> 表示退出，<code>E</code> 加一条消息表示错误）。每个辅助库都支持它，因此同一份源代码两种方式都能用；不回复 <code>ok binary</code> 的程序会以明确的消息使仿真停止。帧格式见 <code>PROTOCOL.md</code> 的第 5 节。</p>
+<p><strong>FMI 3.0。</strong> 将 <em>Source file</em> 设为 <code>.fmu</code> 文件，或设为解压后的 FMU 文件夹（内含 <code>modelDescription.xml</code>）。该 FMU 必须支持联合仿真。其标量输入、输出和参数可以是 <code>Float64</code>、<code>Int32</code> 或 <code>Boolean</code>：<code>Int32</code> 或 <code>Boolean</code> 端口遵循下文 FMI 2.0 的 Integer 和 Boolean 端口相同的规则。其他类型（Float32、Int8 至 UInt64、Enumeration、String、Binary、Clock）以及数组变量在作为输入和输出时会被拒绝；这些类型的参数会被跳过。模块的 <em>Parameters</em> 按名称设置 FMU 的参数（<code>Int32</code> 参数必须是 int32 范围内的整数）。如果 FMU 附带了适用于本机的二进制文件（<code>binaries/x86_64-darwin/</code>、<code>aarch64-darwin</code>、<code>x86_64-linux</code>、<code>x86_64-windows</code> 等），则按原样加载；如果它只附带 <code>sources/</code>，则使用 C 编译器，依据官方 FMI 3.0 头文件编译到 <code>.simucraft/build/fmu/</code> 中。FMU 在仿真进程内运行。当其输出依赖 <code>t0</code> 输入时，这些输入会在 FMU 初始化结束之前设置（见 <a href="#时序通信步长与单步延迟" rel="nofollow ugc noopener noreferrer">时序</a>）。被桥接器包装的组件源代码保留表中的时序，首次交换只读取输出。<strong>任何语言编写的组件也可以作为 FMU 运行</strong>：将其源文件（<code>.py</code>、<code>.jl</code>、<code>.c</code>、<code>.rs</code>）设为 Source file，并将 Protocol 设为 FMI 3.0，SimuCraft 的 FMI 3.0 桥接器（一个用 C 编写的小型 FMU）会在本地或容器中启动它，并以二进制模式与其通信，每个 <code>fmi3DoStep(t_last, t − t_last)</code> 对应一帧。</p>
+<p><strong>FMI 2.0。</strong> 将 <em>Source file</em> 设为 <code>.fmu</code> 文件或解压后的 FMU 文件夹，并将 <em>Protocol</em> 设为 FMI 2.0（FMU 可以在任一 FMI 标签下运行：SimuCraft 读取 <code>fmiVersion</code> 并使用相应的接口）。该 FMU 必须是联合仿真类型；仅支持模型交换的 FMU 会被拒绝。Real 变量是 Float64 端口。<strong>Integer</strong> 和 <strong>Enumeration</strong> 变量是 <code>int32</code> 端口，<strong>Boolean</strong> 变量是 <code>boolean</code> 端口，模块的输出保留这些类型。输入到 <code>int32</code> 端口时向负无穷舍入（floor）并饱和于 int32 的上下限；<code>boolean</code> 输入在非零时为真；向任一端口输入 NaN 会报错。字符串变量会被拒绝。二进制文件按以下顺序查找：<code>binaries/darwin64/</code>（macOS）、<code>linux64/</code> 或 <code>win64/</code>（在 32 位机器上为 <code>*32</code>），然后是 FMI 3.0 的文件夹名（<code>aarch64-darwin/</code>）；只有 <code>sources/</code> 的 FMU 会使用 C 编译器，以 C99 标准依据官方 FMI 2.0 头文件编译。其他架构的二进制文件无法加载，错误信息会指明该架构。组件源代码（<code>.py</code>、<code>.jl</code>、<code>.c</code>、<code>.rs</code>）总是通过 FMI 3.0 桥接器运行，因此在 FMI 2.0 中使用组件源代码是错误。与 FMI 3.0 一样，当 <code>InitialUnknowns</code> 说明某个输出依赖于某个输入时，<code>t0</code> 输入会在初始化结束之前设置（见 <a href="#时序通信步长与单步延迟" rel="nofollow ugc noopener noreferrer">时序</a>）。加载 FMU 会在仿真进程中以你的权限运行其原生代码，因此只加载你信任的 FMU。SimuCraft 会在首次加载每个 FMU 之前询问你，在你批准其确切字节之前，不会解包、编译或加载 FMU 的任何内容（见 <a href="../03-approving-and-testing/#批准模型启动的程序" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a> 和 ADR 0042）。</p>
+<p><strong>DCP。</strong> DCP（分布式联合仿真协议，Modelica Association）以非实时模式通过 UDP 运行从站。<strong>每个 SimuCraft 辅助库同时也是 DCP 从站</strong>：同一份 Python、Julia、C 或 Rust 组件无需修改即可与 Protocol = DCP 配合使用。有两种方式：</p>
+<ul>
+<li><em>从源代码</em>：将 <em>DCP address</em> 留空。SimuCraft 会构建组件，向它索取其从站描述，在空闲端口上启动它（在本地，或在容器中将端口发布到 127.0.0.1），并驱动它：注册、配置、初始化、运行，然后每个通信步长执行 <code>DAT_input_output</code> 和 <code>STC_do_step</code>，最后停止。在 C 中，<code>simucraft_dcp.h</code> 还允许从站为其变量命名并为其参数设置默认值。</li>
+<li><em>已在运行</em>：将 <em>DCP address</em> 设为 <code>host:port</code>，并将 <em>DCP description</em> 设为从站的描述文件（<code>.xml</code>）。SimuCraft 只与它通信；它可以运行在另一台机器或容器中，用任何 DCP 库编写。使用 SimuCraft 辅助库构建的从站会监听 <code>SIMUCRAFT_DCP_PORT</code>，并在设置 <code>SIMUCRAFT_DCP_DESCRIBE=1</code> 时打印其描述。</li>
+</ul>
+<p>只支持 Float64 变量和基于 IPv4 的 UDP。时间分辨率的选择使得一步恰好等于通信步长。DCP 从站的环境变量见 <code>PROTOCOL.md</code> 的第 6 节。</p>
+<p>四个 <a href="../../../../../examples/cosim_protocols/zh/" rel="nofollow ugc noopener noreferrer">cosim_protocols</a> 示例是同一个电机转速回路，每种协议一个，都使用相同的电机方程（<code>motor_model.h</code>），分别位于 stdio 辅助库、FMU 和 DCP 从站之后。</p>
+<hr/>
+<p><a href="../" rel="nofollow ugc noopener noreferrer">概览</a> · <a href="../02-writing-components/" rel="nofollow ugc noopener noreferrer">下一章: 组件的编写与环境 -&gt;</a></p>
+</div>
+<nav aria-label="章节" class="pager">
+<a class="button button-secondary" href="../" rel="prev">上一篇：联合仿真</a><a class="button button-secondary" href="../02-writing-components/" rel="next">下一篇：组件的编写与环境</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/co-simulation/01-basics-and-protocols/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../../hi/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../../es/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../../fr/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

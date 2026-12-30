@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Comparing implementations of a component - SimuCraft guides</title>
+<meta content="A component can have several implementations: the same mathematics in Python, Julia, Rust or C (see Writing components in Python, Julia, Rust and C)." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/cross-language-validation" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/cross-language-validation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/cross-language-validation" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/cross-language-validation" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/cross-language-validation" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/cross-language-validation" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/cross-language-validation" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Comparing implementations of a component - SimuCraft guides" property="og:title"/>
+<meta content="A component can have several implementations: the same mathematics in Python, Julia, Rust or C (see Writing components in Python, Julia, Rust and C)." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/cross-language-validation" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-extending-simucraft">Extending SimuCraft</a></li>
+<li aria-current="page" lang="en">Comparing implementations of a component</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Comparing implementations of a component</h1>
+<p class="lead" lang="en">A component can have several implementations: the same mathematics in Python, Julia, Rust or C (see Writing components in Python, Julia, Rust and C).</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/cross-language-validation/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/cross-language-validation/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/cross-language-validation/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/cross-language-validation/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#what-is-compared">What is compared</a></li>
+<li class="toc-2"><a href="#when-two-numbers-agree">When two numbers agree</a></li>
+<li class="toc-2"><a href="#the-metrics">The metrics</a></li>
+<li class="toc-2"><a href="#reading-a-report">Reading a report</a></li>
+<li class="toc-3"><a href="#the-json-report">The JSON report</a></li>
+<li class="toc-2"><a href="#options">Options</a></li>
+<li class="toc-2"><a href="#outputs-written-somewhere-else">Outputs written somewhere else</a></li>
+<li class="toc-2"><a href="#adding-a-runner-for-c-rust-or-anything-else">Adding a runner for C++, Rust or anything else</a></li>
+<li class="toc-2"><a href="#in-continuous-integration">In continuous integration</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>A component can have several implementations: the same mathematics in Python, Julia, Rust or C (see <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Writing components in Python</a>, <a href="../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">Julia</a>, <a href="../rust-component-sdk/" rel="nofollow ugc noopener noreferrer">Rust</a> and <a href="../c-component-sdk/" rel="nofollow ugc noopener noreferrer">C</a>). <code>simucraft component compare</code> decides whether they are <strong>equivalent</strong>: every implementation runs the same reference datasets, and its outputs must match the stored expected values within the tolerances of the component specification. It never asks for bit-identical results.</p>
+<pre tabindex="0"><code class="language-bash">cd python
+uv run python -m simucraft component compare ../components/pid ../components/pid-jl
+</code></pre>
+<p>The command runs the code of the components (Julia needs to be installed, Rust and C need their toolchain). Like <code>component test</code>, it validates every folder first and runs nothing from an invalid manifest.</p>
+<h2 id="what-is-compared">What is compared</h2>
+<ul>
+<li><strong>The reference is the first folder.</strong> Its manifest owns the reference datasets (<code>validation.references</code>, the <code>y:</code> columns are the expected outputs, versioned) and the tolerances. Every implementation, including the first one, is compared with those stored values. Comparing two implementations only with each other would let two equally wrong ones pass, so the pairwise difference is reported as information only.</li>
+<li><strong>Which implementations.</strong> A folder contributes every implementation whose language SimuCraft knows (<code>python</code>, <code>julia</code>, <code>rust</code>, <code>c</code>); <code>--language L</code> (repeatable) keeps only those. A Julia twin such as <code>components/pid-jl</code> is a second folder with the same contract. At least two implementations are needed (otherwise the exit code is 2). With <code>--baseline LABEL</code> the folder of that implementation owns the datasets instead of the first one.</li>
+<li><strong>The contract.</strong> When there are several folders, the interface, dimensions, parameters (names, order, types, defaults, ranges, choices) and execution of their manifests must be equal, and a dataset with the same name must have the same <code>t</code> and <code>u:</code> cells, written the same way. A difference fails the comparison before the numbers are looked at (<code>compare.contract_differs</code>, <code>compare.inputs_differ</code>).</li>
+</ul>
+<h2 id="when-two-numbers-agree">When two numbers agree</h2>
+<p>The criterion is the one of the component specification (section 8), checked element by element:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>finite values</td>
+<td><code>abs(actual - expected) &lt;= abs + rel * abs(expected)</code></td>
+</tr>
+<tr>
+<td>NaN</td>
+<td>matches NaN only; a NaN against a number is a mismatch (kind <code>nonfinite</code>)</td>
+</tr>
+<tr>
+<td>infinity</td>
+<td>matches the same infinity only (<code>+inf</code> against <code>-inf</code> is a mismatch)</td>
+</tr>
+<tr>
+<td><code>-0.0</code> and <code>0.0</code></td>
+<td>equal; the sign and payload of a NaN are ignored</td>
+</tr>
+<tr>
+<td>complex values</td>
+<td>the spec's separate <code>.re</code> and <code>.im</code> columns, each checked on its own (no modulus)</td>
+</tr>
+<tr>
+<td>shape</td>
+<td>an output must have the rank the dataset columns need and every index they name must exist (a dataset may list only some elements of a larger output); otherwise every element of that output fails (<code>compare.shape_mismatch</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Tolerances</strong> come from the baseline manifest: the per-output override (<code>validation.outputs</code>), else <code>validation.tolerance</code>, else <code>1e-9</code> for both. A candidate cannot widen its own band, and the looser of two manifests is not used. <code>--tolerance ABS,REL</code> replaces them for local exploration only; the report records <code>"source": "cli"</code>. Some tolerances are absolute: the FFT's <code>1e-9</code> is far above the rounding of inputs of order 1, but inputs of magnitude 1e6 and more can exceed it from last-bit differences alone, which is what the specification says and what is reported.</p>
+<p><strong>Time series.</strong> A discrete component is evaluated as the engine does: its output is computed, and its state stepped, only at sample hits, and the output is held in between. A continuous stateful component needs a solver and is reported as <code>runner.unavailable</code> (exit code 3).</p>
+<p><strong>The grid.</strong> Every implementation that runs through the harness uses the dataset's own rows. Outputs that were written elsewhere (<code>--outputs</code>, below) are put on the reference grid with <code>--resample</code>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exact</code> (default)</td>
+<td>same number of rows, and every time within <code>1e-9 * max(1, abs(t))</code> of the reference time</td>
+</tr>
+<tr>
+<td><code>zoh</code></td>
+<td>the last sample at or before each reference time; right for discrete and held outputs</td>
+</tr>
+<tr>
+<td><code>linear</code></td>
+<td>a sample that hits the time is used as it is, otherwise linear interpolation; NaN when a neighbour is not finite; no extrapolation</td>
+</tr>
+</tbody>
+</table></div>
+<p>Resampling can hide an off-by-one in the sample hits, so <code>exact</code> is the default, and the only method a trusted service should use.</p>
+<h2 id="the-metrics">The metrics</h2>
+<p>For every output, and for every (dataset, implementation) and the whole comparison:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_abs_error</code></td>
+<td>largest <code>abs(actual - expected)</code> over finite pairs</td>
+</tr>
+<tr>
+<td><code>max_rel_error</code></td>
+<td>largest <code>abs(actual - expected) / abs(expected)</code> over finite pairs with <code>expected != 0</code>; <code>null</code> when there is none; the pairs with a zero reference are counted in <code>rel_excluded_zero</code></td>
+</tr>
+<tr>
+<td><code>mean_error</code></td>
+<td>mean absolute error over finite pairs</td>
+</tr>
+<tr>
+<td><code>max_tol_ratio</code></td>
+<td>largest <code>abs(actual - expected) / (abs + rel * abs(expected))</code>; at most 1 passes; an allowed error of 0 gives infinity unless the values are equal</td>
+</tr>
+<tr>
+<td><code>nonfinite_matched</code></td>
+<td>NaN and infinity pairs that agreed (they are not in the other metrics)</td>
+</tr>
+<tr>
+<td><code>nonfinite_mismatched</code></td>
+<td>pairs that disagreed where a NaN or an infinity is involved (also counted in <code>mismatches</code>)</td>
+</tr>
+<tr>
+<td><code>elements</code>, <code>mismatches</code></td>
+<td>values compared and values outside the tolerance</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>error over time</strong> is, for every row, the largest error over the outputs (absolute and in units of the tolerance; a non-finite mismatch is <code>inf</code>), against <code>t</code>, or the row number for datasets without time. The report holds at most 200 points: contiguous buckets of <code>bucket</code> rows, the <strong>maximum</strong> of each bucket (never the mean, so a peak survives). <code>--series-dir DIR</code> writes the full series of every run as <code>DIR/&lt;dataset&gt;__&lt;label&gt;.csv</code>.</p>
+<h2 id="reading-a-report">Reading a report</h2>
+<p>A pass (the measured numbers of the collection's Python and Julia components, from this repository):</p>
+<pre tabindex="0"><code class="language-text">simucraft/fft 1.0.0: PASSED (compare.passed) python, julia agree with the reference within the tolerance on 3 dataset(s)
+  python: python 3.14.2 [harness, package] (baseline)
+  julia: julia 1.13.4 [harness, package]
+  ...
+  PASSED sine_8 / julia: max abs 0, max rel 0, mean 0, tol ratio 0
+  PASSED random_12 / julia: max abs 1.78e-15, max rel 11.2, mean 3.11e-16, tol ratio 1.28e-06
+  PASSED step_5 / julia: max abs 6.66e-16, max rel 3.58, mean 2.07e-16, tol ratio 6.66e-07
+  summary: max abs 1.78e-15, max rel 11.2, mean 9.54e-17, tol ratio 1.28e-06, 0 mismatches in 6000 values
+</code></pre>
+<p>The FFT twin is not bit for bit equal (the sine and cosine of the twiddle factors differ in the last bit), and it is a millionth of the tolerance away. The relative error is large only where the expected value is close to zero. The <code>pid</code> and <code>matmul</code> twins are exactly equal on their datasets (the <code>matmul</code> dataset <code>nonfinite</code> puts NaN and infinity through both languages: <code>inf * 0</code> and <code>inf + (-inf)</code> give NaN, a finite number times infinity gives an infinity, and the positions agree).</p>
+<p>A <strong>deliberately wrong</strong> implementation fails with a clear report. Here the folder <code>pid-bad</code> is a copy of <code>components/pid</code> with the sign of the derivative term flipped (<code>p.P * e + p.I * x[0] - p.D * d</code>). A copy must also get another block type name, because two blocks of one type cannot be loaded together: replace <code>(Collection)</code> by <code>(Collection bad)</code> in <code>python/pid.py</code>, otherwise the copy fails with <code>runner.exception</code> ("block type 'PID (Collection)' already exists").</p>
+<pre tabindex="0"><code class="language-text">$ simucraft component compare components/pid pid-bad --reference sine_limited
+simucraft/pid 1.0.0: FAILED (compare.mismatch) 1 of 2 runs did not agree
+  pid:python: python 3.14.2 [harness, package] (baseline)
+  pid-bad:python: python 3.14.2 [harness, package]
+  dataset sine_limited version 1 (200 rows, sha256 26f7d8e7f4f5)
+  PASSED sine_limited / pid:python: max abs 0, max rel 0, mean 0, tol ratio 0
+  FAILED sine_limited / pid-bad:python: max abs 8, max rel 9.32, mean 3.32, tol ratio 3.03e+12; first: row 1 (t=0.0), y:u: got -1.5, expected 3.5
+         160 of 200 values differ (compare.mismatch)
+  summary: max abs 8, max rel 9.32, mean 1.66, tol ratio 3.03e+12, 160 mismatches in 400 values
+</code></pre>
+<p>On the dataset <code>step</code> the same copy passes: that dataset runs with the default <code>D = 0</code>, where the sign of <code>D</code> cannot matter. A comparison is only as sharp as the datasets, which is why the collection's datasets also use parameters, limits, NaN and ill-conditioned inputs.</p>
+<p>The codes, worst first (the code of a report is the worst code of its results):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>error</code></td>
+<td><code>runner.unavailable</code></td>
+<td>cannot run here: no Julia or compiler, a continuous stateful component, a missing output folder</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td><code>runner.exception</code>, <code>runner.timeout</code></td>
+<td>the implementation, or its output file, failed</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.shape_mismatch</code></td>
+<td>an output has another shape (or a column is missing or extra)</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.nonfinite_mismatch</code></td>
+<td>a NaN or infinity is where a number is expected, or the reverse</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.mismatch</code></td>
+<td>a value is outside the tolerance</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.contract_differs</code>, <code>compare.inputs_differ</code>, <code>compare.grid_mismatch</code></td>
+<td>the manifests, the inputs or the time grid do not match</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.no_reference</code></td>
+<td>the baseline has no reference datasets: equivalence cannot be shown, so this never passes</td>
+</tr>
+<tr>
+<td><code>passed</code></td>
+<td><code>compare.passed</code></td>
+<td>every implementation agrees on every dataset</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exit codes: <code>0</code> passed, <code>1</code> failed, <code>2</code> wrong arguments (for example fewer than two implementations), <code>3</code> status <code>error</code>: a runner could not run or crashed. A runner that cannot run is never skipped silently.</p>
+<h3 id="the-json-report">The JSON report</h3>
+<p><code>--json</code> prints the report (<code>simucraft.comparison-report</code>, <code>report_version</code> 1; the schema is <code>python/src/simucraft/component/schema/comparison-report-v1.json</code>). Keys are sorted; non-finite numbers are the strings <code>"nan"</code>, <code>"inf"</code> and <code>"-inf"</code> and an unknown metric is <code>null</code>. Besides the metrics it holds the <strong>reproducibility metadata</strong>: the reference datasets with their version, file and <code>sha256</code>, the tolerance and where it came from, and for every implementation the component id and version, entry, <code>language_version</code>, lock file and its <code>sha256</code>, and the runtime that ran it (<code>{"name": "julia", "version": "1.13.4"}</code>; Rust and C report the compiler the runner was built with). An excerpt of the report of the failing example (the lists are cut):</p>
+<pre tabindex="0"><code class="language-json">{
+  "report_version": 1,
+  "kind": "simucraft.comparison-report",
+  "status": "failed",
+  "code": "compare.mismatch",
+  "baseline": "pid:python",
+  "tolerance": {"default": {"abs": 1e-12, "rel": 1e-12}, "outputs": {}, "source": "manifest"},
+  "reference_datasets": [{"file": "references/sine_limited.csv", "kind": "time_series", "name": "sine_limited", "rows": 200,
+                          "sha256": "26f7d8e7f4f55d3852e49709f7cdd56e5e20b019b0b8ef906003b04da250af27", "version": "1"}],
+  "summary": {"elements": 400, "max_abs_error": 8.0, "max_rel_error": 9.320538012378403, "max_tol_ratio": 3026016559671.044,
+              "mean_error": 1.66143809093698, "mismatches": 160, "nonfinite_matched": 0, "nonfinite_mismatched": 0,
+              "rel_excluded_zero": 0},
+  "results": [{
+    "dataset": "sine_limited", "implementation": "pid-bad:python", "status": "failed", "code": "compare.mismatch",
+    "grid": {"method": "exact", "rows": 200},
+    "error_over_time": {"bucket": 1, "x": "t", "x_values": [0.0, 0.05, 0.1, "..."],
+                        "max_abs_error": [5.0, 5.632910185363, 5.15942929180145, "..."]},
+    "mismatches": [{"abs_error": 5.0, "actual": -1.5, "allowed": 4.5e-12, "column": "y:u", "expected": 3.5, "kind": "value",
+                    "row": 1, "t": 0.0}],
+    "n_mismatches": 160
+  }]
+}
+</code></pre>
+<p>The list of mismatches holds at most 20 entries (<code>n_mismatches</code> is the total). <code>to_validation_check()</code> of the report object gives the same data as the <code>cross_language</code> check of the marketplace's validation report, trimmed to a size limit.</p>
+<h2 id="options">Options</h2>
+<pre tabindex="0"><code class="language-text">simucraft component compare PATH [PATH ...] [--language L]... [--outputs LABEL=DIR]... [--baseline LABEL]
+        [--reference NAME]... [--tolerance ABS,REL] [--resample exact|zoh|linear] [--series-dir DIR] [--json]
+simucraft component compute PATH [--language L] [--reference NAME]... --out DIR [--json]
+simucraft component test PATH [--language L]
+</code></pre>
+<p><code>--reference NAME</code> limits the comparison to some datasets. <code>component test --language L</code> runs the datasets and the tests of that implementation of a component that has several, instead of the first of Python, Julia, Rust and C (it cannot be combined with <code>--update</code>).</p>
+<h2 id="outputs-written-somewhere-else">Outputs written somewhere else</h2>
+<p><code>component compute</code> runs one implementation on the reference datasets and writes what it computes in the same CSV format as the references: <code>DIR/&lt;dataset&gt;.csv</code> (the <code>t</code> and <code>u:</code> cells as they were read, the <code>y:</code> values as the shortest text that gives the same number back, with <code>nan</code>, <code>inf</code> and <code>-inf</code>) and <code>DIR/run.json</code> (the implementation, its runtime and the datasets' versions and hashes):</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component compute ../components/matmul --reference nonfinite --out /tmp/mm-out
+</code></pre>
+<pre tabindex="0"><code class="language-text">"u:A[0,0]","u:A[0,1]","u:A[1,0]","u:A[1,1]","u:B[0,0]","u:B[0,1]","u:B[1,0]","u:B[1,1]","y:C[0,0]","y:C[0,1]","y:C[1,0]","y:C[1,1]"
+inf,1,2,3,0,1,1,1,nan,inf,3.0,5.0
+inf,-inf,1,1,1,1,1,1,nan,nan,2.0,2.0
+2,0.5,-1,3,inf,1,0,1,inf,2.5,-inf,2.0
+nan,1,1,1,1,0,0,1,nan,nan,1.0,1.0
+1,2,3,4,5,6,7,8,19.0,22.0,43.0,50.0
+</code></pre>
+<p><code>compare --outputs LABEL=DIR</code> reads such a folder as one more implementation, without running any component code. The file is read defensively: at most 64 MiB, and reading stops at the first row beyond the reference's row count (with <code>zoh</code> and <code>linear</code>, beyond a fixed cap); the <code>y:</code> columns must be exactly the reference's (a missing or extra column is a shape mismatch); the <code>u:</code> columns, when present, must equal the reference cell for cell (<code>compare.inputs_differ</code>); and a cell must be a plain decimal or exponent number, <code>nan</code>, <code>inf</code> or <code>-inf</code>, or the run is an error. A dataset without a <code>t</code> column has no times to resample on, so its rows must match exactly whatever <code>--resample</code> says. Numbers read from files always have the provenance <code>external</code>, and the contents of <code>run.json</code> are only what the producer declares. This is what a service uses on files that came out of a sandbox, and what you use for a tool that is not a SimuCraft language:</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component compare ../components/pid --outputs octave=/tmp/pid-octave --reference step
+</code></pre>
+<h2 id="adding-a-runner-for-c-rust-or-anything-else">Adding a runner for C++, Rust or anything else</h2>
+<p>There are two routes, and a language that is already a SimuCraft language (Python, Julia, Rust, C) needs neither.</p>
+<ol>
+<li><strong>Write the CSV.</strong> Any tool that can read a reference dataset and write <code>&lt;dataset&gt;.csv</code> in the reference format is a runner: a numerical script, a C++ program, a block-diagram model. Run it, then <code>compare --outputs octave=DIR</code>. Add a <code>run.json</code> with <code>{"implementation": {"language": "octave", "runtime": {"name": "octave", "version": "9.2"}}}</code> if you want the versions in the report. Nothing else is needed, and nothing of SimuCraft runs your code.</li>
+<li><strong>Write a language plugin.</strong> A module in <code>python/src/simucraft/component/languages/</code> (one <code>Language</code> subclass whose <code>implementation()</code> talks the JSON-lines protocol of <code>rpc.py</code>: <code>load</code>, <code>init</code>, <code>output</code>, <code>step</code>, <code>quit</code>), an entry in <code>_MODULES</code> and <code>ORDER</code> of <code>languages/__init__.py</code>, and one in the Rust <code>LANGUAGES</code> list, as Julia, Rust and C do. The component then runs through the harness like the others, and <code>compare</code>, <code>compute</code> and <code>test --language</code> work for it unchanged. C++ through the header ABI of the C components is a later plugin of this kind.</li>
+</ol>
+<p>In code, the extension point is the <code>Runner</code> protocol in <code>simucraft.component.compare.runners</code>: a <code>label</code>, a <code>language</code>, <code>info()</code> (the metadata above), <code>run(dataset, reference)</code> (the <code>y:</code> values per row, and the shape problems) and <code>close()</code>. <code>HarnessRunner</code> and <code>CsvRunner</code> are the two implementations; <code>compare(runners, Source(root, manifest))</code> takes any list of them.</p>
+<h2 id="in-continuous-integration">In continuous integration</h2>
+<p>The exit code is the verdict, and <code>--json</code> is the artifact:</p>
+<pre tabindex="0"><code class="language-yaml">- run: uv run python -m simucraft component compare ../components/pid ../components/pid-jl --json &gt; compare.json
+  working-directory: python
+</code></pre>
+<p>The Julia and native jobs of <code>.github/workflows/ci.yml</code> run <code>python/tests/test_component_compare.py</code>: the four starter components (PID, matrix multiplication, FFT and the Kalman filter) against their Julia twins, the <code>nonfinite</code> dataset, deliberately wrong copies that must fail (a flipped derivative sign, a wrong shape, hidden NaN and infinity, errors of 1e-6 and 1e-13 in the FFT), and the <code>low-pass</code> example in Python, Julia, Rust and C. The test is skipped for a language whose toolchain is not installed, and its Python-only checks always run.</p>
+</div>
+<nav aria-label="More guides in Extending SimuCraft" class="pager">
+<a class="button button-secondary" href="../component-validation/" rel="prev">Previous: Validating components</a><a class="button button-secondary" href="../component-collection/" rel="next">Next: The official component collection</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/cross-language-validation/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/cross-language-validation/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/cross-language-validation/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/cross-language-validation/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

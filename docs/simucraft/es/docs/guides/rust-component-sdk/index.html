@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Escribir componentes en Rust - guías de SimuCraft</title>
+<meta content="Un componente en Rust es un paquete de Cargo que usa el crate simucraft-component, se prueba con cargo test y se verifica, se ejecuta y se publica con los mismos comandos simucraft component que un componente de Python…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/rust-component-sdk" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-component-sdk" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/rust-component-sdk" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/rust-component-sdk" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/rust-component-sdk" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/rust-component-sdk" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-component-sdk" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Escribir componentes en Rust - guías de SimuCraft" property="og:title"/>
+<meta content="Un componente en Rust es un paquete de Cargo que usa el crate simucraft-component, se prueba con cargo test y se verifica, se ejecuta y se publica con los mismos comandos simucraft component que un componente de Python…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/rust-component-sdk" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-extending-simucraft">Ampliar SimuCraft</a></li>
+<li aria-current="page" lang="es">Escribir componentes en Rust</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Escribir componentes en Rust</h1>
+<p class="lead" lang="es">Un componente en Rust es un paquete de Cargo que usa el crate simucraft-component, se prueba con cargo test y se verifica, se ejecuta y se publica con los mismos comandos simucraft component que un componente de Python…</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/rust-component-sdk/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/rust-component-sdk/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/rust-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/rust-component-sdk/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#iniciar-un-componente">Iniciar un componente</a></li>
+<li class="toc-2"><a href="#un-componente-sin-estado">Un componente sin estado</a></li>
+<li class="toc-2"><a href="#un-componente-discreto">Un componente discreto</a></li>
+<li class="toc-2"><a href="#opciones-grupos-y-ganchos">Opciones, grupos y ganchos</a></li>
+<li class="toc-3"><a href="#opciones-enumeraciones">Opciones (enumeraciones)</a></li>
+<li class="toc-3"><a href="#grupos-enabled_if-y-widget">Grupos, enabled_if y widget</a></li>
+<li class="toc-3"><a href="#el-gancho-check">El gancho check</a></li>
+<li class="toc-3"><a href="#el-gancho-states">El gancho states</a></li>
+<li class="toc-3"><a href="#los-gemelos-oficiales-en-rust-como-plantillas">Los gemelos oficiales en Rust como plantillas</a></li>
+<li class="toc-2"><a href="#impresión">Impresión</a></li>
+<li class="toc-2"><a href="#cómo-se-prueban-los-componentes">Cómo se prueban los componentes</a></li>
+<li class="toc-2"><a href="#dependencias-y-cargo">Dependencias y Cargo</a></li>
+<li class="toc-2"><a href="#usar-un-componente-en-un-modelo">Usar un componente en un modelo</a></li>
+<li class="toc-2"><a href="#el-asistente-y-el-editor">El asistente y el editor</a></li>
+<li class="toc-2"><a href="#comandos">Comandos</a></li>
+<li class="toc-2"><a href="#seguridad">Seguridad</a></li>
+<li class="toc-2"><a href="#problemas">Problemas</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>Un componente en Rust es un paquete de Cargo que usa el crate <code>simucraft-component</code>, se prueba con <code>cargo test</code> y se verifica, se ejecuta y se publica con los mismos comandos <code>simucraft component</code> que un componente de Python o de Julia. Rust es un tercer lenguaje del <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">SDK de componentes de Python</a>: el manifiesto, el validador, los conjuntos de datos de referencia y el registro son los mismos. Hay un único validador (Python), así que un componente en Rust recibe exactamente el veredicto descrito en <a href="../component-validation/" rel="nofollow ugc noopener noreferrer">Validar componentes</a>.</p>
+<p>Necesita una cadena de herramientas de Rust con <code>cargo</code> (<a href="https://rustup.rs" rel="nofollow ugc noopener noreferrer">https://rustup.rs</a>), versión 1.74 o posterior. SimuCraft usa el <code>cargo</code> que encuentra (o <code>SIMUCRAFT_CARGO</code>). No elige una cadena de herramientas por usted: la versión que necesita un componente es la versión <em>mínima</em> de Rust (<code>rust-version</code> en <code>Cargo.toml</code>, reflejada como <code>language_version</code> en el manifiesto), y cualquier cadena más nueva lo compila. Una cadena que falta se muestra con su comando <code>rustup toolchain install</code> en la pestaña Environments (<strong>Tools &gt; Environments…</strong>) o con <code>simucraft env doctor</code>; véase <a href="../environments/" rel="nofollow ugc noopener noreferrer">Entornos para Julia, Rust y C</a>.</p>
+<p>Para escribir y probar un componente solo necesita Cargo (<code>cargo test</code>). Crear la carpeta, validar, bloquear y publicar se hacen mediante los comandos <code>simucraft component</code> o desde el IDE.</p>
+<p>Hay dos formas, como en los demás lenguajes:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Forma</th>
+<th>Úsela para</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sin estado</td>
+<td>Una fórmula sin memoria: la salida depende solo de la entrada actual</td>
+<td><code>examples/components/wind-chill-rs</code></td>
+</tr>
+<tr>
+<td>Discreto</td>
+<td>Un filtro, controlador o estimador con estado, que avanza una vez por tiempo de muestreo</td>
+<td><code>examples/components/low-pass-rs</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="iniciar-un-componente">Iniciar un componente</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component init my-gain --language rust
+uv run python -m simucraft component validate my-gain
+uv run python -m simucraft component test my-gain
+</code></pre>
+<p><code>init</code> crea una carpeta que pasa ambas comprobaciones de inmediato:</p>
+<pre tabindex="0"><code class="language-text">my-gain/
+  manifest.yaml
+  rust/Cargo.toml            # the package my_gain, its dependencies and the path of the SDK crate
+  rust/Cargo.lock            # the dependencies, pinned by Cargo
+  rust/src/lib.rs            # the component
+  rust/src/main.rs           # two lines: the entry point of the program SimuCraft runs
+  rust/tests/component.rs    # the component's own tests (cargo test)
+  references/cases.csv       # the expected outputs, written by running the code
+  docs/README.md             # generated from the manifest
+  .gitignore
+</code></pre>
+<p><code>component test</code> ejecuta los conjuntos de datos de referencia y después <code>cargo test --locked</code> del paquete:</p>
+<pre tabindex="0"><code class="language-text">  PASS cases (4 rows, version 1)
+  PASS rust/tests/example_call
+local/my-gain 0.1.0: tests passed (1 reference dataset, 1 test)
+</code></pre>
+<p>Use <code>--kind class</code> para un componente discreto con estado y <code>--id org/name</code> para elegir el id del componente. También puede usar el asistente <strong>New Component</strong> del IDE y poner <em>Language</em> en Rust (véase "El asistente y el editor").</p>
+<p>La primera ejecución compila el crate del SDK y su código. Eso tarda entre 10 y 20 segundos. Las ejecuciones posteriores reutilizan el resultado. Todo se compila en una carpeta de caché (<code>~/.cache/simucraft/components/...</code>, o la carpeta <code>.simucraft/build</code> del modelo en el caso de un modelo), nunca dentro del componente, de modo que la carpeta del componente queda limpia y puede ser de solo lectura.</p>
+<h2 id="un-componente-sin-estado">Un componente sin estado</h2>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::prelude::*;
+
+pub struct WindChill;
+
+impl Component for WindChill {
+    const SPEC: Spec = Spec {
+        type_name: "Wind Chill (Rust)",
+        category: "Weather",
+        description: "Perceived temperature of cold air that moves (Environment Canada formula, ...)",
+        inputs: &amp;[Port::new("T", "degC", "Air temperature"), Port::new("v", "km/h", "Wind speed")],
+        outputs: &amp;[Port::new("y", "degC", "Perceived temperature")],
+        params: &amp;[ParamSpec::real("k", 0.3965).help("Model coefficient of the T*v^0.16 term").min(0.0)],
+        execution: Execution::Stateless,
+    };
+
+    fn output(p: &amp;Params, _x: &amp;[f64], u: &amp;[f64], _t: f64) -&gt; Vec&lt;f64&gt; {
+        let w = u[1].powf(0.16);
+        vec![13.12 + 0.6215 * u[0] - 11.37 * w + p["k"] * u[0] * w]
+    }
+}
+</code></pre>
+<p>y <code>rust/src/main.rs</code>:</p>
+<pre tabindex="0"><code class="language-rust">simucraft_component::main!(wind_chill_rs::WindChill);
+</code></pre>
+<ul>
+<li>Un componente es un tipo que implementa <code>Component</code>. <code>SPEC</code> es una constante: los puertos, los parámetros y cómo se ejecuta el componente. No hay magia de macros ni generación de código: la descripción son datos que puede leer.</li>
+<li><code>Port::new(name, unit, description)</code>. La unidad es texto plano (<code>"degC"</code>, <code>"km/h"</code>, <code>""</code> si no hay ninguna); el validador la comprueba contra el vocabulario de unidades de SimuCraft (<code>C401</code>, <code>C402</code>).</li>
+<li>Los parámetros son números, enteros o booleanos, construidos con <code>ParamSpec::real(name, default)</code>, <code>::integer(name, default)</code> y <code>::boolean(name, default)</code>, y luego <code>.help(..)</code> (cada parámetro necesita uno), <code>.unit(..)</code>, <code>.min(..)</code>, <code>.max(..)</code>, <code>.step(..)</code> y <code>.label(..)</code>.</li>
+<li><code>output(p, x, u, t)</code> devuelve un número por puerto de salida, en orden. <code>p["k"]</code> es un parámetro como número, <code>p.int("n")</code> un entero y <code>p.bool("on")</code> un indicador. Pedir un nombre que el componente no declara provoca un pánico: una errata aparece en la primera prueba.</li>
+<li><code>u</code> es el segmento de las entradas en el orden de <code>inputs</code>. <code>x</code> es el estado (vacío aquí) y <code>t</code> el tiempo.</li>
+<li>El nombre del crate en <code>main!</code> es el nombre del paquete en <code>Cargo.toml</code>. La misma ruta se registra como <code>entry</code> del manifiesto, en la forma <code>crate:Type</code> (<code>wind_chill_rs:WindChill</code>).</li>
+</ul>
+<h2 id="un-componente-discreto">Un componente discreto</h2>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::prelude::*;
+
+pub struct LowPass;
+
+impl Component for LowPass {
+    const SPEC: Spec = Spec {
+        type_name: "Low Pass (Rust)",
+        category: "Filters",
+        description: "First-order discrete low-pass filter: y[k+1] = y[k] + alpha*(u[k] - y[k]).",
+        inputs: &amp;[Port::new("u", "m", "Signal to smooth")],
+        outputs: &amp;[Port::new("y", "m", "Smoothed signal")],
+        params: &amp;[
+            ParamSpec::real("alpha", 0.2).help("Smoothing factor: 1 passes the input on, 0 holds the output").min(0.0).max(1.0),
+            ParamSpec::real("x0", 0.0).unit("m").help("Initial output"),
+        ],
+        execution: Execution::Discrete { sample_time: 0.1, states: 1, feedthrough: false },
+    };
+
+    fn init(p: &amp;Params) -&gt; Vec&lt;f64&gt; { vec![p["x0"]] }
+    fn output(_p: &amp;Params, x: &amp;[f64], _u: &amp;[f64], _t: f64) -&gt; Vec&lt;f64&gt; { vec![x[0]] }
+    fn step(p: &amp;Params, x: &amp;[f64], u: &amp;[f64], _t: f64) -&gt; Vec&lt;f64&gt; { vec![x[0] + p["alpha"] * (u[0] - x[0])] }
+}
+</code></pre>
+<ul>
+<li>El estado es un <code>Vec&lt;f64&gt;</code>. <code>init(p)</code> devuelve el estado inicial, <code>step(p, x, u, t)</code> el estado tras la muestra en el instante <code>t</code> (se llama una vez por tiempo de muestreo), <code>output(p, x, u, t)</code> las salidas.</li>
+<li><code>Execution::Discrete { sample_time, states, feedthrough }</code> añade el parámetro <code>sample_time</code> (no lo declare usted mismo). <code>states</code> es el tamaño del estado: la descripción se rechaza cuando <code>init</code> devuelve otro tamaño. <code>feedthrough: false</code> indica que <code>output</code> no lee <code>u</code>.</li>
+<li><code>Execution::Continuous { states, feedthrough }</code> con <code>derivative(p, x, u, t)</code> está descrito y probado, pero todavía no puede ejecutarse en un modelo (como en los demás lenguajes).</li>
+<li><code>init</code>, <code>step</code> y <code>derivative</code> tienen valores por defecto (<code>init</code> devuelve un estado vacío, <code>step</code> devuelve <code>x</code> sin cambios).</li>
+</ul>
+<p>Solo se admiten puertos escalares (los tipos que de todos modos puede pasar una Model Reference). Los parámetros son números, enteros, booleanos y opciones (más abajo). Los parámetros de texto y de matriz y los puertos vectoriales todavía no se admiten; llegarán más adelante.</p>
+<h2 id="opciones-grupos-y-ganchos">Opciones, grupos y ganchos</h2>
+<h3 id="opciones-enumeraciones">Opciones (enumeraciones)</h3>
+<p>Una opción es un parámetro que toma uno de una lista de opciones con nombre:</p>
+<pre tabindex="0"><code class="language-rust">const ANTI_WINDUP: &amp;[&amp;str] = &amp;["conditional", "clamp"];
+
+params: &amp;[
+    ParamSpec::choice("anti_windup", ANTI_WINDUP, 0)     // the default is an index: 0, "conditional"
+        .help("What the integrator does while the output is saturated")
+        .group("Output saturation")
+        .enabled_if("limit_output"),
+],
+</code></pre>
+<ul>
+<li><code>ParamSpec::choice(name, options, default)</code>. El valor por defecto es un <strong>índice</strong> en la lista. El manifiesto muestra el nombre (<code>default: conditional</code>) y la lista (<code>options</code>).</li>
+<li>El componente ve el <strong>índice desde 0</strong> como un número. Léalo con <code>p.index("anti_windup")</code> (un <code>usize</code>) y bifurque con él: <code>if p.index("anti_windup") == 1 { /* clamp */ }</code>. El nombre nunca llega a las matemáticas.</li>
+<li>El valor llega desde uno de dos lugares, y ambos aceptan el mismo significado:
+<ul>
+<li>el RPC de líneas JSON (el arnés de <code>component test</code> y la vista previa del editor) acepta el <strong>nombre</strong> de la opción (<code>"clamp"</code>) o un <strong>índice</strong> completo dentro del rango (<code>1</code>). Cualquier otra cosa es una respuesta de error que enumera las opciones: <code>parameter anti_windup must be one of conditional, clamp, got "x"</code>;</li>
+<li>una Model Reference (co-simulación) envía el <strong>índice</strong>. El protocolo de texto transporta solo números, así que SimuCraft convierte el nombre de <em>Component parameters</em> (<code>anti_windup = "clamp"</code>) en su índice antes de que arranque el programa. Un número fuera de la lista detiene la ejecución con un error.</li>
+</ul>
+</li>
+<li><code>describe</code> rechaza una opción sin opciones, una opción que aparece dos veces o un valor por defecto fuera de la lista.</li>
+</ul>
+<h3 id="grupos-enabled_if-y-widget">Grupos, enabled_if y widget</h3>
+<p>Tres pistas opcionales indican dónde se muestra un parámetro en el panel Properties. Cada una está vacía salvo que la defina:</p>
+<ul>
+<li><code>.group("Gains")</code>: la sección bajo la que aparece el parámetro.</li>
+<li><code>.enabled_if("limit_output")</code>: el nombre de un parámetro booleano del componente. El campo solo es editable mientras está activado.</li>
+<li><code>.widget("slider")</code>: el control de edición. Si se omite, se usa el control por defecto.</li>
+</ul>
+<p>Se escriben en las entradas de parámetros del manifiesto (<code>group</code>, <code>enabled_if</code>, <code>widget</code>), y la comprobación de deriva los compara como el resto de la descripción.</p>
+<h3 id="el-gancho-check">El gancho check</h3>
+<p><code>check</code> rechaza valores de parámetros con los que las matemáticas no pueden funcionar. Su valor por defecto acepta todo.</p>
+<pre tabindex="0"><code class="language-rust">fn check(p: &amp;Params) -&gt; Result&lt;(), String&gt; {
+    if p["N"] &lt; 1.0 {
+        return Err("N must be at least 1".to_string());
+    }
+    Ok(())
+}
+</code></pre>
+<p>Se llama con los parámetros <strong>antes</strong> de <code>init</code>, <code>output</code>, <code>step</code> y <code>derivative</code>. En una respuesta RPC, el mensaje es el error; en un modelo el programa no arranca y se muestra el mensaje. Úselo para reglas que <code>min</code> o <code>max</code> no pueden expresar, como que <code>lower</code> no debe superar a <code>upper</code>, o una frecuencia de corte por debajo de la frecuencia de Nyquist.</p>
+<h3 id="el-gancho-states">El gancho states</h3>
+<p>Cuando el número de estados depende de un parámetro, escriba <code>states</code>. Su valor por defecto es el <code>states</code> declarado.</p>
+<pre tabindex="0"><code class="language-rust">fn states(p: &amp;Params) -&gt; usize {
+    let order = p["order"] as usize;     // a value check refuses gives a size too, so the function is total
+    2 * order.div_ceil(2)                // two delays per second-order section
+}
+</code></pre>
+<p><code>init</code> debe devolver tantos números como da <code>states(p)</code> para los parámetros con los que se llama, y <code>step</code> y <code>derivative</code> reciben esa misma cantidad. El manifiesto sigue declarando el tamaño con los parámetros por defecto (<code>states: 4</code> en <code>Execution::Discrete</code>).</p>
+<h3 id="los-gemelos-oficiales-en-rust-como-plantillas">Los gemelos oficiales en Rust como plantillas</h3>
+<p>Dos componentes de la <a href="../component-collection/" rel="nofollow ugc noopener noreferrer">colección</a> están escritos en Rust, con las características de esta sección:</p>
+<ul>
+<li><code>components/pid-rs</code>: un controlador PID discreto con la opción <code>anti_windup</code>, <code>group</code>, <code>enabled_if</code>, deslizadores y un <code>check</code> que rechaza una ganancia no finita, <code>N</code> menor que 1 y <code>lower</code> mayor que <code>upper</code>.</li>
+<li><code>components/butterworth-rs</code>: un filtro paso bajo de Butterworth discreto cuyo <code>states</code> sigue a <code>order</code>, con un <code>check</code> para el orden (un número entero de 1 a 10) y para una frecuencia de corte por debajo de la frecuencia de Nyquist.</li>
+</ul>
+<p>Ninguno tiene código <code>unsafe</code>. Cópielos como punto de partida para un controlador o un filtro con estado.</p>
+<h2 id="impresión">Impresión</h2>
+<p>En un modelo, la salida estándar del programa <strong>es</strong> el protocolo de co-simulación, así que un <code>println!</code> en un componente lo corrompe. Imprima con <code>log!</code>, que escribe en la salida de error estándar:</p>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::log;
+log!("alpha = {}, state = {:?}", p["alpha"], x);
+</code></pre>
+<p>SimuCraft muestra lo que el componente escribe en la salida de error estándar. (Con <code>component test</code> un <code>println!</code> suelto es inofensivo, porque cada respuesta lleva un marcador, pero no dependa de ello.)</p>
+<h2 id="cómo-se-prueban-los-componentes">Cómo se prueban los componentes</h2>
+<p><code>component test</code> valida la carpeta, compila el programa una vez (<code>cargo build --release --locked</code>), lo arranca en su modo <code>--rpc</code>, comprueba que el manifiesto coincide con lo que describe el código, ejecuta cada conjunto de datos de referencia y después ejecuta <code>cargo test --locked</code>.</p>
+<p>Los conjuntos de datos de referencia llaman directamente a las matemáticas: <code>output</code> y, en cada instante de muestreo, <code>step</code>, sin retardo de co-simulación. Así, un conjunto de datos significa lo mismo en un componente de Rust, de Julia y de Python, y <code>component test --update</code> reescribe las columnas <code>y:</code> a partir del código de la misma forma. Las reglas son las de la especificación (<code>docs/marketplace/COMPONENT_SPEC.md</code>, sección 8). Las pruebas de la carpeta son los archivos de <code>rust/tests</code> (<code>validation.tests: rust/tests</code>).</p>
+<p>La prueba de ejemplo de <code>rust/tests/component.rs</code> llama al componente con entradas explícitas. Los números esperados son lo que calculó el código cuando se escribió el archivo. Edítelos cuando cambie el código. <code>simucraft_component::testing</code> tiene funciones auxiliares:</p>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::{assert_close, testing};
+
+let p = testing::params::&lt;LowPass&gt;(&amp;[("alpha", 0.5)]);       // the others keep their defaults
+let x = testing::step::&lt;LowPass&gt;(&amp;p, &amp;testing::init::&lt;LowPass&gt;(&amp;p), &amp;[1.0], 0.0);
+assert_close!(x, [0.5]);                                       // numbers or slices; the tolerance defaults to 1e-9
+</code></pre>
+<p>Una prueba fallida aparece como <code>FAIL rust/tests/&lt;name&gt;</code> con el mensaje del pánico; un error de compilación es un caso fallido con el mensaje de cargo. El SDK tiene sus propias pruebas (<code>cd python/src/simucraft/component/rust/simucraft-component &amp;&amp; cargo test</code>).</p>
+<h2 id="dependencias-y-cargo">Dependencias y Cargo</h2>
+<p>Un componente en Rust es un paquete de Cargo. Sus dependencias están en <code>rust/Cargo.toml</code> (<code>[dependencies]</code>) y fijadas en <code>rust/Cargo.lock</code>. El <code>requires</code> del manifiesto las refleja como <code>name</code> o <code>name@version</code>, sin <code>simucraft-component</code> (una diferencia es <code>C807</code>; una lista sin <code>Cargo.toml</code> es <code>C808</code>). Solo se pueden listar dependencias de crates.io: una dependencia <code>path</code>, <code>git</code> u otro registro es <code>C807</code>, para que un componente publicado se compile en cualquier parte. <code>language_version</code> es la versión mínima de Rust y refleja <code>rust-version</code> de <code>Cargo.toml</code>; si difieren, el validador avisa (<code>C809</code>).</p>
+<p>Añada un crate con el editor, con <code>component set-deps</code>, o con <code>cargo add</code> y luego cópielo a <code>requires</code>. <code>component lock</code> ejecuta <code>cargo generate-lockfile</code> (o <code>cargo update --workspace</code>, que conserva las versiones ya fijadas) y cada compilación usa <code>--locked</code>, de modo que no se resuelve ni se escribe nada al ejecutar un componente: un <code>Cargo.lock</code> desactualizado es un error que lo indica.</p>
+<p>El crate del SDK se distribuye con SimuCraft. <code>Cargo.toml</code> lo alcanza mediante una dependencia de ruta:</p>
+<pre tabindex="0"><code class="language-toml">[dependencies]
+simucraft-component = { path = "../../../../python/src/simucraft/component/rust/simucraft-component" }
+</code></pre>
+<p>La ruta pertenece a la máquina y a la instalación de SimuCraft que creó la carpeta. Si mueve la carpeta o la abre con otra instalación de SimuCraft, una compilación lo indica y <code>simucraft component lock</code> apunta la ruta a la instalación que ejecuta. El crate todavía no está en crates.io.</p>
+<h2 id="usar-un-componente-en-un-modelo">Usar un componente en un modelo</h2>
+<p>Un componente en Rust se ejecuta en un modelo como un bloque <strong>Model Reference</strong> con <em>Execution</em> = <strong>Co-simulation</strong>. Su <em>Model file</em> es la carpeta del componente.</p>
+<ul>
+<li>Arrastre el componente desde la Library. SimuCraft coloca una Model Reference con la carpeta, el número de puertos y el paso de comunicación (el tiempo de muestreo del componente) ya establecidos. <em>Component parameters</em> son líneas <code>name = value</code> que sustituyen los valores por defecto, con variables del espacio de trabajo permitidas: <code>alpha = alpha_f</code>.</li>
+<li>El componente se ejecuta como su propio programa, compilado por Cargo en la carpeta <code>.simucraft/build</code> del modelo, a través del puente de co-simulación de Rust de SimuCraft. El modelo sigue siendo ejecutado por SimuCraft: no hay ningún bloque nuevo ni un tiempo de ejecución nuevo. Se ejecuta solo en esta máquina (no en Docker ni en un host remoto), porque el SDK es una dependencia de ruta.</li>
+<li>El programa tiene tres modos: con <code>--rpc</code> sirve el protocolo de líneas JSON que usan las herramientas de SimuCraft; sin argumentos habla el protocolo de texto de co-simulación (y, con <code>SIMUCRAFT_DCP_PORT</code> definido, DCP); eso es todo lo que hace <code>main!</code>.</li>
+<li>Sus salidas van por detrás de sus entradas un paso de comunicación, como en cualquier bloque co-simulado. Un componente discreto toma los pasos de muestreo que cayeron en el último paso de comunicación y luego devuelve su salida; un componente sin estado calcula al instante a partir de las entradas, así que emite <code>f(u(t - h))</code>. Un componente discreto sin paso directo, con el paso de comunicación igual a su tiempo de muestreo, da exactamente los números de su conjunto de datos de referencia. Véase <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">Co-simulación</a>.</li>
+</ul>
+<p>El modelo de ejemplo es <a href="../../../../examples/rust_components/es/" rel="nofollow ugc noopener noreferrer">rust_components.json</a>.</p>
+<p>Una Model Reference envía los parámetros de opción como su índice (véase "Opciones" más arriba). Lo que todavía no hace: la ejecución en línea (un componente no es un archivo de modelo), los puertos que no son escalares, los parámetros de texto y de matriz, los valores complejos y los componentes de tiempo continuo.</p>
+<h2 id="el-asistente-y-el-editor">El asistente y el editor</h2>
+<p>El asistente <strong>New Component</strong> tiene una opción <em>Language</em> en la sección Kind. Con Rust escribe el código Rust, <code>Cargo.toml</code> y <code>tests/component.rs</code>, y su vista previa los muestra. Los números de la vista previa de las pruebas se calculan al crear la carpeta, porque la vista previa no arranca Cargo. Un puerto vectorial o un parámetro de texto se rechazan con un mensaje que lo indica.</p>
+<p>El editor de componentes muestra lo que indica el estado de un componente en Rust: <em>Dependencies (cargo)</em>, la línea de bloqueo (<code>in Cargo.toml / resolved in Cargo.lock</code>), <em>Edit in code</em> (abre <code>lib.rs</code> en <code>impl Component</code>), nuevos archivos de prueba (<code>rust/tests/&lt;name&gt;.rs</code>, que cargo encuentra por sí solo) y las mismas filas de referencia que en Python.</p>
+<h2 id="comandos">Comandos</h2>
+<p>Los comandos son los de <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Escribir componentes en Python</a>. Las diferencias:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>Para Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component init DIR --language rust</code></td>
+<td>Un componente en Rust (necesita cargo). Siempre se bloquea, así que <code>--no-lock</code> se ignora</td>
+</tr>
+<tr>
+<td><code>component lock [PATH]</code></td>
+<td>Apunta la ruta del SDK a esta instalación de SimuCraft y luego ejecuta <code>cargo generate-lockfile</code> o <code>cargo update --workspace</code></td>
+</tr>
+<tr>
+<td><code>component set-deps PATH --spec FILE|-</code></td>
+<td><code>cargo add</code> y <code>cargo remove</code>, y después <code>requires</code></td>
+</tr>
+<tr>
+<td><code>component add-test PATH [--name N]</code></td>
+<td><code>rust/tests/&lt;name&gt;.rs</code> con un esqueleto <code>#[test]</code></td>
+</tr>
+<tr>
+<td><code>component test PATH</code></td>
+<td>Conjuntos de datos de referencia y después <code>cargo test --locked</code></td>
+</tr>
+<tr>
+<td><code>component publish PATH --registry DIR</code></td>
+<td>Empaqueta la carpeta, con <code>Cargo.toml</code> y <code>Cargo.lock</code> incluidos (se omite la carpeta <code>target/</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="seguridad">Seguridad</h2>
+<p>Un componente en Rust es código, y también lo es cada crate del que depende. <code>validate</code>, <code>inspect</code> y <code>docs</code> nunca lo compilan ni lo ejecutan. <code>test</code>, <code>publish</code>, el estado del editor y un modelo que usa el componente ejecutan <code>cargo build</code>, y <strong>los scripts <code>build.rs</code> y las macros procedurales de las dependencias se ejecutan en tiempo de compilación</strong>; después se ejecuta el programa. Es un programa aparte, lo que supone un paso hacia el aislamiento de componentes (ADR 0016), pero no es un entorno aislado: puede leer y escribir sus archivos. Ejecute solo componentes en los que confíe, y revise el <code>Cargo.lock</code> de los que no conoce.</p>
+<h2 id="problemas">Problemas</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Mensaje</th>
+<th>Causa y qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rust components needs `cargo`, which was not found</code></td>
+<td>Instale Rust (<a href="https://rustup.rs" rel="nofollow ugc noopener noreferrer">https://rustup.rs</a>) o defina <code>SIMUCRAFT_CARGO</code></td>
+</tr>
+<tr>
+<td><code>has no Cargo.lock</code></td>
+<td>Ejecute <code>simucraft component lock</code></td>
+</tr>
+<tr>
+<td><code>the lock file ... needs to be updated but --locked was passed</code></td>
+<td><code>Cargo.toml</code> cambió después del bloqueo. Ejecute <code>simucraft component lock</code></td>
+</tr>
+<tr>
+<td><code>the path of simucraft-component in Cargo.toml ... is not this SimuCraft's SDK</code></td>
+<td>La carpeta se movió o se creó en otro lugar. Ejecute <code>simucraft component lock</code></td>
+</tr>
+<tr>
+<td><code>the execution declares 2 state(s) but init returned 1</code></td>
+<td><code>states</code> en <code>Execution::Discrete</code> y la longitud del vector de <code>init</code> deben coincidir</td>
+</tr>
+<tr>
+<td><code>the component has no parameter "alpa"</code></td>
+<td>Un nombre en <code>p["..."]</code> o en <code>testing::params</code> que <code>SPEC</code> no declara</td>
+</tr>
+<tr>
+<td><code>parameter anti_windup must be one of conditional, clamp, got "x"</code></td>
+<td>Una opción recibió un nombre que no está en su lista (o un índice fuera de rango). Use una de las opciones</td>
+</tr>
+<tr>
+<td><code>the choice "mode" lists "a" twice</code> / <code>the default of the choice "mode" is index 2 but there are 2 option(s)</code></td>
+<td>Corrija la lista <code>options</code> o el índice por defecto de <code>ParamSpec::choice</code></td>
+</tr>
+<tr>
+<td><code>C807 requires disagrees with the project file's dependencies</code></td>
+<td><code>requires</code> y <code>Cargo.toml</code> difieren, o una dependencia no es de crates.io. Haga que sean la misma lista</td>
+</tr>
+<tr>
+<td><code>C809 language_version differs ...</code></td>
+<td>Haga que <code>language_version</code> sea igual a <code>rust-version</code> en <code>Cargo.toml</code></td>
+</tr>
+<tr>
+<td><code>a Model Reference passes scalar signals</code></td>
+<td>Un puerto es un vector. Use puertos escalares para colocar el componente en un modelo</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<nav aria-label="Más guías en Ampliar SimuCraft" class="pager">
+<a class="button button-secondary" href="../julia-component-sdk/" rel="prev">Anterior: Escribir componentes en Julia</a><a class="button button-secondary" href="../c-component-sdk/" rel="next">Siguiente: Escribir componentes en C</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/rust-component-sdk/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/rust-component-sdk/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/rust-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/rust-component-sdk/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

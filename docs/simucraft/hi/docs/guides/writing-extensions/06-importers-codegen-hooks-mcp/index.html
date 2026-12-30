@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>इम्पोर्टर, कोड जनरेशन, हुक और MCP टूल - एक्सटेंशन लिखना - SimuCraft गाइड</title>
+<meta content="Extension API 1.5 से 1.8 एक एक्सटेंशन को मॉडल के काम में हिस्सा लेने के चार तरीके देते हैं: वह एक फ़ाइल से मॉडल इम्पोर्ट कर सकता है और एक मॉडल को फ़ाइल में एक्सपोर्ट कर सकता है (1.5), एक नई लक्ष्य भाषा के लिए कोड जनरेट…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="इम्पोर्टर, कोड जनरेशन, हुक और MCP टूल - एक्सटेंशन लिखना - SimuCraft गाइड" property="og:title"/>
+<meta content="Extension API 1.5 से 1.8 एक एक्सटेंशन को मॉडल के काम में हिस्सा लेने के चार तरीके देते हैं: वह एक फ़ाइल से मॉडल इम्पोर्ट कर सकता है और एक मॉडल को फ़ाइल में एक्सपोर्ट कर सकता है (1.5), एक नई लक्ष्य भाषा के लिए कोड जनरेट…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">उदाहरण</a>
+
+<a href="../../../../languages/">भाषाएँ</a>
+<a aria-current="true" href="../../../">दस्तावेज़</a>
+<a href="../../../../about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रम्ब" class="breadcrumb">
+<ol>
+<li><a href="../../../">दस्तावेज़</a></li>
+<li><a href="../../../#group-extending-simucraft">SimuCraft का विस्तार</a></li>
+<li><a href="../">एक्सटेंशन लिखना</a></li>
+<li aria-current="page" lang="hi">इम्पोर्टर, कोड जनरेशन, हुक और MCP टूल</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">इम्पोर्टर, कोड जनरेशन, हुक और MCP टूल</h1>
+<p class="lead" lang="hi">Extension API 1.5 से 1.8 एक एक्सटेंशन को मॉडल के काम में हिस्सा लेने के चार तरीके देते हैं: वह एक फ़ाइल से मॉडल इम्पोर्ट कर सकता है और एक मॉडल को फ़ाइल में एक्सपोर्ट कर सकता है (1.5), एक नई लक्ष्य भाषा के लिए कोड जनरेट…</p></header>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../../zh/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../../../../../es/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../../fr/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="अध्याय" class="guide-chapters">
+<h2 class="guide-side-h">अध्याय</h2>
+<ol>
+<li><a href="../">एक्सटेंशन लिखना</a></li>
+<li><a href="../01-manifest-and-contributions/">मैनिफ़ेस्ट और योगदान</a></li>
+<li><a href="../02-code-extensions/">कोड एक्सटेंशन लिखना</a></li>
+<li><a href="../03-views-model-api-network/">व्यू, मॉडल API और नेटवर्क</a></li>
+<li><a href="../04-testing-and-checking/">परीक्षण और जाँच</a></li>
+<li><a href="../05-sample-and-reference/">नमूना और संदर्भ</a></li>
+<li><span aria-current="page" lang="hi">इम्पोर्टर, कोड जनरेशन, हुक और MCP टूल</span></li>
+</ol>
+</nav>
+<details class="guide-toc">
+<summary>इस पेज पर</summary>
+<ul lang="hi">
+<li class="toc-2"><a href="#इम्पोर्टर-और-एक्सपोर्टर">इम्पोर्टर और एक्सपोर्टर</a></li>
+<li class="toc-3"><a href="#मैनिफ़ेस्ट">मैनिफ़ेस्ट</a></li>
+<li class="toc-3"><a href="#उपयोगकर्ता-को-क्या-दिखता-है">उपयोगकर्ता को क्या दिखता है</a></li>
+<li class="toc-3"><a href="#कॉल">कॉल</a></li>
+<li class="toc-3"><a href="#simucraft-इम्पोर्ट-किए-गए-मॉडल-के-साथ-क्या-करता-है">SimuCraft इम्पोर्ट किए गए मॉडल के साथ क्या करता है</a></li>
+<li class="toc-3"><a href="#rust-में">Rust में</a></li>
+<li class="toc-3"><a href="#परीक्षण">परीक्षण</a></li>
+<li class="toc-3"><a href="#नमूना-csv-tools">नमूना: CSV Tools</a></li>
+<li class="toc-2"><a href="#कोड-जनरेशन-के-लक्ष्य-api-16">कोड जनरेशन के लक्ष्य (API 1.6)</a></li>
+<li class="toc-3"><a href="#मैनिफ़ेस्ट-1">मैनिफ़ेस्ट</a></li>
+<li class="toc-3"><a href="#उपयोगकर्ता-को-क्या-दिखता-है-1">उपयोगकर्ता को क्या दिखता है</a></li>
+<li class="toc-3"><a href="#कॉल-1">कॉल</a></li>
+<li class="toc-3"><a href="#rust-में-1">Rust में</a></li>
+<li class="toc-3"><a href="#परीक्षण-1">परीक्षण</a></li>
+<li class="toc-3"><a href="#नमूना-scir-listing">नमूना: SCIR Listing</a></li>
+<li class="toc-2"><a href="#सिमुलेशन-हुक-api-17">सिमुलेशन हुक (API 1.7)</a></li>
+<li class="toc-3"><a href="#मैनिफ़ेस्ट-2">मैनिफ़ेस्ट</a></li>
+<li class="toc-3"><a href="#हुक-कब-चलते-हैं">हुक कब चलते हैं</a></li>
+<li class="toc-3"><a href="#after-run-हुक-क्या-पढ़ता-और-क्या-जोड़ता-है">after-run हुक क्या पढ़ता और क्या जोड़ता है</a></li>
+<li class="toc-3"><a href="#rust-में-2">Rust में</a></li>
+<li class="toc-3"><a href="#परीक्षण-2">परीक्षण</a></li>
+<li class="toc-3"><a href="#नमूना-run-checks">नमूना: Run Checks</a></li>
+<li class="toc-2"><a href="#mcp-टूल-api-18">MCP टूल (API 1.8)</a></li>
+<li class="toc-3"><a href="#मैनिफ़ेस्ट-3">मैनिफ़ेस्ट</a></li>
+<li class="toc-3"><a href="#एजेंट-क्या-देखता-है-और-उपयोगकर्ता-से-क्या-पूछा-जाता-है">एजेंट क्या देखता है, और उपयोगकर्ता से क्या पूछा जाता है</a></li>
+<li class="toc-3"><a href="#कॉल-के-दौरान-आपका-कोड-क्या-कर-सकता-है">कॉल के दौरान आपका कोड क्या कर सकता है</a></li>
+<li class="toc-3"><a href="#हेडलेस-ब्रिज">हेडलेस ब्रिज</a></li>
+<li class="toc-3"><a href="#rust-में-3">Rust में</a></li>
+<li class="toc-3"><a href="#परीक्षण-3">परीक्षण</a></li>
+<li class="toc-3"><a href="#नमूना-convert-units">नमूना: convert-units</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="hi">
+<p>Extension API 1.5 से 1.8 एक एक्सटेंशन को मॉडल के काम में हिस्सा लेने के चार तरीके देते हैं: वह एक फ़ाइल से मॉडल <strong>इम्पोर्ट</strong> कर
+सकता है और एक मॉडल को फ़ाइल में <strong>एक्सपोर्ट</strong> कर सकता है (1.5), एक नई लक्ष्य भाषा के लिए <strong>कोड जनरेट</strong> कर सकता है (1.6), सिमुलेशन
+से <strong>पहले और बाद में चल सकता है</strong> (1.7), और AI एजेंटों को <strong>MCP टूल</strong> दे सकता है (1.8)। ये एक-एक करके आए, और चारों इस संस्करण में हैं।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>भाग</th>
+<th>API</th>
+<th>स्थिति</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#इम्पोर्टर-और-एक्सपोर्टर" rel="nofollow ugc noopener noreferrer">इम्पोर्टर और एक्सपोर्टर</a></td>
+<td>1.5</td>
+<td>इस संस्करण में</td>
+</tr>
+<tr>
+<td><a href="#कोड-जनरेशन-के-लक्ष्य-api-16" rel="nofollow ugc noopener noreferrer">कोड जनरेशन के लक्ष्य</a></td>
+<td>1.6</td>
+<td>इस संस्करण में</td>
+</tr>
+<tr>
+<td><a href="#सिमुलेशन-हुक-api-17" rel="nofollow ugc noopener noreferrer">सिमुलेशन हुक</a></td>
+<td>1.7</td>
+<td>इस संस्करण में</td>
+</tr>
+<tr>
+<td><a href="#mcp-tools-api-18" rel="nofollow ugc noopener noreferrer">MCP टूल</a></td>
+<td>1.8</td>
+<td>इस संस्करण में</td>
+</tr>
+</tbody>
+</table></div>
+<p>डिज़ाइन ADR 0109 और <code>docs/design/extensions-m4.md</code> में है। पुराना SimuCraft उस मैनिफ़ेस्ट को मना कर देता है जिसमें <code>contributes</code>
+की ऐसी कुंजी हो जिसे वह नहीं जानता (X003), इसलिए <code>engines.simucraft</code> को उस संस्करण पर सेट करें जिसमें फ़ीचर है।</p>
+<h2 id="इम्पोर्टर-और-एक्सपोर्टर">इम्पोर्टर और एक्सपोर्टर</h2>
+<p>एक <strong>इम्पोर्टर</strong> उपयोगकर्ता की चुनी फ़ाइल को एक नए मॉडल में बदलता है। एक <strong>एक्सपोर्टर</strong> खुले डायग्राम को उपयोगकर्ता की चुनी फ़ाइल में
+लिखता है। एक्सटेंशन को कभी पाथ नहीं दिखता, और SimuCraft ही दोनों डायलॉग और लिखी जाने वाली हर फ़ाइल का मालिक है।</p>
+<h3 id="मैनिफ़ेस्ट">मैनिफ़ेस्ट</h3>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:picked      # importers
+  - files.write:picked     # exporters
+  - files.read:model       # exporters
+activationEvents:
+  - onImport:acme.csv-tools.csv-lookup
+  - onExport:acme.csv-tools.tables-csv
+contributes:
+  importers:
+    - id: acme.csv-tools.csv-lookup      # prefixed with the extension id
+      title: CSV as a lookup table       # 1 to 60 characters
+      extensions: [".csv", ".tsv"]       # 1 to 8 endings: a dot and 1 to 16 of a-z and 0-9
+      maxBytes: 4194304                  # optional: 8 MiB when left out, 32 MiB at most
+  exporters:
+    - id: acme.csv-tools.tables-csv
+      title: Lookup tables as CSV
+      extension: ".csv"
+</code></pre>
+<p>एक एक्सटेंशन में अधिकतम 8 इम्पोर्टर और 8 एक्सपोर्टर हो सकते हैं। वैलिडेटर उन्हें जाँचता है:</p>
+<ul>
+<li><strong>X323</strong>: id एक्सटेंशन id से प्रीफ़िक्स नहीं है, कोई एंडिंग ख़राब या आरक्षित है, या <code>maxBytes</code> 1 और 32 MiB के बीच नहीं है।
+<code>.solidcraft</code> और <code>.scext</code> SimuCraft की अपनी फ़ाइलों के लिए आरक्षित हैं, इम्पोर्टर और एक्सपोर्टर दोनों के लिए। <code>.json</code> केवल
+एक्सपोर्टर के लिए आरक्षित है, इसलिए इम्पोर्टर किसी दूसरे टूल की JSON फ़ाइल पढ़ सकता है।</li>
+<li><strong>X324</strong>: इम्पोर्टर को <code>files.read:picked</code> चाहिए; एक्सपोर्टर को <code>files.write:picked</code> और <code>files.read:model</code> चाहिए।</li>
+<li><strong>X308</strong>: <code>onImport:</code> और <code>onExport:</code> एक्सटेंशन के किसी इम्पोर्टर या एक्सपोर्टर का नाम होने चाहिए।</li>
+</ul>
+<p><code>files.write:picked</code> कोई मज़बूत अनुमति नहीं है। सहमति डायलॉग में इसके शब्द हैं: <em>Save डायलॉग में आपकी चुनी एक फ़ाइल लिखें। यह और कहीं
+नहीं लिख सकता, और केवल तब जब वह एक्सपोर्ट चल रहा हो।</em></p>
+<h3 id="उपयोगकर्ता-को-क्या-दिखता-है">उपयोगकर्ता को क्या दिखता है</h3>
+<ul>
+<li><strong>File &gt; Import from Extension</strong> (एक्सटेंशन से इम्पोर्ट) और <strong>File &gt; Export with Extension</strong> (एक्सटेंशन से एक्सपोर्ट) <strong>Import SSP...</strong>
+के बाद आने वाले सबमेनू हैं। ये तभी दिखते हैं जब कोई सक्रिय एक्सटेंशन इम्पोर्टर या एक्सपोर्टर रखता हो और उसे ज़रूरी अनुमतियाँ मिली हों।
+हर आइटम "{extension title}: {title}..." पढ़ता है। जब सक्रिय टैब कोई डायग्राम न हो, तब <strong>Export</strong> बंद रहता है।</li>
+<li><strong>Import</strong> सिस्टम का Open डायलॉग खोलता है, जो इम्पोर्टर की एंडिंग से फ़िल्टर होता है। उसका शीर्षक एक्सटेंशन के नाम से शुरू होता है,
+इसलिए वह SimuCraft के अपने डायलॉग जैसा नहीं दिख सकता। फ़ाइल एक हैंडल बन जाती है, एक्सटेंशन उसे पढ़ता है, और जो मॉडल वह लौटाता है
+वह एक नए <strong>untitled</strong> टैब में खुलता है। उपयोगकर्ता के सेव करने तक डिस्क पर कुछ नहीं लिखा जाता, और टैब बंद करने पर पहले पूछा जाता है।</li>
+<li>टैब पर एक info bar होता है: <em>इम्पोर्ट किया: {extension}। चलाने से पहले इसे जाँच लें।</em> उसका बटन उसे छिपाता है। बार अपनी जगह पर
+रहता है और माउस हिलने पर अपना आकार नहीं बदलता।</li>
+<li><strong>Export</strong> सिस्टम का Save डायलॉग खोलता है, जो फ़ाइल बदलने से पहले पूछता है। स्टेटस बार फिर बताता है कि क्या लिखा गया:
+<em>{extension} से {name} ({size}) एक्सपोर्ट किया</em>।</li>
+<li>जो इम्पोर्टर विफल हो, या जिसका मॉडल SimuCraft मना करे, वह कोई टैब नहीं खोलता। एक नोट एक्सटेंशन और कारण बताता है, और एक्सटेंशन
+के Output चैनल में भी वही होता है। डायलॉग बंद करना कोई त्रुटि नहीं है और कुछ नहीं कहता।</li>
+</ul>
+<h3 id="कॉल">कॉल</h3>
+<p>SimuCraft से एक्सटेंशन की ओर:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मेथड</th>
+<th>पैरामीटर</th>
+<th>उत्तर</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>importer/run</code></td>
+<td><code>{importer, file: {handle, name, size}}</code></td>
+<td><code>{model, title?}</code>: <code>model</code> अधिकतम 2 MiB की एक मॉडल फ़ाइल ऑब्जेक्ट है</td>
+</tr>
+<tr>
+<td><code>exporter/run</code></td>
+<td><code>{exporter, model, target: {handle, name}}</code></td>
+<td><code>{ok: true}</code>: <code>model</code> सक्रिय डायग्राम की सहेजी गई फ़ाइल का JSON है, अधिकतम 2 MiB</td>
+</tr>
+</tbody>
+</table></div>
+<p>एक्सटेंशन से SimuCraft की ओर:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मेथड</th>
+<th>पैरामीटर</th>
+<th>उत्तर</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files/readPicked</code></td>
+<td><code>{handle, offset, length}</code></td>
+<td><code>{data, eof}</code>: <code>data</code> base64 है, <code>length</code> अधिकतम 512 KiB। <code>files.read:picked</code> चाहिए</td>
+</tr>
+<tr>
+<td><code>files/writePicked</code></td>
+<td><code>{handle, data, offset}</code></td>
+<td><code>{written}</code>: base64 <code>data</code>, अधिकतम 512 KiB का। <code>files.write:picked</code> चाहिए</td>
+</tr>
+</tbody>
+</table></div>
+<p>एक एक्सपोर्ट को सुरक्षित बनाने वाले नियम:</p>
+<ul>
+<li>टुकड़े क्रम से लिखे जाते हैं: <code>offset</code> अब तक लिखे बाइट्स की संख्या होना चाहिए, इसलिए कोई छेद नहीं होता और कुछ दोबारा नहीं लिखा
+जाता, और परिणाम का आकार तथा हैश कॉल के क्रम पर निर्भर नहीं करते। 512 KiB से बड़ा टुकड़ा, या कुल में 64 MiB से बड़ी फ़ाइल, -32009
+(<code>too_large</code>) है।</li>
+<li>SimuCraft लक्ष्य के पास एक अस्थायी फ़ाइल में लिखता है (नई बनाई जाती है, कभी किसी लिंक का पीछा नहीं करती)। वह उसे लक्ष्य पर तभी नाम
+बदलकर रखता है जब <code>exporter/run</code> <code>{ok: true}</code> लौटाए। त्रुटि, टाइमआउट या क्रैश उसे हटा देता है, और पुरानी फ़ाइल जैसी थी वैसी रहती है।</li>
+<li>एक्सपोर्ट का हैंडल केवल उसकी <code>exporter/run</code> अनुरोध के चलने तक रहता है। एक एक्सटेंशन का एक समय में एक ही एक्सपोर्ट चलता है।</li>
+<li>उपयोगकर्ता का चुना नाम एक सादा, दिखने वाला नाम होना चाहिए: डॉट वाले नाम नहीं, <code>.solidcraft</code>, <code>.scext</code>, Windows के डिवाइस नाम नहीं,
+और <code>.git</code> के भीतर नहीं।</li>
+<li>हर अनुरोध के लिए 30 सेकंड हैं।</li>
+<li><code>exporter/run</code> को केवल डायग्राम और सॉल्वर सेटिंग मिलती है (<code>Model::diagram_only()</code>), वर्कस्पेस कोड, लिंक की गई फ़ाइलें या
+एनवायरनमेंट नहीं।</li>
+</ul>
+<h3 id="simucraft-इम्पोर्ट-किए-गए-मॉडल-के-साथ-क्या-करता-है">SimuCraft इम्पोर्ट किए गए मॉडल के साथ क्या करता है</h3>
+<p>SimuCraft पहले इम्पोर्टर के लौटाए मॉडल को उसी नियम से जाँचता है जो एक्सटेंशन के साथ आने वाले मॉडलों पर लागू होता है (X141), यानी
+<code>simucraft ext check-model -</code> से: अनुमत सूची से बाहर की कोई कुंजी, वर्कस्पेस कोड, या ऐसा ब्लॉक जो कोड चलाए या फ़ाइलों, नेटवर्क,
+डेटाबेस या डिवाइस को छुए, तो मॉडल मना हो जाता है। फिर वह केवल डायग्राम, सॉल्वर सेटिंग और विवरण रखता है। जो मॉडल विफल हो उसे कारण
+के साथ मना किया जाता है, उदाहरण के लिए <code>X141 the model key 'workspace' ...</code>। यह जाँच वैलिडेटर का अपना कोड है, इसलिए इम्पोर्ट किया गया
+मॉडल वही पास करता है जो एक शिप किया हुआ मॉडल करता है। ब्लॉक पैरामीटर अब भी एक्सप्रेशन हैं, और info bar चलाने से पहले उपयोगकर्ता से
+उन्हें जाँचने को कहता है।</p>
+<p>आप यह जाँच स्वयं चला सकते हैं:</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext check-model - &lt; model.json
+</code></pre>
+<p>मॉडल stdin से पढ़ा जाता है। यह सामान्य रिपोर्ट प्रिंट करता है (JSON के लिए <code>--json</code>) और मॉडल मना होने पर exit 1 से बाहर निकलता है:
+X140 उस चीज़ के लिए जो JSON ऑब्जेक्ट नहीं है, X141 मना किए गए ब्लॉक या कुंजी के लिए, X204 2 MiB से बड़े मॉडल के लिए।</p>
+<h3 id="rust-में">Rust में</h3>
+<p>SDK में दो मेथड लागू करने हैं, <code>import</code> और <code>export</code>, और टुकड़ों के लिए हेल्पर:</p>
+<pre tabindex="0"><code class="language-rust">impl Extension for Ext {
+    fn import(&amp;mut self, importer: &amp;str, file: &amp;PickedFile) -&gt; RpcResult&lt;Imported&gt; {
+        let bytes = read_picked_all(&amp;file.handle, MAX_BYTES)?;     // chunks of 512 KiB, up to `maxBytes`
+        let model = build_model(&amp;bytes).map_err(|m| RpcError { code: -32602, message: m })?;
+        Ok(Imported { model, title: None })
+    }
+
+    fn export(&amp;mut self, exporter: &amp;str, model: &amp;Json, target: &amp;ExportTarget) -&gt; RpcResult&lt;()&gt; {
+        write_picked_all(&amp;target.handle, to_csv(model).as_bytes())  // in order, SimuCraft renames the file when this returns Ok
+    }
+}
+</code></pre>
+<p>उपयोगकर्ता के पढ़ने लायक त्रुटि (फ़ाइल की कोई ग़लत पंक्ति) आपका अपना संदेश होता है; SimuCraft उसे नोट में दिखाता है।</p>
+<h3 id="परीक्षण">परीक्षण</h3>
+<p>टेस्ट फ़ॉर्मेट में एक <code>import</code> और एक <code>export</code> चरण है (देखें <a href="../04-testing-and-checking/#टेस्ट" rel="nofollow ugc noopener noreferrer">परीक्षण और जाँच</a>)। नकली उपयोगकर्ता
+डायलॉग निभाता है:</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "extension-test-1",
+  "name": "a CSV becomes a lookup table",
+  "project": "tests/project",
+  "steps": [
+    {"do": "import", "importer": "simucraft.csv-tools-rs.csv-lookup",
+     "expect": {"pick": ["calibration.csv"], "dialogCount": 1,
+                "model": [{"block": "calibration", "params": {"breakpoints": "[0, 1, 2, 3, 4]"}}]}}
+  ]
+}
+</code></pre>
+<p><code>import</code> चरण टेस्ट को वह मॉडल देता है जो उसने लौटाया, SimuCraft की तरह डायग्राम तक काटा गया, इसलिए <code>expect.model</code> उसके ब्लॉक जाँच
+सकता है। ब्लॉक की X141 जाँच <code>ext check-model -</code> है; उसे मॉडल टेस्ट में फ़िक्स्चर मॉडलों पर चलाएँ, जैसा नमूना करता है। <code>export</code> चरण
+को एक <code>model</code> चाहिए, वह <code>expect.pickSave</code> में सेव करता है, और लिखी गई फ़ाइल को <code>expect.written</code> और <code>expect.files</code> से जाँचता है।</p>
+<h3 id="नमूना-csv-tools">नमूना: CSV Tools</h3>
+<p><code>examples/extensions/csv-tools-rs/</code> एक इम्पोर्टर और एक एक्सपोर्टर है, जो Rust में लिखा गया है और दूसरे Rust नमूनों के लेआउट में है:
+<code>src/</code> SDK की प्रति के साथ, <code>build.py</code> जो कमिट किया गया <code>extension/main.wasm</code> और <code>build-stamp.json</code> बनाता है, और <code>extension/tests/</code>
+में सात हार्नेस टेस्ट।</p>
+<ul>
+<li><strong>इम्पोर्ट।</strong> दो कॉलम <code>x,y</code> (ब्रेकपॉइंट और टेबल) वाली CSV, या तीन कॉलम <code>table,x,y</code> (अधिकतम छह टेबल) वाली। हेडर वैकल्पिक है,
+विभाजक कॉमा, सेमीकोलन या टैब है, और <code>#</code> से शुरू होने वाली पंक्ति टिप्पणी है। मॉडल में पहले ब्रेकपॉइंट से एक Ramp होता है, हर टेबल
+के लिए एक <strong>1-D Lookup Table</strong> ब्लॉक (<code>breakpoints</code> और <code>table</code> सूचियों के रूप में, <code>Linear</code> इंटरपोलेशन, सिरों पर <code>Clip</code>) और एक
+Scope। रन ब्रेकपॉइंट जितनी देर चलता है, 200 स्टेप में। जो फ़ाइल कोई नियम तोड़ती है उसे उसकी पंक्ति के साथ मना किया जाता है, उदाहरण
+के लिए <code>line 4: the breakpoints of 'not-increasing' must increase, but 1 is not above 1</code>।</li>
+<li><strong>एक्सपोर्ट।</strong> डायग्राम के 1-D Lookup Table ब्लॉक <code>table,x,y</code> पंक्तियों के रूप में। हर ब्लॉक के <code>breakpoints</code> और <code>table</code> संख्याओं
+की सादी सूचियाँ होनी चाहिए। <code>np.linspace(0, 1, 5)</code> जैसे एक्सप्रेशन वाला ब्लॉक एक त्रुटि है जो ब्लॉक का नाम लेती है, ताकि फ़ाइल
+कोई टेबल चुपचाप न छोड़े।</li>
+</ul>
+<p>मॉडल टेस्ट <code>examples/tests/test_extension_csv_tools_rs.py</code> वह मॉडल चलाता है जो इम्पोर्टर <code>calibration.csv</code> के लिए लौटाता है
+(x = 0, 1, 2, 3, 4 और y = 0, 0.8, 1.9, 3.1, 4.2)। 0 s से 4 s तक 201 सैंपल हैं, और आउटपुट टेबल है: 0 s पर 0, 1 s पर 0.8, 1.5 s पर
+1.35, 2 s पर 1.9, 3 s पर 3.1 और 4 s पर 4.2, बिंदुओं के बीच सीधी रेखाएँ। उस डायग्राम का एक्सपोर्ट 98 बाइट लिखता है, <code>table,x,y</code> और पाँच
+पंक्तियाँ, और SimuCraft कहता है <em>CSV Tools से calibration.csv (98 B) एक्सपोर्ट किया</em>।</p>
+<p>इसे इस पेज के साथ पढ़ें, और आज़माएँ:</p>
+<pre tabindex="0"><code class="language-bash">cd examples/extensions/csv-tools-rs
+cargo test --lib                    # the CSV and model rules, on your machine
+python build.py                     # rebuilds extension/main.wasm and the stamp
+</code></pre>
+<p>फ़ोल्डर <code>extension/</code> को <strong>Install &gt; From Folder...</strong> से इंस्टॉल करें, उसकी तीनों अनुमतियाँ दें, और <strong>File &gt; Import from Extension</strong>
+खोलें।</p>
+<h2 id="कोड-जनरेशन-के-लक्ष्य-api-16">कोड जनरेशन के लक्ष्य (API 1.6)</h2>
+<p>एक <strong>कोड जनरेशन लक्ष्य</strong> कोड जनरेशन व्यू में एक भाषा जोड़ता है। उपयोगकर्ता उसे C या Rust के बगल में टिक करता है, Run दबाता है, और एक्सटेंशन मॉडल को फ़ाइलों में बदल देता है। SimuCraft एक्सटेंशन को मॉडल का <strong>SCIR</strong> देता है (वही मध्यवर्ती रूप जिसे उसके अपने जेनरेटर पढ़ते हैं, देखें <a href="../../code-generation-process/" rel="nofollow ugc noopener noreferrer">कोड जनरेशन प्रक्रिया</a>), जो लौटता है उसकी जाँच करता है और उसे लक्ष्य के आउटपुट फ़ोल्डर में लिखता है। एक्सटेंशन कभी कोई फ़ाइल नहीं लिखता, उसे मशीन का कोई पाथ नहीं दिखता, और जो वह बनाता है उसे SimuCraft <strong>न कंपाइल करता है, न चलाता है, न जाँचता है</strong>: रिपोर्ट और इतिहास में लिखा होता है "Generated by the extension ... SimuCraft did not check this code."</p>
+<h3 id="मैनिफ़ेस्ट-1">मैनिफ़ेस्ट</h3>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:model
+activationEvents:
+  - onCodegen:acme.plc.st
+contributes:
+  codegenTargets:
+    - id: acme.plc.st                    # the extension id, a dot and a name
+      title: Structured Text             # 1 to 60 characters
+      fileExtensions: [".st", ".txt"]    # 1 to 8 endings: a dot and 1 to 16 of a-z and 0-9
+</code></pre>
+<p>एक एक्सटेंशन में अधिकतम 4 लक्ष्य हो सकते हैं। <code>id</code> वही <strong>भाषा कुंजी</strong> है जो एक मॉडल <code>codegen.targets[].languages</code> में <code>c</code> या <code>rust</code> के साथ रखता है। जिस कुंजी में दो या अधिक बिंदु हों वह एक एक्सटेंशन भाषा है; अंतर्निहित भाषाओं में कोई बिंदु नहीं होता। सत्यापनकर्ता जाँचता है:</p>
+<ul>
+<li><strong>X325</strong>: id एक्सटेंशन id से प्रीफ़िक्स नहीं है या मान्य भाषा कुंजी नहीं है (<code>a-z</code>, <code>0-9</code> और <code>-</code> बिंदुओं के बीच, अधिकतम 64 अक्षर), या <code>fileExtensions</code> में कोई ख़राब एंडिंग है।</li>
+<li><strong>X326</strong>: लक्ष्य को अनुमति <code>files.read:model</code> चाहिए, क्योंकि SCIR मॉडल का डेटा है।</li>
+<li><strong>X308</strong>: <code>onCodegen:</code> एक्सटेंशन के किसी लक्ष्य का नाम होना चाहिए।</li>
+</ul>
+<p><code>simucraft irgen</code>, MCP टूल <code>generate_code</code> और कमांड लाइन एक्सटेंशन नहीं चलाते: वे कुंजी छोड़ देते हैं और चेतावनी <strong>G118</strong> ("generated by an extension, in the IDE only") जोड़ते हैं। इसे केवल कोड जनरेशन व्यू बनाता है।</p>
+<h3 id="उपयोगकर्ता-को-क्या-दिखता-है-1">उपयोगकर्ता को क्या दिखता है</h3>
+<ul>
+<li>लक्ष्य टैब में, अंतर्निहित भाषाओं के नीचे, एक पंक्ति <strong>From extensions</strong> हर सक्रिय एक्सटेंशन का हर लक्ष्य चेकबॉक्स के रूप में दिखाती है, जिसके पास <code>files.read:model</code> है, "{title} ({extension title})" के रूप में। टिक करने पर कुंजी लक्ष्य में सेव होती है। पॉइंटर चलने पर टैब में कुछ नहीं खिसकता।</li>
+<li>जिस भाषा का एक्सटेंशन इंस्टॉल नहीं है या बंद है, वह <strong>Needs extension {id}</strong> दिखाती है। उस लक्ष्य का रन उन्हीं शब्दों के साथ विफल होता है और कुछ नहीं लिखता। लक्ष्य से हटाने के लिए भाषा को अनटिक करें।</li>
+<li><strong>Run</strong> पहले अंतर्निहित भाषाएँ जेनरेट करता है, फिर हर एक्सटेंशन भाषा एक-एक करके। जिस लक्ष्य में केवल एक्सटेंशन भाषाएँ हों, वह अंतर्निहित जेनरेटर को बिल्कुल शुरू नहीं करता।</li>
+<li>फ़ाइलें मॉडल के पास <code>&lt;output folder&gt;/&lt;language key&gt;/&lt;path&gt;</code> में जाती हैं (आउटपुट फ़ोल्डर लक्ष्य का <code>out_dir</code> है, डिफ़ॉल्ट <code>codegen</code>)। कोई लिंक कभी फ़ॉलो नहीं होता, जिस फ़ाइल में पहले से वही टेक्स्ट है वह दोबारा नहीं लिखी जाती, और बाकी पहले एक अस्थायी फ़ाइल में लिखी जाकर नाम बदली जाती हैं।</li>
+<li>इतिहास में <strong>Extension</strong> प्रकार की एक एंट्री आती है (भूरा बैज)। उसके फ़ोल्डर का नाम <code>--extension</code> पर ख़त्म होता है, उसका provider एक्सटेंशन का id है, उसका model उसका version, और उसकी सेटिंग्स में उस wasm का sha256 है जिसने उसे बनाया। HTML रिपोर्ट लिखती है "Extension: {id} {version} (wasm sha256 ...)"।</li>
+</ul>
+<h3 id="कॉल-1">कॉल</h3>
+<p>SimuCraft से एक्सटेंशन की ओर, उपयोगकर्ता के Run दबाने के बाद भेजा गया:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>तरीका</th>
+<th>पैरामीटर</th>
+<th>जवाब</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codegen/generate</code></td>
+<td><code>{target, options, model: {name, path}}</code></td>
+<td><code>{files: [{path, text}], notes?}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>एक्सटेंशन से SimuCraft की ओर, केवल तब मान्य जब <code>codegen/generate</code> चल रहा हो (अन्यथा -32010 <code>not_here</code>):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>तरीका</th>
+<th>पैरामीटर</th>
+<th>जवाब</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codegen/getScir</code></td>
+<td><code>{offset, length}</code></td>
+<td><code>{text, next, total, eof}</code>: SCIR JSON का एक टुकड़ा, अधिकतम 512 KiB, अक्षर की सीमा पर कटा हुआ। <code>eof</code> तक <code>offset: next</code> के साथ फिर माँगें। <code>files.read:model</code> चाहिए</td>
+</tr>
+<tr>
+<td><code>codegen/addFile</code></td>
+<td><code>{path, text}</code></td>
+<td><code>{}</code>: एक और आउटपुट फ़ाइल, जवाब से पहले जोड़ी गई</td>
+</tr>
+</tbody>
+</table></div>
+<p>सीमाएँ, जो फ़ाइल जोड़ते समय और फिर लिखते समय दोबारा जाँची जाती हैं:</p>
+<ul>
+<li>अधिकतम 200 फ़ाइलें, हर फ़ाइल 4 MiB और कुल 16 MiB, <code>addFile</code> और जवाब की फ़ाइलें मिलाकर; <code>notes</code> (Markdown, रिपोर्ट में दिखता है) अधिकतम 16 KiB; SCIR अधिकतम 32 MiB (उससे ऊपर <code>getScir</code> -32009 <code>too_large</code> देता है)।</li>
+<li>पाथ सापेक्ष है, separator <code>/</code> है, अधिकतम 8 खंड और 255 बाइट, बिना <code>..</code>, बिना <code>.env</code> जैसा डॉट-नाम, CAD एप्लिकेशन की कोई design फ़ाइल नहीं, बिना backslash या <code>:</code>। जो नाम किसी पहले वाले से केवल केस में अलग हो, और वह फ़ाइल जहाँ फ़ोल्डर चाहिए, दोनों मना होते हैं। मना फ़ाइल कारण के साथ रन रोक देती है।</li>
+<li><code>codegen/generate</code> के पास 30 सेकंड हैं।</li>
+</ul>
+<h3 id="rust-में-1">Rust में</h3>
+<pre tabindex="0"><code class="language-rust">impl Extension for Ext {
+    fn generate(&amp;mut self, target: &amp;str, options: &amp;Json, model: &amp;ModelRef) -&gt; RpcResult&lt;Generated&gt; {
+        let text = read_scir_all()?;                    // slices of 512 KiB, joined
+        let scir = parse(&amp;text).map_err(fail)?;         // your own parser and error
+        let (listing_text, summary) = listing(&amp;scir);
+        add_file(&amp;format!("{stem}.ops.csv"), &amp;counts_csv(&amp;summary))?;   // one more file
+        Ok(Generated { files: vec![(format!("{stem}.scir-listing.txt"), listing_text)], notes: Some(notes(&amp;summary)) })
+    }
+}
+</code></pre>
+<h3 id="परीक्षण-1">परीक्षण</h3>
+<p>एक टेस्ट में <code>scir</code> फ़िक्स्चर (किसी मॉडल के लिए <code>simucraft ir</code> का आउटपुट) और एक <code>codegen</code> चरण होता है:</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "extension-test-1",
+  "name": "the listing of a PID loop names every op",
+  "scir": "tests/fixtures/pid_step.scir.json",
+  "steps": [
+    {"do": "codegen", "target": "simucraft.scir-listing-rs.listing",
+     "expect": {"generated": [{"path": "pid_step.scir-listing.txt", "contains": ["[output] 4 ops"]},
+                              {"path": "pid_step.ops.csv"}],
+                "notes": "SCIR listing of **pid_step**: 6 ops."}}
+  ]
+}
+</code></pre>
+<p>जवाब उन्हीं जाँचों से गुज़रता है जो IDE में होती हैं, इसलिए जो पाथ या आकार SimuCraft मना करता, उसके लिए टेस्ट भी विफल होता है। <code>expect.generated</code> उन फ़ाइलों की सूची देता है जो चरण ने बनाईं (<code>path</code>, और चाहें तो <code>size</code>, <code>sha256</code> या <code>contains</code>, जिनकी जाँच होती है), और <code>expect.notes</code> वह टेक्स्ट है जो नोट्स में होना चाहिए।</p>
+<h3 id="नमूना-scir-listing">नमूना: SCIR Listing</h3>
+<p><code>examples/extensions/scir-listing-rs/</code> Rust में लिखा एक लक्ष्य है, दूसरे Rust नमूनों के ढाँचे में। वह मॉडल के ऑपरेशनों की एक टेक्स्ट लिस्टिंग लिखता है और <code>addFile</code> से हर प्रकार के ops की संख्या का एक CSV। <code>pid_step</code> के लिए लिस्टिंग यह शुरू होती है</p>
+<pre tabindex="0"><code class="language-text">SCIR listing of pid_step (scir 1)
+solver ode4, step 0.001, 10000 steps, stop time 10.0
+4 signals, 2 parameters, 2 continuous states, 0 discrete states, 0 inputs, 2 outputs
+
+[output] 4 ops
+   1  step         Step (block 1)  writes s1_0
+   2  tf           Plant (block 4)  reads s3_0  writes s4_0
+   3  sum          Sum (block 2)  reads s1_0, s4_0  writes s2_0
+   4  pid          PID Controller (block 3)  reads s2_0  writes s3_0
+</code></pre>
+<p>CSV <code>op,count</code> है, जिसकी पंक्तियाँ <code>pid,2</code>, <code>step,1</code>, <code>sum,1</code> और <code>tf,2</code> हैं, और नोट्स कहते हैं "SCIR listing of <strong>pid_step</strong>: 6 ops."। लक्ष्य का विकल्प <code>prefix</code> फ़ाइलों के नाम तय करता है। जो SCIR version 1 नहीं है, उसे एक संदेश के साथ मना किया जाता है। <code>extension/tests/</code> के चार टेस्ट <code>simucraft ir</code> से बने SCIR फ़िक्स्चर इस्तेमाल करते हैं, जो <code>examples/pid_step.json</code> और एक discrete उदाहरण से बने हैं।</p>
+<pre tabindex="0"><code class="language-bash">cd examples/extensions/scir-listing-rs
+cargo test --lib                    # the listing rules, on your machine
+python build.py                     # rebuilds extension/main.wasm and the stamp
+</code></pre>
+<p>फ़ोल्डर <code>extension/</code> को <strong>Install &gt; From Folder...</strong> से इंस्टॉल करें, उसकी अनुमति दें, एक मॉडल में लक्ष्य जोड़ें, <strong>From extensions</strong> के नीचे <strong>SCIR listing (text)</strong> टिक करें और <strong>Run</strong> दबाएँ।</p>
+<h2 id="सिमुलेशन-हुक-api-17">सिमुलेशन हुक (API 1.7)</h2>
+<p>एक <strong>सिमुलेशन हुक</strong> एक्सटेंशन को रन <strong>से पहले</strong> मॉडल देखने देता है और रन <strong>के बाद</strong> परिणाम। एक before-run हुक संदेश के साथ रन रोक सकता है (उपयोगकर्ता फिर भी उसे चला सकता है)। एक after-run हुक रन के लॉग किए गए सिग्नल पढ़ता है और अपने सिग्नल और एक रिपोर्ट <em>जोड़ता</em> है। हुक केवल देखता है: वह न मॉडल बदल सकता है न कोई परिणाम, और जो हुक विफल होता है, अटकता है या क्रैश होता है, वह कभी रन को न रोकता है न बदलता है।</p>
+<h3 id="मैनिफ़ेस्ट-2">मैनिफ़ेस्ट</h3>
+<pre tabindex="0"><code class="language-yaml">activationEvents: [onSimulation]
+permissions: [simulation.hooks]
+contributes:
+  simulationHooks:
+    beforeRun: {title: Naming rules}
+    afterRun: {title: Running RMS}
+</code></pre>
+<p>एक एक्सटेंशन में हर प्रकार का अधिकतम एक हुक होता है। <code>title</code> (अधिकतम 60 अक्षर) वह नाम है जो उपयोगकर्ता देखता है: विवरण पृष्ठ पर, Run बटन के टूलटिप में, और उस संदेश में जो रन रोकता है। अनुमति <code>simulation.hooks</code> चाहिए (X327), और <code>onSimulation</code> एक्सटेंशन को तब शुरू करता है जब उपयोगकर्ता Run दबाता है (X308, जब वह कोई हुक घोषित न करे)। सहमति का टेक्स्ट कहता है (UI का टेक्स्ट अंग्रेज़ी में): "Look at the model before each run and stop the run with a message (you can still run it). Read the results after each run and add its own signals and a report beside them. It cannot change the model or the results."</p>
+<h3 id="हुक-कब-चलते-हैं">हुक कब चलते हैं</h3>
+<p>हुक केवल <strong>Run</strong> बटन के लिए चलते हैं। वे पैरामीटर स्वीप, टेस्ट, प्रोफ़ाइल्ड या कवरेज रन, किसी संपादन के बाद अपने-आप होने वाले दोबारा रन, कमांड लाइन या MCP सर्वर के लिए नहीं चलते, ताकि कोई वर्डिक्ट किसी एक्सटेंशन का इंतज़ार न करे और न उस पर निर्भर हो। After-run हुक उस रन के लिए नहीं चलते जो विफल हुआ या जिसने कोई सिग्नल लॉग नहीं किया।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>तरीका</th>
+<th>कब भेजा जाता है</th>
+<th>पैरामीटर</th>
+<th>जवाब</th>
+<th>समय-सीमा</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>simulation/beforeRun</code></td>
+<td>जब उपयोगकर्ता Run दबाता है</td>
+<td><code>{rev, model, run: {kind: "run"}}</code>; <code>model</code> वही है जो <code>model/get</code> लौटाता है</td>
+<td><code>{veto: false}</code> या <code>{veto: true, message}</code></td>
+<td>2 s</td>
+</tr>
+<tr>
+<td><code>simulation/afterRun</code></td>
+<td>जब रन पूरा हो जाता है</td>
+<td><code>{runId, t: {len, start, stop}, stopped, solver}</code></td>
+<td>कुछ भी (<code>{}</code>)</td>
+<td>10 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>हर before-run हुक एक साथ शुरू होता है और रन उनके लिए अधिकतम 2 सेकंड इंतज़ार करता है, ताकि एक्सटेंशन आपस में न जुड़ें। जो हुक समय-सीमा पार करता है, क्रैश होता है, त्रुटि या ऐसा जवाब देता है जो वर्डिक्ट नहीं है, या 2 MiB से बड़ा मॉडल पाता है, वह "कोई veto नहीं" गिना जाता है और अपने Output चैनल में एक पंक्ति लिखता है। तीन समय-सीमाओं के बाद हुक SimuCraft के दोबारा शुरू होने तक छोड़ दिया जाता है। क्रैश सामान्य तीन क्रैश में गिना जाता है। veto का <code>message</code> अधिकतम 300 अक्षरों का सादा टेक्स्ट है।</p>
+<p>जब कोई हुक veto करता है, तो रन शुरू नहीं होता। SimuCraft समस्याएँ में एक पंक्ति और एक सूचना जोड़ता है, "रन को <em>title</em> ने रोका: <em>message</em>" के साथ, और दो बटन: <strong>फिर भी चलाएँ</strong> रन को बिना before-run हुक पूछे एक बार चलाता है, और <strong>इस प्रोजेक्ट के लिए बंद करें</strong> खुले फ़ोल्डर के लिए एक्सटेंशन के हुक बंद करता है (एक्सटेंशन के विवरण पृष्ठ पर <strong>इस फ़ोल्डर में ये हुक चलाएँ</strong> स्विच है, जो उन्हें फिर चालू करता है)। Run बटन का टूलटिप उन before-run हुकों के नाम बताता है जो चालू हैं।</p>
+<h3 id="after-run-हुक-क्या-पढ़ता-और-क्या-जोड़ता-है">after-run हुक क्या पढ़ता और क्या जोड़ता है</h3>
+<p><code>simulation/afterRun</code> के भीतर, और केवल वहीं, एक्सटेंशन ये कॉल कर सकता है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>तरीका</th>
+<th>पैरामीटर</th>
+<th>जवाब</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>results/list</code></td>
+<td>कोई नहीं</td>
+<td><code>[{key, name, width, len}]</code>, लॉग किए गए सिग्नल; <code>key</code> <code>"block:port"</code> है</td>
+</tr>
+<tr>
+<td><code>results/get</code></td>
+<td><code>{key, from?, count?}</code></td>
+<td><code>{key, name, width, len, from, count, values, next, eof}</code>; <code>values</code> <code>[component][sample]</code> है, NaN को <code>null</code> के रूप में भेजा जाता है; कुंजी <code>"t"</code> समय-सदिश है</td>
+</tr>
+<tr>
+<td><code>results/addSignal</code></td>
+<td><code>{name, values, unit?}</code></td>
+<td><code>{signals}</code>: एक सिग्नल जोड़ता है। <code>values</code> संख्याओं की एक सरणी है, या हर component के लिए एक सरणी (अधिकतम 8)</td>
+</tr>
+<tr>
+<td><code>results/setReport</code></td>
+<td><code>{markdown}</code></td>
+<td><code>{bytes}</code>: रन की रिपोर्ट (दूसरी कॉल पहली की जगह लेती है)</td>
+</tr>
+</tbody>
+</table></div>
+<p>सीमाएँ हैं: <code>results/get</code> के जवाब के लिए 1 MiB (<code>count</code> छोड़ें तो जितने नमूने आ सकें उतने मिलते हैं, और <code>next</code> पर जारी रखें) और एक हुक कॉल की सभी पढ़ाइयों के लिए 32 MiB; एक रन के लिए 16 जोड़े गए सिग्नल, हर एक रन की लंबाई के बराबर, अधिकतम 64 अक्षरों का नाम जो इस रन में पहले इस्तेमाल न हुआ हो, अधिकतम 16 अक्षरों की इकाई; और रिपोर्ट के लिए 256 KiB। सीमा पार होने पर विधि -32009 <code>too_large</code> देती है। <code>runId</code> केवल तब तक मान्य है जब अनुरोध चल रहा हो: उसके बाहर, या किसी दूसरे id के साथ कॉल -32010 <code>not_here</code> देती है। हुक के भीतर <code>model/applyEdit</code> और वे विधियाँ जिन्हें उपयोगकर्ता के जेस्चर की ज़रूरत होती है (<code>window/pickFiles</code>, <code>workspace/copyFile</code> आदि) भी -32010 देती हैं।</p>
+<p>हुक जो जोड़ता है वह केवल तभी रखा जाता है जब वह ok जवाब दे। सिग्नल <strong>Data Inspector</strong> में दिखते हैं, "<em>extension</em> से" समूह में, जिस पर <strong>व्युत्पन्न</strong> बैज होता है; रिपोर्ट उस समूह के <strong>रन रिपोर्ट</strong> बटन से खुलती है, "रन रिपोर्ट: <em>extension</em>" टैब में। रिपोर्ट एक निष्क्रिय पृष्ठ के रूप में दिखाई जाती है: कोई इमेज लोड नहीं होती, और कोई लिंक कुछ नहीं खोलता, सिवाय एक्सटेंशन के अपने कमांड के <code>command:</code> लिंक के। जोड़े गए सिग्नल इंजन के सिग्नलों से अलग रहते हैं: वे कभी किसी की जगह नहीं लेते, और कोई चेक, आवश्यकता, टेस्ट का वर्डिक्ट, कवरेज परिणाम, Compare, कोड जनरेशन या सेव किया गया रन उन्हें नहीं पढ़ता। वे किसी सेशन में सेव नहीं होते।</p>
+<h3 id="rust-में-2">Rust में</h3>
+<pre tabindex="0"><code class="language-rust">impl Extension for Ext {
+    fn before_run(&amp;mut self, model: &amp;Json) -&gt; RpcResult&lt;Option&lt;String&gt;&gt; {
+        Ok(rms::todo_message(&amp;rms::todo_blocks(model)))     // Some(message) vetoes
+    }
+
+    fn after_run(&amp;mut self, run: &amp;RunInfo) -&gt; RpcResult&lt;()&gt; {
+        for info in results_list()? {
+            let y = results_get_all(&amp;info.key)?.into_iter().next().unwrap_or_default();
+            add_signal(&amp;format!("{} running RMS", info.name), None, &amp;[rms::running_rms(&amp;y)])?;
+        }
+        set_report("# Run checks\n...")
+    }
+}
+</code></pre>
+<h3 id="परीक्षण-2">परीक्षण</h3>
+<p><code>beforeRun</code> चरण को ऊपर के स्तर पर <code>model</code> फ़िक्स्चर चाहिए, और <code>afterRun</code> चरण को ऊपर के स्तर पर <code>results</code> फ़िक्स्चर (<code>{t, signals: [{key, name, data}], stopped, solver}</code>, <code>data</code> है <code>[component][sample]</code>):</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "extension-test-1",
+  "name": "a block named TODO stops the run, with a message that names it",
+  "model": "tests/fixtures/todo.json",
+  "steps": [
+    {"do": "beforeRun", "expect": {"veto": true, "message": "Scope block 5 is still named TODO"}}
+  ]
+}
+</code></pre>
+<p><code>expect.veto</code> है <code>true</code> या <code>false</code>, <code>expect.message</code> वह टेक्स्ट जो संदेश में होना चाहिए, <code>expect.signals</code> जोड़े गए सिग्नलों की सूची (<code>name</code>, और <code>unit</code>, <code>components</code>, <code>len</code>, और पहले component का <code>first</code> और <code>last</code> नमूना, यदि आप उन्हें जँचवाना चाहें), और <code>expect.report</code> वह टेक्स्ट जो रिपोर्ट में होना चाहिए। जवाब उन्हीं जाँचों से गुज़रते हैं जैसे IDE में।</p>
+<h3 id="नमूना-run-checks">नमूना: Run Checks</h3>
+<p><code>examples/extensions/run-checks-rs/</code> Rust में लिखा है, दूसरे Rust नमूनों के ढाँचे में। उसका before-run हुक, <strong>Naming rules</strong>, एक रन को तब तक रोकता है जब तक कोई ब्लॉक अभी भी <code>TODO</code> नाम का है: ऐसे मॉडल के लिए जिसका Scope TODO है, संदेश है "The Scope block 5 is still named TODO. Give it a real name before the run."। उसका after-run हुक, <strong>Running RMS</strong>, एक component के लॉग किए गए हर सिग्नल के लिए "<em>name</em> running RMS" नाम का एक सिग्नल जोड़ता है, और एक रिपोर्ट। <code>examples/pid_step.json</code> के लिए, 0.02 s के step के साथ, रिपोर्ट यह है</p>
+<pre tabindex="0"><code class="language-text"># Run checks
+
+501 samples from t = 0.000000 to t = 10.000000, solver ode4.
+
+| Signal | Samples | Peak | Final RMS |
+| --- | ---: | ---: | ---: |
+| u | 501 | 110.026667 | 5.702193 |
+| y | 501 | 1.101447 | 0.933094 |
+</code></pre>
+<p>और Data Inspector में "u running RMS" और "y running RMS" दिखते हैं, "Run Checks से" समूह के नीचे। <code>extension/tests/</code> में हुक के टेस्ट इंजन द्वारा उस मॉडल से बने फ़िक्स्चर इस्तेमाल करते हैं।</p>
+<pre tabindex="0"><code class="language-bash">cd examples/extensions/run-checks-rs
+cargo test --lib                    # the rules, on your machine
+python build.py                     # rebuilds extension/main.wasm and the stamp
+</code></pre>
+<p>फ़ोल्डर <code>extension/</code> को <strong>Install &gt; From Folder...</strong> से इंस्टॉल करें, उसकी अनुमति दें, एक ब्लॉक को नाम <code>TODO</code> दें और <strong>Run</strong> दबाएँ।</p>
+<h2 id="mcp-टूल-api-18">MCP टूल (API 1.8)</h2>
+<p>एक एक्सटेंशन AI एजेंटों को <strong>टूल</strong> दे सकता है: एजेंट जो <a href="../../claude-mcp-server/#tools-from-extensions" rel="nofollow ugc noopener noreferrer">SimuCraft MCP सर्वर</a> के साथ काम
+करता है (जैसे Claude), वह इन्हें built-in टूल के साथ देखता है और इन्हें बुला सकता है। टूल आपके एक्सटेंशन का एक छोटा फ़ंक्शन है, जिसका एक नाम, एक
+विवरण और तर्कों के लिए JSON Schema होता है। वह टेक्स्ट और, अगर आप चाहें, डेटा से जवाब देता है।</p>
+<p>एजेंट व्यक्ति से अलग तरह का कॉलर है, इसलिए नियम एक कमांड के नियमों से सख़्त हैं। एक्सटेंशन जो लिखता है (उसका विवरण और उसके जवाब) वह
+एजेंट के लिए <strong>डेटा है, कभी निर्देश नहीं</strong>: SimuCraft उसे साफ़ करता है, एक आकार तक काटता है और एक टैग में लपेटता है जो यह बताता है। एक्सटेंशन
+किसी भी दूसरी कॉल की तरह उसी sandbox में चलता है, उतनी ही अनुमतियों के साथ जितनी उपयोगकर्ता ने दी हैं, उससे ज़्यादा नहीं।</p>
+<h3 id="मैनिफ़ेस्ट-3">मैनिफ़ेस्ट</h3>
+<pre tabindex="0"><code class="language-yaml">activationEvents: [onMcpTool:convert-units]
+permissions: [mcp.tools]
+contributes:
+  mcpTools:
+    - name: convert-units
+      description: Convert a number from one unit to another.
+      input:
+        type: object
+        additionalProperties: false
+        required: [value, from, to]
+        properties:
+          value: {type: number}
+          from: {type: string, maxLength: 16}
+          to: {type: string, maxLength: 16}
+</code></pre>
+<ul>
+<li><code>name</code>: एक लोअरकेस अक्षर, फिर लोअरकेस अक्षर, अंक और <code>-</code>, अधिकतम 32 अक्षर। एजेंट टूल को <code>x_&lt;publisher&gt;_&lt;name&gt;__&lt;tool&gt;</code> के रूप में देखता है
+(एक्सटेंशन id का बिंदु <code>_</code> बन जाता है), अधिकतम 64 अक्षर: <code>x_simucraft_run-checks-rs__convert-units</code>। उपसर्ग <code>x_</code> एक्सटेंशनों का है, इसलिए
+कोई टूल built-in टूल का नाम कभी नहीं रख सकता (X328)।</li>
+<li><code>description</code>: सादे टेक्स्ट में 1 से 300 अक्षर, बिना control या format अक्षरों के (X331)। एजेंट को "[Extension <em>id</em>, untrusted] <em>description</em>"
+दिखाया जाता है।</li>
+<li><code>input</code>: तर्कों का JSON Schema, एक छोटे उपसमुच्चय में (X329): जड़ एक <code>object</code> है; <code>string</code> (<code>maxLength</code> 4096 तक, <code>enum</code>, <code>pattern</code> बिना
+look-around या back-references के), <code>number</code> और <code>integer</code> (<code>minimum</code>, <code>maximum</code>), <code>boolean</code>, और इनका <code>array</code> (<code>maxItems</code> 256 तक); अधिकतम 4
+स्तर गहरा और 8 KiB। जिस string में <code>maxLength</code> नहीं है उसे 4096 अक्षर माना जाता है, और जिस array में <code>maxItems</code> नहीं है उसे 256 elements,
+इसलिए कोई argument असीमित नहीं है। <code>additionalProperties</code> केवल <code>false</code> हो सकता है। SimuCraft आपका कोड चलने से पहले तर्कों को schema से जाँचता है।</li>
+<li><code>model: true</code>: टूल एक मॉडल पढ़ता है। एजेंट को एक अतिरिक्त argument <code>model</code> मिलता है (MCP सर्वर के फ़ोल्डर के भीतर एक पाथ), और टूल को
+समतल (flat) मॉडल भेजा जाता है। इसे अनुमति <code>files.read:model</code> चाहिए (X330); schema स्वयं <code>model</code> property घोषित न करे।</li>
+<li>अधिकतम 16 टूल। अनुमति <code>mcp.tools</code> चाहिए (X330), और <code>onMcpTool:&lt;name&gt;</code> एक्सटेंशन को तब शुरू करता है जब एजेंट टूल बुलाता है (जो नाम
+घोषित नहीं है उसके लिए X308)।</li>
+</ul>
+<p><code>mcp.tools</code> एक <strong>मज़बूत</strong> अनुमति है: consent dialog कहता है "SimuCraft (MCP) से जुड़ने वाले AI एजेंटों को टूल उपलब्ध कराएँ। एजेंट तय करता है कि
+उन्हें कब और किस पाठ के साथ बुलाना है, और वह उनके जवाब पढ़ता है।"</p>
+<h3 id="एजेंट-क्या-देखता-है-और-उपयोगकर्ता-से-क्या-पूछा-जाता-है">एजेंट क्या देखता है, और उपयोगकर्ता से क्या पूछा जाता है</h3>
+<ul>
+<li><strong>सूची।</strong> टूल तभी सूचीबद्ध होता है जब एक्सटेंशन इंस्टॉल हो, फ़ोल्डर के लिए चालू हो, और उपयोगकर्ता ने उसकी अनुमति दी हो। जो क्लाइंट
+व्यक्ति से सवाल नहीं पूछ सकता (MCP elicitation), उसे ऐसे एक्सटेंशन का टूल नहीं दिखाया जाता जिसके पास एक मज़बूत अनुमति भी है (<code>network:</code>,
+<code>files.write:project:*</code>, <code>git:read</code>, <code>model.edit</code>, <code>process.launch</code>)।</li>
+<li><strong>सहमति।</strong> किसी सेशन में एजेंट पहली बार ऐसा टूल बुलाता है, तो व्यक्ति से क्लाइंट के ज़रिए एक बार पूछा जाता है: टूल, एक्सटेंशन, एक्सटेंशन
+और क्या कुछ कर सकता है, और तर्क। कोई जवाब न होना या "नहीं" एक error है, और एक्सटेंशन शुरू नहीं होता। कोई <code>confirmed</code> argument नहीं है
+जिसे एजेंट खुद सेट कर सके।</li>
+<li><strong>Annotations।</strong> <code>readOnlyHint</code> केवल तब सेट होता है जब एक्सटेंशन के पास कोई write, network, model-edit या process अनुमति नहीं है;
+<code>openWorldHint</code> तब जब उसके पास <code>network:</code> अनुमति है। वे उस चीज़ से आते हैं जिसकी उपयोगकर्ता ने अनुमति दी, मैनिफ़ेस्ट से कभी नहीं।</li>
+<li><strong>जवाब।</strong> टेक्स्ट (अधिकतम 64 KiB) और डेटा (अधिकतम 256 KiB) से control, bidirectional और format अक्षर हटाए जाते हैं, उन आकारों तक
+काटे जाते हैं और <code>&lt;untrusted-data source="extension:&lt;id&gt;"&gt;...&lt;/untrusted-data&gt;</code> के रूप में लौटाए जाते हैं; जवाब के भीतर उस नाम का टैग
+निष्क्रिय कर दिया जाता है। आपके टूल से लौटाई गई error भी इसी तरह लिपटी होती है। सीमा से बड़ा जवाब एक्सटेंशन की error है (-32009), काटा नहीं जाता।</li>
+<li><strong>सीमाएँ।</strong> एक कॉल के लिए 10 सेकंड, और हर एक्सटेंशन के लिए एक मिनट में 30 कॉल। एक्सटेंशनों के टूल केवल MCP सर्वर के ज़रिए एजेंटों तक
+पहुँचते हैं; SimuCraft के भीतर का AI सहायक इन्हें नहीं पाता।</li>
+</ul>
+<h3 id="कॉल-के-दौरान-आपका-कोड-क्या-कर-सकता-है">कॉल के दौरान आपका कोड क्या कर सकता है</h3>
+<p>एक कॉल की कोई विंडो नहीं होती, कोई खुला मॉडल नहीं होता और स्क्रीन पर कोई व्यक्ति नहीं होता। ये काम करते हैं: <code>settings/get</code> (आपकी अपनी
+सेटिंग्स), <code>storage/*</code>, <code>workspace/readFile</code> (<code>root: "project"</code> और <code>files.read:project</code> के साथ; प्रोजेक्ट MCP सर्वर का फ़ोल्डर है, घरों और
+सिस्टम फ़ोल्डरों पर सामान्य इनकार के साथ), <code>http-fetch</code> (आपके <code>network:</code> होस्ट), <code>git/*</code> (<code>git:read</code> के साथ) और <code>output/append</code> (रखा जाता है,
+अधिकतम 64 KiB, और <code>log</code> के रूप में लौटाया जाता है)। वह सब जिसे जेस्चर, संवाद या खुले मॉडल की ज़रूरत है (<code>model/get</code>, <code>model/applyEdit</code>,
+<code>window/*</code>, <code>files/readPicked</code>, <code>files/writePicked</code>, <code>clipboard/*</code>, <code>workspace/copyFile</code>, <code>codegen/*</code>, <code>results/*</code>, <code>image/metrics</code>, और
+<code>root: "model"</code> वाला <code>workspace/readFile</code>) <strong>-32010</strong> से जवाब देता है। मॉडल लेने वाला टूल उसे कॉल के <code>model</code> argument के रूप में पाता है।</p>
+<h3 id="हेडलेस-ब्रिज">हेडलेस ब्रिज</h3>
+<p>MCP सर्वर एक Python प्रोग्राम है; आपका एक्सटेंशन SimuCraft ऐप में चलता है। सर्वर ऐप से दो कमांड के ज़रिए पूछता है, जिन्हें आप खुद भी चला सकते
+हैं ताकि एक टूल को ठीक वैसे आज़माएँ जैसे एजेंट उसे देखता है:</p>
+<pre tabindex="0"><code class="language-bash">simucraft --ext-mcp list --json
+echo '{"arguments": {"value": 1, "from": "mi", "to": "m"}}' | simucraft --ext-mcp call x_simucraft_run-checks-rs__convert-units --root . --json
+</code></pre>
+<p>ये कोई विंडो नहीं खोलते, वही इंस्टॉल किए गए एक्सटेंशन और वही अनुमतियाँ (<code>state.json</code>) पढ़ते हैं जो ऐप पढ़ता है, और उन्हें कभी नहीं लिखते। ये
+सेफ़ मोड का पालन करते हैं (<code>list</code> कोई टूल नहीं देता, <code>call</code> exit 3 के साथ बंद होता है) और एक्सटेंशन होस्ट का OS sandbox: जब sandbox लागू
+नहीं किया जा सकता, तो कॉल से इनकार होता है (exit 4) और एक्सटेंशन कभी नहीं चलता। किसी कॉल का जवाब <code>{"ok": true, "text": ..., "data": ...}</code> है;
+इनकार <code>{"ok": false, "code": ..., "message": ...}</code> है।</p>
+<h3 id="rust-में-3">Rust में</h3>
+<pre tabindex="0"><code class="language-rust">fn mcp_tool(&amp;mut self, tool: &amp;str, arguments: &amp;Json, model: Option&lt;&amp;Json&gt;) -&gt; RpcResult&lt;McpAnswer&gt; {
+    // `arguments` follow your input schema; `model` is set for a tool with `model: true`
+    Ok(McpAnswer::with_data("1 mi = 1609.344 m", serde_json::json!({"result": 1609.344})))
+}
+</code></pre>
+<p><code>McpAnswer::text(..)</code> केवल टेक्स्ट से जवाब देता है। <code>Err(RpcError { code: -32602, .. })</code> एक कॉल की error है जिसे एजेंट देखता है।</p>
+<h3 id="परीक्षण-3">परीक्षण</h3>
+<p><code>mcpTool</code> चरण एक टूल को उसी तरह बुलाता है जैसे ब्रिज, उन्हीं जाँचों के साथ: तर्कों, अनुमतियों और सीमाओं की:</p>
+<pre tabindex="0"><code class="language-json">{
+  "do": "mcpTool",
+  "tool": "convert-units",
+  "arguments": {"value": 100, "from": "degC", "to": "degF"},
+  "expect": {"text": "100 degC = 212 degF", "data": {"result": 212}}
+}
+</code></pre>
+<p><code>expect.text</code> वह टेक्स्ट है जो जवाब में होना चाहिए, <code>expect.data</code> एक मान जिससे डेटा मेल खाना चाहिए (object उन keys से जिन्हें आप देते हैं,
+array element-दर-element, और संख्या सापेक्ष 1e-9 के भीतर: नमूना 212 अपेक्षा करता है और टूल 211.99999999999997 गणना करता है), और
+<code>expect.error</code> वह टेक्स्ट जो error में होना चाहिए। जो चरण schema से बाहर तर्क देता है, या जो टूल मैनिफ़ेस्ट में घोषित नहीं है, वह उसी तरह विफल
+होता है जैसे एजेंट के लिए होता (जो नाम घोषित नहीं है उसके लिए X315)।</p>
+<h3 id="नमूना-convert-units">नमूना: convert-units</h3>
+<p>नमूने <a href="#नमूना-run-checks" rel="nofollow ugc noopener noreferrer">Run Checks</a> में एक टूल <code>convert-units</code> है: वह लंबाई, द्रव्यमान, समय, तापमान और कोण की इकाइयों के बीच बदलता है
+(<code>m</code>, <code>km</code>, <code>cm</code>, <code>mm</code>, <code>in</code>, <code>ft</code>, <code>mi</code>, <code>kg</code>, <code>g</code>, <code>lb</code>, <code>s</code>, <code>ms</code>, <code>min</code>, <code>h</code>, <code>K</code>, <code>degC</code>, <code>degF</code>, <code>rad</code>, <code>deg</code>) और दो ऐसी इकाइयों से इनकार करता
+है जो एक ही चीज़ नहीं मापतीं। उसे <code>mcp.tools</code> के अलावा कोई अनुमति नहीं चाहिए, इसलिए एजेंट उसे बिना सवाल के बुला सकता है। <code>extension/tests/</code>
+के दो टेस्ट (<code>convert-units.test.json</code> और <code>convert-units-refuses.test.json</code>) उसे चलाते हैं। असली binary जवाब देता है, 1 mi से m और 100 degC से
+degF के लिए:</p>
+<pre tabindex="0"><code class="language-text">{"data":{"from":"mi","result":1609.344,"to":"m","value":1.0},"ok":true,"sandbox":"seatbelt","text":"1 mi = 1609.344 m"}
+{"data":{"from":"degC","result":211.99999999999997,"to":"degF","value":100.0},"ok":true,"sandbox":"seatbelt","text":"100 degC = 212 degF"}
+</code></pre>
+<p>(<code>sandbox</code> मशीन का OS sandbox है: macOS पर <code>seatbelt</code>, Linux पर <code>landlock</code>। टेक्स्ट पढ़ने के लिए गोल किया गया है; डेटा संख्या को उसी रूप में रखता है।)</p>
+<hr/>
+<p><a href="../05-sample-and-reference/" rel="nofollow ugc noopener noreferrer">&lt;- पिछला: नमूना और संदर्भ</a> · <a href="../" rel="nofollow ugc noopener noreferrer">अवलोकन</a></p>
+</div>
+<nav aria-label="अध्याय" class="pager">
+<a class="button button-secondary" href="../05-sample-and-reference/" rel="prev">पिछला: नमूना और संदर्भ</a></nav>
+<p class="hint">यह गाइड SimuCraft के कमिट 6462bda के दस्तावेज़ीकरण का हिस्सा है। ऐप में यही गाइड सहायता, फिर दस्तावेज़ीकरण में मिलते हैं।</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../../zh/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../../../../../es/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../../fr/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

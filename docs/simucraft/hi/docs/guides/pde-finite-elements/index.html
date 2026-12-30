@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>PDE और परिमित तत्व (finite elements) - SimuCraft गाइड</title>
+<meta content="Partial Differential Equations लाइब्रेरी हिस्सों में फ़ील्ड हल करती है: प्लेट में तापमान, ब्रैकेट में स्ट्रेस, बीम के कंपन मोड, केबल में इलेक्ट्रिक फ़ील्ड, इलेक्ट्रोमैग्नेट का मैग्नेटिक फ़ील्ड, या कोई भी समीकरण जो आप खु…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/pde-finite-elements" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/pde-finite-elements" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/pde-finite-elements" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/pde-finite-elements" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/pde-finite-elements" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/pde-finite-elements" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/pde-finite-elements" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="PDE और परिमित तत्व (finite elements) - SimuCraft गाइड" property="og:title"/>
+<meta content="Partial Differential Equations लाइब्रेरी हिस्सों में फ़ील्ड हल करती है: प्लेट में तापमान, ब्रैकेट में स्ट्रेस, बीम के कंपन मोड, केबल में इलेक्ट्रिक फ़ील्ड, इलेक्ट्रोमैग्नेट का मैग्नेटिक फ़ील्ड, या कोई भी समीकरण जो आप खु…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/pde-finite-elements" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">उदाहरण</a>
+
+<a href="../../../languages/">भाषाएँ</a>
+<a aria-current="true" href="../../">दस्तावेज़</a>
+<a href="../../../about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रम्ब" class="breadcrumb">
+<ol>
+<li><a href="../../">दस्तावेज़</a></li>
+<li><a href="../../#group-modelling">मॉडलिंग</a></li>
+<li aria-current="page" lang="hi">PDE और परिमित तत्व (finite elements)</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">PDE और परिमित तत्व (finite elements)</h1>
+<p class="lead" lang="hi">Partial Differential Equations लाइब्रेरी हिस्सों में फ़ील्ड हल करती है: प्लेट में तापमान, ब्रैकेट में स्ट्रेस, बीम के कंपन मोड, केबल में इलेक्ट्रिक फ़ील्ड, इलेक्ट्रोमैग्नेट का मैग्नेटिक फ़ील्ड, या कोई भी समीकरण जो आप खु…</p></header>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/pde-finite-elements/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/pde-finite-elements/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../../../../es/docs/guides/pde-finite-elements/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/pde-finite-elements/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>इस पेज पर</summary>
+<ul lang="hi">
+<li class="toc-2"><a href="#ज्यामिति">ज्यामिति</a></li>
+<li class="toc-2"><a href="#मेश">मेश</a></li>
+<li class="toc-2"><a href="#मटीरियल-लोड-और-सीमा-शर्तें">मटीरियल, लोड और सीमा शर्तें</a></li>
+<li class="toc-2"><a href="#विश्लेषण-और-समय">विश्लेषण और समय</a></li>
+<li class="toc-2"><a href="#आउटपुट">आउटपुट</a></li>
+<li class="toc-2"><a href="#परिणाम-पेज">परिणाम पेज</a></li>
+<li class="toc-2"><a href="#python-से">Python से</a></li>
+<li class="toc-2"><a href="#उदाहरण">उदाहरण</a></li>
+<li class="toc-2"><a href="#सीमाएँ">सीमाएँ</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="hi">
+<p><strong>Partial Differential Equations</strong> लाइब्रेरी हिस्सों में फ़ील्ड हल करती है: प्लेट में तापमान, ब्रैकेट में स्ट्रेस, बीम के कंपन मोड, केबल में इलेक्ट्रिक फ़ील्ड, इलेक्ट्रोमैग्नेट का मैग्नेटिक फ़ील्ड, या कोई भी समीकरण जो आप खुद लिखें। हर ब्लॉक अपनी ज्यामिति को अपने-आप मेश करता है, परिमित तत्व विधि (finite element method) से हल करता है और वे संख्याएँ देता है जो आप माँगते हैं। ये आउटपुट सामान्य सिग्नल होते हैं। लोड, स्रोत और सीमा मान ब्लॉक के इनपुट से आ सकते हैं, इसलिए एक PDE एक कंट्रोल लूप के भीतर सिर्फ़ एक ब्लॉक हो सकता है।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>ब्लॉक</th>
+<th>हल करता है</th>
+<th>विश्लेषण</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Heat Transfer</a></td>
+<td><math display="inline"><mrow><mi>ρ</mi><msub><mi>c</mi><mi>p</mi></msub><mover><mi>T</mi><mo>˙</mo></mover><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>k</mi><mo>∇</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mi>Q</mi></mrow></math></td>
+<td>ट्रांज़िएंट, स्टेडी</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Structural Mechanics</a></td>
+<td>रैखिक इलास्टिसिटी: विरूपण, स्ट्रेन, स्ट्रेस</td>
+<td>स्टैटिक, मोडल, ट्रांज़िएंट</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Electrostatics</a></td>
+<td><math display="inline"><mrow><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>ε</mi><mo>∇</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mi>ρ</mi></mrow></math></td>
+<td>स्टैटिक</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Magnetostatics</a></td>
+<td><math display="inline"><mrow><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>μ</mi></mrow></mfrac></mstyle><mo>∇</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mi>J</mi></mrow></math> (2D)</td>
+<td>स्टैटिक</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">General PDE</a></td>
+<td><math display="inline"><mrow><mi>m</mi><mover><mi>u</mi><mo>¨</mo></mover><mo>+</mo><mi>d</mi><mover><mi>u</mi><mo>˙</mo></mover><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>c</mi><mo>∇</mo><mi>u</mi><mo stretchy="false">)</mo><mo>+</mo><mi>a</mi><mi>u</mi><mo>=</mo><mi>f</mi></mrow></math></td>
+<td>स्टेशनरी, समय-निर्भर, आइगेनवैल्यू</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ज्यामिति">ज्यामिति</h2>
+<p><strong>Geometry</strong> फ़ील्ड में आकार होते हैं, मीटर में। 2D मॉडल x-y तल में रहते हैं और उनकी <strong>Thickness</strong> होती है (प्लेन स्ट्रेस में प्लेट के लिए, या किसी लंबी वस्तु की गहराई के लिए), ताकि ऊष्मा प्रवाह, बल और आवेश जैसे कुल मान उस गहराई के हिसाब से दिए जाएँ। 3D मॉडल x, y और z का उपयोग करते हैं, जिसमें z ऊपर की ओर है।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>2D</th>
+<th>3D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rectangle(x, y, w, h)</code> (निचला-बायाँ कोना, आकार)</td>
+<td><code>Box(x, y, z, lx, ly, lz)</code></td>
+</tr>
+<tr>
+<td><code>Circle(x, y, r)</code>, <code>Ellipse(x, y, a, b)</code></td>
+<td><code>Cylinder(x, y, z, r, h, axis="z")</code> (आधार का केंद्र)</td>
+</tr>
+<tr>
+<td><code>Polygon([(x, y), ...], holes=[...])</code></td>
+<td><code>Sphere(x, y, z, r)</code></td>
+</tr>
+<tr>
+<td><code>STL("outline.stl")</code>: समतल STL एक 2D क्षेत्र बन जाती है, अपने छेदों के साथ</td>
+<td><code>Extrude(shape2d, z0, z1)</code>, <code>STL("part.stl", scale=0.001)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>आकारों को <code>+</code> या <code>|</code> से जोड़ें (यूनियन), <code>-</code> से घटाएँ (डिफ़रेंस) और <code>&amp;</code> से प्रतिच्छेद करें (इंटरसेक्शन)। आप <code>MeshFile("part.msh")</code> से तैयार मेश भी पढ़ सकते हैं: Gmsh 2.2 और 4.1 ASCII, SimuCraft JSON, या कोई भी फ़ॉर्मेट जिसे <a href="https://github.com/nschloe/meshio" rel="nofollow ugc noopener noreferrer">meshio</a> पढ़ सकता है, जब वह इंस्टॉल हो। पाथ मॉडल के फ़ोल्डर के सापेक्ष होते हैं, और वर्कस्पेस वेरिएबल कहीं भी इस्तेमाल हो सकते हैं (<code>Rectangle(0, 0, L, W)</code>)। मॉडल के प्रोजेक्ट के भीतर का STL या मेश फ़ाइल स्वतंत्र रूप से पढ़ी जाती है। उसके बाहर की फ़ाइल पहले पूछती है, जैसे डेटा ब्लॉक की किसी भी दूसरी फ़ाइल, और बिना सेव किया मॉडल उसे मना कर देता है (देखें <a href="../data-import-export/#फ़ाइल-का-स्थान" rel="nofollow ugc noopener noreferrer">फ़ाइल का स्थान</a>)।</p>
+<p><strong>नामित क्षेत्र।</strong> किसी आकार पर <code>name="hole"</code> उसकी सीमा (सीमा शर्तों के लिए) और उसके अंदर के हिस्से (मटीरियल और स्रोतों के लिए) को नाम देता है। जो नामित आकार किसी दूसरे आकार के भीतर हो, जैसे हवा में एक तार या कॉइल में एक कोर, वह एक मटीरियल इंटरफ़ेस बन जाता है, जिसे 2D मेश ठीक-ठीक फ़ॉलो करता है। पूरे संयोजन को <code>(a - b).named("core")</code> से नाम दिया जा सकता है। हर मॉडल में क्षेत्र <code>all</code> और बाउंडिंग बॉक्स की भुजाएँ <code>left</code>, <code>right</code>, <code>bottom</code> और <code>top</code> भी होते हैं (3D में <code>front</code> और <code>back</code> भी, जिसमें <code>bottom</code> और <code>top</code> z के साथ होते हैं)। Gmsh के physical groups अपने नाम रखते हैं। <strong>Named regions</strong> फ़ील्ड किसी भी ज्यामिति में नाम जोड़ती है (STL और मेश फ़ाइलों में भी):</p>
+<pre tabindex="0"><code>chip: where z &lt; 1e-6 and abs(x - 0.032) &lt; 0.012
+</code></pre>
+<p>क्षेत्र को वहीं <code>where &lt;condition&gt;</code> के रूप में लिखा जा सकता है (हर बाउंडरी फ़ेसेट या एलिमेंट के केंद्र पर मूल्यांकित; <code>near(x, 0.1)</code> का अर्थ है एक छोटी सहनशीलता के भीतर)। क्षेत्र <code>left, right</code> (दोनों) या <code>all - chip</code> (चिप को छोड़कर सब कुछ) के रूप में जुड़ते हैं।</p>
+<h2 id="मेश">मेश</h2>
+<p>मेश रन से पहले बनाई और कैश की जाती है, इसलिए वह तभी दोबारा बनती है जब ज्यामिति या मेश सेटिंग बदलती है। <strong>Update Diagram</strong> (Ctrl+D) जाँच में उसका आकार बताता है।</p>
+<ul>
+<li><strong>Mesh size</strong> मीटर में एलिमेंट का आकार तय करता है (0 का अर्थ है भाग का 1/20)। <strong>Element order</strong>: <em>quadratic</em> एलिमेंट (डिफ़ॉल्ट) स्ट्रेस और ग्रेडिएंट के लिए कहीं अधिक सटीक होते हैं; <em>linear</em> एलिमेंट बड़े 3D भागों के लिए तेज़ होते हैं।</li>
+<li>2D में, आयत को स्ट्रक्चर्ड मेश मिलता है और अन्य आकारों को अनस्ट्रक्चर्ड मेश, जिसके नोड ठीक रूपरेखा, कोनों और इंटरफ़ेस पर होते हैं। वृत्तों के चारों ओर हमेशा कम से कम 40 एलिमेंट होते हैं। <strong>Refine near</strong> नामित आकारों के पास एलिमेंट को अधिक बारीक बनाता है (जैसे <code>hole: 0.001</code>); फिर उनसे दूर जाते हुए आकार धीरे-धीरे बढ़ता है।</li>
+<li>3D में, बॉक्स को स्ट्रक्चर्ड मेश मिलता है। अन्य आकार टेट्राहेड्रा के ग्रिड से काटे जाते हैं, जिनके बाउंडरी नोड सतह पर खिसका दिए जाते हैं। ग्रिड से मेल खाने वाली समतल सतहें सटीक होती हैं, और घुमावदार सतहें मेश आकार की सीमा के भीतर फ़ॉलो की जाती हैं। पतली दीवारों की मोटाई में कम से कम दो एलिमेंट रखें। सटीक 3D मेश के लिए भाग को Gmsh में मेश करें और <code>MeshFile</code> से पढ़ें।</li>
+</ul>
+<h2 id="मटीरियल-लोड-और-सीमा-शर्तें">मटीरियल, लोड और सीमा शर्तें</h2>
+<p><strong>Materials</strong> (स्रोत, गुणांक) और <strong>boundary conditions</strong> हर पंक्ति में एक-एक लिखी जाती हैं, पहले क्षेत्र। जहाँ क्षेत्र ओवरलैप करते हैं, वहाँ बाद की मटीरियल पंक्तियाँ पहले की पंक्तियों को ओवरराइड करती हैं:</p>
+<pre tabindex="0"><code>all: k=200 rho=2700 cp=900          # aluminium
+heater: power=u1                    # the controller's output, in W
+left: temperature 100
+right: convection h=25 T=20
+outer: radiation emissivity=0.8 T=20
+</code></pre>
+<p>मान संख्याएँ हो सकते हैं या वर्कस्पेस वेरिएबल, समय <code>t</code>, स्थिति <code>x, y, z</code>, ब्लॉक इनपुट <code>u1, u2 ...</code> (<strong>Inputs</strong> सेट करें) और हल स्वयं (<code>T</code>, <code>V</code>, <code>A</code> या <code>u</code>) के एक्सप्रेशन। हल के एक्सप्रेशन से समस्या अरैखिक (nonlinear) हो जाती है, जैसे रेडिएशन या <code>k=200*(1 + 0.001*T)</code>; तब उसे फ़िक्स्ड-पॉइंट इटरेशन से हल किया जाता है। ऐसा लोड जो केवल किसी इनपुट या समय के साथ स्केल होता है, हर स्टेप पर लगभग कोई लागत नहीं लेता, क्योंकि उसका असेंबल किया गया वेक्टर दोबारा इस्तेमाल होता है।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>ब्लॉक</th>
+<th>मटीरियल</th>
+<th>सीमा शर्तें</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heat Transfer</td>
+<td><code>k</code>, <code>rho</code>, <code>cp</code>, <code>Q</code> (W/m³), <code>power</code> (क्षेत्र पर W), <code>h_face</code>/<code>T_face</code> (2D प्लेट जो दोनों सतहों से ऊष्मा खोती हैं)</td>
+<td><code>temperature T</code>, <code>flux q</code> (W/m² अंदर), <code>power P</code> (W), <code>convection h=… T=…</code>, <code>radiation emissivity=… T=…</code>, <code>insulated</code> (डिफ़ॉल्ट)</td>
+</tr>
+<tr>
+<td>Structural Mechanics</td>
+<td><code>E</code>, <code>nu</code>, <code>rho</code>, <code>gravity=9.81</code>, <code>fx fy fz</code> (N/m³)</td>
+<td><code>fixed</code>, <code>displacement x=… y=… z=…</code> (इनमें से कोई भी), <code>force x=… y=…</code> (कुल N), <code>traction x=… y=…</code> (N/m²), <code>pressure p</code></td>
+</tr>
+<tr>
+<td>Electrostatics</td>
+<td><code>eps_r</code>, <code>rho</code> (C/m³)</td>
+<td><code>voltage V</code>, <code>ground</code>, <code>charge sigma</code> (C/m²)</td>
+</tr>
+<tr>
+<td>Magnetostatics</td>
+<td><code>mu_r</code>, <code>J</code> (A/m²), <code>current</code> (कुल A)</td>
+<td><code>potential A</code> (डिफ़ॉल्ट रूप से रूपरेखा पर A = 0)</td>
+</tr>
+<tr>
+<td>General PDE</td>
+<td><code>c</code>, <code>a</code>, <code>f</code>, <code>d</code>, <code>m</code></td>
+<td><code>dirichlet r</code>, <code>neumann g=… q=…</code> (<math display="inline"><mrow><mi mathvariant="bold">n</mi><mo>·</mo><mi>c</mi><mo>∇</mo><mi>u</mi><mo>+</mo><mi>q</mi><mi>u</mi><mo>=</mo><mi>g</mi></mrow></math>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="विश्लेषण-और-समय">विश्लेषण और समय</h2>
+<ul>
+<li><strong>Static और steady</strong> विश्लेषण रन से पहले एक बार हल होते हैं, जब ब्लॉक का कोई इनपुट न हो। इनपुट होने पर, जब भी कोई इनपुट बदलता है तब वे फिर से हल होते हैं, प्रति <strong>Time step</strong> अधिकतम एक बार। आउटपुट तुरंत इनपुट का पालन करते हैं, जैसे एक क्वासी-स्टैटिक भाग के लिए होता है।</li>
+<li><strong>Transient</strong> और <strong>time-dependent</strong> विश्लेषण <strong>Time step</strong> के साथ आगे बढ़ते हैं: पहले-क्रम की समस्याओं (ऊष्मा) के लिए backward Euler, और दूसरे-क्रम की समस्याओं (संरचनाएँ, तरंगें) के लिए Newmark average-acceleration विधि। दोनों किसी भी स्टेप के लिए स्थिर हैं। इनपुट हर स्टेप पर नमूना लिए जाते हैं और उस स्टेप भर रोके रखे जाते हैं, इसलिए ब्लॉक कंट्रोलर के साथ कोई एल्जेब्रिक लूप नहीं बनाता।</li>
+<li><strong>Modal</strong> (Structural Mechanics) और <strong>eigenvalue</strong> (General PDE) विश्लेषण प्राकृतिक आवृत्तियाँ और मोड आकार देते हैं: <code>freq(1)</code>, <code>freqs</code> (सभी एक वेक्टर के रूप में), <code>eig(k)</code>।</li>
+</ul>
+<p>संरचनात्मक डैम्पिंग Rayleigh डैम्पिंग है, <math display="inline"><mrow><mi>C</mi><mo>=</mo><mi>α</mi><mi>M</mi><mo>+</mo><mi>β</mi><mi>K</mi></mrow></math>: α निचले मोड को डैम्प करता है और β ऊँचे मोड को।</p>
+<h2 id="आउटपुट">आउटपुट</h2>
+<p><strong>Outputs</strong> की हर पंक्ति एक आउटपुट पोर्ट है। पंक्ति को <code>name = expression</code> से लेबल किया जा सकता है:</p>
+<pre tabindex="0"><code>sensor = T(0.18, 0.05)        # a field at a point (x, y[, z])
+max(vonmises)                 # also min, mean, integral
+Kt = max(sxx)/sigma_0         # any arithmetic, with workspace variables
+heatrate(all - chip)          # W out through a boundary
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>ब्लॉक</th>
+<th>फ़ील्ड</th>
+<th>मात्राएँ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heat Transfer</td>
+<td><code>T</code>, <code>gradTx…</code>, <code>qx qy qz</code>, <code>q</code> (ऊष्मा फ़्लक्स)</td>
+<td><code>heatrate(region)</code>: क्षेत्र से बाहर जाती ऊष्मा (W)</td>
+</tr>
+<tr>
+<td>Structural Mechanics</td>
+<td><code>ux uy uz</code>, <code>disp</code>, <code>sxx syy szz sxy syz sxz</code>, <code>exx…</code>, <code>vonmises</code>, <code>s1 s2 s3</code></td>
+<td><code>reaction_x(region)</code>, <code>reaction_y</code>, <code>reaction_z</code> (N), <code>energy()</code>, <code>freq(k)</code>, <code>freqs</code></td>
+</tr>
+<tr>
+<td>Electrostatics</td>
+<td><code>V</code>, <code>Ex Ey Ez</code>, <code>E</code>, <code>Dx…</code></td>
+<td><code>charge(region)</code> (C), <code>energy()</code> (J)</td>
+</tr>
+<tr>
+<td>Magnetostatics</td>
+<td><code>A</code>, <code>Bx By</code>, <code>B</code>, <code>Hx Hy</code>, <code>H</code></td>
+<td><code>energy()</code> (J/m)</td>
+</tr>
+<tr>
+<td>General PDE</td>
+<td><code>u</code>, <code>dudx…</code>, <code>gradu</code></td>
+<td><code>flux(region)</code>: <math display="inline"><mrow><mo>∫</mo><mi mathvariant="bold">n</mi><mo>·</mo><mi>c</mi><mo>∇</mo><mi>u</mi></mrow></math>, <code>eig(k)</code>, <code>eigs</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>निश्चित मान वाली सीमा के पार फ़्लक्स, रिएक्शन और आवेश समीकरणों के रेज़िड्यूअल से निकाले जाते हैं, जो सॉल्वर की सटीकता तक ठीक होते हैं (उदाहरण के लिए, किसी इलेक्ट्रोड पर आवेश <math display="inline"><mrow><mo>∫</mo><mi mathvariant="bold">D</mi><mo>·</mo><mi mathvariant="bold">n</mi></mrow></math> है)। <strong>Field image output</strong> एक और आउटपुट पोर्ट जोड़ता है: <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Image Viewer</a> के लिए किसी फ़ील्ड की इमेज, जो ट्रांज़िएंट रन के दौरान एनिमेट होती है। 3D फ़ील्ड भाग के बीच से होकर गुजरने वाले स्लाइस के रूप में दिखाया जाता है।</p>
+<h2 id="परिणाम-पेज">परिणाम पेज</h2>
+<p>हर रन एक इंटरैक्टिव परिणाम पेज लिखता है। इसे ब्लॉक की प्रॉपर्टीज़ में <strong>▶ Show results</strong> (या <strong>Open in browser</strong>) से खोलें। पेज मेश को किसी भी फ़ील्ड से रंगकर दिखाता है, किसी भी टाइम स्टेप या किसी भी मोड के लिए। स्ट्रक्चर विकृत रूप में दिखाए जाते हैं, स्केल स्लाइडर के साथ, और मोड एनिमेट होते हैं। आप मेश भी दिखा सकते हैं, 3D भागों को x, y या z के अनुसार काटकर खोल सकते हैं, और मान पढ़ने के लिए होवर कर सकते हैं। पेज एक ही HTML फ़ाइल है जो ऑफ़लाइन काम करती है और साझा की जा सकती है।</p>
+<h2 id="python-से">Python से</h2>
+<p>सॉल्वर <code>simucraft.fem</code> पैकेज है, जिसे आप अपनी स्क्रिप्ट्स में और <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Python Fcn</a> ब्लॉक में इस्तेमाल कर सकते हैं:</p>
+<pre tabindex="0"><code class="language-python">from simucraft import fem
+
+g = fem.Rectangle(0, 0, 0.2, 0.1) - fem.Circle(0.1, 0.05, 0.02, name="hole")
+mesh = fem.generate_mesh(g, h=0.005, refine={"hole": 0.001})
+s = fem.Elasticity(mesh, E=70e9, nu=0.33, thickness=0.005)
+s.fixed("left")
+s.traction("right", 10e6, 0)
+u = s.solve()
+print(s.fields(u)["vonmises"].max())
+mesh.save_msh("plate.msh")       # Gmsh, with the named regions as physical groups
+</code></pre>
+<h2 id="उदाहरण">उदाहरण</h2>
+<ul>
+<li><a href="../../../../examples/pde_thermostat_plate/" rel="nofollow ugc noopener noreferrer">थर्मोस्टैट वाली गर्म प्लेट</a>: बंद लूप में ट्रांज़िएंट ऊष्मा।</li>
+<li><a href="../../../../examples/pde_plate_with_hole/" rel="nofollow ugc noopener noreferrer">छेद वाली प्लेट</a>: स्ट्रेस कॉन्सेंट्रेशन (Kt ≈ 3)।</li>
+<li><a href="../../../../examples/pde_cantilever_modes/" rel="nofollow ugc noopener noreferrer">कैंटिलीवर की प्राकृतिक आवृत्तियाँ</a>: मोडल विश्लेषण की बीम सिद्धांत से तुलना।</li>
+<li><a href="../../../../examples/pde_beam_vibration/" rel="nofollow ugc noopener noreferrer">हथौड़े से टकराया बीम</a>: डैम्पिंग के साथ प्रत्यक्ष समय-समाकलन।</li>
+<li><a href="../../../../examples/pde_coax_capacitance/" rel="nofollow ugc noopener noreferrer">कोएक्सियल केबल की धारिता</a>: दो डाइइलेक्ट्रिक, सटीक सूत्र।</li>
+<li><a href="../../../../examples/pde_electromagnet/" rel="nofollow ugc noopener noreferrer">इलेक्ट्रोमैग्नेट</a>: एक करंट सिग्नल से चलाया गया, अंतराल वाला आयरन कोर।</li>
+<li><a href="../../../../examples/pde_shaft_torsion/" rel="nofollow ugc noopener noreferrer">शाफ़्ट का टॉर्शन</a>: एक कस्टम PDE (Prandtl का स्ट्रेस फ़ंक्शन)।</li>
+<li><a href="../../../../examples/pde_heatsink_stl/" rel="nofollow ugc noopener noreferrer">STL फ़ाइल से हीट सिंक</a>: 3D चालन और संवहन।</li>
+<li><a href="../../../../examples/pde_bracket_mesh/" rel="nofollow ugc noopener noreferrer">Gmsh मेश से ब्रैकेट</a>: मेश फ़ाइल से नामित क्षेत्र, लोड का रैंप।</li>
+</ul>
+<h2 id="सीमाएँ">सीमाएँ</h2>
+<p>ये ब्लॉक रैखिक इलास्टिसिटी (छोटे विस्थापन, आइसोट्रॉपिक मटीरियल) और स्केलर फ़ील्ड (ऊष्मा, पोटेंशियल, कस्टम समीकरण) को कवर करते हैं। 3D मैग्नेटोस्टैटिक्स, कॉन्टैक्ट, प्लास्टिसिटी और PDE के युग्मित (coupled) सिस्टम कवर नहीं हैं; इनके लिए एक <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> ब्लॉक किसी समर्पित FE टूल को जोड़ सकता है। लगभग 100 000 नोड तक की मेश सेकंडों में हल होती है; 3D ग्रिड मेशर किसी भाग को हर दिशा में 80 एलिमेंट तक सीमित करता है।</p>
+</div>
+<nav aria-label="मॉडलिंग में और गाइड" class="pager">
+<a class="button button-secondary" href="../physical-3d-and-cad/" rel="prev">पिछला: 3D भौतिक दृश्य और CAD राउंड ट्रिप</a></nav>
+<p class="hint">यह गाइड SimuCraft के कमिट 6462bda के दस्तावेज़ीकरण का हिस्सा है। ऐप में यही गाइड सहायता, फिर दस्तावेज़ीकरण में मिलते हैं।</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/pde-finite-elements/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/pde-finite-elements/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../../../../es/docs/guides/pde-finite-elements/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/pde-finite-elements/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

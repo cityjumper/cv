@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>SSP：系统结构与参数化 - SimuCraft 指南</title>
+<meta content="SSP（ssp-standard.org，Modelica Association 标准）是一个 .ssp 文件，描述由多个组件构成的整个系统：包含哪些 FMU、它们的连接器如何连线、使用哪些单位和参数值，以及每个元素在图上的位置。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/ssp" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/ssp" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/ssp" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/ssp" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/ssp" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/ssp" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/ssp" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="SSP：系统结构与参数化 - SimuCraft 指南" property="og:title"/>
+<meta content="SSP（ssp-standard.org，Modelica Association 标准）是一个 .ssp 文件，描述由多个组件构成的整个系统：包含哪些 FMU、它们的连接器如何连线、使用哪些单位和参数值，以及每个元素在图上的位置。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/ssp" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-integration">集成</a></li>
+<li aria-current="page" lang="zh">SSP：系统结构与参数化</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">SSP：系统结构与参数化</h1>
+<p class="lead" lang="zh">SSP（ssp-standard.org，Modelica Association 标准）是一个 .ssp 文件，描述由多个组件构成的整个系统：包含哪些 FMU、它们的连接器如何连线、使用哪些单位和参数值，以及每个元素在图上的位置。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/ssp/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/ssp/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/ssp/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/ssp/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#导入-ssp">导入 SSP</a></li>
+<li class="toc-3"><a href="#导入的限制">导入的限制</a></li>
+<li class="toc-2"><a href="#将模型导出为-ssp">将模型导出为 SSP</a></li>
+<li class="toc-3"><a href="#导出的限制">导出的限制</a></li>
+<li class="toc-2"><a href="#安全">安全</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>SSP</strong>（<a href="https://ssp-standard.org" rel="nofollow ugc noopener noreferrer">ssp-standard.org</a>，Modelica Association 标准）是一个 <code>.ssp</code> 文件，描述由多个组件构成的整个系统：包含哪些 FMU、它们的连接器如何连线、使用哪些单位和参数值，以及每个元素在图上的位置。SimuCraft 将 SSP 导入为普通模型，也可以将模型的组件导出为 SSP。</p>
+<p>SSP 是一种打包格式，而不是协议。SimuCraft 不会把 <code>.ssp</code> 当作黑箱运行：导入会将其转换为模块，然后各组件通过与任何 Co-Simulation 模块相同的 <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">FMI 2.0 或 3.0 联合仿真</a> 路径交换数据。求解器、日志、数据字典和调试器在导入的模型上与在其他模型上一样工作。</p>
+<h2 id="导入-ssp">导入 SSP</h2>
+<ul>
+<li><strong>File &gt; Import SSP…</strong> 会要求选择一个 <code>.ssp</code>（或单独的 <code>.ssd</code>），然后要求选择一个文件夹，并打开它生成的模型。警告（跳过了什么）会写入日志。</li>
+<li>导入在后台运行。其通知会显示 <em>Importing</em> 文件，然后是 <em>Imported</em> 模型及组件数量。通知提供 <strong>Open model</strong> 和 <strong>Open folder</strong>。失败（<em>Couldn't import the SSP</em>）时会给出原因以及 <strong>Show log</strong>（OUTPUT 面板的 <strong>Export</strong> 频道）。如果有警告，详细信息末尾会给出其数量（<em>2 warnings</em>）；具体内容在日志中。</li>
+<li>从命令行：</li>
+</ul>
+<pre tabindex="0"><code class="language-text">simucraft import-ssp &lt;file.ssp|file.ssd&gt; &lt;out_dir&gt; [--ssd SystemStructure.ssd]
+</code></pre>
+<p>它会写入 <code>&lt;out_dir&gt;/&lt;name&gt;.json</code>，对于归档文件，还会将其解压到 <code>&lt;out_dir&gt;/&lt;name&gt;_ssp/</code>（即模型使用的 FMU）。它会打印一个 JSON 摘要：<code>model</code> 路径、<code>components</code> 和 <code>warnings</code>。如果 <code>&lt;name&gt;_ssp</code> 已存在，它会拒绝导入到该文件夹中。</p>
+<p>系统会读取 SSP 1.0 和 SSP 2.0（也包括 2.0.x）文件。映射关系如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>SSP 中的内容</th>
+<th>模型中的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>作为 FMI 3.0 联合仿真 FMU 的组件</td>
+<td>一个 <em>Protocol</em> = FMI 3.0 的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> 模块；其端口遵循 FMU 的输入和输出变量，其 Int32 和 Boolean 变量为 <code>int32</code> 和 <code>boolean</code> 端口</td>
+</tr>
+<tr>
+<td>作为 FMI 2.0 联合仿真 FMU 的组件</td>
+<td>一个 <em>Protocol</em> = FMI 2.0 的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> 模块；其 Integer 和 Boolean 变量为 <code>int32</code> 和 <code>boolean</code> 端口</td>
+</tr>
+<tr>
+<td>系统内部的系统</td>
+<td>一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Subsystem</a>，每个连接器对应一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a> 或 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Outport</a>，递归处理</td>
+</tr>
+<tr>
+<td>顶层系统的输入或输出连接器</td>
+<td>Inport 或 Outport 模块；Integer 或 Boolean 连接器为 <code>int32</code> 或 <code>boolean</code> 端口</td>
+</tr>
+<tr>
+<td>顶层系统的参数连接器</td>
+<td>一个工作区变量（当 SSP 将其与组件参数相连时，也会连接到该组件参数）</td>
+</tr>
+<tr>
+<td>一个连接</td>
+<td>一条线，以起始连接器命名；组件输出会被记录</td>
+</tr>
+<tr>
+<td>实数（Real）连接器与整数（Integer）或布尔（Boolean）连接器之间的连接</td>
+<td>同一条线，值转换为终点的类型；拓宽（Integer 或 Boolean 转为 Real）时转换无声，收窄（Real 转为 Integer 或 Boolean，Integer 转为 Boolean，Boolean 转为 Integer）时给出警告并指明该转换</td>
+</tr>
+<tr>
+<td>同一量纲但单位不同的连接器，或连接上的 <code>LinearTransformation</code>（仅限 Real 连接器）</td>
+<td>一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Gain</a> 模块；若存在偏置，还会有一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Bias</a> 模块</td>
+</tr>
+<tr>
+<td>参数绑定（<code>.ssv</code> 文件或内联值）</td>
+<td>一个工作区变量 <code>&lt;component&gt;_&lt;parameter&gt;</code>（单位作为注释），由模块的 <em>Parameters</em> 行 <code>parameter = &lt;component&gt;_&lt;parameter&gt;</code> 使用，因此数据字典可以编辑它</td>
+</tr>
+<tr>
+<td>参数映射（<code>.ssm</code>）</td>
+<td>重命名后的参数，并应用线性变换（<code>factor * value + offset</code>）</td>
+</tr>
+<tr>
+<td>默认实验</td>
+<td>停止时间；仿真从 0 开始（其他起始时间会给出警告）</td>
+</tr>
+<tr>
+<td>定步长主控的步长，否则为 FMU 的默认步长，否则为 1 ms</td>
+<td>工作区变量 <code>h</code>，用作求解器步长以及每个模块的通信步长</td>
+</tr>
+<tr>
+<td>元素几何</td>
+<td>模块的位置；没有几何信息时，模块从左到右排列</td>
+</tr>
+</tbody>
+</table></div>
+<p>单位转换为 <math display="inline"><mrow><mi>y</mi><mo>=</mo><mo stretchy="false">(</mo><mi>f</mi><mspace></mspace><mi>u</mi><mo>+</mo><mi>o</mi><mo stretchy="false">)</mo><mspace></mspace><msub><mi>c</mi><mi>a</mi></msub><mo>/</mo><msub><mi>c</mi><mi>b</mi></msub></mrow></math> 加上 <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>o</mi><mi>a</mi></msub><mo>−</mo><msub><mi>o</mi><mi>b</mi></msub><mo stretchy="false">)</mo><mo>/</mo><msub><mi>c</mi><mi>b</mi></msub></mrow></math>，其中 <math display="inline"><mrow><mi>f</mi></mrow></math> 和 <math display="inline"><mrow><mi>o</mi></mrow></math> 是连接的线性变换（首先应用），而 <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>c</mi><mi>a</mi></msub><mo>,</mo><msub><mi>o</mi><mi>a</mi></msub><mo stretchy="false">)</mo></mrow></math> 和 <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>c</mi><mi>b</mi></msub><mo>,</mo><msub><mi>o</mi><mi>b</mi></msub><mo stretchy="false">)</mo></mrow></math> 是起始单位和终止单位到 SI 的因子与偏移。量纲不同的单位（米与开尔文）会给出警告且不生成模块，SSD 中未定义的单位同样如此。</p>
+<p>当同一参数在多处被设置时，组件的绑定按文件中的顺序应用（后者生效），然后是其外围系统的绑定，由内向外，因此外层绑定生效。系统绑定可以通过点号名称（<code>motor.R</code>）或绑定的前缀到达组件。</p>
+<h3 id="导入的限制">导入的限制</h3>
+<ul>
+<li>支持 <strong>FMI 2.0</strong> 和 <strong>FMI 3.0</strong> 联合仿真 FMU；协议与 FMU 的版本一致。FMI 1.0 和仅支持模型交换的 FMU 会被拒绝。</li>
+<li>实数（Real，Float64）、整数（Integer）和布尔（Boolean）连接器及参数均会导入；Integer 和 Boolean 连接器成为 <code>int32</code> 和 <code>boolean</code> 端口。对 Integer 或 Boolean FMU 参数赋予实数值会被跳过并给出警告。String 和 Enumeration 参数会被跳过并给出警告。</li>
+<li>SSD 为某个连接器声明的类型与 FMU 变量的类型不同时，采用 FMU 的类型并给出警告。早期的 SimuCraft 导出将每个 FMU 连接器都写为 Real，因此这类文件仍可导入。</li>
+<li><code>LinearTransformation</code> 或单位转换仅适用于 Real 连接器：在一端为 Integer 或 Boolean 的连接上会被拒绝。除线性变换以外的映射变换仍会被拒绝。</li>
+<li>尚不支持：SSP 变体（多于一个 <code>.ssd</code>）、信号字典（<code>.ssb</code>）和总线、线性变换以外的变换、<code>inout</code> 连接器、引用另一个 <code>.ssd</code> 的系统，以及分层可追溯性标准。</li>
+<li>除 FMU 以外的组件类型（例如嵌套的 SSP 包）会被拒绝。</li>
+<li>只能设置名称为有效标识符的 FMU 参数（模块的 <em>Parameters</em> 是 <code>name = value</code> 行）；其他参数会被跳过并给出警告，包含控制字符的变量名会拒绝该 FMU。</li>
+<li>系统中与组件参数相连的参数连接器优先于同一参数的绑定（会给出警告说明这一点）。<code>.ssv</code> 值的单位仅作为注释保留：数值不会转换为 FMU 的单位。</li>
+<li><code>inout</code> 连接器及使用它的连接会被跳过并给出警告。名称与某个组件名相同的端口会加上后缀（<code>a_2</code>）。</li>
+<li>导入不会覆盖 <code>&lt;name&gt;.json</code>（会以错误停止），导入失败时会删除它已解压的 <code>&lt;name&gt;_ssp/</code> 文件夹。符号链接形式的 <code>.ssd</code> 会被拒绝。</li>
+</ul>
+<h2 id="将模型导出为-ssp">将模型导出为 SSP</h2>
+<ul>
+<li><strong>File &gt; Export SSP…</strong>（对已保存的图表可用）会询问保存文件的位置，并在后台导出。通知会显示 <em>Exporting</em> 文件，然后是 <em>Exported</em> 文件及组件和参数的数量。通知提供 <strong>Open folder</strong>；如果导出留下了警告，详细信息末尾会给出其数量（<em>2 warnings</em>），并增加 <strong>Show log</strong>。如果导出失败（<em>Couldn't export the SSP</em>），通知会给出原因，并提供 <strong>Open folder</strong>（文件夹存在时）和 <strong>Show log</strong>。</li>
+<li>从命令行：</li>
+</ul>
+<pre tabindex="0"><code class="language-text">simucraft export-ssp &lt;model.json&gt; &lt;out.ssp&gt; [--runtime uv|local] [--step h]
+</code></pre>
+<p>它会打印一个 JSON 摘要：<code>ssp</code> 路径、<code>components</code>、写入 <code>.ssv</code> 的 <code>params</code> 以及 <code>warnings</code>。</p>
+<p>模型的顶层必须仅由组件和端口组成：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>顶层的模块</th>
+<th>在 SSP 中</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Protocol</em> = FMI 2.0 或 FMI 3.0 且为 FMU 的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a></td>
+<td>该 FMU（<code>.fmu</code> 文件会被复制，FMU 文件夹会被压缩）位于 <code>resources/</code> 中</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Subsystem</a></td>
+<td>按 <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">将模型导出为 FMU</a> 中的方式生成的桥接 FMU</td>
+</tr>
+<tr>
+<td>指向模型文件的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Model Reference</a>（任一执行方式）</td>
+<td>该模型的桥接 FMU</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Outport</a></td>
+<td>系统的输入或输出连接器</td>
+</tr>
+<tr>
+<td>这些模块之间线上的标量 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Gain</a> 或 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Bias</a>（或它们的链），两端为 Real</td>
+<td>连接的 <code>LinearTransformation</code>，因此导入时生成的 Gain 和 Bias 模块会原样返回</td>
+</tr>
+</tbody>
+</table></div>
+<p>任何其他模块（Scope、Step、向量值的 Gain）都会导致错误，错误会列出这些模块，并要求你将它们组合为一个 Subsystem。</p>
+<p>这些模块之间的线会成为连接。Co-Simulation 模块的数值 <em>Parameters</em> 行会以 <code>component.parameter</code> 的形式写入 <code>resources/&lt;name&gt;.ssv</code>。默认实验采用模型的停止时间；通信步长作为定步长主控的步长写入 SSD（<code>--step</code>，否则为模块中最小的通信步长，否则为求解器步长）；每个模块的位置成为元素几何。结果是 SSP 2.0，文件已压缩（deflated）且未加密，符合标准要求。</p>
+<p>组件的名称是模块名称，其中除字母、数字和下划线以外的任何字符都替换为 <code>_</code>。</p>
+<p>桥接 FMU 在运行时会启动 SimuCraft（参见联合仿真指南中的运行时）：SSP 只有在安装了 SimuCraft 或 uv 的地方才能在其他工具中运行。导出时会给出相关警告。模型中原有的 FMU 保持原样。</p>
+<h3 id="导出的限制">导出的限制</h3>
+<ul>
+<li>只有表中列出的模块可以位于顶层；尚未实现自动包装其他模块。</li>
+<li>端口是标量值。Real、Integer 和 Boolean 连接器按其类型写入。在一端为 Integer 或 Boolean 的连接上的 Gain 或 Bias 无法写入：请将其放入 Subsystem。以桥接 FMU 形式导出的 Subsystem 或 Model Reference 保留 Real 连接器，因此其整数端口在 SSP 中为 Real。不写入单位。</li>
+<li>SSP 为 SSP 2.0；其他工具附带的模式可能只识别 SSP 1.0，并会拒绝该版本号。</li>
+<li>只有 Co-Simulation 模块的参数会写入 <code>.ssv</code>；桥接 FMU 的参数则在其模型描述中保留其起始值。</li>
+</ul>
+<h2 id="安全">安全</h2>
+<p>SSP 是第三方的文件，其中的 FMU 是原生代码。</p>
+<ul>
+<li>归档在解压前会被检查：不允许任何成员位于文件夹之外（<code>../</code>、绝对路径、盘符、反斜杠、<code>:</code>），不允许链接、加密，不允许重复名称（即使仅大小写不同），最多 5000 个文件和解压后 500 MiB，压缩比最高为 100 比 1。检查失败时不会写入任何内容。SimuCraft 解压的每个 <code>.fmu</code> 都适用相同的检查，无论它来自 SSP 还是来自 Co-Simulation 模块。</li>
+<li>XML 的读取禁止 DTD 和实体（没有"十亿笑声"攻击，也没有外部实体），每个文件最多 16 MiB。</li>
+<li>SSD、<code>.ssv</code> 和 <code>.ssm</code> 中的每个路径都必须是相对路径，并且保持在 SSP 之内；网络地址和绝对路径会被拒绝。</li>
+<li><strong>导入从不运行 FMU。</strong> 它只读取其 <code>modelDescription.xml</code>。FMU 的库以及其代码会以你的权限加载并运行，那是在你仿真模型时。只仿真你信任的 SSP，与对待任何 FMU 一样。在首次加载之前，SimuCraft 会要求你按 SHA-256 批准 SSP 的每个 FMU，在你批准之前，不会解包、编译或加载任何内容。该批准对确切的那个 FMU 是全局的，因此你在一个模型（或另一个 SSP）中批准过的 FMU 不会再次询问；FMU 一旦改变则会再次询问。参见 <a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a>。</li>
+</ul>
+<p>示例：<a href="../../../../examples/ssp_dc_motor/zh/" rel="nofollow ugc noopener noreferrer">ssp_dc_motor</a>，一个直流电机转速回路，其被控对象是由导出功能制作、并由导入功能读取的 SSP。相关内容：<a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">联合仿真</a>。</p>
+</div>
+<nav aria-label="集成中的更多指南" class="pager">
+<a class="button button-secondary" href="../containers/" rel="prev">上一篇：容器（OCI）：Docker、Podman 与 nerdctl</a><a class="button button-secondary" href="../code-generation/" rel="next">下一篇：代码生成：C、C++、Python、Rust 和 Julia</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/ssp/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/ssp/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/ssp/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/ssp/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

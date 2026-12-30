@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>验证组件 - SimuCraft 指南</title>
+<meta content="组件是一个可复用的工程模块，例如控制器、滤波器或估计器，由 manifest.yaml 描述，并以 Python、Julia 或其他语言实现。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-validation" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-validation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-validation" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/component-validation" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/component-validation" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/component-validation" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-validation" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="验证组件 - SimuCraft 指南" property="og:title"/>
+<meta content="组件是一个可复用的工程模块，例如控制器、滤波器或估计器，由 manifest.yaml 描述，并以 Python、Julia 或其他语言实现。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-validation" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">验证组件</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">验证组件</h1>
+<p class="lead" lang="zh">组件是一个可复用的工程模块，例如控制器、滤波器或估计器，由 manifest.yaml 描述，并以 Python、Julia 或其他语言实现。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/component-validation/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/component-validation/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/component-validation/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/component-validation/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#从命令行检查组件">从命令行检查组件</a></li>
+<li class="toc-2"><a href="#检查内容">检查内容</a></li>
+<li class="toc-2"><a href="#json-输出">JSON 输出</a></li>
+<li class="toc-2"><a href="#在-python-中使用">在 Python 中使用</a></li>
+<li class="toc-2"><a href="#错误代码">错误代码</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>组件</strong>是一个可复用的工程模块，例如控制器、滤波器或估计器，由 <code>manifest.yaml</code> 描述，并以 Python、Julia 或其他语言实现。
+规则写在组件规范（<code>docs/marketplace/COMPONENT_SPEC.md</code>）中。在使用、共享或发布组件之前，验证器会依据这些规则进行检查。
+验证器离线运行，从不导入或执行组件的代码。
+要用 Python 编写、测试和发布组件，请参阅<a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">用 Python 编写组件</a>。对于 Julia，请参阅<a href="../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">用 Julia 编写组件</a>。</p>
+<h2 id="从命令行检查组件">从命令行检查组件</h2>
+<p>在组件文件夹中运行：</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component validate
+</code></pre>
+<p>或者传入文件夹或清单文件：</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component validate path/to/pid-controller
+uv run python -m simucraft component validate path/to/pid-controller/manifest.yaml
+</code></pre>
+<p>有效的组件只输出一行：</p>
+<pre tabindex="0"><code class="language-text">simucraft/pid-controller 1.0.0: valid (spec 1.0, validator 1.0; 0 errors, 0 warnings)
+</code></pre>
+<p>无效的组件会列出每一个问题，包括其错误代码、问题在清单中的位置以及修复方法：</p>
+<pre tabindex="0"><code class="language-text">acme/params 1.0.0: INVALID (spec 1.0, validator 1.0; 9 errors, 1 warning)
+  error   C601  parameters/1/name: parameter 'a' is defined twice
+                fix: give every parameter a unique name
+  error   C604  parameters/4/default: 'z' is not one of the options
+                fix: use one of: x, y
+</code></pre>
+<p>路径（<code>parameters/4/default</code>）中的列表项从 0 开始计数。第一行还会说明清单声明的规范版本，以及验证器实现的规范版本。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>以 JSON 格式输出报告（见下文），而不是文本</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>将警告视为错误，注册中心在发布时也是这样处理的（建议性的 C981 和 C997 仍为警告）</td>
+</tr>
+<tr>
+<td><code>--manifest-only</code></td>
+<td>只检查清单本身，不检查它指向的文件（实现文件夹、锁文件、文档、参考数据集）</td>
+</tr>
+</tbody>
+</table></div>
+<p>退出代码：<code>0</code> 表示有效，<code>1</code> 表示无效，<code>2</code> 表示命令行参数错误。</p>
+<h2 id="检查内容">检查内容</h2>
+<ul>
+<li><strong>格式：</strong> 文件存在，是 YAML（只有 <code>true</code>/<code>false</code> 是布尔值，不允许重复的键），并声明了本验证器支持的规范版本。</li>
+<li><strong>结构和类型：</strong> 依据规范的 JSON Schema 检查每个字段：必填字段、类型、允许的取值。</li>
+<li><strong>标识和版本：</strong> <code>org/name</code> 形式的 id 和语义化版本号。</li>
+<li><strong>输入和输出：</strong> 端口名唯一；至少有一个输出。</li>
+<li><strong>单位：</strong> 端口和参数的单位必须是 SimuCraft 单位文本，与信号单位相同。也就是 <code>m</code>、<code>km/h</code>、<code>degC</code>、<code>rpm</code> 等名称，并可用 <code>*</code>、<code>/</code>、
+整数幂和括号组合（<code>kg*m/s^2</code>、<code>J/(kg*K)</code>）。也允许使用标签单位：<code>dB</code>、<code>dBFS</code>、<code>px</code>、<code>samples</code>、<code>voxels</code>、<code>HU</code>。</li>
+<li><strong>维度：</strong> 每个符号尺寸（<code>[n, n]</code>）都必须已声明；绑定须指向整数参数；状态大小须使用已声明的尺寸。</li>
+<li><strong>参数：</strong> 默认值必须是字面量，不能是表达式。每个默认值都必须与其类型相符，位于 <code>min</code>/<code>max</code> 之间，属于枚举的选项之一，并具有声明的形状。
+<code>enabled_if</code> 须指向一个布尔参数。</li>
+<li><strong>执行：</strong> 采样时间参数必须存在且为正数；有状态的组件必须声明状态大小。</li>
+<li><strong>实现：</strong> 每种语言一个实现；进程内运行仅限 Python；依赖项须在锁文件中固定版本。对应的文件夹和文件必须存在。</li>
+<li><strong>验证数据：</strong> 参考数据集必须存在，并具有有效的表头（<code>t</code>、<code>u:&lt;input&gt;</code>、<code>y:&lt;output&gt;</code>）、数值有效且时间递增；容差和参考参数须指向真实存在的输出和参数。</li>
+<li><strong>依赖项：</strong> 有效的语义化版本范围，例如 <code>^1.2</code> 或 <code>&gt;=1.0.0 &lt;2.0.0</code>；不能依赖自身。</li>
+<li><strong>许可证：</strong> 有效的 SPDX 表达式（<code>MIT</code>、<code>Apache-2.0 OR MIT</code>、<code>GPL-2.0-or-later WITH Classpath-exception-2.0</code>、
+<code>LicenseRef-&lt;name&gt;</code>）。标识符会与 SimuCraft 内置的 SPDX 许可证列表进行核对。</li>
+<li><strong>图标：</strong> 包图标（顶层 <code>icon</code>）和模块图标（<code>simucraft.icon</code>）通过 <code>icon-policy-1</code>：文件位于包内，SVG 只使用允许的元素和属性，且尺寸、格式和 viewBox 都在范围内。参见 <a href="../component-sdk/#图标" rel="nofollow ugc noopener noreferrer">图标</a>。</li>
+</ul>
+<h2 id="json-输出">JSON 输出</h2>
+<p><code>--json</code> 输出一个对象。它的字段和错误代码是稳定的：代码在同一规范主版本内永不重新编号或复用，因此注册中心、验证服务和 SimuCraft 可以显示相同的消息。</p>
+<pre tabindex="0"><code class="language-json">{
+  "valid": false,
+  "path": "components/acme-units/manifest.yaml",
+  "id": "acme/units",
+  "version": "1.0.0",
+  "spec_version": "1.0",
+  "validator": {"spec_version": "1.0", "spdx_license_list": "4103e93"},
+  "errors": [
+    {"code": "C401", "severity": "error", "path": "interface/inputs/0/unit",
+     "message": "unknown unit 'furlongs/fortnight'", "hint": "use SimuCraft unit text: ..."}
+  ],
+  "warnings": []
+}
+</code></pre>
+<h2 id="在-python-中使用">在 Python 中使用</h2>
+<pre tabindex="0"><code class="language-python">from simucraft.component import validate, format_report
+
+report = validate("path/to/pid-controller")      # folder, manifest file, or a dict
+if not report.valid:
+    print(format_report(report))
+for issue in report.errors + report.warnings:     # Issue(code, severity, path, message, hint)
+    print(issue.code, issue.path, issue.message)
+data = report.to_dict()                           # the --json object
+</code></pre>
+<p><code>validate(source, base_dir=None, strict=False, check_files=True)</code>：</p>
+<ul>
+<li><code>source</code> 可以是组件文件夹、清单文件或清单的 <code>dict</code>。</li>
+<li>对于 <code>dict</code>，传入 <code>base_dir</code> 可同时检查它指向的文件。</li>
+<li><code>strict=True</code> 会把警告转为错误，建议性的 C981 和 C997 除外，它们仍为警告。</li>
+<li><code>check_files=False</code> 与 <code>--manifest-only</code> 相同。</li>
+</ul>
+<p><code>simucraft.component.CODES</code> 将每个代码映射到其默认严重级别和标题。</p>
+<h2 id="错误代码">错误代码</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>严重级别</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C001</code></td>
+<td>错误</td>
+<td>未找到清单</td>
+</tr>
+<tr>
+<td><code>C002</code></td>
+<td>错误</td>
+<td>清单不是有效的 YAML 或 JSON</td>
+</tr>
+<tr>
+<td><code>C003</code></td>
+<td>错误</td>
+<td>清单不是映射</td>
+</tr>
+<tr>
+<td><code>C004</code></td>
+<td>错误</td>
+<td>不支持的规范主版本</td>
+</tr>
+<tr>
+<td><code>C005</code></td>
+<td>警告</td>
+<td>清单按更新的规范次版本编写</td>
+</tr>
+<tr>
+<td><code>C006</code></td>
+<td>警告</td>
+<td>未知的顶层字段</td>
+</tr>
+<tr>
+<td><code>C007</code></td>
+<td>错误</td>
+<td>验证器内部错误</td>
+</tr>
+<tr>
+<td><code>C100</code></td>
+<td>错误</td>
+<td>违反 schema</td>
+</tr>
+<tr>
+<td><code>C101</code></td>
+<td>错误</td>
+<td>缺少必填字段</td>
+</tr>
+<tr>
+<td><code>C102</code></td>
+<td>错误</td>
+<td>类型错误</td>
+</tr>
+<tr>
+<td><code>C103</code></td>
+<td>错误</td>
+<td>值不允许</td>
+</tr>
+<tr>
+<td><code>C104</code></td>
+<td>错误</td>
+<td>未知字段</td>
+</tr>
+<tr>
+<td><code>C105</code></td>
+<td>错误</td>
+<td>值超出范围</td>
+</tr>
+<tr>
+<td><code>C201</code></td>
+<td>错误</td>
+<td>无效的组件 id</td>
+</tr>
+<tr>
+<td><code>C202</code></td>
+<td>错误</td>
+<td>无效的版本号</td>
+</tr>
+<tr>
+<td><code>C301</code></td>
+<td>错误</td>
+<td>端口名重复</td>
+</tr>
+<tr>
+<td><code>C302</code></td>
+<td>警告</td>
+<td>组件没有输出</td>
+</tr>
+<tr>
+<td><code>C401</code></td>
+<td>错误</td>
+<td>未知的端口单位</td>
+</tr>
+<tr>
+<td><code>C402</code></td>
+<td>错误</td>
+<td>未知的参数单位</td>
+</tr>
+<tr>
+<td><code>C501</code></td>
+<td>错误</td>
+<td>未声明的维度</td>
+</tr>
+<tr>
+<td><code>C502</code></td>
+<td>错误</td>
+<td>维度绑定到缺失的参数</td>
+</tr>
+<tr>
+<td><code>C503</code></td>
+<td>错误</td>
+<td>维度绑定到非整数参数</td>
+</tr>
+<tr>
+<td><code>C504</code></td>
+<td>错误</td>
+<td>维度的最小值大于最大值</td>
+</tr>
+<tr>
+<td><code>C505</code></td>
+<td>警告</td>
+<td>已声明但未使用的维度</td>
+</tr>
+<tr>
+<td><code>C506</code></td>
+<td>错误</td>
+<td>无效的状态大小</td>
+</tr>
+<tr>
+<td><code>C601</code></td>
+<td>错误</td>
+<td>参数名重复</td>
+</tr>
+<tr>
+<td><code>C602</code></td>
+<td>错误</td>
+<td>默认值不是字面量</td>
+</tr>
+<tr>
+<td><code>C603</code></td>
+<td>错误</td>
+<td>默认值与参数类型不符</td>
+</tr>
+<tr>
+<td><code>C604</code></td>
+<td>错误</td>
+<td>枚举默认值不在选项中</td>
+</tr>
+<tr>
+<td><code>C605</code></td>
+<td>错误</td>
+<td>默认值超出 min/max 范围</td>
+</tr>
+<tr>
+<td><code>C606</code></td>
+<td>错误</td>
+<td>enabled_if 未指向布尔参数</td>
+</tr>
+<tr>
+<td><code>C607</code></td>
+<td>错误</td>
+<td>数组默认值与其形状不符</td>
+</tr>
+<tr>
+<td><code>C608</code></td>
+<td>错误</td>
+<td>参数的最小值大于最大值</td>
+</tr>
+<tr>
+<td><code>C609</code></td>
+<td>警告</td>
+<td>非枚举参数设置了选项</td>
+</tr>
+<tr>
+<td><code>C701</code></td>
+<td>错误</td>
+<td>缺少采样时间参数</td>
+</tr>
+<tr>
+<td><code>C702</code></td>
+<td>错误</td>
+<td>无效的采样时间</td>
+</tr>
+<tr>
+<td><code>C703</code></td>
+<td>警告</td>
+<td>有状态的组件未声明状态大小</td>
+</tr>
+<tr>
+<td><code>C704</code></td>
+<td>警告</td>
+<td>联合仿真传输方式存在直接馈通</td>
+</tr>
+<tr>
+<td><code>C801</code></td>
+<td>错误</td>
+<td>实现语言重复</td>
+</tr>
+<tr>
+<td><code>C802</code></td>
+<td>错误</td>
+<td>该语言不支持此传输方式</td>
+</tr>
+<tr>
+<td><code>C803</code></td>
+<td>错误</td>
+<td>缺少实现文件夹</td>
+</tr>
+<tr>
+<td><code>C804</code></td>
+<td>警告</td>
+<td>依赖项没有锁文件</td>
+</tr>
+<tr>
+<td><code>C805</code></td>
+<td>错误</td>
+<td>缺少锁文件</td>
+</tr>
+<tr>
+<td><code>C806</code></td>
+<td>错误</td>
+<td>缺少文档文件</td>
+</tr>
+<tr>
+<td><code>C807</code></td>
+<td>错误</td>
+<td>requires 与项目文件中的依赖项不一致</td>
+</tr>
+<tr>
+<td><code>C808</code></td>
+<td>警告</td>
+<td>设置了 requires 但缺少项目文件</td>
+</tr>
+<tr>
+<td><code>C809</code></td>
+<td>警告</td>
+<td>language_version 与项目文件的版本不同（Rust：<code>Cargo.toml</code> 中的 <code>rust-version</code>）</td>
+</tr>
+<tr>
+<td><code>C851</code></td>
+<td>错误</td>
+<td>缺少参考数据集</td>
+</tr>
+<tr>
+<td><code>C852</code></td>
+<td>错误</td>
+<td>参考数据集表头无效</td>
+</tr>
+<tr>
+<td><code>C853</code></td>
+<td>错误</td>
+<td>参考数据集数值无效</td>
+</tr>
+<tr>
+<td><code>C854</code></td>
+<td>错误</td>
+<td>参考参数无效</td>
+</tr>
+<tr>
+<td><code>C855</code></td>
+<td>错误</td>
+<td>容差针对未知输出</td>
+</tr>
+<tr>
+<td><code>C856</code></td>
+<td>错误</td>
+<td>缺少测试文件夹</td>
+</tr>
+<tr>
+<td><code>C857</code></td>
+<td>警告</td>
+<td>未声明测试</td>
+</tr>
+<tr>
+<td><code>C858</code></td>
+<td>错误</td>
+<td>参考数据或测试路径超出组件文件夹</td>
+</tr>
+<tr>
+<td><code>C901</code></td>
+<td>错误</td>
+<td>无效的依赖版本范围</td>
+</tr>
+<tr>
+<td><code>C902</code></td>
+<td>错误</td>
+<td>组件依赖自身</td>
+</tr>
+<tr>
+<td><code>C951</code></td>
+<td>错误</td>
+<td>无效的许可证表达式</td>
+</tr>
+<tr>
+<td><code>C952</code></td>
+<td>错误</td>
+<td>未知的许可证标识符</td>
+</tr>
+<tr>
+<td><code>C953</code></td>
+<td>错误</td>
+<td>未知的许可证例外</td>
+</tr>
+<tr>
+<td><code>C954</code></td>
+<td>警告</td>
+<td>已弃用的许可证标识符</td>
+</tr>
+<tr>
+<td><code>C970</code></td>
+<td>错误</td>
+<td>图标文件缺失或位于包之外</td>
+</tr>
+<tr>
+<td><code>C971</code></td>
+<td>错误</td>
+<td>图标格式与其文件扩展名不匹配</td>
+</tr>
+<tr>
+<td><code>C972</code></td>
+<td>错误</td>
+<td>图标文件过大</td>
+</tr>
+<tr>
+<td><code>C973</code></td>
+<td>错误</td>
+<td>图标格式不正确、不是 UTF-8、已压缩（svgz）或声明了非 UTF-8 编码</td>
+</tr>
+<tr>
+<td><code>C974</code></td>
+<td>错误</td>
+<td>图标含有 DOCTYPE 或 ENTITY 声明</td>
+</tr>
+<tr>
+<td><code>C975</code></td>
+<td>错误</td>
+<td>图标含有不允许的元素或处理指令</td>
+</tr>
+<tr>
+<td><code>C976</code></td>
+<td>错误</td>
+<td>图标含有不允许的属性或引用，或含有 <code>stroke-dasharray</code></td>
+</tr>
+<tr>
+<td><code>C977</code></td>
+<td>错误</td>
+<td>图标过于复杂：超过 2000 个元素、嵌套深度超过 32 层、超过 64 个引用、超过 50000 个路径数字、<code>stroke-width</code> 大于 100、宽于整幅图、单位不是 <code>px</code> 或不是数字，<code>stroke-miterlimit</code> 大于 20，超过 64 个渐变 stop，<code>style</code> 中有注释或转义，嵌套的 <code>&lt;svg&gt;</code>，或 <code>transform</code> 无法理解或缩放超过 16 倍；或存在 <code>href</code> 链，或在 <code>mask</code> 或 <code>clipPath</code> 内使用了 <code>mask</code>、<code>clip-path</code> 或 <code>filter</code></td>
+</tr>
+<tr>
+<td><code>C978</code></td>
+<td>错误</td>
+<td>PNG 图标尺寸错误或不是正方形</td>
+</tr>
+<tr>
+<td><code>C979</code></td>
+<td>错误</td>
+<td>SVG 图标没有 viewBox，或 viewBox 不是四个普通数字，或包图标不是正方形</td>
+</tr>
+<tr>
+<td><code>C980</code></td>
+<td>错误</td>
+<td>模块图标是 PNG 或不是有效的内置名称</td>
+</tr>
+<tr>
+<td><code>C981</code></td>
+<td>警告</td>
+<td>包图标仍是生成的占位图标；属建议性质，因此发布时仍为警告</td>
+</tr>
+<tr>
+<td><code>C997</code></td>
+<td>警告</td>
+<td><code>dark</code> 或 <code>light</code> 模块图标在其主题上难以看清（对比度低于 3:1）或什么也没画出；属建议性质，因此发布时仍为警告</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>C973</code> 也涵盖 IHDR 块损坏的 PNG 包图标；完全不是 PNG 的 <code>.png</code> 文件则是 <code>C971</code>。图标代码（<code>C970</code> 至 <code>C981</code> 以及 <code>C997</code>）来自 IDE 和市场所使用的同一策略，因此同一文件在各处得到相同的判定。每条消息都会指出文件和其违反的规则，其后的提示说明如何修复。对于 SVG，通常的做法是导出为 Plain SVG、将文本转换为路径并运行 svgo。</p>
+</div>
+<nav aria-label="扩展 SimuCraft中的更多指南" class="pager">
+<a class="button button-secondary" href="../c-component-sdk/" rel="prev">上一篇：用 C 编写组件</a><a class="button button-secondary" href="../cross-language-validation/" rel="next">下一篇：比较组件的各种实现</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/component-validation/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/component-validation/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/component-validation/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/component-validation/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

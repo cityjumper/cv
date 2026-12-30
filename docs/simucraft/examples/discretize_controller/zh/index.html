@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>控制器离散化 - SimuCraft 示例</title>
+<meta content="A position servo $G(s) = 8/(s(s+2))$ with a lead compensator $C(s) = K(s+2)/(s+10)$ (K = 6.4, about 5 % overshoot). The same loop appears three times:" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/discretize_controller/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/discretize_controller" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/discretize_controller/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/discretize_controller/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/discretize_controller/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/discretize_controller/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/discretize_controller" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="控制器离散化 - SimuCraft 示例" property="og:title"/>
+<meta content="A position servo $G(s) = 8/(s(s+2))$ with a lead compensator $C(s) = K(s+2)/(s+10)$ (K = 6.4, about 5 % overshoot). The same loop appears three times:" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/discretize_controller/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-control-design">控制设计</a></li>
+<li aria-current="page" lang="en">Discretising a controller</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">控制器离散化</h1>
+<div class="lead" lang="zh"><p>位置伺服 <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mn>8</mn><mo>/</mo><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">(</mo><mi>s</mi><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math> 配一个超前补偿器 <math display="inline"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mo stretchy="false">(</mo><mi>s</mi><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mi>s</mi><mo>+</mo><mn>10</mn><mo stretchy="false">)</mo></mrow></math>(K = 6.4，约 5 % 超调)。同一个回路出现三次：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>回路</th>
+<th>控制器</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>连续 Lead-Lag</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ts = 0.05 s 的 Tustin(Discrete Transfer Fcn)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Ts = 0.15 s 的零阶保持</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-control-design">控制设计</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Discrete</span><span class="chip">Math Operations</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="discretize_controller.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=discretize_controller">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/discretize_controller.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/discretize_controller-diagram-dark.webp"/> <img alt="模型的模块图：Discretising a controller" decoding="async" fetchpriority="high" height="722" loading="eager" src="../../../static/gallery/discretize_controller-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/discretize_controller-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/discretize_controller-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">数学基础</h2>
+<p><strong>连续设计。</strong> 超前环节的零点抵消了对象在 -2 处的极点，剩下</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>51.2</mn></mrow><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>s</mi><mo>+</mo><mn>10</mn><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace></mspace><mfrac><mrow><mi>Y</mi></mrow><mrow><mi>R</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>51.2</mn></mrow><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>10</mn><mi>s</mi><mo>+</mo><mn>51.2</mn></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>ω</mi><mi>n</mi></msub><mo>≈</mo><mn>7.2</mn><mtext> </mtext><mtext>rad/s</mtext><mo>,</mo><mtext> </mtext><mi>ζ</mi><mo>≈</mo><mn>0.70</mn></mrow></math></div>
+<p>即约 4.6 % 超调。穿越频率 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>≈</mo><mn>4.65</mn></mrow></math> rad/s，相位裕度约 65°。</p>
+<p><strong>从 s 到 z。</strong> 离散控制器用关于 <math display="inline"><mrow><mi>z</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>s</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math> 的近似来代替 <math display="inline"><mrow><mi>s</mi></mrow></math>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>替换或规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前向 Euler</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mo stretchy="false">(</mo><mi>z</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math></td>
+</tr>
+<tr>
+<td>后向 Euler</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mo stretchy="false">(</mo><mi>z</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mi>z</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Tustin(双线性)</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><mn>2</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>z</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>零阶保持</td>
+<td><math display="inline"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">)</mo><mspace></mspace><mtext>Z</mtext><mo stretchy="false">{</mo><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>/</mo><mi>s</mi><mo stretchy="false">}</mo></mrow></math>：对采样间保持不变的输入是精确的</td>
+</tr>
+<tr>
+<td>零极点匹配</td>
+<td>每个极点或零点 <math display="inline"><mrow><mi>p</mi></mrow></math> 映射为 <math display="inline"><mrow><msup><mi>e</mi><mrow><mi>p</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>，保持直流增益</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tustin 把稳定半平面精确映射到单位圆内，因此稳定的控制器仍然稳定，但它会压缩频率轴：模拟频率 <math display="inline"><mrow><msub><mi>ω</mi><mi>a</mi></msub></mrow></math> 出现在数字频率
+<math display="inline"><mrow><msub><mi>ω</mi><mi>d</mi></msub></mrow></math> 处，满足</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>ω</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac><mi>tan</mi><mfrac><mrow><msub><mi>ω</mi><mi>d</mi></msub><msub><mi>T</mi><mi>s</mi></msub></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math></div>
+<p>预畸变通过选择常数，使某个重要频率(陷波或穿越频率)保持精确。</p>
+<p><strong>采样会损失相位。</strong> 保持器平均使信号延迟半个采样周期，在穿越频率处相位损失约为 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mn>2</mn></mrow></math>:0.05 s 的 Tustin 为 6.7°,
+0.15 s 时则为 20°。在这么慢的采样率下(<math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><msub><mi>T</mi><mi>s</mi></msub><mo>≈</mo><mn>0.7</mn></mrow></math>)该近似低估了真实损失，仿真显示约 50 % 超调。
+经验法则：采样频率取闭环带宽的 10 到 20 倍。</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">动手试试</h2>
+<ol>
+<li>运行模型并比较三个输出：Tustin 回路几乎与连续回路相同；慢速 ZOH 回路超调约 50 %。</li>
+<li>Control Design &gt; <strong>Model Discretizer</strong>：勾选 <em>Lead (continuous)</em>，采样时间 0.05，方法 Tustin，然后点击
+<strong>Preview and discretize</strong>。预览比较阶跃响应、直到 Nyquist 频率的 Bode 幅值与相位，并列出离散极点。</li>
+<li>改为零阶保持方法、采样时间 0.15：相位曲线在远低于 Nyquist 频率处就偏离了连续曲线。</li>
+<li>选择 <em>Tustin with prewarping</em> 并在穿越频率(4.65 rad/s)处预畸变，进行比较。</li>
+<li><strong>Replace blocks in the diagram</strong> 把 Lead-Lag 替换为 Discrete Transfer Fcn(Ctrl+Z 可撤销)；运行模型并比较。</li>
+</ol>
+<p><strong>测试工具模型：</strong> discretize_controller_harness.json 检查连续环和 Tustin 环满足阶跃指标，且 Tustin 与连续响应之差小于 0.1。运行它即可看到每项检查变为 PASS 或 FAIL；它也会在 Testing 视图和 CI 中运行。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">仿真运行的结果</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/discretize_controller-plot-dark.webp"/> <img alt="Discretising a controller仿真运行的信号图" decoding="async" height="1668" loading="lazy" src="../../../static/gallery/discretize_controller-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.57 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">r</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">y_continuous</th><td>1</td><td>0</td><td>1.046</td></tr>
+<tr><th scope="row">y_tustin</th><td>1</td><td>0</td><td>1.093</td></tr>
+<tr><th scope="row">y_zoh</th><td>1</td><td>0</td><td>1.489</td></tr>
+<tr><th scope="row">u1</th><td>1.764e-08</td><td>-0.8814</td><td>6.391</td></tr>
+<tr><th scope="row">u2</th><td>-4.877e-07</td><td>-1.116</td><td>5.376</td></tr>
+<tr><th scope="row">u3</th><td>-0.02249</td><td>-4.752</td><td>6.4</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">参考资料</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Bilinear_transform" rel="nofollow ugc noopener noreferrer">Bilinear transform (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Zero-order_hold" rel="nofollow ugc noopener noreferrer">Zero-order hold (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Matched_Z-transform_method" rel="nofollow ugc noopener noreferrer">Matched Z-transform method (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Lead%E2%80%93lag_compensator" rel="nofollow ugc noopener noreferrer">Lead-lag compensator (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem" rel="nofollow ugc noopener noreferrer">Nyquist-Shannon sampling theorem (Wikipedia)</a></li>
+<li>G. F. Franklin、J. D. Powell 与 M. L. Workman,<em>Digital Control of Dynamic Systems</em>，第 3 版，Addison-Wesley,1998(第 6 章：离散等效)</li>
+</ul>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">视频</h2>
+<p>video：离散控制 #2：离散化，从连续到离散(Brian Douglas)</p>
+<p>video：离散化(高级控制系统课程)</p>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Discrete Transfer Fcn</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Lead-Lag</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Step</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Transfer Fcn</a></li> </ul>
+</section>
+<nav aria-label="控制设计中的更多示例" class="pager">
+<a class="button button-secondary" href="../../lqr_cart_position/zh/" rel="prev">上一个：LQR position control of a cart</a><a class="button button-secondary" href="../../state_chart_thermostat/zh/" rel="next">下一个：State chart thermostat</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

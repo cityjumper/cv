@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>边缘检测流程 - SimuCraft 示例</title>
+<meta content="An image-processing chain: Image From File -&gt; Color to Grayscale -&gt; Gaussian Blur -&gt; Edge Detection (Sobel) -&gt; Threshold (Otsu), with Image Viewers after each stage and image statistics on Displays." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/image_edges/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/image_edges" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/image_edges/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/image_edges/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/image_edges/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/image_edges/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/image_edges" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="边缘检测流程 - SimuCraft 示例" property="og:title"/>
+<meta content="An image-processing chain: Image From File -&gt; Color to Grayscale -&gt; Gaussian Blur -&gt; Edge Detection (Sobel) -&gt; Threshold (Otsu), with Image Viewers after each stage and image statistics on Displays." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/image_edges/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-image-processing">图像处理</a></li>
+<li aria-current="page" lang="en">Edge detection pipeline</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">边缘检测流程</h1>
+<div class="lead" lang="zh"><p>图像处理链：Image From File -&gt; Color to Grayscale -&gt; Gaussian Blur -&gt; <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Edge Detection</a>(Sobel)
+-&gt; <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Threshold</a>(Otsu)，每个阶段之后都有 Image Viewer，图像统计显示在 Display 上。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-image-processing">图像处理</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Image Processing</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="image_edges.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=image_edges">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/image_edges.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/image_edges-diagram-dark.webp"/> <img alt="模型的模块图：Edge detection pipeline" decoding="async" fetchpriority="high" height="624" loading="eager" src="../../../static/gallery/image_edges-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/image_edges-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/image_edges-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">数学基础</h2>
+<p><strong>灰度化。</strong> 对颜色通道加权求和，使其符合感知亮度(ITU-R BT.601 亮度):<math display="inline"><mrow><mi>I</mi><mo>=</mo><mn>0.299</mn><mi>R</mi><mo>+</mo><mn>0.587</mn><mi>G</mi><mo>+</mo><mn>0.114</mn><mi>B</mi></mrow></math>。</p>
+<p><strong>高斯模糊。</strong> 与宽度为 <math display="inline"><mrow><mi>σ</mi></mrow></math>(此处为 1 像素)的二维高斯核卷积：
+<math display="block"><mrow><msub><mi>G</mi><mi>σ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mspace></mspace><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></msup><mo>,</mo><mspace></mspace><msub><mi>I</mi><mi>s</mi></msub><mo>=</mo><msub><mi>G</mi><mi>σ</mi></msub><mo>*</mo><mi>I</mi></mrow></math></p>
+<p>求导会放大噪声，因此先平滑可以避免边缘检测器对像素噪声产生响应。<math display="inline"><mrow><mi>σ</mi></mrow></math> 越大，去噪越多，但细小的边缘也越模糊。</p>
+<p><strong>Sobel 梯度。</strong> 两个 3x3 核估计水平和垂直导数(在另一方向上平滑过的中心差分):</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>K</mi><mi>x</mi></msub><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo><mo>,</mo><mspace></mspace><msub><mi>K</mi><mi>y</mi></msub><mo>=</mo><msubsup><mi>K</mi><mi>x</mi><mi>T</mi></msubsup><mo>,</mo><mspace></mspace><mo stretchy="false">|</mo><mo>∇</mo><mi>I</mi><mo stretchy="false">|</mo><mo>=</mo><msqrt><mrow><mo stretchy="false">(</mo><msub><mi>K</mi><mi>x</mi></msub><mo>*</mo><msub><mi>I</mi><mi>s</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><msub><mi>K</mi><mi>y</mi></msub><mo>*</mo><msub><mi>I</mi><mi>s</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></math></div>
+<p>边缘强度是梯度的模；其方向 <math display="inline"><mrow><mo></mo><mrow><mi>a</mi><mi>t</mi><mi>a</mi><mi>n</mi><mn>2</mn></mrow><mo stretchy="false">(</mo><msub><mi>G</mi><mi>y</mi></msub><mo>,</mo><msub><mi>G</mi><mi>x</mi></msub><mo stretchy="false">)</mo></mrow></math> 垂直于边缘。</p>
+<p><strong>Otsu 阈值。</strong> Otsu 选择能把直方图最好地分成两类(边缘和背景)的阈值 <math display="inline"><mrow><mi>t</mi></mrow></math>，即最大化类间方差</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msubsup><mi>σ</mi><mi>B</mi><mn>2</mn></msubsup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>ω</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><msub><mi>ω</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><msup><mrow><mo fence="true" stretchy="true">(</mo><msub><mi>μ</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>μ</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo fence="true" stretchy="true">)</mo></mrow><mn>2</mn></msup></mrow></math></div>
+<p>其中 <math display="inline"><mrow><msub><mi>ω</mi><mi>i</mi></msub></mrow></math> 是各类的概率，<math display="inline"><mrow><msub><mi>μ</mi><mi>i</mi></msub></mrow></math> 是各类的均值。它无需调参，在直方图呈双峰时效果很好。</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">动手试试</h2>
+<ol>
+<li>运行模型并打开各 Image Viewer：原图、边缘强度(hot 配色)和二值边缘。</li>
+<li>使用查看器的直方图：边缘强度直方图在零附近有一个大峰(平坦区域)和一条长尾(边缘);Otsu 阈值落在两者之间。</li>
+<li>把模糊的 <code>sigma</code> 设为最小值 0.3 并运行：更细的细节和纹理也被检测为边缘。</li>
+<li>把 <code>sigma</code> 设为 3：只剩下最强的轮廓。</li>
+<li>把阈值改为固定值，并与 Otsu 的选择比较。</li>
+</ol>
+<p><strong>相关：</strong> <a href="../../../zh/docs/guides/image-processing/" rel="nofollow ugc noopener noreferrer">图像处理指南</a>。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">仿真运行的结果</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/image_edges-plot-dark.webp"/> <img alt="Edge detection pipeline仿真运行的信号图" decoding="async" height="300" loading="lazy" src="../../../static/gallery/image_edges-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.02 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">Stats:1[0]</th><td>0.4458</td><td>0.4458</td><td>0.4458</td></tr>
+<tr><th scope="row">Stats:1[1]</th><td>0.1119</td><td>0.1119</td><td>0.1119</td></tr>
+<tr><th scope="row">Stats:1[2]</th><td>0.2223</td><td>0.2223</td><td>0.2223</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">参考资料</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Sobel_operator" rel="nofollow ugc noopener noreferrer">Sobel operator (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Gaussian_blur" rel="nofollow ugc noopener noreferrer">Gaussian blur (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Otsu%27s_method" rel="nofollow ugc noopener noreferrer">Otsu's method (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Canny_edge_detector" rel="nofollow ugc noopener noreferrer">Canny edge detector (Wikipedia)</a></li>
+<li>N. Otsu,"A threshold selection method from gray-level histograms",<em>IEEE Transactions on Systems, Man, and Cybernetics</em> 9(1),62-66,1979</li>
+<li>R. C. Gonzalez 与 R. E. Woods,<em>Digital Image Processing</em>，第 4 版，Pearson,2018</li>
+</ul>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">视频</h2>
+<p>video：寻找边缘(Sobel 算子),Computerphile</p>
+<ul>
+<li>
+<p><a href="https://www.youtube.com/watch?v=sRFM5IEqR2w" rel="nofollow ugc noopener noreferrer">Canny 边缘检测器，Computerphile</a></p>
+</li>
+<li>
+<p><a href="https://www.youtube.com/watch?v=Ofi1Fn18YLc" rel="nofollow ugc noopener noreferrer">Otsu 阈值分割，逐步讲解</a></p>
+</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Color to Grayscale</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Display</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Edge Detection</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Gaussian Blur</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Image From File</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Image Statistics</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Image Viewer</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Threshold</a></li> </ul>
+</section>
+<nav aria-label="图像处理中的更多示例" class="pager">
+<a class="button button-secondary" href="../../ball_tracking/zh/" rel="next">下一个：Tracking a moving ball</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Writing components in Python - SimuCraft guides</title>
+<meta content="The component SDK turns a Python function or class into a SimuCraft block and a component that follows the component specification (docs/marketplace/COMPONENTSPEC.md)." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-sdk" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-sdk" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-sdk" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/component-sdk" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/component-sdk" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/component-sdk" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-sdk" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Writing components in Python - SimuCraft guides" property="og:title"/>
+<meta content="The component SDK turns a Python function or class into a SimuCraft block and a component that follows the component specification (docs/marketplace/COMPONENTSPEC.md)." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/component-sdk" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-extending-simucraft">Extending SimuCraft</a></li>
+<li aria-current="page" lang="en">Writing components in Python</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Writing components in Python</h1>
+<p class="lead" lang="en">The component SDK turns a Python function or class into a SimuCraft block and a component that follows the component specification (docs/marketplace/COMPONENTSPEC.md).</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/component-sdk/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/component-sdk/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/component-sdk/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="Chapters" class="guide-chapters">
+<h2 class="guide-side-h">Chapters</h2>
+<ol>
+<li><span aria-current="page">Writing components in Python</span></li>
+<li><a href="01-start-and-environments/">Start and environments</a></li>
+<li><a href="02-wizard-and-editing/">Wizard and editing</a></li>
+<li><a href="03-functions-and-classes/">Functions and classes</a></li>
+<li><a href="04-icons-datasets-commands/">Icons, datasets and commands</a></li>
+<li><a href="05-publishing/">Publishing</a></li>
+</ol>
+</nav>
+<div class="prose guide-prose" lang="en">
+<p>The component SDK turns a Python function or class into a SimuCraft block <strong>and</strong> a component that follows the
+component specification (<code>docs/marketplace/COMPONENT_SPEC.md</code>). You write the code once with type hints. SimuCraft
+reads the hints to make the ports, the parameters and the Properties panel, and it writes the manifest for you.</p>
+<p>There are two forms:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Use it for</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A function</td>
+<td>A formula with no memory: the output depends on the current input only</td>
+<td><code>examples/components/wind-chill</code></td>
+</tr>
+<tr>
+<td>A class</td>
+<td>A discrete-time filter, controller or estimator with state</td>
+<td><code>examples/components/low-pass</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The commands are in the section "Commands". Validating a component is described in
+<a href="../component-validation/" rel="nofollow ugc noopener noreferrer">Validating components</a>. The same commands work for components written in Julia, Rust and C: see
+<a href="../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">Writing components in Julia</a>, <a href="../rust-component-sdk/" rel="nofollow ugc noopener noreferrer">Writing components in Rust</a> and <a href="../c-component-sdk/" rel="nofollow ugc noopener noreferrer">Writing components in C</a>.
+The toolchains these languages need, their state and how to install or clean them are in
+<a href="../environments/" rel="nofollow ugc noopener noreferrer">Environments for Julia, Rust and C</a>. For finished examples written the same way, see <a href="../component-collection/" rel="nofollow ugc noopener noreferrer">the official component collection</a>: eleven reference components (PID, Kalman filter, FFT, Butterworth, RK4, least squares and more) that you can use as blocks.</p>
+<h2 id="chapters">Chapters</h2>
+<ol>
+<li><a href="01-start-and-environments/" rel="nofollow ugc noopener noreferrer">Start and environments</a></li>
+<li><a href="02-wizard-and-editing/" rel="nofollow ugc noopener noreferrer">Wizard and editing</a></li>
+<li><a href="03-functions-and-classes/" rel="nofollow ugc noopener noreferrer">Functions and classes</a></li>
+<li><a href="04-icons-datasets-commands/" rel="nofollow ugc noopener noreferrer">Icons, datasets and commands</a></li>
+<li><a href="05-publishing/" rel="nofollow ugc noopener noreferrer">Publishing</a></li>
+</ol>
+<h2 id="sections">Sections</h2>
+<ul>
+<li><span id="start-a-component"></span><a href="01-start-and-environments/#start-a-component" rel="nofollow ugc noopener noreferrer">Start a component</a></li>
+<li><span id="writing-the-component-description"></span><a href="01-start-and-environments/#writing-the-component-description" rel="nofollow ugc noopener noreferrer">Writing the component description</a></li>
+<li><span id="how-components-are-tested"></span><a href="01-start-and-environments/#how-components-are-tested" rel="nofollow ugc noopener noreferrer">How components are tested</a></li>
+<li><span id="dependencies-and-uv"></span><a href="01-start-and-environments/#dependencies-and-uv" rel="nofollow ugc noopener noreferrer">Dependencies and uv</a></li>
+<li><span id="components-with-their-own-environment"></span><a href="01-start-and-environments/#components-with-their-own-environment" rel="nofollow ugc noopener noreferrer">Components with their own environment</a></li>
+<li><span id="the-new-component-wizard"></span><a href="02-wizard-and-editing/#the-new-component-wizard" rel="nofollow ugc noopener noreferrer">The New Component wizard</a> <span id="from-an-ai-assistant"></span></li>
+<li><span id="opening-and-editing-a-component"></span><a href="02-wizard-and-editing/#opening-and-editing-a-component" rel="nofollow ugc noopener noreferrer">Opening and editing a component</a></li>
+<li><span id="live-reload"></span><a href="02-wizard-and-editing/#live-reload" rel="nofollow ugc noopener noreferrer">Live reload</a></li>
+<li><span id="a-function"></span><a href="03-functions-and-classes/#a-function" rel="nofollow ugc noopener noreferrer">A function</a></li>
+<li><span id="a-class"></span><a href="03-functions-and-classes/#a-class" rel="nofollow ugc noopener noreferrer">A class</a></li>
+<li><span id="what-the-hints-mean"></span><a href="03-functions-and-classes/#what-the-hints-mean" rel="nofollow ugc noopener noreferrer">What the hints mean</a></li>
+<li><span id="the-manifest-and-the-code"></span><a href="03-functions-and-classes/#the-manifest-and-the-code" rel="nofollow ugc noopener noreferrer">The manifest and the code</a></li>
+<li><span id="icons"></span><a href="04-icons-datasets-commands/#icons" rel="nofollow ugc noopener noreferrer">Icons</a> <span id="sizes-and-formats"></span> <span id="what-the-block-icon-looks-like"></span> <span id="the-allowed-svg-subset"></span> <span id="the-generated-fallback"></span> <span id="where-icons-appear"></span> <span id="set-the-icons"></span> <span id="placeholder-icons-do-not-block-publishing"></span> <span id="icons-are-part-of-the-version"></span></li>
+<li><span id="reference-datasets"></span><a href="04-icons-datasets-commands/#reference-datasets" rel="nofollow ugc noopener noreferrer">Reference datasets</a></li>
+<li><span id="commands"></span><a href="04-icons-datasets-commands/#commands" rel="nofollow ugc noopener noreferrer">Commands</a></li>
+<li><span id="export-a-built-in-block"></span><a href="04-icons-datasets-commands/#export-a-built-in-block" rel="nofollow ugc noopener noreferrer">Export a built-in block</a></li>
+<li><span id="use-a-component-as-a-block"></span><a href="04-icons-datasets-commands/#use-a-component-as-a-block" rel="nofollow ugc noopener noreferrer">Use a component as a block</a></li>
+<li><span id="publish-to-a-folder-registry"></span><a href="05-publishing/#publish-to-a-folder-registry" rel="nofollow ugc noopener noreferrer">Publish to a folder registry</a></li>
+<li><span id="publishing-a-bundle"></span><a href="05-publishing/#publishing-a-bundle" rel="nofollow ugc noopener noreferrer">Publishing a bundle</a> <span id="bundleyaml"></span> <span id="what-the-archive-contains"></span> <span id="the-tested-set-testedjson"></span> <span id="test-then-publish"></span> <span id="icons-1"></span> <span id="commands-1"></span> <span id="bundle-codes"></span> <span id="bundles-and-the-mcp-server"></span></li>
+<li><span id="safety"></span><a href="05-publishing/#safety" rel="nofollow ugc noopener noreferrer">Safety</a></li>
+<li><span id="problems"></span><a href="05-publishing/#problems" rel="nofollow ugc noopener noreferrer">Problems</a></li>
+</ul>
+</div>
+<nav aria-label="Chapters" class="pager">
+<a class="button button-secondary" href="01-start-and-environments/" rel="next">Next: Start and environments</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/component-sdk/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/component-sdk/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/component-sdk/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

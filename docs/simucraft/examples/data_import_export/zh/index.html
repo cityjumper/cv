@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>数据导入与导出 - SimuCraft 示例</title>
+<meta content="A speed loop driven by data and logged to data. A From Spreadsheet block plays the drive cycle in data/drive_cycle.xlsx (sheet cycle): the speed reference speed_ref ramps 0 -&gt; 20 -&gt; 30 -&gt; 10 rad/s, and a load torque load of 5 N·m steps in at 8 s. A PI controller drives a first-order motor $\tau \dot\omega = T - T_{load} - \omega$ with $\tau$ = tau = 0.6 s." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/data_import_export/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/data_import_export" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/data_import_export/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/data_import_export/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/data_import_export/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/data_import_export/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/data_import_export" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="数据导入与导出 - SimuCraft 示例" property="og:title"/>
+<meta content="A speed loop driven by data and logged to data. A From Spreadsheet block plays the drive cycle in data/drive_cycle.xlsx (sheet cycle): the speed reference speed_ref ramps 0 -&gt; 20 -&gt; 30 -&gt; 10 rad/s, and a load torque load of 5 N·m steps in at 8 s. A PI controller drives a first-order motor $\tau \dot\omega = T - T_{load} - \omega$ with $\tau$ = tau = 0.6 s." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/data_import_export/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-model-structure">模型结构</a></li>
+<li aria-current="page" lang="en">Data import and export</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">数据导入与导出</h1>
+<div class="lead" lang="zh"><p>一个由数据驱动并将数据记录下来的转速回路。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">From Spreadsheet</a> 模块回放 <code>data/drive_cycle.xlsx</code>（工作表 <code>cycle</code>）中的工况循环：转速参考值 <code>speed_ref</code> 从 0 斜坡升至 20，再到 30，最后降至 10 rad/s，负载转矩 <code>load</code> 为 5 N·m，在 8 s 时阶跃加入。PI 控制器驱动一个一阶电机 <math display="inline"><mrow><mi>τ</mi><mover><mi>ω</mi><mo>˙</mo></mover><mo>=</mo><mi>T</mi><mo>−</mo><msub><mi>T</mi><mrow><mi>l</mi><mi>o</mi><mi>a</mi><mi>d</mi></mrow></msub><mo>−</mo><mi>ω</mi></mrow></math>，其中 <math display="inline"><mrow><mi>τ</mi></mrow></math> = <code>tau</code> = 0.6 s。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-model-structure">模型结构</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Data Import &amp; Export</span><span class="chip">Math Operations</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="data_import_export.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=data_import_export">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/data_import_export.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/data_import_export-diagram-dark.webp"/> <img alt="模型的模块图：Data import and export" decoding="async" fetchpriority="high" height="560" loading="eager" src="../../../static/gallery/data_import_export-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/data_import_export-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/data_import_export-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<p><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">From Database</a> 模块从 SQLite 文件 <code>data/test_bench.db</code> 中回放同一工况的台架测量数据：</p>
+<pre tabindex="0"><code class="language-sql">SELECT t, speed FROM bench WHERE run = :bench_run ORDER BY t
+</code></pre>
+<p><code>bench_run</code> 是工作区变量（2），以查询参数的形式绑定。示波器同时显示参考值、模型值和台架转速。</p>
+<p><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">To Database</a> 每 0.1 s 将这三个信号追加到 <code>out/results.db</code> 中的表 <code>simulation</code>，并带有一个 <code>run</code> 列，保存本次运行的开始时间；<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">To Spreadsheet</a> 则将它们写入 <code>out/results.xlsx</code> 的工作表 <code>run</code>。</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">动手试试</h2>
+<ol>
+<li>
+<p>运行模型。模型转速跟随参考值，有少量滞后，并在 8 s 负载阶跃加入时下跌；台架转速（含噪声）与之接近。</p>
+</li>
+<li>
+<p><strong>查看结果。</strong> 运行结束时，右下角会出现一条通知：<em>Wrote table simulation in out/results.db (251 rows) and out/results.xlsx (251 rows)</em>，并带有 <em>Show simulation</em> 和 <em>Open results.xlsx</em> 按钮。每个记录模块的 Properties 面板及其右键菜单中也有同样的按钮：</p>
+<ul>
+<li><strong>Log to SQLite</strong> &gt; <strong>Open in Database Explorer</strong>。文件 <code>out/results.db</code> 作为名为 <code>results.db (unsaved)</code> 的连接添加到 Database Explorer 中，并选中表 <code>simulation</code>：251 行，列为 <code>run, t, speed_ref, speed, bench</code>。在按下 <strong>Keep</strong>（保留）之前，该连接不会被保存；按下后它会加入项目的其他连接中。</li>
+<li><strong>Log to Excel</strong> &gt; <strong>Open data</strong>。文件 <code>out/results.xlsx</code> 在数据标签页中打开到其工作表 <code>run</code>：列为 <code>t, speed_ref, speed, bench</code>，每 0.1 s 一行，共 251 行。</li>
+</ul>
+<p>如果你愿意，两个文件也都可以用 Excel 打开。</p>
+</li>
+<li>
+<p>在工作区中设置 <code>bench_run = 1</code> 并再次运行：台架数据现在来自一台较慢的电机（时间常数 0.9 s），模型不再匹配。将 <code>tau</code> 改为 0.9 即可使其匹配。</p>
+</li>
+<li>
+<p>查询已收集的各次运行，例如使用 <code>sqlite3 out/results.db</code>：
+<code>SELECT run, avg(abs(speed - bench)) FROM simulation GROUP BY run;</code></p>
+</li>
+<li>
+<p>在 Excel 中编辑 <code>data/drive_cycle.xlsx</code>（例如提高最高转速），保存后再次运行。</p>
+</li>
+</ol>
+<p>在对 Log to SQLite 执行 Open in Database Explorer 之后的 Database Explorer：results.db (unsaved)，并选中 simulation 表</p>
+<p>在对 Log to Excel 执行 Open data 之后的数据标签页：results.xlsx，工作表 run，251 行，四列</p>
+<p>参见<a href="../../../zh/docs/guides/data-import-export/" rel="nofollow ugc noopener noreferrer">数据导入与导出</a>指南和 <a href="../../../zh/docs/guides/database-explorer/" rel="nofollow ugc noopener noreferrer">Database Explorer</a> 指南。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">仿真运行的结果</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/data_import_export-plot-dark.webp"/> <img alt="Data import and export仿真运行的信号图" decoding="async" height="756" loading="lazy" src="../../../static/gallery/data_import_export-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.47 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">speed_ref</th><td>10</td><td>0</td><td>30</td></tr>
+<tr><th scope="row">speed</th><td>10</td><td>0</td><td>30.06</td></tr>
+<tr><th scope="row">bench</th><td>10.19</td><td>-0.2536</td><td>30.38</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">From Database</a></li><li><a class="chip" href="../../../zh/docs/#blocks">From Spreadsheet</a></li><li><a class="chip" href="../../../zh/docs/#blocks">PID Controller</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../zh/docs/#blocks">To Database</a></li><li><a class="chip" href="../../../zh/docs/#blocks">To Spreadsheet</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Transfer Fcn</a></li> </ul>
+</section>
+<nav aria-label="模型结构中的更多示例" class="pager">
+<a class="button button-secondary" href="../../machine_temperature_db/" rel="prev">上一个：Machine temperature from a database</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

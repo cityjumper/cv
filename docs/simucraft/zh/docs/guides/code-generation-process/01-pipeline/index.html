@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>流水线 - 代码生成过程：规范 - SimuCraft 指南</title>
+<meta content="SimuCraft 中有三种代码生成器。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/code-generation-process/01-pipeline" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation-process/01-pipeline" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/code-generation-process/01-pipeline" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/code-generation-process/01-pipeline" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/code-generation-process/01-pipeline" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/code-generation-process/01-pipeline" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation-process/01-pipeline" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="流水线 - 代码生成过程：规范 - SimuCraft 指南" property="og:title"/>
+<meta content="SimuCraft 中有三种代码生成器。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/code-generation-process/01-pipeline" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">示例</a>
+
+<a href="../../../../languages/">语言</a>
+<a aria-current="true" href="../../../">文档</a>
+<a href="../../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../../">文档</a></li>
+<li><a href="../../../#group-integration">集成</a></li>
+<li><a href="../">代码生成过程：规范</a></li>
+<li aria-current="page" lang="zh">流水线</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">流水线</h1>
+<p class="lead" lang="zh">SimuCraft 中有三种代码生成器。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/code-generation-process/01-pipeline/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../../hi/docs/guides/code-generation-process/01-pipeline/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../../es/docs/guides/code-generation-process/01-pipeline/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../../fr/docs/guides/code-generation-process/01-pipeline/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="章节" class="guide-chapters">
+<h2 class="guide-side-h">章节</h2>
+<ol>
+<li><a href="../">代码生成过程：规范</a></li>
+<li><span aria-current="page" lang="zh">流水线</span></li>
+<li><a href="../02-semantics-and-verification/">语义与验证</a></li>
+<li><a href="../03-limitations/">限制</a></li>
+<li><a href="../04-extending-and-glossary/">扩展与术语表</a></li>
+</ol>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#1-概述">1. 概述</a></li>
+<li class="toc-2"><a href="#2-流水线逐阶段说明">2. 流水线，逐阶段说明</a></li>
+<li class="toc-3"><a href="#21-加载并校验模型">2.1 加载并校验模型</a></li>
+<li class="toc-3"><a href="#22-选择范围">2.2 选择范围</a></li>
+<li class="toc-3"><a href="#23-展平子系统并内联引用">2.3 展平子系统并内联引用</a></li>
+<li class="toc-3"><a href="#24-检查每个模块都能被降低">2.4 检查每个模块都能被降低</a></li>
+<li class="toc-3"><a href="#25-调度采样时间与节拍">2.5 调度、采样时间与节拍</a></li>
+<li class="toc-3"><a href="#26-降低每个模块到-scir-操作">2.6 降低：每个模块到 SCIR 操作</a></li>
+<li class="toc-3"><a href="#27-scir-文档">2.7 SCIR 文档</a></li>
+<li class="toc-3"><a href="#28-展开为内核-ast">2.8 展开为内核 AST</a></li>
+<li class="toc-3"><a href="#29-后端输出">2.9 后端输出</a></li>
+<li class="toc-3"><a href="#210-输出报告与历史">2.10 输出、报告与历史</a></li>
+<li class="toc-3"><a href="#211-联合仿真组件与比较模型可选">2.11 联合仿真组件与比较模型（可选）</a></li>
+<li class="toc-3"><a href="#212-硬件后端vhdl">2.12 硬件后端：VHDL</a></li>
+<li class="toc-3"><a href="#213-verify比较hdl-分析与-yosys-估算可选">2.13 Verify：比较、HDL 分析与 Yosys 估算（可选）</a></li>
+<li class="toc-3"><a href="#214-定点模型的整数-c">2.14 定点模型的整数 C</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<h2 id="1-概述">1. 概述</h2>
+<p>SimuCraft 中有三种代码生成器。它们回答不同的问题，因此承诺也不同。</p>
+<ul>
+<li><strong>View Code</strong>（<code>simucraft/codegen.py</code>）编写引擎自身运行的 Python 程序。它需要 SimuCraft。</li>
+<li><strong>Generate Code with AI</strong>（<code>simucraft/aicodegen.py</code>）请求语言模型编写程序。生成器不检查任何内容，同一请求可能得到不同的代码。</li>
+<li><strong>Generate Code</strong>（SimuCraft 生成器，<code>simucraft/irgen/</code>）把模型降低为 SCIR（一种有类型的中间表示），并以 C、C++、Python、Rust 或 Julia 打印。输出不需要 SimuCraft，同一输入的字节完全相同。硬件后端 VHDL 和 SystemVerilog 只接受定点模型（见第 2.12 节）。</li>
+</ul>
+<p>生成器是一条固定的流水线，其中没有语言模型。第一张图并排比较三者：它们的输入、输出以及各自的保证。第 7.6 节以表格给出同样的比较。第二张图展示第 2 节的十一个阶段。</p>
+<p><img alt="从模型获得代码的三种方式：View Code、Generate Code 和 Generate Code with AI" decoding="async" height="400" loading="lazy" src="../../../../../static/guides/codegen-generators.svg" width="1020"/></p>
+<p><em>图注：三列，每个生成器一列。每一列列出输入、输出和保证。View Code 编写引擎自己的 Python 循环，按构造与 Run 相同。SimuCraft 生成器（标为 Generate Code）把受支持的模块降低为 SCIR，并打印五种语言，同一输入得到相同的字节，且输出与引擎一致。Generate Code with AI 由语言模型编写程序，因此结果不确定，也不与引擎核对。</em></p>
+<p><img alt="从模型 JSON 到输出文件的流水线，以及拒绝点" decoding="async" height="420" loading="lazy" src="../../../../../static/guides/codegen-pipeline.svg" width="1060"/></p>
+<p><em>图注：每个方框是第 2 节中的一个阶段，顺序与生成器运行的顺序一致，从顶部的模型 JSON 到末尾的文件、报告和测试框架。红色标签标出拒绝点，每个拒绝点都附有第 7 节中的 G 码范围。拒绝会停止生成，对应的内容不会写入任何文件。<code>.scir.json</code> 跳过模型阶段，并在读取时进行校验（G7xx）。</em></p>
+<h2 id="2-流水线逐阶段说明">2. 流水线，逐阶段说明</h2>
+<p>下表是概要。每个阶段在下面都有自己的小节。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>代码</th>
+<th>输入</th>
+<th>产出</th>
+<th>可能的拒绝码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 加载与选项</td>
+<td><code>irgen/api.py</code>、<code>irgen/options.py</code></td>
+<td>模型文件、标准输入的模型或 <code>.scir.json</code></td>
+<td>带有绝对路径的模型字典，合并后的选项</td>
+<td>G1xx、G3xx</td>
+</tr>
+<tr>
+<td>2. 范围</td>
+<td><code>irgen/scope.py</code></td>
+<td><code>codegen.scope</code> 设置</td>
+<td>一个部件（Subsystem 或 Model Reference）和一个包装模型</td>
+<td>G2xx</td>
+</tr>
+<tr>
+<td>3. 展平与变体</td>
+<td>引擎的编译步骤</td>
+<td>包装模型</td>
+<td>编译后的图</td>
+<td>本阶段自身没有拒绝</td>
+</tr>
+<tr>
+<td>4. 降低检查</td>
+<td><code>irgen/lower.py</code>（<code>lowering_check</code>）</td>
+<td>按排序的每个模块</td>
+<td>无法降低的模块列表</td>
+<td>G401、G402、G412 至 G417</td>
+</tr>
+<tr>
+<td>5. 调度与速率</td>
+<td><code>irgen/lower.py</code>（<code>fixed_steps</code>、<code>LowerCtx</code>）</td>
+<td>编译后的顺序、采样时间、步长和停止时间</td>
+<td>每个模块的节拍，步数</td>
+<td>G301</td>
+</tr>
+<tr>
+<td>6. 降低</td>
+<td>每个模块的 <code>lower()</code></td>
+<td>模块、其输入和参数</td>
+<td>SCIR 信号、状态、参数和操作</td>
+<td>G403 至 G411、G501 至 G522</td>
+</tr>
+<tr>
+<td>7. SCIR 文档</td>
+<td><code>irgen/ir.py</code></td>
+<td>降低后的 IR</td>
+<td><code>.scir.json</code> 文本，读取时校验</td>
+<td>G701 至 G717</td>
+</tr>
+<tr>
+<td>8. 展开</td>
+<td><code>irgen/expand.py</code>（<code>build_program</code>）</td>
+<td>IR</td>
+<td>内核 AST 和程序计划</td>
+<td>G107、G801 至 G805</td>
+</tr>
+<tr>
+<td>9. 后端打印</td>
+<td><code>irgen/backends/*.py</code></td>
+<td>程序计划</td>
+<td>每个生成文件一段文本</td>
+<td>G801 至 G807（HDL 检查：G307、G417、G518、G605）</td>
+</tr>
+<tr>
+<td>10. 输出</td>
+<td><code>irgen/options.py</code>（<code>write_outputs</code>）</td>
+<td>文件、IR、文件夹</td>
+<td>模型文件夹下的文件</td>
+<td>G103、G109</td>
+</tr>
+<tr>
+<td>11. 联合仿真（可选）</td>
+<td><code>irgen/cosim.py</code></td>
+<td>范围、生成的文件</td>
+<td>包装器和比较模型</td>
+<td>G901 至 G908</td>
+</tr>
+</tbody>
+</table></div>
+<p>引擎在阶段 1 中构建模块并计算参数。阶段 4 的检查只查看类，不启动任何东西。阶段 6 会启动一次模型的探测副本，以读取每个输出的类型和大小（<code>Lowerer.probe_desc</code>）。任何阶段的拒绝都会在写入文件之前停止运行，除非 <code>unsupported</code> 为 <code>stub</code>（见阶段 4）。</p>
+<h3 id="21-加载并校验模型">2.1 加载并校验模型</h3>
+<ul>
+<li>**输入：**模型文件、标准输入上的模型（<code>-</code>），或 <code>.scir.json</code> 文件。<code>.scir.json</code> 直接跳到阶段 7。</li>
+<li>**输出：**模型字典，其绝对路径 <code>path</code> 已设置。路径决定输出文件夹的位置。</li>
+<li><strong>代码：</strong><code>irgen/api.py</code> 中的 <code>load_source</code>。选项从模型的 <code>codegen</code> 部分读取，并由 <code>irgen/options.py</code> 中的 <code>parse_options</code> 与命令行或 MCP 的覆盖值合并。当该部分是<a href="../../code-generation/#named-targets" rel="nofollow ugc noopener noreferrer">命名目标</a>列表（ADR 0076）时，<code>select_target</code> 首先选取 <code>--target</code>（或 <code>target</code>）所指定的目标，否则选取第一个；平面部分即一个目标，名为 <code>default</code>。格式错误的列表为 G113，未知的名称为 G114。</li>
+<li>**不变量：**输出文件夹是模型文件夹内的普通相对名称（G103）；前缀是标识符（G107）；模型文件夹之外的文件或路径会被拒绝（G109）。</li>
+<li>**拒绝：**文件缺失或无法读取（G304）、不是模型的文本（G305）、标准输入上的模型没有绝对路径（G306），以及错误的选项值（G101 至 G114）。</li>
+<li><strong>工作区与参数：</strong><code>Lowerer.__init__</code> 构建 <code>engine.Simulation</code>，它运行工作区代码，并对每个参数表达式求值一次。求值失败的表达式给出 G303。</li>
+<li>**求解器：**定步长求解器按原样使用。变步长求解器在模型的步长下被替换为 <code>ode4</code>，替换内容写入报告的 <code>overrides</code>。未知的求解器给出 G302。</li>
+</ul>
+<h3 id="22-选择范围">2.2 选择范围</h3>
+<ul>
+<li><strong>输入：</strong><code>codegen.scope</code> 设置，即 <code>model</code> 或一个模块路径，例如 <code>Controller</code> 或 <code>Outer/Inner</code>。</li>
+<li>**输出：**一个 <code>Part</code>（种类为 <code>subsystem</code> 或 <code>model_reference</code>，包含其路径、采样时间以及是否为虚拟）和一个包装模型。<code>part_model</code> 为包装模型提供一个根 Inport，以及部件的每个端口一个根 Outport，其类型取自编译后的父模型。随后的常规降低会编译该包装模型。端口可以是标量、向量或矩阵，元素类型为 <code>double</code>、<code>boolean</code>、<code>int32</code> 或定点数，并保留其形状。数组端口的默认值带有类型（<code>np.zeros(shape, np.int32)</code> 或 <code>np.zeros(shape, np.bool_)</code>，定点数则为转换为 <code>fixdt</code> 类型的零），因此生成的输入与父模型中信号的类型一致。</li>
+<li><strong>代码：</strong><code>irgen/scope.py</code> 中的 <code>resolve_scope</code>、<code>part_model</code> 和 <code>list_scopes</code>。路径各段只与模块名称匹配，从不与文件匹配。</li>
+<li>**采样时间：**带采样的原子部件以其自身的速率运行。未给出步长时，生成的步长即部件的采样时间。</li>
+<li>**拒绝：**范围所指的不是模块，或指向不明确的模块（G209）；它不是 Subsystem 或 Model Reference（G207）；其采样时间无法求值（G202）；模型无法编译（G210）；范围具有使能或触发端口（G203，超出范围）；带有自身速率的原子子系统内部的 Model Reference（G206）；端口承载不透明数据，例如图像、表格或音频对象（G211）。</li>
+</ul>
+<p><img alt="范围生成：所选部件、它的输入和输出，以及模型的其余部分" decoding="async" height="380" loading="lazy" src="../../../../../static/guides/codegen-scope.svg" width="1040"/></p>
+<p><em>图注：模型中由 <code>codegen.scope</code> 选中的一个 Subsystem 或 Model Reference 被高亮绘出。被选中的部件即为生成的部件。它成为一个副本，每个输入对应一个 Inport，每个输出对应一个 Outport，类型与父模型的信号相同。模型的其余部分，例如对象、信号源和示波器，不会被生成。</em></p>
+<h3 id="23-展平子系统并内联引用">2.3 展平子系统并内联引用</h3>
+<p>生成器本身不做任何展平。展平由引擎的编译步骤完成，生成器读取其结果（<code>sim.order</code>、<code>sim.blocks</code> 和 <code>sim.inputs</code>）：</p>
+<ul>
+<li>虚拟 Subsystem 被展平为其模块；</li>
+<li>原子 Subsystem 也会被展平，但其模块作为一个具有自身速率的单元进行调度；</li>
+<li>Model Reference 和 Variant Model 被内联。Variant Model 当前激活的选择，是引擎编译的那一个（<code>sim.variants</code>）。</li>
+</ul>
+<p>名称为路径的模块，例如 <code>Controller/Sum</code>，在消息和可追溯性注释中保留该路径。</p>
+<h3 id="24-检查每个模块都能被降低">2.4 检查每个模块都能被降低</h3>
+<ul>
+<li>**输入：**按排序的每个模块。</li>
+<li>**输出：**没有代码生成的模块列表，附带每个模块的原因和代码。</li>
+<li><strong>代码：</strong><code>irgen/lower.py</code> 中的 <code>lowering_check</code>。它只查看类，因此不运行任何模块。当类自身或某个基类中定义了 <code>lower</code> 方法，并且低于该类的任何类都没有覆盖 <code>output</code>、<code>update</code> 或 <code>derivative</code> 时，该类具有代码生成能力。覆盖了其中某一方法却没有自身 <code>lower</code> 的类会被拒绝（G402）。</li>
+<li><strong>使用 <code>unsupported: fail</code></strong>（默认值）时，每个不受支持的模块都会列入同一个结果中，<code>ok</code> 为 false，且不写入任何文件。该检查是 <code>UnsupportedBlocks</code>，对所有模块给出一个错误。</li>
+<li><strong>使用 <code>unsupported: stub</code></strong> 时，模型的其余部分仍会被生成。每个不受支持的模块都成为一个桩（stub）：其输出为零，程序中有一条 <code>TODO</code> 注释，且该模块被列在 <code>stubbed</code> 之下。桩并不是该模块的模型，因此其下游的结果与引擎不同。</li>
+</ul>
+<h3 id="25-调度采样时间与节拍">2.5 调度、采样时间与节拍</h3>
+<ul>
+<li>**顺序：**模块按 <code>sim.order</code> 降低，即引擎排好序的执行顺序。若某模块读取的是顺序中排在其后的模块的值，则会给出一个前向引用，并在所有模块降低之后解析（<code>Lowerer.resolve</code>）。</li>
+<li>**节拍：**采样时间为 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> 的模块有 <code>ticks = round(T_s / h)</code>，其中 <math display="inline"><mrow><mi>h</mi></mrow></math> 为基本步长（<code>LowerCtx.__init__</code>）。离散模块的操作携带该 <code>rate</code>，生成的代码在步数为其倍数时运行它们。</li>
+<li>**步数：**步数是满足 <math display="inline"><mrow><mi>n</mi><mtext> </mtext><mi>h</mi><mo>≤</mo><msub><mi>T</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow></mrow></msub><mo>+</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup><mo>max</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><msub><mi>T</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow></mrow></msub><mo stretchy="false">)</mo></mrow></math> 的最大整数 <math display="inline"><mrow><mi>n</mi></mrow></math>（<code>fixed_steps</code>）。引擎的 <code>advance_to</code> 使用相同的界。步数达到 <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>31</mn></mrow></msup></mrow></math> 或更多时给出 G301。</li>
+<li>**代数环：**生成器自身不检查环。引擎的编译步骤会检查，并以消息 <code>algebraic loop detected: ...</code> 停止。此时结果的 <code>ok</code> 为 false，且其 <code>code</code> 为空：该环尚无拒绝码（计划中，#553；见第 7 节的说明）。环的查找器以及 linter 的规则 SC105 会列出这些环；见<a href="../../algebraic-loops/" rel="nofollow ugc noopener noreferrer">代数环</a>。</li>
+</ul>
+<h3 id="26-降低每个模块到-scir-操作">2.6 降低：每个模块到 SCIR 操作</h3>
+<ul>
+<li>**输入：**编译后的模块、其输入信号（<code>lx.inp(i)</code>）及其参数。</li>
+<li>**输出：**信号（<code>lx.out(i)</code>）、连续或离散状态（<code>lx.cstate</code>、<code>lx.dstate</code>）、折叠后的参数（<code>lx.param</code>），以及三个部分 <code>output</code>、<code>derivative</code> 或 <code>update</code> 之一中的操作（<code>lx.emit</code>）。</li>
+<li>**代码：**每个模块类都有一个 <code>lower(self, lx)</code> 方法，紧挨着它的 <code>output()</code> 放置（模式见第 8 节）。</li>
+<li>**类型：**引擎的数据类型映射为 SCIR 类型：<code>double</code> 映射为 <code>f64</code>，<code>boolean</code> 映射为 <code>bool</code>，<code>int32</code> 映射为 <code>i32</code>。维度来自编译后的模型。</li>
+<li>**只有数字：**参数由引擎求值一次，并存储为扁平的数字列表。表达式文本不会进入 IR。</li>
+<li><strong>契约：</strong><code>lower()</code> 必须声明与模块相同数量的连续状态（G410），并且必须定义每个输出（G410）。若它抛出异常，它所添加的操作、信号和状态都会被移除，该模块则像阶段 4 那样被报告（或做成桩）。</li>
+<li>**拒绝：**未连接的输入（G403）；接在不接受总线的模块上的总线（G404）；操作数形状无法广播到输出形状（G406）；不受支持的输出类型（G407）；总线输出（G405）；初始状态的大小不匹配（G409）；第 7 节中的向量与矩阵限制。</li>
+<li>**被观察的信号：**程序的输出。使用 <code>outputs: auto</code> 时，若模型有根 Outport，则它们即为输出；否则为所记录的 Scope 的输入。</li>
+</ul>
+<h3 id="27-scir-文档">2.7 SCIR 文档</h3>
+<ul>
+<li>**输入：**降低后的 IR。<strong>输出：</strong><code>.scir.json</code> 文件，写在源文件旁边。</li>
+<li><strong>代码：</strong><code>irgen/ir.py</code> 中的 <code>Ir.to_json</code> 和 <code>Ir.from_json</code>。文本由 <code>json.dumps</code> 生成，键已排序，缩进为一个空格，并设置 <code>allow_nan=False</code>，因此字节完全确定。</li>
+<li><strong>布局：</strong><code>scir</code>（版本号）：当模型具有可调参数、结构接口或带类型端口时为 2；当逐元素操作带有广播操作数时为 3；当逐通道滤波操作的 <code>ch</code> 大于 1 时为 4（它对数组信号的每个元素运行一次），当模型有单元时为 5（<code>codegen.references = modules</code>：根的 <code>units</code>、每个被引用模型文件的一个 SCIR 文档，以及运行某个单元的一个实例的 <code>call</code> 操作）；其他所有文档保持版本 1 及其字节内容。然后是 <code>model</code>，<code>solver</code>（名称、<code>h</code>、<code>stop</code>、<code>steps</code> 和 <code>tableau</code>，其中包含 <code>c</code>、<code>A</code> 和 <code>b</code>），<code>signals</code>，<code>cstates</code>，<code>dstates</code>，<code>params</code>，<code>inputs</code>，<code>outputs</code>，<code>scope</code>，以及三个部分 <code>output</code>、<code>derivative</code> 和 <code>update</code>。</li>
+<li><strong>读回：</strong><code>Ir.from_json</code> 校验整个文档（函数 <code>validate</code>）。支持版本 1、2、3、4 和 5（G702）；若文档以较早的版本号使用了较晚版本的特性，则会被拒绝（G703）。每个会进入代码的名称都必须是标识符且不是保留字（G707）。枚举字段必须在允许的集合中。数字必须有限（G704），整数必须在范围内（G705）。大小有限制：单个信号、状态或参数最多 1 Mi 个元素，总计 4 Mi，并且最多 256 Ki 个操作（G709、G712）。每个操作名称都必须有一条展开规则（G715）。每个字段名和值都会被检查（G716）。逐元素操作的每个操作数必须是标量、与输出一样大，或者（对于 Sum、Gain、Product、Bias、Switch、Relational Operator 和 Logical Operator）被广播到输出的大小；<code>matmul</code> 的尺寸必须匹配；逐通道滤波操作在其输入和输出中必须有 <code>ch</code> 个元素，并且每个状态的大小必须是其每通道大小的 <code>ch</code> 倍（G717）。</li>
+<li>**定点类型：**信号、离散状态、参数或端口的数据类型可以是 <code>fixdt(s,wl,fl)</code>，例如 <code>fixdt(1,16,15)</code>，其中 <code>s</code> 为 0 或 1，<math display="inline"><mrow><mn>1</mn><mo>≤</mo><mi>w</mi><mi>l</mi><mo>≤</mo><mn>64</mn></mrow></math>，且 <math display="inline"><mrow><mo stretchy="false">|</mo><mi>f</mi><mi>l</mi><mo stretchy="false">|</mo><mo>≤</mo><mn>256</mn></mrow></math>。只接受这种规范文本，且不含空格。其他任何文本为 G713。这类信号的值是其存储的整数 <math display="inline"><mrow><mi>n</mi></mrow></math>，以 JSON 整数形式写出。实数值 <math display="inline"><mrow><mi>n</mi><mo>·</mo><msup><mn>2</mn><mrow><mo>−</mo><mi>f</mi><mi>l</mi></mrow></msup></mrow></math> 并不被存储。布尔值、浮点数，或超出该类型范围的整数会被拒绝（G705）。每个定点常量都是该数据类型的一个参数，操作从不携带原始整数。<code>fxcast</code> 操作在定点之间转换，其枚举为 <code>fxround</code> 和 <code>overflow</code>（不合法的值为 G716）。版本仍为 1：不认识定点的读取器会以 G713 拒绝它。</li>
+</ul>
+<p>来自 <code>simucraft ir</code> 的真实文档 <a href="../../../../../examples/pid_step/zh/" rel="nofollow ugc noopener noreferrer">pid_step</a> 有 4 个信号、2 个参数、2 个连续状态（<code>x4</code> 和 <code>x3</code>，各含两个值）、没有离散状态，<code>output</code> 中有 4 个操作，<code>derivative</code> 中有 2 个，<code>update</code> 中没有。其求解器为 <code>ode4</code>，<code>h</code> = 0.001，<code>stop</code> = 10.0，<code>steps</code> = 10000。<code>output</code> 部分的第三个操作是 Sum（在 <code>step</code> 和 <code>tf</code> 之后，<code>pid</code> 之前）。下面的摘录是该操作，以一个完整的 JSON 对象给出：</p>
+<pre tabindex="0"><code class="language-json">{
+ "block": "2",
+ "ins": [
+  "s1_0",
+  "s4_0"
+ ],
+ "name": "Sum",
+ "op": "sum",
+ "out": "s2_0",
+ "signs": [
+  1.0,
+  -1.0
+ ],
+ "type": "Sum"
+}
+</code></pre>
+<h3 id="28-展开为内核-ast">2.8 展开为内核 AST</h3>
+<ul>
+<li>**输入：**已校验的 IR。**输出：**一个 <code>Program</code>，包含其成员（状态和信号）、其参数表和其函数。</li>
+<li><strong>代码：</strong><code>irgen/expand.py</code> 中的 <code>build_program</code>。每个操作由 98 条规则之一转换为内核 AST，这些规则由 <code>@handles(section, name)</code> 注册（机器人操作的六条规则位于 <code>irgen/robotics_ops.py</code>，定点规则（包括 <code>fxcast</code>）位于 <code>irgen/fxexpand.py</code>）。AST 有一小组表达式（常量、变量、索引值、二元和一元运算符、调用、选择和类型转换）以及语句（赋值、声明、<code>if</code>、常量范围的 <code>for</code>、调用和注释）。</li>
+<li>**整数节点：**定点算术增加六种表达式，它们携带整数数据类型 <math display="inline"><mrow><mi>s</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math> 或 <math display="inline"><mrow><mi>u</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math>，其中 <math display="inline"><mrow><mn>1</mn><mo>≤</mo><mi>W</mi><mo>≤</mo><mn>128</mn></mrow></math>：<code>Resize</code>（精确的扩展，或能容纳的收窄）、<code>Wrap</code>（二进制补码回绕，唯一会丢失位的节点）、<code>Shl</code> 和 <code>Shr</code>（以不小于 1 的常量移位，其中 <code>Shr</code> 为向下取整除法）、<code>Mask</code>（低 <math display="inline"><mrow><mi>n</mi></mrow></math> 位）以及 <code>IBin</code>（<code>+</code>、<code>-</code> 或 <code>*</code>）。每个节点的值是其精确整数。节点的宽度是能容纳其值精确区间的最小宽度，展开器为每个表达式跟踪该区间。<code>IBin</code> 的两个操作数已经具有其数据类型，因此打印器不需要提升规则。取整与饱和步骤是由这些节点构成的宏，遵循 ADR-0068。超过 128 位的宽度会被拒绝（G604），类型之间的隐式转换会被拒绝（G802）。</li>
+<li>**步结构：**展开器构建 <code>sample</code>（<math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub></mrow></math> 处的主要输出）、<code>advance</code>（更新，然后是到 <math display="inline"><mrow><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math> 的 Runge-Kutta 各级，以及 <math display="inline"><mrow><mi>k</mi><mo>←</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></math>），以及 <code>step</code>，它先运行 <code>sample</code>，再读取输出，然后运行 <code>advance</code>。每个后端都使用相同的顺序。</li>
+<li>**拒绝：**不是标识符的前缀（G107）；内部错误或没有可打印形式的操作（G801 至 G805）；超过 128 位的定点宽度（G604）。</li>
+</ul>
+<h3 id="29-后端输出">2.9 后端输出</h3>
+<ul>
+<li>**输入：**程序计划。**输出：**该语言每个文件的一段文本。</li>
+<li><strong>代码：</strong><code>irgen/backends/&lt;language&gt;.py</code>。每个文件都有一个 <code>generate(ir, prefix)</code> 函数和一个 <code>Dialect</code>，即某种语言的打印器。C 和 C++ 后端共享 <code>backends/_cfamily.py</code>。<code>backends/_util.py</code> 保存辅助函数，例如 <code>float_text</code>。</li>
+<li>**字面量：**有限数字用 <code>repr</code> 书写（能读回相同双精度数的最短文本）。NaN 和无穷大使用各语言的常量：Python 中为 <code>math.nan</code> 和 <code>_inf</code>，C 和 C++ 中为 <code>NAN</code> 和 <code>INFINITY</code>，Rust 中为 <code>f64::NAN</code> 和 <code>f64::INFINITY</code>。</li>
+<li>**名称与文本：**标识符来自已校验的 IR，且不得是保留字（<code>ir.py</code> 中的 <code>RESERVED_IDS</code>）。注释和字符串由 <code>safe_text</code> 生成，它会替换引号、反斜杠、注释标记、花括号以及非 ASCII 字符，因此模块名称不能结束注释。</li>
+<li>**可追溯性：**每个操作之前都有一条注释，给出其编号、名称、类型和模块 id，并带有该语言的注释标记。见下面的示例。</li>
+<li>**文件：**每种语言的文件列在<a href="../../code-generation/#files-and-entry-points" rel="nofollow ugc noopener noreferrer">文件与入口点</a>中。</li>
+<li>**单元（<code>codegen.references = modules</code>）：**根程序对每个实例持有一个成员，每个单元由 <code>build_unit</code> 打印一次，文件名为 <code>&lt;prefix&gt;_&lt;unit&gt;.&lt;ext&gt;</code>（C：<code>.h</code> 和 <code>.c</code>；C++：<code>.hpp</code>；Rust：<code>.rs</code>，并在 <code>main.rs</code> 中为每个单元声明一个 <code>mod</code>；Julia：<code>.jl</code>，子模块按被调用者优先的顺序被包含；Python：<code>.py</code>），各单元共用的辅助函数位于 <code>&lt;prefix&gt;_support.&lt;ext&gt;</code> 中。调用形式为 <code>&lt;unit&gt;.outputs(k, t, X, xo, major)</code>、<code>derivative</code> 或 <code>update</code>：<code>X[xo + i]</code> 是该实例在状态向量中的那一段。HDL 后端拒绝单元（G811）。布局见<a href="../../code-generation/#referenced-models-as-modules" rel="nofollow ugc noopener noreferrer">指南</a>和 ADR 0084。</li>
+<li>**硬件：**VHDL 和 SystemVerilog 打印器是另一类后端，在打印任何文本之前有各自的检查。它们在第 2.12 节中介绍。</li>
+</ul>
+<p><img alt="一个模块从头到尾的追踪：PID 的 Sum 模块，先是 SCIR 操作，然后是内核 AST，最后是 C" decoding="async" height="479" loading="lazy" src="../../../../../static/guides/codegen-trace.svg" width="1040"/></p>
+<p><em>图注：<a href="../../../../../examples/pid_step/zh/" rel="nofollow ugc noopener noreferrer">pid_step</a> 的 Sum 模块从左到右被追踪。第一个方框是模型中的模块及其 id。第二个是 <code>output</code> 部分中的 SCIR 操作，带有其两个输入及其符号。第三个是该操作的内核 AST：一个将两个带符号输入相加的赋值。最后一个方框是为它打印的 C 行，其前面是点名该模块的可追溯性注释。</em></p>
+<p>对于 <code>pid_step</code>，C 程序为 Sum 模块打印以下内容（注释行和赋值语句，取自真实文件）：</p>
+<pre tabindex="0"><code class="language-c">    // 3. Sum (Sum) [block 2]
+    s-&gt;s2_0 = (0.0 + (1.0 * s-&gt;s1_0)) + ((-1.0) * s-&gt;s4_0);
+</code></pre>
+<p>Python 程序打印相同的操作：<code>self.s2_0 = ((0.0 + (1.0 * self.s1_0)) + ((-1.0) * self.s4_0))</code>。数字相同，只有语法不同。</p>
+<p><strong><code>python</code> 选项。</strong> 模型文件的 <code>codegen.python</code> 对象（与 <code>hdl</code> 的 <code>HdlOptions.parse</code> 一样，由 <code>irgen/backends/python.py</code> 中的 <code>PythonOptions.parse</code> 验证一次）有两个键：<code>arrays</code>（<code>none</code> 或 <code>numpy</code>）和 <code>results</code>（<code>none</code>、<code>list</code>、<code>numpy</code>、<code>pandas</code>、<code>polars</code> 或 <code>pyarrow</code>）。不是对象或含有未知键的值会以 G104 被拒绝，取值错误的以 G111 被拒绝，<code>arrays = array-api</code>（保留）以 G117 被拒绝。默认值输出的文件与上文所述逐字节相同。命令行通过 <code>--python-arrays</code> 和 <code>--python-results</code> 设置它们，MCP 工具 <code>generate_code</code> 通过其 <code>python</code> 参数设置。<code>arrays = numpy</code> 将向量和矩阵信号保存为 NumPy 数组，并对普通的逐元素循环进行向量化；<code>results</code> 添加一个 <code>run(steps, inputs, model)</code> 辅助函数，以所选容器返回轨迹，并生成一个 <code>requirements.txt</code> 说明所需的库（SBOM 中也会列出）。用户指南中有详细说明和真实输出：<a href="../../code-generation/02-settings-and-program/#numpy-and-data-frames-in-python-python" rel="nofollow ugc noopener noreferrer">NumPy 与数据框</a>。设计见 ADR 0089（<code>docs/adr/0089-python-codegen-options-arrays-and-results-run-and-requirements-txt.md</code>）。</p>
+<p><strong>类型注解。</strong> <code>python.annotations</code>（默认 <code>true</code>）会写出类型注解：带类型的字段、签名、辅助函数和局部变量，<code>Final</code> 常量，struct 布局带类型的 <code>In</code> 和 <code>Out</code>，以及 <code>run()</code> 返回的类型。它们不需要任何库（只用标准 <code>typing</code> 模块；NumPy、pandas、Polars 和 PyArrow 的类型只在 <code>TYPE_CHECKING</code> 下导入），也不改变任何结果，生成的文件可通过 <code>mypy --strict</code>。<code>false</code> 则写出该选项出现之前的文件。可用 <code>--python-annotations on|off</code>、目标标签页 Python 组中的 <strong>Type annotations</strong> 复选框，或 MCP 工具 <code>generate_code</code> 的 <code>python</code> 参数中的 <code>annotations</code> 来设置。</p>
+<p><strong>类型检查。</strong> <code>python.typecheck</code>（<code>off</code>、<code>mypy</code> 或 <code>pyright</code>；默认 <code>off</code>）在 Python 文件写出后，对其运行类型检查器（<code>irgen/typecheck.py</code>）：子进程有自己的进程组和临时文件夹，mypy 使用 <code>-I -X utf8</code>，限时 120 秒，输出上限 4 MB，不经过 shell 传递任何内容。只有 <code>pyright</code> 在 <code>PATH</code> 上时才会使用它（不用 <code>npx</code>，也不安装任何东西）。结果是 <code>report["typecheck"]</code>，状态为 <code>ok</code>、<code>errors</code>、<code>skipped</code>（工具未安装）、<code>timeout</code> 或 <code>failed</code>，并附有问题的文件、行、列、严重程度、代码和消息（最多 200 个）。检查器发现错误时生成仍然成功。见<a href="../../code-generation/02-settings-and-program/#对生成的-python-做类型检查" rel="nofollow ugc noopener noreferrer">对生成的 Python 做类型检查</a>。 它无需批准：只读取生成文件的文本，从不运行它们。它的环境被清理（不传递 <code>MYPYPATH</code>、<code>MYPY_*</code>、<code>PYRIGHT_PYTHON_*</code>），所读副本中的检查器注释指令已被废除，在 POSIX 上它写入的文件限制为 16 MB（Windows 没有此限制），在 Windows 上超时会停止整个进程树；<code>pyright</code> 不会取自 <code>PATH</code> 中为空、相对、当前文件夹或模型所在文件夹的条目。</p>
+<h3 id="210-输出报告与历史">2.10 输出、报告与历史</h3>
+<ul>
+<li><strong>代码：</strong><code>irgen/options.py</code> 中的 <code>write_outputs</code> 和 <code>safe_target</code>。每个文件都写入 <code>&lt;model folder&gt;/&lt;out_dir&gt;/&lt;language&gt;/</code> 之下。通过 <code>..</code> 或符号链接离开模型文件夹的路径会被拒绝（G109）。已经包含相同文本的文件不会被再次写入（<code>write_text_if_changed</code>）。</li>
+<li><strong>结果：</strong><code>api.run</code> 返回结果：文件、可追溯性表（<code>blocks</code>，每个模块 id 一项，包含名称和类型）、接口（输入和输出）、带有代码的 <code>unsupported</code> 与 <code>stubbed</code> 列表，以及注释。</li>
+<li>**报告与历史：**应用将每次运行存储在项目之下，因此可以再次显示较早的报告（ADR 0047，以及操作指南中的<a href="../../code-generation/#reopening-an-earlier-report-the-history" rel="nofollow ugc noopener noreferrer">历史</a>一节）。</li>
+</ul>
+<h3 id="211-联合仿真组件与比较模型可选">2.11 联合仿真组件与比较模型（可选）</h3>
+<ul>
+<li>**输入：**一个范围，并且语言中至少包含 C、Rust 或 Python 之一。</li>
+<li>**输出：**每种这些语言各一个包装器（<code>&lt;prefix&gt;_cosim</code>），以及一个比较模型 <code>&lt;prefix&gt;_compare.json</code>，其中原始部件与生成的部件并排运行，并带有检查。</li>
+<li><strong>代码：</strong><code>irgen/cosim.py</code> 中的 <code>wrappers</code>、<code>harness</code> 和 <code>check_overwrite</code>。包装器是对齐的：其第一次 <code>step</code> 返回零，之后每次 <code>step</code> 返回一步之前的值，与原模型中的零阶保持器和单位延迟一致。容差为 <code>codegen.cosim.tolerance</code>，默认值为 <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math>。</li>
+<li>**向量与矩阵端口：**组件的向量或矩阵端口是 Co-Simulation 模块的一个端口，其形状取自 <code>in_dims</code> 和 <code>out_dims</code>。生成的结构体已经以行优先的方式将每个元素扁平存放，因此包装器只计算元素个数，比较模型则在一个按相同顺序将其展平的 Mux 之后比较输出。</li>
+<li>**拒绝：**没有范围（G908）；没有 C、Rust 或 Python（G905）；范围不在顶层（G902）；端口不是 double（G904）；比较需要模型而非 <code>.scir.json</code>（G907）；会覆盖生成器未写入的文件（G906）；命令的相对路径无法移动（G901）。</li>
+</ul>
+<p><img alt="联合仿真比较：原始模型与生成的组件，以及检查" decoding="async" height="380" loading="lazy" src="../../../../../static/guides/codegen-cosim.svg" width="1040"/></p>
+<p><em>图注：一个激励驱动两个分支。“Original”分支是该部件自身的模块，其输入上有零阶保持器，输出上有单位延迟。“Generated”分支是一个 Co-Simulation 模块，为每种语言运行生成的包装器，各占一个分支。一个 Sum 计算两个输出之差，带有容差（默认 <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math>）的 Check Tracking 模块对其进行检验。Scope 显示差值。</em></p>
+<h3 id="212-硬件后端vhdl">2.12 硬件后端：VHDL</h3>
+<p>本节涵盖两个硬件描述语言后端，即 VHDL 和 SystemVerilog。它们打印的是电路而非程序。二者构成一个单独的组，即 <code>irgen/backends/__init__.py</code> 中的 <code>HDL_LANGUAGES</code>，并且不在默认的软件集合之中。使用 <code>--languages vhdl</code> 选择 VHDL，使用 <code>--languages verilog</code> 选择 SystemVerilog（或 <code>codegen.languages</code>）。其设计及所依赖的数值规则见 ADR 0073（<code>docs/adr/0073-hdl-generation-vhdl-and-verilog-from-scir.md</code>）。VHDL 代码位于 <code>irgen/backends/vhdl.py</code>，SystemVerilog 代码位于 <code>irgen/backends/verilog.py</code>。两者都使用 <code>irgen/backends/_hdl.py</code> 中的共享计划。</p>
+<p>以下规则对两种语言都适用：</p>
+<ul>
+<li>**只支持定点模型。**每个信号、状态、参数和端口都必须是定点或布尔型。double 或 int32 类型会被拒绝（G605）。</li>
+<li>**生成多速率模型。**每隔 r 个基本步长运行一次的操作会获得一个模 r 计数器 <code>rc_&lt;r&gt;</code> 和一个标志 <code>hit_&lt;r&gt;</code>（在第 0、r、2r、... 步时为真）；计数器只在 <code>ce</code> 周期前进，reset 会将其清零。输出在两次命中之间保持其最后的值，并且每个基本步长有一行结果，因此这些行与引擎的行相同。</li>
+<li>**只支持离散模型。**带有连续状态的模型会被拒绝（G307）。请先将其离散化。</li>
+<li>**只支持打印器能处理的模块。**没有 HDL 降低的模块会被拒绝（G417），过大的 ROM 会被拒绝（G518）。打印器不打印时间、浮点常量或取负，因此这些会被拒绝（G807）。</li>
+<li>**拒绝优先。**计划按 G307、G417、G605 和 G518 的顺序进行检查，且在打印任何文本之前完成，因此被拒绝的模型不会写入任何文件。</li>
+<li>**端口与时序。**实体具有端口 <code>clk</code>、复位（<code>rst</code>，或在复位为低有效时为 <code>rst_n</code>）和 <code>ce</code>，之后是输入和输出。默认情况下复位是同步的且为高有效。当 <code>ce</code> 为 0 时，每个寄存器都保持其值。输出是寄存的，因此两种语言的延迟都是一个 <code>ce</code> 周期，生成的文件头中也会说明这一点。读取输出的任何部分都必须考虑这一个周期。下面的 <code>hdl</code> 选项会改变复位、去掉 <code>ce</code> 或省去测试平台。</li>
+</ul>
+<p>**<code>hdl</code> 选项。**模型文件的 <code>codegen.hdl</code> 对象（由一个函数 <code>HdlOptions.parse</code> 校验，它位于 <code>irgen/backends/_hdl.py</code>，由选项解析器和两个 HDL 后端调用，因此直接的 API 调用也会被检查）。键逐个合并：调用的选项对象会细化模型的部分。当生成某个 HDL 语言时，报告会以 <code>report["hdl"]</code> 回显有效值。不是对象的值，或未知的键，会以 G104 拒绝。错误的值以 G111 拒绝。默认值会打印上述文件的准确内容。命令行通过 <code>--hdl-reset</code>、<code>--hdl-reset-active</code>、<code>--hdl-ce</code>、<code>--hdl-testbench</code> 和 <code>--hdl-dialect</code> 设置它们，MCP 工具 <code>generate_code</code> 则通过其 <code>hdl</code> 参数设置。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>键</th>
+<th>默认值</th>
+<th>取值</th>
+<th>对打印文本的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reset</code></td>
+<td><code>"sync"</code></td>
+<td><code>sync</code>、<code>async</code></td>
+<td><code>sync</code>：复位在时钟沿内部检测。<code>async</code>：复位首先被检测，且进程也对其敏感，因此置位的复位会立即加载初始状态，无需时钟沿（VHDL 为 <code>process (clk, rst)</code> 配合 <code>if rst = '1' then ... elsif rising_edge(clk) then</code>；SystemVerilog 为 <code>always_ff @(posedge clk or posedge rst)</code>）</td>
+</tr>
+<tr>
+<td><code>reset_active</code></td>
+<td><code>"high"</code></td>
+<td><code>high</code>、<code>low</code></td>
+<td><code>high</code>：端口 <code>rst</code>，置为 1 有效。<code>low</code>：端口 <code>rst_n</code>，置为 0 有效（<code>if rst_n = '0'</code>，SystemVerilog 中为 <code>if (!rst_n)</code>，异步复位时为 <code>negedge rst_n</code>）。<code>rst_n</code> 加入保留名称</td>
+</tr>
+<tr>
+<td><code>ce</code></td>
+<td><code>true</code></td>
+<td><code>true</code>、<code>false</code></td>
+<td><code>false</code>：没有 <code>ce</code> 端口，也没有对 <code>ce</code> 的测试。每个时钟上升沿都前进一步，文件头会说明这一点，测试平台中没有 <code>ce</code> 信号</td>
+</tr>
+<tr>
+<td><code>testbench</code></td>
+<td><code>true</code></td>
+<td><code>true</code>、<code>false</code></td>
+<td><code>false</code>：只写入设计文件，没有 <code>_tb</code> 文件，也没有 <code>_stim.csv</code></td>
+</tr>
+<tr>
+<td><code>dialect</code></td>
+<td><code>"systemverilog"</code></td>
+<td><code>systemverilog</code>、<code>verilog2005</code></td>
+<td><code>systemverilog</code>：SystemVerilog-2012，文件为 <code>.sv</code>。<code>verilog2005</code>：普通 Verilog（IEEE 1364-2005），文件为 <code>.v</code>，供只读取 Verilog 的工具使用。端口、行为和数值相同（见下文的 Verilog-2005 方言）</td>
+</tr>
+</tbody>
+</table></div>
+<p>两种复位方式的区别只在于复位在两个时钟沿之间发生变化的情况。同步复位要等到下一个时钟沿。异步复位则在被置位时立即生效（VHDL 见 IEEE 1076-2008 14.7.3.4 和 11.3，其中进程在其敏感列表中的信号事件上运行；SystemVerilog 见 IEEE 1800-2017 9.4.2，其中事件控制中的 <code>posedge rst</code> 或 <code>negedge rst_n</code> 启动该块）。释放异步复位不会运行任何内容。测试平台在两个时钟沿内保持复位，然后在沿与沿之间释放它，在所有变体中都是如此。带异步复位的设计，其复位应由周围的逻辑在时钟沿附近同步释放，这与 FPGA 设计的常规做法相同（靠近时钟沿的复位撤除属于时序问题，本工具不进行分析）。</p>
+<h4 id="vhdl">VHDL</h4>
+<p>VHDL-2008，用 <code>--languages vhdl</code> 选择。文件放在 <code>&lt;out_dir&gt;/vhdl/</code> 中，以 <code>&lt;prefix&gt;</code> 作为文件前缀：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;prefix&gt;.vhd</code></td>
+<td>实体：一个时钟进程，保存每个信号、状态和参数</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_tb.vhd</code></td>
+<td>自定时的测试平台。它读取激励文件并驱动实体</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_stim.csv</code></td>
+<td>激励：表头 <code>k,&lt;inputs&gt;</code>，以及一行 Inport 的默认值。测试平台会为之后的每个采样重复最后一行，因此要驱动更长的运行，请编辑此文件</td>
+</tr>
+</tbody>
+</table></div>
+<p>有两项检查针对打印出的文本，且都不需要先运行测试平台：</p>
+<ul>
+<li>**求值器检查始终运行。**一个不依赖工具的子集求值器读取打印出的 VHDL，并将其结果与预言机 <code>irgen.fxref</code>（它解释同一个定点程序）逐位比较。它不需要仿真器。</li>
+<li>**NVC 测试运行测试平台。**它用 NVC 编译并运行测试平台，并将结果与预言机和求值器进行比较。当 <code>nvc</code> 不在 <code>PATH</code> 上时，该测试被跳过，并给出一条提及它的消息。ADR 0073 计划让 CI 在 Linux 上安装 NVC。</li>
+</ul>
+<p>VHDL 信号从其声明处以 0 开始，因此在第一次复位沿之前设计已有定义。</p>
+<h4 id="systemverilog">SystemVerilog</h4>
+<p>SystemVerilog-2012（IEEE 1800-2012 或 1800-2017），用 <code>--languages verilog</code> 选择。Verilog-2005 方言用 <code>dialect</code> 选项选择（见下文的 Verilog-2005 方言）。文件放在 <code>&lt;out_dir&gt;/verilog/</code> 中，以 <code>&lt;prefix&gt;</code> 作为文件前缀（<code>.sv</code>，或 Verilog-2005 的 <code>.v</code>）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;prefix&gt;.sv</code></td>
+<td>模块：一个 <code>always_ff</code> 块，保存每个信号、状态和参数。它以 <code>`timescale 1ns/1ps</code> 和 <code>`default_nettype none</code> 开头</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_tb.sv</code></td>
+<td>自定时的测试平台。它读取激励文件，驱动模块并写出结果</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_stim.csv</code></td>
+<td>激励，格式与 VHDL 文件相同：表头 <code>k,&lt;inputs&gt;</code>，以及一行 Inport 的默认值</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_hdl.csv</code></td>
+<td>由测试平台运行时写入，而非由代码生成写入：表头 <code>k,&lt;outputs&gt;</code>，共 STEPS + 1 行，存储的整数以十进制表示</td>
+</tr>
+</tbody>
+</table></div>
+<p>测试平台用 <code>$fgets</code> 逐行读取激励，并用 <code>sc_dec_read</code> 转换每个字段。这是一个 128 位有符号读取器，因此 64 位值可以被正确读取。这里不使用 <code>$fscanf</code>。</p>
+<p>打印器从不把宽度留给上下文决定，因为 Verilog 会根据表达式周围的内容确定表达式的大小。打印规则如下：</p>
+<ul>
+<li>**显式扩展。**每个操作数在运算符之前被调整为结果的宽度。零扩展打印为 <code>{{n{1'b0}}, a}</code>，符号扩展打印为 <code>{{n{a[W-1]}}, a}</code>，因此宽度和符号都被明确写出。</li>
+<li>**乘法为 2W。**乘积以两倍的宽度形成。两个操作数首先被扩展到临时变量中，因此扩展后值的乘积即为原始值的精确乘积。</li>
+<li>**打包向量 ROM。**一个表是一个打包向量。它首先通过连续赋值复制到模块变量 <code>&lt;rom&gt;_v</code> 中，因为某些工具会错误处理常量上的选择。每次查找都是对该副本的索引部分选择。</li>
+<li>**带尺寸的字面量。**每个常量都带有尺寸，例如 <code>32'sd3</code> 或 <code>8'h2a</code>。不带尺寸的字面量会决定整个表达式的大小，因此运算符中不打印任何此类字面量。</li>
+</ul>
+<p>在第一次复位沿之前，状态在四态仿真器中为 <code>x</code>，因为复位是同步的，且寄存器没有声明默认值。VHDL 从其声明处以 0 开始，因此两者在第一次复位之前有所不同。读取其输出之前应先复位模块。</p>
+<p>检查项：</p>
+<ul>
+<li><strong>求值器检查始终运行。</strong><code>python/tests/sv_subset.py</code> 是一个不依赖工具的子集求值器。它读取打印出的 SystemVerilog，并将其结果与预言机 <code>irgen.fxref</code> 逐位比较。它不需要仿真器。</li>
+<li>**Icarus Verilog 测试运行测试平台。**它用 <code>iverilog</code> 和 <code>vvp</code> 编译并运行测试平台。当它们不在 <code>PATH</code> 上时，测试被跳过，并给出原因“Icarus Verilog not installed (iverilog/vvp not on PATH): SystemVerilog testbench not run”。</li>
+<li>**Verilator 测试检查模块。**它运行 <code>verilator --lint-only</code>。当 <code>verilator</code> 不在 <code>PATH</code> 上时，测试被跳过，并给出原因“Verilator not installed (verilator not on PATH): SystemVerilog lint not run”。</li>
+<li>**Yosys 测试综合模块。**它对 Verilog-2005 输出和 SystemVerilog 输出（<code>read_verilog -sv</code>）运行 <code>yosys</code>，针对 Icarus 测试中的八组选项和三个模型：<code>proc</code>、<code>opt</code>、<code>synth -run begin:fine</code> 和 <code>check -assert</code>。它检查异步复位是否推断出 <code>$adff</code> 触发器，而同步复位则不会。门级 <code>abc</code> 步骤不运行（在 64 位乘法器上需要几分钟）。当 <code>yosys</code> 不在 <code>PATH</code> 上时，测试被跳过，并给出原因“Yosys not installed (yosys not on PATH): synthesis smoke test not run”。</li>
+<li>**CI 运行仿真器测试。**工作流会安装 Icarus Verilog、Verilator 和 Yosys。在没有它们的机器上，这些测试会被跳过，此时求值器检查才是在每个环境中都会运行的证明。</li>
+</ul>
+<h4 id="verilog-2005-方言">Verilog-2005 方言</h4>
+<p><code>"hdl": {"dialect": "verilog2005"}</code> 将同一设计打印为普通 Verilog（IEEE 1364-2005），供只读取 Verilog 的工具使用。文件为 <code>&lt;prefix&gt;.v</code> 和 <code>&lt;prefix&gt;_tb.v</code>，激励文件保持不变。端口、复位方式、延迟和数值都相同。它与前者使用同一个打印器，区别如下：</p>
+<ul>
+<li><code>logic</code> 变为 <code>reg</code>（变量或输出）或 <code>wire</code>（输入，或表副本 <code>&lt;rom&gt;_v</code>），例如 <code>reg signed [15:0]</code>。</li>
+<li><code>always_ff</code> 变为 <code>always @(...)</code>。</li>
+<li><code>int</code> 变为 <code>integer</code>，循环变量是在模块中声明的 <code>integer</code>，而不是在 <code>for</code> 内部声明。</li>
+<li><code>localparam logic [7:0] p</code> 变为 <code>localparam [7:0] p</code>（有符号值为 <code>localparam signed [7:0] p</code>）。</li>
+<li>测试平台使用 <code>reg</code> 和 <code>wire</code>，且 <code>sc_dec_read</code> 的局部变量为 <code>reg</code>。</li>
+</ul>
+<p>带尺寸的字面量、<code>$signed</code>、<code>+:</code> 选择、<code>$fgets</code> 和 <code>$fwrite</code> 在 Verilog-2005 中都存在，因此不作改动。<code>integer</code> 是一个从 <code>x</code> 开始的四态变量，而 <code>int</code> 从 0 开始。打印器在读取每个变量之前都会先写入它，因此结果不会改变。</p>
+<p>Icarus 测试还会用 <code>iverilog -g2005</code> 编译此方言，该命令会拒绝 SystemVerilog 关键字，并将其行与预言机比较。求值器也会读取这段文本，Yosys 测试则综合它。</p>
+<h4 id="时序与完整示例">时序与完整示例</h4>
+<p>模型的一个采样步是 <code>ce = 1</code> 时的一个上升时钟沿。每个采样周期给 <code>ce</code> 一个脉冲（对于步长为 0.01 s 且时钟为 100 MHz 的模型，每 1 000 000 个时钟一个脉冲），或者将其接到 1 并以采样速率驱动设计的时钟。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>读取的输入</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>复位（沿上 <code>rst</code> = 1）</td>
+<td>无</td>
+<td>0；寄存器加载初始状态；下一个采样步为 k = 0</td>
+</tr>
+<tr>
+<td><code>ce</code> = 1 时的第 k 个上升沿</td>
+<td>激励的第 k 行</td>
+<td>沿之后：仿真的第 k 行（一个周期的延迟）</td>
+</tr>
+<tr>
+<td><code>ce</code> = 0 时的上升沿</td>
+<td>无</td>
+<td>不变；每个寄存器保持其值</td>
+</tr>
+</tbody>
+</table></div>
+<p>示例<a href="../../../#example-fixed_point_hdl_controller" rel="nofollow ugc noopener noreferrer">作为 VHDL 和 Verilog 的定点控制器</a>生成一个带输出饱和的定点二阶低通与 PID（16 位输入，24 位输出）。其 VHDL-2008、SystemVerilog 和 Verilog-2005 设计在 401 个采样中与引擎完全一致，检查方式包括不依赖工具的求值器、NVC 以及 Icarus Verilog。Yosys 在 <code>proc</code> 和 <code>opt</code> 之后报告 120 个单元（5 个 <code>$mul</code>，5 个 <code>$sdffe</code> 触发器），在粗粒度综合之后为 198 个。该页面给出接口、命令以及运行中的每个数字。</p>
+<h3 id="213-verify比较hdl-分析与-yosys-估算可选">2.13 Verify：比较、HDL 分析与 Yosys 估算（可选）</h3>
+<ul>
+<li>**输入：**生成的结果以及请求 <code>--verify</code>（应用中的 <strong>Verify</strong> 框；MCP 工具会忽略它并给出说明，因为它运行的是生成的代码和 HDL 工具）。</li>
+<li><strong>输出：</strong><code>verify</code>（<code>ok</code> 及 <code>checks</code> 列表）、<code>hdl_check</code>、<code>yosys</code>，以及状态 <code>check_passed</code> 或 <code>check_failed</code>（命令行的退出码为 3）。无论哪种情况都会写入文件。</li>
+<li><strong>代码：</strong><code>irgen/api.py</code> 中的 <code>_Verify</code>、<code>_run_comparison</code>、<code>_hdl_check</code> 和 <code>_yosys</code>；<code>irgen/yosys.py</code> 中的 <code>estimate</code> 和 <code>cell_counts</code>。</li>
+<li>**比较：**当有范围且语言中包含 C、Rust 或 Python 之一时，即使目标没有请求联合仿真，也会生成 2.11 节的比较模型，并通过引擎运行；其 Check Tracking 模块即为结论。没有它们，检查为<em>未运行</em>，并给出原因。</li>
+<li>**HDL 分析：**对每种 HDL 语言调用 <code>aicodegen.check_hdl</code>（SystemVerilog 文件按 SystemVerilog 分析）。</li>
+<li><strong>Yosys：</strong><code>estimate(files, top)</code> 将 Verilog 写入临时文件夹，并以参数列表、无 shell、带时间限制的方式启动 <code>yosys -q -p</code>。<code>synth -run begin:fine; stat -width</code> 给出触发器位数（宽度在单元名中，例如 <code>$sdffe_24</code>）、乘法器（<code>$mul</code>、<code>$macc</code>）和加法器（<code>$alu</code>、<code>$add</code>、<code>$sub</code>）。<code>synth; abc -lut 6; stat</code> 在 60 秒限制下给出 LUT 数；若超时，LUT 数为 <code>null</code>，消息为 <em>LUTs not estimated: timed out</em>。对于同时含 VHDL 而无 Verilog 的目标，会从同一个 SCIR 打印 Verilog-2005（关闭 <code>testbench</code>）。没有 Yosys 时，<code>ok</code> 为 <code>null</code>，并给出 <em>Yosys not installed</em>，这并不算失败。Yosys 无法读取或综合的设计，其 <code>ok: false</code>，检查失败。</li>
+<li>**Python <code>run()</code>：**对于 <code>results</code> 不为 <code>none</code> 的 Python 目标（不需要范围），一个子进程（<code>python -I</code>）导入生成的模块、调用 <code>run()</code>，并将容器中的每个值与通过手动步进新 <code>Model</code> 得到的参考值逐位比较（<code>irgen/api.py</code> 中的 <code>_python_run_check</code>）。未安装的库会被判为<em>未运行</em>，绝不算失败；时限为 120 秒。对于使用 <code>--python-results pandas</code> 的 <code>pid_step</code>：<em>Python run() (pandas): run() returned 10001 rows and 3 columns equal to the stepped Model's, bit for bit</em>。</li>
+</ul>
+<p>对于上面的示例，<code>irgen examples/fixed_point_hdl_controller.json --verify</code> 报告了 Yosys 0.71 下的 120 个触发器位、8 个乘法器、31 个加法器和 1756 个 LUT6。LUT 数和单元类型取决于 Yosys 版本。</p>
+<h3 id="214-定点模型的整数-c">2.14 定点模型的整数 C</h3>
+<ul>
+<li><strong>输入：</strong> 带有定点信号、状态或参数的 IR，目标语言为 C。<strong>输出：</strong> 照常为 <code>&lt;p&gt;.h</code>、<code>&lt;p&gt;.c</code> 和 <code>&lt;p&gt;_main.c</code>，但步进代码是没有浮点运算的整数代码（ADR 0082，#474）。决定记录在该 ADR 中；数值规则沿用 ADR 0072。</li>
+<li><strong>代码：</strong> 展开与 HDL 路径相同（<code>fxexpand.py</code>，没有第二套降低）。<code>expand.expr</code> 把 2.8 中的整数节点分派给方言方法 <code>resize</code>、<code>wrap</code>、<code>shl</code>、<code>shr</code>、<code>mask</code>、<code>ibin</code> 和 <code>ifloordiv</code>；基类会拒绝它们（G803），<code>CDialect</code> 把它们打印为表达式。<code>irgen/backends/_cint.py</code> 先检查模型。辅助函数在 <code>irgen/backends/_support.py</code> 中。</li>
+<li><strong>类型与常量：</strong> dtype <math display="inline"><mrow><mi>s</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math> 或 <math display="inline"><mrow><mi>u</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math> 是 <code>int8_t</code> 到 <code>uint64_t</code> 中能容纳 <math display="inline"><mrow><mi>W</mi></mrow></math> 位的最小类型。常量是对应容器的精确整数字面量（<code>INT64_C</code>、<code>UINT64_C</code>；类型的最小值打印为 <code>-N - 1</code>，因为它的绝对值不是该类型的常量）。参数表是 <code>static const int16_t P[] = {存储整数}</code>；<code>ParamSym</code> 为此带有 <code>dtype</code>。</li>
+<li><strong>运算：</strong> <code>Resize</code> 是类型转换。<code>IBin</code> 是 <code>(CT)(a op b)</code>；两个操作数已经具有该类型，打印器会检查这一点。<code>Shl</code> 是乘以常量 <math display="inline"><mrow><msup><mn>2</mn><mi>n</mi></msup></mrow></math>（在 C 中对负数左移是未定义的）。<code>Mask</code> 是无符号算术中的按位与。其余是 <code>static inline</code> 辅助函数，仅在程序用到时才打印：<code>sc_shr_s64</code>（向下取整移位：<code>a &gt;= 0 ? a &gt;&gt; n : -1 - ((-1 - a) &gt;&gt; n)</code>，<math display="inline"><mrow><mi>n</mi><mo>≥</mo><mn>64</mn></mrow></math> 时为 0 或 -1）、<code>sc_shr_u64</code>、<code>sc_wrap_s64</code> 和 <code>sc_wrap_u64</code>（屏蔽到 <math display="inline"><mrow><mi>w</mi></mrow></math> 位，再做符号扩展，绝不把越界的无符号值转换为有符号类型；允许 <math display="inline"><mrow><mi>w</mi><mo>=</mo><mn>64</mn></mrow></math>）以及 <code>sc_fdiv_s64</code>（除数不小于 1 的向下取整除法）。没有任何运算对负数移位，因此没有未定义行为。</li>
+<li><strong>没有浮点：</strong> <code>&lt;p&gt;_outputs</code> 和 <code>&lt;p&gt;_update</code> 的函数体中没有 <code>double</code>、没有 <code>float</code>、没有浮点字面量，也没有 <code>math.h</code> 调用。时间 <code>t</code>（<code>t0</code> 声明、<code>t</code> 参数和 <code>out-&gt;t</code>）是唯一的 double，<code>X[1]</code> 仍留在状态中。不包含 <code>&lt;math.h&gt;</code>。</li>
+<li><strong>端口：</strong> 在平面布局中，<code>In.u</code> 和 <code>Out.y</code> 是存储整数的 <code>int64_t</code> 数组，<code>&lt;p&gt;_input_defaults</code> 是 <code>int64_t</code> 表。在结构体布局中，没有代码类型的字段使用其信号的容器类型；代码类型必须是信号自己的 <code>fixdt</code>，与 <code>_hdl_ports</code> 一致。<code>&lt;p&gt;_main.c</code> 用 <code>PRId64</code> 打印存储整数（结构体布局中的 <code>ufix64</code> 字段用 <code>PRIu64</code>），<code>t</code> 保持 <code>%.17g</code>。<code>&lt;p&gt;.h</code> 为每一列写有注释：<em>stored integer of fixdt(1,16,12); value = stored·2^-12</em>。在报告中，端口行保留 <code>type</code> = <code>fixdt</code>，<code>stored</code> = 真实的 C 类型。</li>
+<li><strong>混合模型（#591，ADR 0083）：</strong> 与定点项并存的 double 项仍保持 double。<code>fxcast</code> 把 double 转换为 fixdt（一个 <code>FromReal</code> 节点，在程序接口中打印为 <code>sc_q_fx...</code> 量化器），并把 fixdt 转换为 double（一个 <code>ToReal</code> 节点，打印为 <code>(double)s * 2^-fl</code>）；验证参照（oracle）用 <code>portconv</code> 的算法和 <code>math.ldexp</code> 对它们求值。NaN 转换为 0（引擎会报错）。当每个端口都是定点或布尔时，平面数组为 <code>int64_t</code>，否则为 <code>double</code>，承载定点端口的实际值（超过 53 位：G607，请使用结构体布局）。G601 已退役。</li>
+<li><strong>其他语言（#591，ADR 0083 修订）：</strong> C++、Rust、Julia 和 Python 打印相同的内核节点以及相同的 <code>FromReal</code> 与 <code>ToReal</code> 边界；程序、检查（<code>_cint</code>：G607、G810）和端口与 C 相同。C++ 共用 C 的打印器（<code>CFamilyDialect</code>、<code>sc_*</code> 辅助函数）。Rust 打印 <code>as</code> 转换、<code>&gt;&gt;</code>（移位量不小于位宽时折成 0 或 -1）、通过 <code>u64</code> 和 <code>i64</code> 的一对移位实现的回绕、用 <code>div_euclid</code> 实现的向下取整除法、用 <code>wrapping_mul</code> 实现的左移，并使用带后缀的字面量（<code>5i16</code>、<code>i64::MIN</code>）；<code>+ - *</code> 不会溢出，所以代码在 <code>-C overflow-checks=on</code> 下相同。Julia 的 resize 打印为 <code>x % T</code>（不会抛出异常），另有 <code>&gt;&gt;</code>、通过 <code>reinterpret</code> 的回绕、<code>fld</code> 和带类型的常量（<code>Int16(5)</code>）。Python 使用普通整数：resize 不打印任何内容，回绕是带符号扩展的掩码，向下取整除法是 <code>//</code>。各语言的端口都保存存储整数（平面 <code>int64</code> 数组，或每个端口一个容器类型的字段），驱动程序以整数打印，报告中的 <code>stored</code> 和 <code>numerics</code> 键也相同。<code>python/tests/test_irgen_fixedpoint_langs.py</code> 让各语言的模块和边界与引擎对比，Rust 还会在 <code>-C overflow-checks=on</code> 下再构建一次。</li>
+<li><strong>拒绝：</strong> 任何软件语言中整数类型宽于 64 位时为 G810（展开器允许 128 位；消息指出模块和位宽）。代码类型不是信号自己的类型，或平面布局中的 ufix64 端口时为 G607。定点与 single 之间的转换为 G812（与 int32、boolean 之间的转换会生成为整数代码）。定点或混合模型没有协同仿真包装：包装不交换存储整数（G904），因此 Verify 没有可运行的比较。</li>
+<li><strong>验证：</strong> <code>python/tests/test_irgen_fixedpoint_blocks.py</code> 把引擎在每个模块端口处看到的存储整数送入编译后的 C（<code>-std=c99 -O2 -Wall -Wextra</code>，不允许任何警告，<code>python/tests/fixedpoint_c.py</code>），并比较这些整数：每个模块、全部六种舍入、饱和与回绕，先是边界值，再是带种子的随机值。其中一次构建在 UBSan 下以 <code>-fno-sanitize-recover</code> 运行。HDL 示例的 Controller 也在比较之列。64 位类型与另一种类型一起使用时，中间量通常需要超过 64 位，会被拒绝（G810）。</li>
+</ul>
+<hr/>
+<p><a href="../" rel="nofollow ugc noopener noreferrer">概述</a> · <a href="../02-semantics-and-verification/" rel="nofollow ugc noopener noreferrer">下一章：语义与验证 -&gt;</a></p>
+</div>
+<nav aria-label="章节" class="pager">
+<a class="button button-secondary" href="../" rel="prev">上一篇：代码生成过程：规范</a><a class="button button-secondary" href="../02-semantics-and-verification/" rel="next">下一篇：语义与验证</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/code-generation-process/01-pipeline/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../../hi/docs/guides/code-generation-process/01-pipeline/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../../es/docs/guides/code-generation-process/01-pipeline/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../../fr/docs/guides/code-generation-process/01-pipeline/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

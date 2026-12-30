@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>SSP: System Structure and Parameterization - SimuCraft guides</title>
+<meta content="An SSP (ssp-standard.org, a Modelica Association standard) is a .ssp file that describes a whole system made of components: which FMUs it contains, how their connectors are wired, which units and parameter values they u…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/ssp" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/ssp" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/ssp" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/ssp" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/ssp" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/ssp" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/ssp" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="SSP: System Structure and Parameterization - SimuCraft guides" property="og:title"/>
+<meta content="An SSP (ssp-standard.org, a Modelica Association standard) is a .ssp file that describes a whole system made of components: which FMUs it contains, how their connectors are wired, which units and parameter values they u…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/ssp" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-integration">Integration</a></li>
+<li aria-current="page" lang="en">SSP: System Structure and Parameterization</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">SSP: System Structure and Parameterization</h1>
+<p class="lead" lang="en">An SSP (ssp-standard.org, a Modelica Association standard) is a .ssp file that describes a whole system made of components: which FMUs it contains, how their connectors are wired, which units and parameter values they u…</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/ssp/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/ssp/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/ssp/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/ssp/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#importing-an-ssp">Importing an SSP</a></li>
+<li class="toc-3"><a href="#limits-of-the-import">Limits of the import</a></li>
+<li class="toc-2"><a href="#exporting-a-model-as-an-ssp">Exporting a model as an SSP</a></li>
+<li class="toc-3"><a href="#limits-of-the-export">Limits of the export</a></li>
+<li class="toc-2"><a href="#security">Security</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>An <strong>SSP</strong> (<a href="https://ssp-standard.org" rel="nofollow ugc noopener noreferrer">ssp-standard.org</a>, a Modelica Association standard) is a <code>.ssp</code> file that
+describes a whole system made of components: which FMUs it contains, how their connectors are wired, which units and
+parameter values they use, and where each element is drawn. SimuCraft imports an SSP as an ordinary model and exports a
+model's components as an SSP.</p>
+<p>SSP is a packaging format, not a protocol. SimuCraft does not run a <code>.ssp</code> as a black box: the import turns it into
+blocks, and the components then exchange data over the same <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">FMI 2.0 or 3.0 co-simulation</a> path as any
+Co-Simulation block. The solver, the logging, the Data Dictionary and the debugger work on the imported model as on any
+other.</p>
+<h2 id="importing-an-ssp">Importing an SSP</h2>
+<ul>
+<li><strong>File &gt; Import SSP…</strong> asks for a <code>.ssp</code> (or a bare <code>.ssd</code>) and then for a folder, and opens the model it made. The
+warnings (what was skipped) go to the log.</li>
+<li>The import runs in the background. Its notification says <em>Importing</em> the file, then <em>Imported</em> the model with the number
+of components. It has <strong>Open model</strong> and <strong>Open folder</strong>. A failure (<em>Couldn't import the SSP</em>) gives the reason and <strong>Show log</strong> (the <strong>Export</strong>
+channel of the OUTPUT panel). If there were warnings, the detail ends with their number (<em>2 warnings</em>); the details are in the log.</li>
+<li>From the command line:</li>
+</ul>
+<pre tabindex="0"><code class="language-text">simucraft import-ssp &lt;file.ssp|file.ssd&gt; &lt;out_dir&gt; [--ssd SystemStructure.ssd]
+</code></pre>
+<p>It writes <code>&lt;out_dir&gt;/&lt;name&gt;.json</code> and, for an archive, unpacks it to <code>&lt;out_dir&gt;/&lt;name&gt;_ssp/</code> (the FMUs the model
+uses). It prints a JSON summary: the <code>model</code> path, the <code>components</code> and the <code>warnings</code>. It refuses to import into a
+folder whose <code>&lt;name&gt;_ssp</code> already exists.</p>
+<p>SSP 1.0 and SSP 2.0 (also 2.0.x) files are read. The mapping is:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>In the SSP</th>
+<th>In the model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a component that is an FMI 3.0 co-simulation FMU</td>
+<td>a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> block with <em>Protocol</em> = FMI 3.0; its ports follow the FMU's input and output variables, and its Int32 and Boolean variables are <code>int32</code> and <code>boolean</code> ports</td>
+</tr>
+<tr>
+<td>a component that is an FMI 2.0 co-simulation FMU</td>
+<td>a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> block with <em>Protocol</em> = FMI 2.0; its Integer and Boolean variables are <code>int32</code> and <code>boolean</code> ports</td>
+</tr>
+<tr>
+<td>a system inside the system</td>
+<td>a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Subsystem</a> with an <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a> or <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Outport</a> for each connector, recursively</td>
+</tr>
+<tr>
+<td>an input or output connector of the top-level system</td>
+<td>an Inport or Outport block; an Integer or Boolean connector gives an <code>int32</code> or <code>boolean</code> port</td>
+</tr>
+<tr>
+<td>a parameter connector of the top-level system</td>
+<td>a workspace variable (also wired to a component parameter when the SSP connects them)</td>
+</tr>
+<tr>
+<td>a connection</td>
+<td>a line, named after the start connector; component outputs are logged</td>
+</tr>
+<tr>
+<td>a connection between a Real and an Integer or Boolean connector</td>
+<td>the same line, with the value cast to the type of the end; the cast is silent when it widens (Integer or Boolean into Real) and comes with a warning that names it when it narrows (Real to Integer or Boolean, Integer to Boolean, Boolean to Integer)</td>
+</tr>
+<tr>
+<td>connectors with different units of the same dimension, or a <code>LinearTransformation</code> on the connection (Real connectors only)</td>
+<td>a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Gain</a> block, and a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Bias</a> block when there is an offset</td>
+</tr>
+<tr>
+<td>a parameter binding (an <code>.ssv</code> file or inline values)</td>
+<td>a workspace variable <code>&lt;component&gt;_&lt;parameter&gt;</code> (the unit as a comment), used by the block's <em>Parameters</em> line <code>parameter = &lt;component&gt;_&lt;parameter&gt;</code>, so the Data Dictionary edits it</td>
+</tr>
+<tr>
+<td>a parameter mapping (<code>.ssm</code>)</td>
+<td>the renamed parameter, with the linear transformation (<code>factor * value + offset</code>) applied</td>
+</tr>
+<tr>
+<td>the default experiment</td>
+<td>the stop time; the simulation starts at 0 (another start time gives a warning)</td>
+</tr>
+<tr>
+<td>the fixed-step master's step size, else the FMU's default step size, else 1 ms</td>
+<td>the workspace variable <code>h</code>, used as the solver step and as every block's communication step</td>
+</tr>
+<tr>
+<td>element geometry</td>
+<td>the block positions; without geometry the blocks are laid out left to right</td>
+</tr>
+</tbody>
+</table></div>
+<p>The unit conversion is <math display="inline"><mrow><mi>y</mi><mo>=</mo><mo stretchy="false">(</mo><mi>f</mi><mspace></mspace><mi>u</mi><mo>+</mo><mi>o</mi><mo stretchy="false">)</mo><mspace></mspace><msub><mi>c</mi><mi>a</mi></msub><mo>/</mo><msub><mi>c</mi><mi>b</mi></msub></mrow></math> plus <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>o</mi><mi>a</mi></msub><mo>−</mo><msub><mi>o</mi><mi>b</mi></msub><mo stretchy="false">)</mo><mo>/</mo><msub><mi>c</mi><mi>b</mi></msub></mrow></math>, where <math display="inline"><mrow><mi>f</mi></mrow></math> and <math display="inline"><mrow><mi>o</mi></mrow></math> are the connection's linear
+transformation, applied first, and <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>c</mi><mi>a</mi></msub><mo>,</mo><msub><mi>o</mi><mi>a</mi></msub><mo stretchy="false">)</mo></mrow></math> and <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>c</mi><mi>b</mi></msub><mo>,</mo><msub><mi>o</mi><mi>b</mi></msub><mo stretchy="false">)</mo></mrow></math> are the factor and offset to SI of the start and end
+unit. Units of different dimensions (metres against kelvin) give a warning and no block, and so does a unit that is not
+defined in the SSD.</p>
+<p>When a parameter is set in several places, the bindings of the component are applied in the order of the file (the later
+one wins), and then the bindings of the systems around it from the inside out, so the outer binding wins. A system binding
+reaches a component by a dotted name (<code>motor.R</code>), or by the binding's prefix.</p>
+<h3 id="limits-of-the-import">Limits of the import</h3>
+<ul>
+<li><strong>FMI 2.0</strong> and <strong>FMI 3.0</strong> co-simulation FMUs are imported; the protocol follows the FMU's version. FMI 1.0 and
+model-exchange-only FMUs are refused.</li>
+<li>Real (Float64), Integer and Boolean connectors and parameters are imported; Integer and Boolean connectors become <code>int32</code>
+and <code>boolean</code> ports. A Real value for an Integer or Boolean FMU parameter is skipped with a warning. String and
+Enumeration parameters are skipped with a warning.</li>
+<li>A connector that the SSD declares with another type than the FMU's variable takes the FMU's type, with a warning. Older
+SimuCraft exports wrote every FMU connector as Real, so such files still import.</li>
+<li>A <code>LinearTransformation</code> or a unit conversion applies to Real connectors only: on a connection with an Integer or Boolean
+end it is refused. Mapping transformations other than the linear one stay refused.</li>
+<li>Not supported yet: SSP variants (more than one <code>.ssd</code>), signal dictionaries (<code>.ssb</code>) and buses, transformations other
+than the linear one, <code>inout</code> connectors, systems that refer to another <code>.ssd</code>, and the layered traceability standard.</li>
+<li>Another component type than an FMU (a nested SSP package, for example) is refused.</li>
+<li>Only FMU parameters whose names are valid identifiers can be set (the <em>Parameters</em> of a block are <code>name = value</code> lines);
+others are skipped with a warning, and a variable name with control characters refuses the FMU.</li>
+<li>A parameter connector of the system that is wired to a component parameter wins over a binding for the same parameter
+(a warning says so). The unit of an <code>.ssv</code> value is kept as a comment only: values are not converted to the FMU's unit.</li>
+<li>An <code>inout</code> connector, and the connections that use it, are skipped with a warning. A port whose name is also a
+component's name gets a suffix (<code>a_2</code>).</li>
+<li>The import does not overwrite <code>&lt;name&gt;.json</code> (it stops with an error), and when it fails it removes the
+<code>&lt;name&gt;_ssp/</code> folder it had unpacked. A <code>.ssd</code> that is a symbolic link is refused.</li>
+</ul>
+<h2 id="exporting-a-model-as-an-ssp">Exporting a model as an SSP</h2>
+<ul>
+<li><strong>File &gt; Export SSP…</strong> (enabled for a saved diagram) asks where to save the file and exports in the background.
+The notification says <em>Exporting</em> the file, then <em>Exported</em> the file with the number of components and parameters.
+It has <strong>Open folder</strong>; if the export left warnings, the detail ends with their number (<em>2 warnings</em>) and it adds <strong>Show log</strong>.
+If the export fails (<em>Couldn't export the SSP</em>), the notification gives the reason with <strong>Open folder</strong>
+(when the folder exists) and <strong>Show log</strong>.</li>
+<li>From the command line:</li>
+</ul>
+<pre tabindex="0"><code class="language-text">simucraft export-ssp &lt;model.json&gt; &lt;out.ssp&gt; [--runtime uv|local] [--step h]
+</code></pre>
+<p>It prints a JSON summary: the <code>ssp</code> path, the <code>components</code>, the <code>params</code> written to the <code>.ssv</code> and the <code>warnings</code>.</p>
+<p>The top level of the model must be made of components and ports only:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block at the top level</th>
+<th>In the SSP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> with <em>Protocol</em> = FMI 2.0 or FMI 3.0 and an FMU</td>
+<td>the FMU (a <code>.fmu</code> file is copied, an FMU folder is zipped) in <code>resources/</code></td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Subsystem</a></td>
+<td>a bridge FMU made as in <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">Exporting a model as an FMU</a></td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Model Reference</a> (either execution) to a model file</td>
+<td>a bridge FMU of that model</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Outport</a></td>
+<td>an input or output connector of the system</td>
+</tr>
+<tr>
+<td>a scalar <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Gain</a> or <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Bias</a> (or a chain of them) on a line between these blocks, between Real ends</td>
+<td>the <code>LinearTransformation</code> of the connection, so the Gain and Bias blocks that the import makes come back as they were</td>
+</tr>
+</tbody>
+</table></div>
+<p>Any other block (a Scope, a Step, a Gain with a vector value) is an error that lists the blocks and asks you to group them into a Subsystem.
+The lines between these blocks become connections. The numeric <em>Parameters</em> lines of the Co-Simulation blocks go to
+<code>resources/&lt;name&gt;.ssv</code> as <code>component.parameter</code> values. The default experiment takes the model's stop time, the
+communication step goes into the SSD as the fixed-step master's step size (<code>--step</code>, else the smallest communication
+step of the blocks, else the solver step), and each block's position becomes the element geometry. The result is SSP 2.0
+with the files deflated and not encrypted, as the standard requires.</p>
+<p>The names of the components are the block names with anything but letters, digits and underscores replaced by <code>_</code>.</p>
+<p>A bridge FMU starts SimuCraft when it runs (see the runtimes in the co-simulation guide): the SSP runs in other tools only
+where SimuCraft or uv is installed. The export warns about it. The FMUs that were in the model stay as they are.</p>
+<h3 id="limits-of-the-export">Limits of the export</h3>
+<ul>
+<li>Only the blocks in the table can be at the top level; wrapping other blocks automatically is not done yet.</li>
+<li>Ports are scalar values. Real, Integer and Boolean connectors are written with their types. A Gain or Bias on a
+connection with an Integer or Boolean end cannot be written: put it in a Subsystem. A Subsystem or Model Reference that
+is exported as a bridge FMU keeps Real connectors, so its integer ports are Real in the SSP. Units are not written.</li>
+<li>The SSP is SSP 2.0; the schemas that ship with other tools may only know SSP 1.0 and reject the version number.</li>
+<li>Only parameters of Co-Simulation blocks go to the <code>.ssv</code>; the parameters of a bridge FMU keep their start values in
+its model description.</li>
+</ul>
+<h2 id="security">Security</h2>
+<p>An SSP is a third party's file, and its FMUs are native code.</p>
+<ul>
+<li>The archive is checked before it is unpacked: no member outside the folder (<code>../</code>, absolute paths, drive letters,
+backslashes, <code>:</code>), no links, no encryption, no duplicate names (also differing only in case), at most 5000 files and 500 MiB
+unpacked, and a compression ratio of at most 100 to 1. Nothing is written when a check fails. The same checks apply to
+every <code>.fmu</code> that SimuCraft unpacks, whether it comes from an SSP or from a Co-Simulation block.</li>
+<li>XML is read with DTDs and entities forbidden (no "billion laughs", no external entities) and at most 16 MiB per file.</li>
+<li>Every path in the SSD, in the <code>.ssv</code> and in the <code>.ssm</code> must be relative and stay inside the SSP; web addresses and
+absolute paths are refused.</li>
+<li><strong>Importing never runs the FMUs.</strong> It only reads their <code>modelDescription.xml</code>. The FMU's library is loaded, and its
+code runs with your permissions, when you simulate the model. Simulate only SSPs you trust, as with any FMU. Before the
+first load SimuCraft asks you to approve each FMU of the SSP by its SHA-256, and nothing is unpacked, compiled or loaded
+until you do. The approval is global for that exact FMU, so an FMU you approved in one model (or in another SSP) is not
+asked again; a changed FMU asks again. See <a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">Approving programs a model starts</a>.</li>
+</ul>
+<p>Example: <a href="../../../examples/ssp_dc_motor/" rel="nofollow ugc noopener noreferrer">ssp_dc_motor</a>, a DC motor speed loop whose plant is an SSP made by the export and read
+by the import. Related: <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">Co-simulation</a>.</p>
+</div>
+<nav aria-label="More guides in Integration" class="pager">
+<a class="button button-secondary" href="../containers/" rel="prev">Previous: Containers (OCI): Docker, Podman and nerdctl</a><a class="button button-secondary" href="../code-generation/" rel="next">Next: Code generation: C, C++, Python, Rust and Julia</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/ssp/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/ssp/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/ssp/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/ssp/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

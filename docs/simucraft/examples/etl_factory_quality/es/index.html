@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Datos de sensores de fábrica: control de calidad, unión y resumen - ejemplos de SimuCraft</title>
+<meta content="Three machines on a factory floor log their load, temperature and vibration every 10 s into the SQLite file data/factory.db: 1083 measurement rows in all. Some temperature readings are missing. This pipeline reads the rows with a Query Table, rejects the rows without a temperature, adds each machine's name, summarises every machine and writes the result to CSV. The rejects go to a second CSV, so nothing is dropped silently." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/es" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Datos de sensores de fábrica: control de calidad, unión y resumen - ejemplos de SimuCraft" property="og:title"/>
+<meta content="Three machines on a factory floor log their load, temperature and vibration every 10 s into the SQLite file data/factory.db: 1083 measurement rows in all. Some temperature readings are missing. This pipeline reads the rows with a Query Table, rejects the rows without a temperature, adds each machine's name, summarises every machine and writes the result to CSV. The rejects go to a second CSV, so nothing is dropped silently." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/es" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../es/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../es/ide/">IDE</a>
+<a aria-current="true" href="../../../es/examples/">Ejemplos</a>
+
+<a href="../../../es/languages/">Lenguajes</a>
+<a href="../../../es/docs/">Documentación</a>
+<a href="../../../es/about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../../es/examples/">Ejemplos</a></li>
+<li><a href="../../../es/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Factory sensor data: quality check, join and summary</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Datos de sensores de fábrica: control de calidad, unión y resumen</h1>
+<div class="lead" lang="es"><p>Tres máquinas en la planta registran su carga, temperatura y vibración cada 10 s en el archivo SQLite
+<code>data/factory.db</code>: 1083 filas de medición en total. Faltan algunas lecturas de temperatura. Este flujo lee las filas
+con un <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">Query Table</a>, rechaza las filas sin temperatura, añade el nombre de cada máquina, resume
+cada máquina y escribe el resultado en CSV. Los rechazos van a un segundo CSV, así que no se pierde nada en silencio.</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>Intermedio</span>
+</p>
+<dl class="field-list">
+<div><dt>Grupo</dt><dd><a href="../../../es/examples/#g-etl">ETL</a></dd></div>
+<div><dt>Dominios</dt><dd class="chips" lang="en"><span class="chip">ETL</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="etl_factory_quality.json" href="../model.json">Descargar el modelo en JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=etl_factory_quality">Abrir en SimuCraft</a>
+<span class="hint">Requiere tener SimuCraft instalado; le pregunta antes de abrir el ejemplo. En SimuCraft: Ayuda &gt; Ejemplos, o Archivo &gt; Abrir <code>examples/etl_factory_quality.json</code>.</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_factory_quality-diagram-dark.webp"/> <img alt="Diagrama de bloques del modelo: Factory sensor data: quality check, join and summary" decoding="async" fetchpriority="high" height="362" loading="eager" src="../../../static/gallery/etl_factory_quality-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    El diagrama de bloques del modelo, tal como lo dibuja SimuCraft (commit 8ef9658).
+    <a class="only-light" href="../../../static/gallery/etl_factory_quality-diagram-light.webp">Abrir el diagrama a tamaño completo</a><a class="only-dark" href="../../../static/gallery/etl_factory_quality-diagram-dark.webp">Abrir el diagrama a tamaño completo</a> </figcaption>
+</figure>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="es">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Modelo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Measurements</em> (Query Table)</td>
+<td><code>SELECT machine_id, t, load_kw, temperature_c, vibration_mm_s FROM measurements ORDER BY machine_id, t</code></td>
+</tr>
+<tr>
+<td><em>Check temperature</em> (Data Quality)</td>
+<td>regla <code>not_null(temperature_c)</code>; salida 1 = filas aprobadas, salida 2 = filas rechazadas con una columna <code>_rule</code>, salida 3 = los recuentos <code>[passed, rejected]</code></td>
+</tr>
+<tr>
+<td><em>Machines</em> (Query Table)</td>
+<td><code>SELECT id, name, kind FROM machines</code></td>
+</tr>
+<tr>
+<td><em>Add machine</em> (Join)</td>
+<td><code>machine_id = id</code>, unión por la izquierda: cada medición conserva su fila aunque la máquina no aparezca en la lista</td>
+</tr>
+<tr>
+<td><em>Per machine</em> (Aggregate)</td>
+<td>agrupar por <code>name</code>; <code>samples = count(*)</code>, <code>mean_temperature_c = round(avg(temperature_c), 2)</code>, <code>max_temperature_c</code>, <code>max_vibration_mm_s</code></td>
+</tr>
+<tr>
+<td><em>Summary CSV</em>, <em>Rejects CSV</em> (Write Table)</td>
+<td><code>out/factory_quality_summary.csv</code> y <code>out/factory_quality_rejects.csv</code></td>
+</tr>
+<tr>
+<td><em>Passed / rejected</em> (Display)</td>
+<td>los recuentos de la salida 3</td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">Fundamento matemático</h2>
+<p>Una regla de calidad de datos es un predicado <math display="inline"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo></mrow></math> sobre cada fila <math display="inline"><mrow><mi>r</mi></mrow></math>. Una fila aprueba cuando se cumplen todas las
+reglas. Aquí hay una sola regla, "la temperatura está presente": <math display="inline"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">[</mo><mspace></mspace><msub><mtext>temperature</mtext><mi>r</mi></msub><mo>≠</mo><mtext>NULL</mtext><mspace></mspace><mo stretchy="false">]</mo></mrow></math>. En la
+lógica de tres valores de SQL, un valor que falta no es ni verdadero ni falso, así que la regla lo trata como un fallo y
+la fila va a la salida de rechazos.</p>
+<p>El resumen es una agregación por grupos. Para la máquina <math display="inline"><mrow><mi>m</mi></mrow></math> con las muestras aprobadas <math display="inline"><mrow><mi>i</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub></mrow></math>:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mover><mi>T</mi><mo stretchy="true">¯</mo></mover><mi>m</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mo stretchy="false">|</mo><msub><mi>S</mi><mi>m</mi></msub><mo stretchy="false">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub></mrow></munder><msub><mi>T</mi><mrow><mi>m</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><mspace></mspace><msubsup><mi>T</mi><mi>m</mi><mrow><mo>max</mo></mrow></msubsup><mo>=</mo><msub><mo>max</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub></mrow></msub><msub><mi>T</mi><mrow><mi>m</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow></math></div>
+<p>Las dos salidas de la comprobación dividen la entrada: cada fila va a exactamente una de ellas, así que
+<math display="inline"><mrow><mn>1071</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>1083</mn></mrow></math>.</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">Resultados</h2>
+<p>Al ejecutar el modelo, el resumen por máquina es:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Máquina</th>
+<th>Muestras</th>
+<th>Temperatura media (degC)</th>
+<th>Temperatura máxima (degC)</th>
+<th>Vibración máxima (mm/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compressor C-301</td>
+<td>357</td>
+<td>40.05</td>
+<td>49.381</td>
+<td>5.711</td>
+</tr>
+<tr>
+<td>Fan F-201</td>
+<td>357</td>
+<td>34.63</td>
+<td>40.984</td>
+<td>2.456</td>
+</tr>
+<tr>
+<td>Pump P-101</td>
+<td>357</td>
+<td>38.41</td>
+<td>47.024</td>
+<td>2.996</td>
+</tr>
+</tbody>
+</table></div>
+<p>Display muestra <strong>1071 passed</strong> y <strong>12 rejected</strong>. Los 12 rechazos son cuatro por máquina (ids de máquina 1, 2 y 3).
+La máquina 1, por ejemplo, no tiene temperatura a los 440 s, 2980 s y 3040 s.</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_factory_quality-plot-dark.webp"/> <img alt="Gráfica de las señales de la ejecución de la simulación de Factory sensor data: quality check, join and summary" decoding="async" height="300" loading="lazy" src="../../../static/gallery/etl_factory_quality-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">La gráfica de una ejecución real (0,29 s), generada por SimuCraft en el commit 8ef9658.</figcaption>
+</figure>
+<h3 id="run-values-h">Valores de la ejecución de la simulación (generados)</h3>
+<div aria-label="Valores de la ejecución de la simulación" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">Señal</th><th scope="col">Final</th><th scope="col">Mín</th><th scope="col">Máx</th></tr></thead>
+<tbody>
+<tr><th scope="row">counts[0]</th><td>1071</td><td>1071</td><td>1071</td></tr>
+<tr><th scope="row">counts[1]</th><td>12</td><td>12</td><td>12</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">Pruébelo</h2>
+<ol>
+<li>Ejecute el modelo. Abra <code>out/factory_quality_summary.csv</code> y <code>out/factory_quality_rejects.csv</code> (la carpeta <code>out/</code> se crea
+en la carpeta del modelo).</li>
+<li>Abra el archivo de rechazos. Cada fila tiene su columna <code>_rule</code> con el valor <code>not_null(temperature_c)</code>.</li>
+<li>En <em>Check temperature</em>, añada una segunda regla en una línea nueva: <code>range(vibration_mm_s, 0, 5)</code>. Ejecute de nuevo y lea
+los nuevos recuentos en Display. Una fila que falle ambas reglas se informa bajo la primera regla que incumple.</li>
+<li>Abra la consulta <code>machines</code> en <em>Machines</em> y lea los tres nombres. La unión añade <code>name</code> a cada fila, y el resumen tiene
+una fila por nombre. Cambie <em>Add machine</em> a una unión interna (<em>How</em> = <code>inner</code>) para ver cómo las filas de una máquina
+no listada desaparecen en lugar de conservarse.</li>
+<li>Compare el resumen con una consulta directa, por ejemplo <code>sqlite3 data/factory.db</code> con el <code>GROUP BY</code> que usa la prueba
+(<code>examples/tests/test_etl_examples.py</code>). La prueba compara el CSV con esa consulta.</li>
+</ol>
+<p><strong>Pruebas:</strong> <code>examples/tests/test_etl_examples.py</code>.</p>
+<p>Consulte la <a href="../../../es/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">guía de ETL</a> para los bloques y los conceptos de proveedor que hay detrás de ellos.</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">Referencias</h2>
+<ul>
+<li>R. Kimball y J. Caserta, <em>The Data Warehouse ETL Toolkit</em>, Wiley, 2004: las etapas de limpieza y unificación</li>
+<li><a href="https://www.sqlite.org/lang_select.html" rel="nofollow ugc noopener noreferrer">SQLite query language: SELECT</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Three-valued_logic" rel="nofollow ugc noopener noreferrer">Lógica de tres valores (Wikipedia)</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">Bloques usados</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../es/docs/#blocks">Aggregate</a></li><li><a class="chip" href="../../../es/docs/#blocks">Data Quality</a></li><li><a class="chip" href="../../../es/docs/#blocks">Display</a></li><li><a class="chip" href="../../../es/docs/#blocks">Join</a></li><li><a class="chip" href="../../../es/docs/#blocks">Query Table</a></li><li><a class="chip" href="../../../es/docs/#blocks">Write Table</a></li> </ul>
+</section>
+<nav aria-label="Más ejemplos en ETL" class="pager">
+<a class="button button-secondary" href="../../etl_heater_measured_vs_model/es/" rel="next">Siguiente: Heater step test: measured data against a first-order model</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

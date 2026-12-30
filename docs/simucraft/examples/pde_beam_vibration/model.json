@@ -1,0 +1,175 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "0.25",
+  "step": "dt"
+ },
+ "workspace": "L_beam = 0.6      # m\nh_beam = 0.02     # m\nb_beam = 0.03     # m\nE_steel = 210e9\nF_hit = 200       # N\ndt = 0.0005       # s: about 1/40 of the first period\nalpha_d = 2       # 1/s, Rayleigh damping (mass)\nbeta_d = 2e-5     # s (stiffness)\n",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Pulse Generator",
+   "name": "Hammer",
+   "pos": [
+    40,
+    120
+   ],
+   "params": {
+    "amplitude": "F_hit",
+    "period": "1",
+    "width": "0.4",
+    "delay": "0.002"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Structural Mechanics",
+   "name": "Beam",
+   "pos": [
+    220,
+    110
+   ],
+   "params": {
+    "analysis": "transient",
+    "geometry": "Rectangle(0, 0, L_beam, h_beam)",
+    "mesh_size": "h_beam/4",
+    "thickness": "b_beam",
+    "mode": "plane stress",
+    "materials": "all: E=E_steel nu=0.3 rho=7850",
+    "bcs": "left: fixed\nright: force y=-u1",
+    "n_inputs": "1",
+    "sample_time": "dt",
+    "alpha": "alpha_d",
+    "beta": "beta_d",
+    "outputs": "tip = uy(L_beam, h_beam/2)\nroot_stress = sxx(0.02, h_beam)\nreaction = reaction_y(left)",
+    "image": "true",
+    "image_field": "vonmises",
+    "image_range": "0 3e6",
+    "image_width": "360"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Scope",
+   "name": "Tip displacement",
+   "pos": [
+    500,
+    40
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Tip displacement (m)"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Scope",
+   "name": "Root stress",
+   "pos": [
+    500,
+    140
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Bending stress near the root, top fibre (Pa)"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Scope",
+   "name": "Hammer force",
+   "pos": [
+    500,
+    240
+   ],
+   "params": {
+    "num_inputs": "2",
+    "title": "Hammer force and support reaction (N)"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Image Viewer",
+   "name": "Stress",
+   "pos": [
+    500,
+    340
+   ],
+   "params": {
+    "sample_time": "dt*4",
+    "max_frames": "150",
+    "max_width": "360"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "force",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    0
+   ],
+   "dst": [
+    3,
+    0
+   ],
+   "name": "tip",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    1
+   ],
+   "dst": [
+    4,
+    0
+   ],
+   "name": "root_stress",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    5,
+    0
+   ]
+  },
+  {
+   "src": [
+    2,
+    2
+   ],
+   "dst": [
+    5,
+    1
+   ],
+   "name": "reaction",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    3
+   ],
+   "dst": [
+    6,
+    0
+   ]
+  }
+ ]
+}

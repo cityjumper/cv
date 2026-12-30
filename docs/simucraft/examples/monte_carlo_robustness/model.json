@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "description": "Robustness with Monte Carlo: a PID tuned for the nominal process K_p/((tau*s+1)(0.3s+1)). The process gain and time constant are uncertain. Control Design > Sensitivity Analysis: signal y, variables K_p (+/-30 %) and tau (+/-40 %), 40 samples: see the spread of overshoot and settling time and which parameter matters most.",
+  "sim": {
+    "stop_time": "15",
+    "step": "1e-2",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Setpoint",
+      "pos": [
+        30,
+        60
+      ],
+      "params": {
+        "step_time": "0.5",
+        "final_value": "1"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Error",
+      "pos": [
+        140,
+        70
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "PID Controller",
+      "name": "PID",
+      "pos": [
+        210,
+        55
+      ],
+      "params": {
+        "controller": "PID",
+        "P": "3.0",
+        "I": "2.5",
+        "D": "0.4",
+        "N": "30"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Transfer Fcn",
+      "name": "Process",
+      "pos": [
+        360,
+        55
+      ],
+      "params": {
+        "numerator": "[K_p]",
+        "denominator": "[0.3*tau tau+0.3 1]"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Scope",
+      "name": "Response",
+      "pos": [
+        560,
+        50
+      ],
+      "params": {
+        "num_inputs": "2"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "r"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "e"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "u"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "y",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ]
+    }
+  ],
+  "workspace": "K_p = 1.0   # process gain\ntau = 1.0   # s, process time constant"
+}

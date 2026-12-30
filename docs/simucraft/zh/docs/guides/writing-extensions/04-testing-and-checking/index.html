@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>测试与检查 - 编写扩展 - SimuCraft 指南</title>
+<meta content="代码扩展使用 tests/ 中名为 .test.json 的文件进行自测。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/04-testing-and-checking" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/04-testing-and-checking" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/04-testing-and-checking" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions/04-testing-and-checking" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-extensions/04-testing-and-checking" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/04-testing-and-checking" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/04-testing-and-checking" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="测试与检查 - 编写扩展 - SimuCraft 指南" property="og:title"/>
+<meta content="代码扩展使用 tests/ 中名为 .test.json 的文件进行自测。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/04-testing-and-checking" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">示例</a>
+
+<a href="../../../../languages/">语言</a>
+<a aria-current="true" href="../../../">文档</a>
+<a href="../../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../../">文档</a></li>
+<li><a href="../../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li><a href="../">编写扩展</a></li>
+<li aria-current="page" lang="zh">测试与检查</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">测试与检查</h1>
+<p class="lead" lang="zh">代码扩展使用 tests/ 中名为 .test.json 的文件进行自测。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/writing-extensions/04-testing-and-checking/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../../hi/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../../es/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../../fr/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="章节" class="guide-chapters">
+<h2 class="guide-side-h">章节</h2>
+<ol>
+<li><a href="../">编写扩展</a></li>
+<li><a href="../01-manifest-and-contributions/">清单与贡献项</a></li>
+<li><a href="../02-code-extensions/">编写代码扩展</a></li>
+<li><a href="../03-views-model-api-network/">视图、模型 API 与网络</a></li>
+<li><span aria-current="page" lang="zh">测试与检查</span></li>
+<li><a href="../05-sample-and-reference/">示例与参考</a></li>
+<li><a href="../06-importers-codegen-hooks-mcp/">导入器、代码生成、钩子与 MCP 工具</a></li>
+</ol>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#测试">测试</a></li>
+<li class="toc-2"><a href="#扩展开发宿主">扩展开发宿主</a></li>
+<li class="toc-2"><a href="#主题令牌">主题令牌</a></li>
+<li class="toc-2"><a href="#检查扩展">检查扩展</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<h2 id="测试">测试</h2>
+<p>代码扩展使用 <code>tests/</code> 中名为 <code>*.test.json</code> 的文件进行自测。模板中的测试位于 <code>extension/tests/hello.test.json</code>，是一个很好的起点：</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "extension-test-1",
+  "name": "hello command, blocks view and default-name rule",
+  "model": "tests/fixtures/model.json",
+  "steps": [
+    {"do": "command", "command": "acme.hello.hello",
+     "expect": {"messages": ["Hello"], "output": ["hello command ran"]}},
+    {"do": "resolveView", "view": "acme.hello.blocks",
+     "expect": {"view": {"view": "acme.hello.blocks", "contains": ["Step1", "Plant", "Response"]}}},
+    {"do": "lint", "expect": {"problems": [{"rule": "default-name"}], "problemCount": 1}}
+  ]
+}
+</code></pre>
+<p>文件包含以下字段：</p>
+<ul>
+<li><code>format</code> 为 <code>extension-test-1</code>，<code>name</code> 是测试的标题（最多 120 个字符）。</li>
+<li><code>model</code>（可选）是包内的模型文件，为测试而打开。<code>project</code>（可选）是包内的文件夹，会被复制到临时文件夹中用于测试。<code>settings</code>（可选）设置扩展自身的设置。</li>
+<li><code>gitBundle</code>（可选）是包内的 git bundle，即 <code>tests/</code> 中的一个 <code>.bundle</code> 文件（X315）。测试会将其克隆到项目文件夹中，并关闭钩子，因此测试可以使用真实的历史记录。<code>project</code> 与 <code>gitBundle</code> 只能使用其一。</li>
+<li><code>fetch</code>（可选）是 <code>http-fetch</code> 的预设应答列表，最多 50 个模拟，每个正文最多 1 MiB，总计最多 2 MiB。每个模拟有 <code>url</code>（按规范化后的 URL 匹配：默认端口和主机名的大小写无关，忽略片段）、<code>method</code>（省略时为 <code>GET</code>；大小写均可）、<code>status</code>（省略时为 200，不能是重定向：SimuCraft 会自行跟随重定向，请模拟最终的 URL）、<code>headers</code>（<code>[名称, 值]</code> 的列表），以及 <code>body</code>（文本）或 <code>bodyBase64</code>（二进制）之一。有了 <code>fetch</code>，扩展会获得其 <code>network:</code> 权限，每次获取都与真实请求一样接受检查（相同的请求规则和 <code>network:</code> 主机通配符：不允许获取的 URL 会被拒绝，绝不会由模拟提供），并由方法和 URL 都相同的第一个模拟应答，应答的格式与真实应答相同。没有模拟匹配的获取会使该步骤失败，并给出 <code>no fetch mock for GET https://...</code>。网络永远不会被使用。没有 <code>fetch</code> 时，所有获取都会被拒绝。<code>ext validate</code> 会用 X315 报告测试运行会拒绝的模拟，并对 URL 不是 https 或没有 <code>network:</code> 权限覆盖的模拟给出警告。</li>
+<li><code>withoutPermissions</code>（可选）是在此测试中<strong>不</strong>授予的权限列表（API 1.4）。每项是扩展的一个权限（<code>git:read</code>），或以 <code>*</code> 结尾的前缀（<code>files.write:*</code>）。若某项与其任何权限都不匹配，则测试失败（<code>ext validate</code> 中的 X315），因此拼写错误不会让测试通过。它还会取消 <code>fetch</code> 所给的 <code>network:</code> 权限。用它来测试扩展在缺少某项权限时的行为：菜单项不显示、控件不提供、调用被拒绝。</li>
+<li><code>steps</code> 有 1 到 200 个步骤。每个步骤有一个 <code>do</code>，取值之一：
+<ul>
+<li><code>command</code>：运行 <code>command</code>；</li>
+<li><code>resolveView</code>：请求 <code>view</code> 的树；</li>
+<li><code>viewEvent</code>：在 <code>node</code> 上发送 <code>event</code>（<code>select</code>、<code>toggle</code>、<code>change</code>、<code>click</code> 或 <code>submit</code>），附带 <code>item</code>、<code>field</code> 或 <code>value</code>；</li>
+<li><code>lint</code>：运行 lint 规则；</li>
+<li><code>openModel</code>：打开模型；</li>
+<li><code>menu</code>：将 <code>command</code> 作为 <code>menu</code> 的菜单项目运行（<code>files/context</code>、<code>scm/context</code>、<code>gitGraph/commit</code> 或 <code>gitGraph/file</code>），选择内容放在 <code>context</code> 中（与真实选择的形状相同，见<a href="../02-code-extensions/#上下文菜单" rel="nofollow ugc noopener noreferrer">上下文菜单</a>）。</li>
+<li><code>setSetting</code>：用户将设置 <code>field</code> 改为 <code>value</code>（API 1.4）。扩展会像在 IDE 中一样收到该项设置的 <code>settings/changed</code>。</li>
+<li><code>import</code>：用户运行导入器 <code>importer</code>（API 1.5，见<a href="../06-importers-codegen-hooks-mcp/#导入器与导出器" rel="nofollow ugc noopener noreferrer">导入器与导出器</a>）。模拟用户选择 <code>expect.pick</code> 中的第一个文件，扩展收到 <code>importer/run</code>，它应答的模型成为测试的模型，因此 <code>expect.model</code> 可以检查其中的模块。没有 <code>pick</code> 时，用户关闭“打开”对话框，什么也不会运行。</li>
+<li><code>export</code>：用户运行导出器 <code>exporter</code>（API 1.5）。测试需要一个 <code>model</code>。模拟用户保存到 <code>expect.pickSave</code>，扩展收到 <code>exporter/run</code>，<code>expect.written</code> 检查它写入的文件。</li>
+<li><code>codegen</code>：用户以 <code>options</code> 运行代码生成目标 <code>target</code>（API 1.6，见<a href="../06-importers-codegen-hooks-mcp/#code-generation-targets-api-16" rel="nofollow ugc noopener noreferrer">代码生成目标</a>）。测试需要一个顶层的 <code>scir</code>，即含有模型 SCIR（<code>simucraft ir</code> 的输出）的夹具路径。扩展收到 <code>codegen/generate</code>，并可以调用 <code>codegen/getScir</code> 和 <code>codegen/addFile</code>；其应答的检查方式与 IDE 中相同。</li>
+<li><code>beforeRun</code>：用户按下 Run（API 1.7，见<a href="../06-importers-codegen-hooks-mcp/#simulation-hooks-api-17" rel="nofollow ugc noopener noreferrer">仿真钩子</a>）。测试需要一个 <code>model</code>，扩展需要一个 <code>beforeRun</code> 钩子和权限 <code>simulation.hooks</code>。扩展收到 <code>simulation/beforeRun</code>；失败或未应答的钩子视为“不否决”，与 IDE 中相同。</li>
+<li><code>afterRun</code>：一次运行已经结束。测试需要一个顶层的 <code>results</code>，即夹具的路径，其内容为 <code>{t, signals: [{key, name, data}], stopped?, solver?}</code>（<code>data</code> 为 <code>[分量][采样]</code>）。扩展收到 <code>simulation/afterRun</code>，并可以调用 <code>results/list</code>、<code>results/get</code>、<code>results/addSignal</code> 和 <code>results/setReport</code>；它添加的内容只有在其应答 ok 时才会保留。</li>
+<li><code>mcpTool</code>：一个 AI 代理以 <code>arguments</code> 调用 <code>contributes.mcpTools</code> 中的工具 <code>tool</code>（API 1.8，见<a href="../06-importers-codegen-hooks-mcp/#mcp-tools-api-18" rel="nofollow ugc noopener noreferrer">MCP 工具</a>）。扩展需要权限 <code>mcp.tools</code>。扩展收到 <code>mcp/callTool</code>；参数会按模式检查，回答会按其大小和速率限制检查，需要手势、对话框或已打开模型的请求会以 -32010 应答，与真实调用一样。带 <code>model: true</code> 的工具需要一个 <code>model</code> 以及权限 <code>files.read:model</code>。</li>
+</ul>
+</li>
+<li><code>expect</code>（可选）检查该步骤的结果：
+<ul>
+<li><code>messages</code>、<code>output</code>：必须出现在提示或 Output 频道中的文本。只计算自上一步以来的内容；</li>
+<li><code>status</code>：按 <code>id</code> 指定的状态项，以及它们必须显示的 <code>text</code>；</li>
+<li><code>view</code>：<code>{view, contains, notContains}</code>，视图必须显示的文本，以及（API 1.4）视图不得显示的文本；</li>
+<li><code>menus</code>：<code>[{menu, present, absent}]</code>（API 1.4），菜单 <code>menu</code> 在测试的授权下必须显示和不得显示的命令，无论该步骤做了什么。与 <code>withoutPermissions</code> 配合使用；</li>
+<li><code>problems</code>：Problems 中的 <code>{rule, block?, level?}</code> 行，以及其数量 <code>problemCount</code>；</li>
+<li><code>model</code>：<code>{block, params}</code>，模块（按路径或名称）及其必须具有的参数值；</li>
+<li><code>undoSteps</code>：撤销步骤的数量；</li>
+<li><code>error</code>：错误必须包含的文本；</li>
+<li><code>crash</code>：<code>timeout</code>、<code>trap</code>、<code>memory</code> 或 <code>flood</code>，当扩展必须以该方式崩溃时。</li>
+<li><code>editors</code>：<code>[{title, panes: [{label, kind, path}]}]</code>，该步骤必须打开的比较标签页。标题为标签页所显示的标题，例如 <code>A vs B (acme.t)</code>。<code>kind</code> 为 <code>file</code> 或 <code>git</code>。</li>
+<li><code>editorCount</code>：该步骤打开的比较标签页数量（0 到 20）。</li>
+<li><code>metrics</code>：对象列表。每个对象都必须与该步骤中某个 <code>image/metrics</code> 的应答匹配，匹配其给出的键。</li>
+<li><code>confirm</code>：<code>accept</code> 或 <code>cancel</code>，即模拟用户如何回答 <code>workspace/copyFile</code> 的问题。未指定时复制被取消，因此期望复制的测试必须写 <code>accept</code>。</li>
+<li><code>pick</code>：模拟用户在下一个 <code>window/pickFiles</code> 文件对话框中选择的文件列表（项目路径或绝对路径，API 1.3）。未指定时用户关闭对话框，应答 -32008。所选文件对应的窗格 <code>kind</code> 为 <code>picked</code>，<code>path</code> 为其文件名。</li>
+<li><code>dialogCount</code>：该步骤打开了多少个文件对话框。没有手势或没有 <code>files.read:picked</code> 的调用不会打开任何对话框。</li>
+<li><code>revealed</code>：<code>[{commit, path?}]</code>，该步骤发出的 <code>window/revealInGitGraph</code> 请求。</li>
+<li><code>clipboard</code>：<code>[{width, height, sha256?}]</code>，<code>clipboard/writeDiffImage</code> 放到剪贴板的图片（哈希针对 RGBA 像素）。</li>
+<li><code>files</code>：<code>{path: sha256}</code>，该步骤后项目中的文件。<code>null</code> 表示文件必须不存在。</li>
+<li><code>generated</code>：<code>[{path, size?, sha256?, contains?}]</code>，<code>codegen</code> 步骤生成的文件，按路径顺序排列（API 1.6）。<code>contains</code> 是文件必须包含的文本列表。<code>notes</code>：应答的提示必须包含的文本。</li>
+<li><code>veto</code>、<code>message</code>：<code>beforeRun</code> 步骤是否否决了运行（<code>true</code> 或 <code>false</code>），以及否决消息必须包含的文本（API 1.7）。</li>
+<li><code>signals</code>：<code>[{name, unit?, components?, len?, first?, last?}]</code>，<code>afterRun</code> 步骤添加的信号，按添加的顺序排列。<code>first</code> 和 <code>last</code> 是第一个分量的第一个和最后一个采样。<code>report</code>：它设置的报告必须包含的文本。</li>
+<li><code>text</code>、<code>data</code>：<code>mcpTool</code> 步骤的回答必须包含的文本，以及回答中的数据必须匹配的 JSON 值（对象在具有你给出的键且值匹配时匹配，数组在元素个数相同且每个元素都匹配时匹配，数字在相对误差 1e-9 之内相等时匹配）。以错误作答的工具用 <code>error</code> 检查。</li>
+<li><code>pickSave</code>：<code>export</code> 步骤（API 1.5）中模拟用户在“保存”对话框里输入的内容：测试项目文件夹内的一个路径。没有它时，用户关闭对话框，什么也不会导出。</li>
+<li><code>written</code>：<code>[{path, size?, sha256?}]</code>，<code>export</code> 步骤提交的文件：路径与交给 <code>pickSave</code> 的相同，以及扩展写入的字节的大小和 sha256。扩展未完成的文件绝不会列出。</li>
+</ul>
+</li>
+</ul>
+<p><code>menu</code> 步骤在项目不在 <code>contributes.menus</code> 中、其权限未授予，或选择不符合其 <code>when</code> 时会被拒绝，规则与 IDE 相同。当菜单未显示该项目时，该步骤失败。要测试某项目缺失，请在另一类型的步骤中使用 <code>expect.menus</code>。</p>
+<p>当其请求得到应答且 50 ms 内没有新消息时，一个步骤即告完成。每个测试最多可运行 60 秒。</p>
+<p><strong>授权。</strong> 测试拥有清单中的权限，但 <code>network:*</code> 和 <code>withoutPermissions</code> 中的权限除外：测试永远不会访问网络。要测试获取，请给测试一个 <code>fetch</code> 列表，见上文。授权仅存在于内存中，从不保存。每次测试时，<code>/project</code> 都是项目文件夹的新副本，而 <code>/storage</code> 是新的空文件夹。<code>model.edit</code> 只在内存中修改模型，不做模块库检查。</p>
+<p><strong>运行测试。</strong></p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext test ../hello/extension
+</code></pre>
+<p><code>ext test</code> 首先以严格模式校验扩展，然后在 SimuCraft 应用中用其测试框架（<code>simucraft --ext-test</code>）运行测试。它按以下顺序查找应用：<code>SIMUCRAFT_BIN</code>、<code>PATH</code>、仓库中的构建（<code>target/release</code>、<code>target/debug</code>），然后是 macOS 应用包。设置了 <code>SIMUCRAFT_BIN</code> 时，它是唯一尝试的程序，因此应将其设为你要测试的 SimuCraft 二进制文件。</p>
+<ul>
+<li>退出码 0：所有测试通过。</li>
+<li>退出码 1：有测试失败。每个失败的测试都是一个 X316 问题。</li>
+<li>退出码 3：未找到带测试框架的 SimuCraft 应用。结果中含有 <code>not_run: true</code> 和 <code>needs</code>。没有运行任何内容，因此也没有任何通过。</li>
+</ul>
+<p>测试框架有自己的退出码（<code>simucraft --ext-test &lt;folder&gt; --entry - --json</code>）：0 全部通过，1 有测试失败，2 用法错误或入口错误，3 安全模式（扩展已关闭）。</p>
+<h2 id="扩展开发宿主">扩展开发宿主</h2>
+<p>开发宿主会在第二个 SimuCraft 窗口中从其文件夹运行一个扩展，方便你在编写时试用。不会安装任何东西。</p>
+<pre tabindex="0"><code class="language-bash">simucraft --ext-dev ../hello/extension
+</code></pre>
+<p>你也可以在 Extensions 视图中选择 <strong>Run in Development Host…</strong>，然后选择文件夹。在安全模式下，以及另一个开发宿主或安装正在运行时，该按钮不可用。</p>
+<p>会发生以下情况：</p>
+<ul>
+<li>窗口标题标有 <strong>[Extension Development Host]</strong>，菜单栏下方的横幅会说明正在运行哪个扩展。只加载该扩展。</li>
+<li>首先会校验该文件夹，与 <code>ext validate --json --entry</code> 相同。如果无效，横幅会列出问题。</li>
+<li>首次运行时，会在常规的同意对话框中请求权限。授权<strong>仅保存在内存中</strong>。关闭窗口即忘记，且不会写入 <code>state.json</code> 或 <code>index.json</code>。</li>
+<li>SimuCraft 每秒监视一次 <code>main.wasm</code> 和 <code>extension.yaml</code>。当其中之一在磁盘上变化时，横幅会显示扩展已更改，并附带 <strong>Reload</strong> 按钮。<strong>Mod+Alt+R</strong>（macOS 上为 Cmd+Option+R，其他系统上为 Ctrl+Alt+R）的作用相同：它会重新校验该文件夹并启动新构建。当新构建的权限没有增加时，授权会延续到新构建。</li>
+<li>在此窗口中，设置不会被保存。</li>
+<li><code>--ext-dev</code> 不能与 <code>--safe-mode</code> 同时使用。SimuCraft 会拒绝启动，退出码为 2。</li>
+</ul>
+<p>要在扩展的常规环境中测试它，请从包安装。见<a href="../../installing-extensions/" rel="nofollow ugc noopener noreferrer">安装和管理扩展</a>。</p>
+<h2 id="主题令牌">主题令牌</h2>
+<p>令牌是 <code>src/theme.rs</code> 中 <code>Theme</code> 的颜色字段，外加 <code>canvas.&lt;field&gt;</code> 和 <code>syntax.&lt;field&gt;</code>。完整列表位于
+<code>python/src/simucraft/extension/schema/theme-tokens-1.json</code>。不在该文件中的名称为 X110。最常用的有：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>令牌</th>
+<th>用于</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>editor_bg</code></td>
+<td>编辑器和图的背景（对比度检查使用它）</td>
+</tr>
+<tr>
+<td><code>sidebar_bg</code>、<code>activity_bg</code>、<code>activity_fg</code>、<code>activity_active</code></td>
+<td>侧边栏和活动栏</td>
+</tr>
+<tr>
+<td><code>status_bar_bg</code>、<code>status_bar_fg</code></td>
+<td>状态栏</td>
+</tr>
+<tr>
+<td><code>text</code>、<code>text_dim</code>、<code>text_strong</code></td>
+<td>正文、次要文字和强调文字</td>
+</tr>
+<tr>
+<td><code>link</code>、<code>accent</code>、<code>on_accent</code></td>
+<td>链接、强调色以及强调色上的文字</td>
+</tr>
+<tr>
+<td><code>selection</code>、<code>hover</code>、<code>border</code></td>
+<td>选中的行、悬停的项目和边框</td>
+</tr>
+<tr>
+<td><code>widget_bg</code>、<code>input_bg</code>、<code>button</code></td>
+<td>控件、文本框和按钮</td>
+</tr>
+<tr>
+<td><code>table_head</code>、<code>table_stripe</code></td>
+<td>表头和条纹行</td>
+</tr>
+<tr>
+<td><code>ok</code>、<code>warn</code>、<code>err</code>、<code>info</code></td>
+<td>状态颜色</td>
+</tr>
+<tr>
+<td><code>canvas.bg</code>、<code>canvas.grid</code>、<code>canvas.ink</code>、<code>canvas.fill</code>、<code>canvas.edge</code></td>
+<td>图的背景、网格和模块</td>
+</tr>
+<tr>
+<td><code>canvas.select</code>、<code>canvas.error</code>、<code>canvas.value</code></td>
+<td>选中的模块、错误以及图上的数值</td>
+</tr>
+<tr>
+<td><code>syntax.keyword</code>、<code>syntax.string</code>、<code>syntax.number</code>、<code>syntax.comment</code></td>
+<td>代码编辑器中的颜色</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="检查扩展">检查扩展</h2>
+<p>在 <code>python/</code> 文件夹中运行这些命令，并传入扩展文件夹。每个命令都接受 <code>--json</code>，它会为脚本输出一个对象
+<code>{"ok": ..., "problems": [...]}</code>。</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext validate ../my-theme              # 有效时退出码为 0，无效时为 1
+uv run python -m simucraft ext validate ../my-theme --strict     # 警告视为错误
+uv run python -m simucraft ext test ../my-theme                  # 严格检查，然后编译并仿真
+uv run python -m simucraft ext package ../my-theme --out ../dist # 写入 ../dist/acme.my-theme-1.0.0.scext
+</code></pre>
+<ul>
+<li><code>ext validate</code> 检查清单、贡献、文件和模型。不运行任何代码。</li>
+<li><code>ext test</code> 以 <code>--strict</code> 进行校验，编译每个模板、片段和示例，并仿真每个示例。对于代码扩展，它随后会在 SimuCraft 应用中运行 <code>tests/*.test.json</code> 文件，见<a href="#测试" rel="nofollow ugc noopener noreferrer">测试</a>。</li>
+<li><code>ext package</code> 会先进行校验，并拒绝无效的扩展。<code>.scext</code> 文件是确定性的：同一个文件夹总是生成相同的字节。
+<code>--strict</code> 也会拒绝警告。不带 <code>--out</code> 时，它会写入当前文件夹。</li>
+</ul>
+<p>分享扩展之前，请先运行 <code>ext validate --strict</code> 和 <code>ext test</code>。</p>
+<hr/>
+<p><a href="../03-views-model-api-network/" rel="nofollow ugc noopener noreferrer">&lt;- 上一章: 视图、模型 API 与网络</a> · <a href="../" rel="nofollow ugc noopener noreferrer">概览</a> · <a href="../05-sample-and-reference/" rel="nofollow ugc noopener noreferrer">下一章: 示例与参考 -&gt;</a></p>
+</div>
+<nav aria-label="章节" class="pager">
+<a class="button button-secondary" href="../03-views-model-api-network/" rel="prev">上一篇：视图、模型 API 与网络</a><a class="button button-secondary" href="../05-sample-and-reference/" rel="next">下一篇：示例与参考</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/writing-extensions/04-testing-and-checking/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../../hi/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../../es/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../../fr/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

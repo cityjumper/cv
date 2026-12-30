@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Control predictivo por modelo FOPDT con GEKKO - ejemplos de SimuCraft</title>
+<meta content="A controller that plans its moves. The plant is a first order process with dead time, and the controller's model of it is wrong in two ways: the gain is 25 % too low, and the plant gets a step disturbance at 25 s. Every 0.5 s the FOPDT MPC block solves a small optimisation with GEKKO, looks 10 s ahead, applies the first move and repeats. The output still reaches the setpoint after the disturbance, and the input stays inside its limits and never jumps by more than 0.1 per sample." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/es" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Control predictivo por modelo FOPDT con GEKKO - ejemplos de SimuCraft" property="og:title"/>
+<meta content="A controller that plans its moves. The plant is a first order process with dead time, and the controller's model of it is wrong in two ways: the gain is 25 % too low, and the plant gets a step disturbance at 25 s. Every 0.5 s the FOPDT MPC block solves a small optimisation with GEKKO, looks 10 s ahead, applies the first move and repeats. The output still reaches the setpoint after the disturbance, and the input stays inside its limits and never jumps by more than 0.1 per sample." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/es" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../es/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../es/ide/">IDE</a>
+<a aria-current="true" href="../../../es/examples/">Ejemplos</a>
+
+<a href="../../../es/languages/">Lenguajes</a>
+<a href="../../../es/docs/">Documentación</a>
+<a href="../../../es/about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../../es/examples/">Ejemplos</a></li>
+<li><a href="../../../es/examples/#g-control-design">Diseño de control</a></li>
+<li aria-current="page" lang="en">FOPDT model predictive control with GEKKO</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Control predictivo por modelo FOPDT con GEKKO</h1>
+<div class="lead" lang="es"><p>Un controlador que planifica sus movimientos. La planta es un proceso de primer orden con tiempo muerto, y el modelo que el controlador tiene de ella es incorrecto de dos maneras: la ganancia es un 25 % menor, y la planta recibe una perturbación en escalón a los 25 s. Cada 0.5 s, el bloque <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT MPC</a> (control predictivo FOPDT) resuelve con GEKKO una pequeña optimización, mira 10 s hacia delante, aplica el primer movimiento y repite. La salida sigue alcanzando la consigna después de la perturbación, y la entrada se mantiene dentro de sus límites y nunca salta más de 0.1 por muestra.</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>Intermedio</span>
+</p>
+<dl class="field-list">
+<div><dt>Grupo</dt><dd><a href="../../../es/examples/#g-control-design">Diseño de control</a></dd></div>
+<div><dt>Dominios</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Math Operations</span><span class="chip">Process Control</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="process_mpc_fopdt.json" href="../model.json">Descargar el modelo en JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=process_mpc_fopdt">Abrir en SimuCraft</a>
+<span class="hint">Requiere tener SimuCraft instalado; le pregunta antes de abrir el ejemplo. En SimuCraft: Ayuda &gt; Ejemplos, o Archivo &gt; Abrir <code>examples/process_mpc_fopdt.json</code>.</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/process_mpc_fopdt-diagram-dark.webp"/> <img alt="Diagrama de bloques del modelo: FOPDT model predictive control with GEKKO" decoding="async" fetchpriority="high" height="457" loading="eager" src="../../../static/gallery/process_mpc_fopdt-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    El diagrama de bloques del modelo, tal como lo dibuja SimuCraft (commit 8ef9658).
+    <a class="only-light" href="../../../static/gallery/process_mpc_fopdt-diagram-light.webp">Abrir el diagrama a tamaño completo</a><a class="only-dark" href="../../../static/gallery/process_mpc_fopdt-diagram-dark.webp">Abrir el diagrama a tamaño completo</a> </figcaption>
+</figure>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="es">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">El modelo</h2>
+<ul>
+<li><strong>Consigna:</strong> "Setpoint" pasa de 0 a 1 en 1 s.</li>
+<li><strong>Controlador:</strong> "MPC" es un <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT MPC</a> con su modelo interno <math display="inline"><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow></math>, <math display="inline"><mrow><mi>τ</mi><mo>=</mo><mn>3</mn></mrow></math> s y <math display="inline"><mrow><mi>θ</mi><mo>=</mo><mn>1</mn></mrow></math> s, un tiempo de muestreo <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.5</mn></mrow></math> s y un horizonte de predicción de 20 muestras (10 s). La entrada está limitada a <math display="inline"><mrow><mn>0</mn><mo>≤</mo><mi>u</mi><mo>≤</mo><mn>0.6</mn></mrow></math>, el movimiento por muestra a 0.1, y la supresión de movimiento es 0.1.</li>
+<li><strong>Planta:</strong> "Plant" es una <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a> (función de transferencia) <math display="inline"><mrow><mn>2.5</mn><mo>/</mo><mo stretchy="false">(</mo><mn>3</mn><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> seguida de un <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">Transport Delay</a> (retardo de transporte) de 1 s. La constante de tiempo y el tiempo muerto coinciden con el modelo; la ganancia no: 2.5 frente a 2.</li>
+<li><strong>Perturbación:</strong> "Disturbance" suma un escalón de +0.3 a la salida de la planta a los 25 s.</li>
+<li><strong>Osciloscopios:</strong> "y and r" muestra la salida y la consigna, "u" la salida del controlador.</li>
+</ul>
+<p>El modelo está configurado solo para el solucionador local. <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT MPC</a> ejecuta siempre GEKKO en este equipo (<code>GEKKO(remote=False)</code>). El modelo se escribe en una carpeta temporal y lo resuelve el programa propio de GEKKO; no se envía nada por la red. En un Mac con Apple Silicon el programa es un binario Intel, por lo que necesita Rosetta 2 (<code>softwareupdate --install-rosetta</code>). Sin él, el bloque se detiene con un mensaje que menciona Rosetta 2.</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">Fundamentos matemáticos</h2>
+<p><strong>Modelo interno.</strong> El modelo que el controlador tiene de la planta es el retardo de primer orden con tiempo muerto</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>τ</mi><mover><mi>y</mi><mo>˙</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>K</mi><mspace></mspace><mi>u</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></math></div>
+<p>La entrada se mantiene constante durante cada muestra, así que con <math display="inline"><mrow><mi>a</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>τ</mi></mrow></msup></mrow></math> el modelo avanza exactamente como <math display="inline"><mrow><msub><mi>y</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>a</mi><mspace></mspace><msub><mi>y</mi><mi>k</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo><mspace></mspace><mi>K</mi><mspace></mspace><msub><mi>u</mi><mrow><mi>k</mi><mo>−</mo><msub><mi>n</mi><mi>d</mi></msub></mrow></msub></mrow></math>, donde <math display="inline"><mrow><msub><mi>n</mi><mi>d</mi></msub><mo>=</mo><mi>θ</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>2</mn></mrow></math> muestras. El controlador guarda su propia copia de este modelo y la avanza a través de las dos entradas ya enviadas pero que aún no actúan sobre la planta. GEKKO optimiza después un modelo sin retardo, de modo que el controlador no vuelve a ordenar lo que todavía está en camino.</p>
+<p><strong>Seguimiento sin desviación.</strong> En cada muestra el controlador compara la salida medida con la salida de su modelo, <math display="inline"><mrow><msub><mi>d</mi><mi>k</mi></msub><mo>=</mo><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msubsup><mi>y</mi><mi>k</mi><mi>m</mi></msubsup></mrow></math>, y mantiene esa diferencia como una perturbación constante de salida en todo el horizonte. Aquí <math display="inline"><mrow><mi>d</mi></mrow></math> absorbe tanto el error de ganancia como la perturbación de 25 s, así que la salida vuelve a la consigna. La entrada en régimen es entonces <math display="inline"><mrow><mo stretchy="false">(</mo><mi>r</mi><mo>−</mo><mi>d</mi><mo stretchy="false">)</mo><mo>/</mo><mi>K</mi></mrow></math> en lugar de <math display="inline"><mrow><mi>r</mi><mo>/</mo><mi>K</mi></mrow></math>. Antes de la perturbación vale <math display="inline"><mrow><mi>u</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2.5</mn><mo>=</mo><mn>0.40</mn></mrow></math>, la ganancia real de la planta, y no <math display="inline"><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math>.</p>
+<p><strong>Optimización.</strong> Sobre el horizonte <math display="inline"><mrow><mi>N</mi></mrow></math> el controlador resuelve</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mo>min</mo><mrow><mi>u</mi></mrow></msub><mtext> </mtext><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><mo stretchy="false">(</mo><msub><mi>y</mi><mi>j</mi></msub><mo>−</mo><msub><mi>r</mi><mi>j</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mi>λ</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><mo stretchy="false">|</mo><msub><mi>u</mi><mi>j</mi></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">|</mo></mrow></math></div>
+<p>sujeto a <math display="inline"><mrow><msub><mi>u</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>≤</mo><msub><mi>u</mi><mi>j</mi></msub><mo>≤</mo><msub><mi>u</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub></mrow></math> y <math display="inline"><mrow><mo stretchy="false">|</mo><msub><mi>u</mi><mi>j</mi></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">|</mo><mo>≤</mo><mi>Δ</mi><msub><mi>u</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub></mrow></math>, con <math display="inline"><mrow><mi>λ</mi></mrow></math> la supresión de movimiento. El error de seguimiento se eleva al cuadrado y la penalización de los movimientos es lineal en <math display="inline"><mrow><mo stretchy="false">|</mo><mi>Δ</mi><mi>u</mi><mo stretchy="false">|</mo></mrow></math>; GEKKO lo pasa a su solucionador IPOPT (Wächter y Biegler, 2006). Los límites de la entrada acotan el primer movimiento: desde <math display="inline"><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow></math> la entrada puede subir como máximo 0.1 por muestra, así que se necesitan seis muestras (3 s) para llegar a 0.6.</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">Resultados</h2>
+<p>De la simulación del modelo:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Magnitud</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pico de salida tras el escalón de consigna</td>
+<td>1.0142 a 7.0 s, un sobreimpulso del 1.4 %</td>
+</tr>
+<tr>
+<td>Tiempo de subida (10 a 90 %)</td>
+<td>3.2 s</td>
+</tr>
+<tr>
+<td>Tiempo de establecimiento (banda del 2 %)</td>
+<td>5.55 s tras el escalón (la última muestra fuera de la banda está en 6.55 s)</td>
+</tr>
+<tr>
+<td>Entrada antes de la perturbación (t = 24.9 s)</td>
+<td>0.40</td>
+</tr>
+<tr>
+<td>Salida en 24.9 s</td>
+<td>0.999998</td>
+</tr>
+<tr>
+<td>Pico de salida tras la perturbación de +0.3</td>
+<td>1.3000 a 25.5 s</td>
+</tr>
+<tr>
+<td>Vuelta al 2 % tras la perturbación</td>
+<td>3.0 s después de 25 s (la última muestra fuera de la banda está en 28.0 s)</td>
+</tr>
+<tr>
+<td>Salida en 40 s</td>
+<td>1.00006</td>
+</tr>
+<tr>
+<td>Entrada en 40 s</td>
+<td>0.2800</td>
+</tr>
+<tr>
+<td>Rango de la entrada y mayor movimiento</td>
+<td>de 0 a 0.600, mayor movimiento 0.100 por muestra</td>
+</tr>
+</tbody>
+</table></div>
+<p>La salida alcanza la consigna antes de la perturbación aunque la ganancia del modelo esté mal en un 25 %, y vuelve a ella en menos de 3 s tras la perturbación. El pico tras la perturbación es el desfase completo de 0.3: la salida reacciona de inmediato, pero el controlador solo ve su efecto después del tiempo muerto de 1 s. La entrada en reposo se estabiliza en 0.28 tras la perturbación, que es el valor que da 1 con la ganancia de la planta de 2.5 y el desfase de salida de 0.3 (es decir, <math display="inline"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>0.3</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2.5</mn><mo>=</mo><mn>0.28</mn></mrow></math>).</p>
+<p>El test en <code>examples/tests/test_process_mpc_fopdt.py</code> comprueba estos resultados.</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/process_mpc_fopdt-plot-dark.webp"/> <img alt="Gráfica de las señales de la ejecución de la simulación de FOPDT model predictive control with GEKKO" decoding="async" height="756" loading="lazy" src="../../../static/gallery/process_mpc_fopdt-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">La gráfica de una ejecución real (1,48 s), generada por SimuCraft en el commit 8ef9658.</figcaption>
+</figure>
+<h3 id="run-values-h">Valores de la ejecución de la simulación (generados)</h3>
+<div aria-label="Valores de la ejecución de la simulación" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">Señal</th><th scope="col">Final</th><th scope="col">Mín</th><th scope="col">Máx</th></tr></thead>
+<tbody>
+<tr><th scope="row">y</th><td>1</td><td>0</td><td>1.3</td></tr>
+<tr><th scope="row">r</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">u</th><td>0.28</td><td>0.0001579</td><td>0.6</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">Pruébelo</h2>
+<ol>
+<li>Ejecute el modelo. Abra "y and r" y "u": la salida sobrepasa unos 1.4 % y la entrada sube en rampa al límite de movimiento, llega a 0.6 y luego baja a 0.40.</li>
+<li>En "MPC", cambie <strong>Maximum move per sample</strong> de 0.1 a 0.05. El sobreimpulso sube al 3.5 %, el tiempo de subida a 4.5 s y el tiempo de establecimiento a 9.2 s. El límite de movimiento fija la velocidad de la respuesta.</li>
+<li>Ponga <strong>Maximum move per sample</strong> en 0 (sin límite). El primer movimiento salta ahora directamente al límite de entrada 0.6; el sobreimpulso baja al 0.95 %, el tiempo de subida a 2.5 s y el tiempo de establecimiento a 4.3 s. El límite cuesta velocidad, pero mantiene suave la entrada.</li>
+<li>Ponga <strong>Move suppression</strong> en 1 en lugar de 0.1. El sobreimpulso baja al 2.0 % y el tiempo de establecimiento sube a 7.0 s: una penalización mayor de los movimientos hace que el controlador sea más tranquilo y más lento.</li>
+<li>Ponga <strong>Setpoint filter time</strong> en 2 s. La referencia sube ahora según una curva de primer orden, el sobreimpulso desaparece (0 %) y el tiempo de establecimiento es 8.25 s.</li>
+<li>Ponga <strong>Prediction horizon</strong> en 4 muestras (2 s). La respuesta al escalón apenas cambia (sobreimpulso 1.43 %, establecimiento 5.55 s), así que el horizonte importa menos aquí que el límite de movimiento.</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">Referencias</h2>
+<ul>
+<li>Rawlings, Mayne and Diehl, <em>Model Predictive Control: Theory, Computation, and Design</em>, 2nd ed. (Nob Hill Publishing, 2017)</li>
+<li>Qin and Badgwell, <a href="https://doi.org/10.1016/S0967-0661(02)00186-7" rel="nofollow ugc noopener noreferrer">A survey of industrial model predictive control technology</a>, Control Engineering Practice 11 (2003)</li>
+<li>Seborg, Edgar, Mellichamp and Doyle, <em>Process Dynamics and Control</em>, 4th ed. (Wiley, 2016): modelos de primer orden con tiempo muerto</li>
+<li>Beal, Hill, Martin and Hedengren, <a href="https://doi.org/10.3390/pr6080106" rel="nofollow ugc noopener noreferrer">GEKKO Optimization Suite</a>, Processes 6(8) (2018)</li>
+<li>Wächter and Biegler, <a href="https://doi.org/10.1007/s10107-004-0559-y" rel="nofollow ugc noopener noreferrer">On the implementation of an interior-point filter line-search algorithm for large-scale nonlinear programming</a>, Mathematical Programming 106 (2006): el solucionador IPOPT</li>
+<li><a href="https://en.wikipedia.org/wiki/Model_predictive_control" rel="nofollow ugc noopener noreferrer">Control predictivo por modelo (Wikipedia)</a></li>
+<li><a href="https://gekko.readthedocs.io/" rel="nofollow ugc noopener noreferrer">Documentación de GEKKO</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">Bloques usados</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../es/docs/#blocks">FOPDT MPC</a></li><li><a class="chip" href="../../../es/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../es/docs/#blocks">Step</a></li><li><a class="chip" href="../../../es/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../es/docs/#blocks">Transfer Fcn</a></li><li><a class="chip" href="../../../es/docs/#blocks">Transport Delay</a></li> </ul>
+</section>
+<nav aria-label="Más ejemplos en Diseño de control" class="pager">
+<a class="button button-secondary" href="../../pid_controller_codegen/es/" rel="prev">Anterior: PID controller as generated code</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

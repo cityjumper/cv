@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Tester des modèles - guides SimuCraft</title>
+<meta content="Ouvrez un modèle : la vue Testing liste les tests qui l'exercent sous Tests for &lt;model&gt;, avec Run model tests et New test…." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/testing-models" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/testing-models" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/testing-models" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/testing-models" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/testing-models" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/testing-models" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/testing-models" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Tester des modèles - guides SimuCraft" property="og:title"/>
+<meta content="Ouvrez un modèle : la vue Testing liste les tests qui l'exercent sous Tests for &lt;model&gt;, avec Run model tests et New test…." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/testing-models" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Exemples</a>
+
+<a href="../../../languages/">Langages</a>
+<a aria-current="true" href="../../">Documentation</a>
+<a href="../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentation</a></li>
+<li><a href="../../#group-verification">Vérification</a></li>
+<li aria-current="page" lang="fr">Tester des modèles</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Tester des modèles</h1>
+<p class="lead" lang="fr">Ouvrez un modèle : la vue Testing liste les tests qui l'exercent sous Tests for &lt;model&gt;, avec Run model tests et New test….</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/testing-models/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/testing-models/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/testing-models/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/testing-models/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#quels-tests-sont-listés">Quels tests sont listés</a></li>
+<li class="toc-2"><a href="#créer-un-test">Créer un test</a></li>
+<li class="toc-3"><a href="#exemple-détaillé--pid_step">Exemple détaillé : pid_step</a></li>
+<li class="toc-3"><a href="#comparer-à-des-données-de-référence">Comparer à des données de référence</a></li>
+<li class="toc-3"><a href="#vérifier-une-exigence">Vérifier une exigence</a></li>
+<li class="toc-3"><a href="#le-code-généré-correspond">Le code généré correspond</a></li>
+<li class="toc-3"><a href="#autres-fichiers">Autres fichiers</a></li>
+<li class="toc-2"><a href="#tests-pytest">Tests pytest</a></li>
+<li class="toc-2"><a href="#bancs-de-test-visuels">Bancs de test visuels</a></li>
+<li class="toc-3"><a href="#lire-les-résultats-des-vérifications-temporelles">Lire les résultats des vérifications temporelles</a></li>
+<li class="toc-2"><a href="#couverture-du-modèle-et-génération-de-tests">Couverture du modèle et génération de tests</a></li>
+<li class="toc-3"><a href="#ce-quest-un-résultat">Ce qu'est un résultat</a></li>
+<li class="toc-3"><a href="#mesurer-dans-lapplication">Mesurer dans l'application</a></li>
+<li class="toc-3"><a href="#générer-des-tests">Générer des tests</a></li>
+<li class="toc-3"><a href="#ligne-de-commande">Ligne de commande</a></li>
+<li class="toc-3"><a href="#dans-pytest">Dans pytest</a></li>
+<li class="toc-3"><a href="#dans-le-rapport-html">Dans le rapport HTML</a></li>
+<li class="toc-3"><a href="#limites">Limites</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>Ouvrez un modèle : la vue <strong>Testing</strong> liste les tests qui l'exercent sous <em>Tests for &lt;model&gt;</em>, avec
+<strong>Run model tests</strong> et <strong>New test…</strong>. Les tests se trouvent dans un dossier <code>tests/</code> à
+côté du modèle (tout dossier <code>tests</code> de l'espace de travail est découvert).</p>
+<h2 id="quels-tests-sont-listés">Quels tests sont listés</h2>
+<p>La vue Testing affiche les tests de l'<strong>espace de travail</strong>, le dossier ouvert dans l'Explorateur : chaque dossier <code>tests</code> en dessous, avec ses
+fichiers <code>test_*.py</code> et ses bancs <code>*_harness.json</code>. Les tests propres à SimuCraft et ceux des exemples ne sont pas listés, de sorte que vos tests sont faciles à trouver.
+Quand aucun dossier n'est ouvert (l'Explorateur est sur votre dossier personnel), les dossiers <code>tests</code> à côté des modèles ouverts sont utilisés.</p>
+<p>La ligne <strong>Show</strong> sous la barre d'outils choisit la portée : <strong>Workspace</strong> (par défaut) ou <strong>All</strong>, qui ajoute les tests des exemples et ceux du moteur SimuCraft comme
+groupes séparés (<em>Workspace</em>, <em>Examples</em>, <em>SimuCraft engine</em>). Le choix est mémorisé pour chaque espace de travail. Quand l'espace de travail est le dépôt SimuCraft lui-même,
+<strong>Workspace</strong> liste les tests du dépôt, comme toujours.</p>
+<p>Les tests sont découverts en arrière-plan par un seul processus <code>pytest --collect-only</code> à la fois. <strong>Refresh</strong> ou une nouvelle demande termine celui en cours et lance le suivant,
+<strong>Cancel</strong> (dans la ligne Show) l'arrête, et fermer la vue, ouvrir un autre dossier ou quitter le termine aussi, si bien qu'aucune collecte ne reste en cours.
+Un espace de travail sans test le dit ; un modèle sans test vous propose <strong>Create a test for &lt;model&gt;…</strong> (voir plus bas).</p>
+<p>La ligne de commande et le serveur MCP suivent les mêmes règles : <code>simucraft tests [PATH] [--all] [--json]</code> et l'outil <code>list_tests</code> (<code>all=true</code>).</p>
+<h2 id="créer-un-test">Créer un test</h2>
+<p>Un modèle sans test affiche une courte explication, un bouton <strong>Create a test for &lt;model&gt;…</strong> et jusqu'à trois vérifications suggérées à partir des
+signaux du modèle (par exemple la réponse indicielle de <code>y</code>, ou garder les résultats d'aujourd'hui comme référence). Un modèle qui a déjà des tests
+a <strong>New test…</strong>. Les deux ouvrent la boîte de dialogue New test. Elle exécute le modèle une fois, si bien que les champs partent de ce que le modèle
+fait maintenant, et propose des modèles de test qui dépendent du fichier ouvert ; pour un modèle, ce sont :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Modèle</th>
+<th>Ce qu'il crée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Keep today's results (regression)</strong></td>
+<td>enregistre les signaux journalisés et ceux des Scope dans <code>tests/baselines/&lt;test&gt;.csv</code> ; le test échoue si une exécution ultérieure diffère de plus d'une tolérance absolue et d'une tolérance relative</td>
+</tr>
+<tr>
+<td><strong>Check a signal against a limit</strong></td>
+<td>un signal et une vérification : réponse indicielle (dépassement, temps de montée, temps d'établissement), dans des bornes, valeur finale, jamais NaN ni infini, monotone</td>
+</tr>
+<tr>
+<td><strong>Compare with reference data</strong></td>
+<td>compare des signaux aux colonnes d'un fichier CSV de l'espace de travail, dans une tolérance absolue et une tolérance relative</td>
+</tr>
+<tr>
+<td><strong>Check a requirement</strong></td>
+<td>la vérification de signal ci-dessus, liée à une exigence d'un fichier <code>*.req.json</code> de l'espace de travail</td>
+</tr>
+<tr>
+<td><strong>Build a check model (advanced)</strong></td>
+<td>un <code>*_harness.json</code> avec un bloc Model Under Test et un bloc Check Step Response, Check Bounds ou Check Final Value</td>
+</tr>
+<tr>
+<td><strong>Generated code matches</strong></td>
+<td>seulement pour un modèle avec une configuration de génération de code : construit le C et le Rust générés et les compare à la simulation</td>
+</tr>
+</tbody>
+</table></div>
+<p>La liste des signaux contient les sorties (outports), les lignes journalisées et les entrées des Scope du modèle, y compris dans les sous-systèmes
+(désignés par leur chemin, <code>Controller/u</code>). L'aperçu, <strong>Preview (editable)</strong>, est le test qui sera enregistré ; vous pouvez le modifier, et ce que vous voyez est ce qui est écrit.
+<strong>Save and run</strong> écrit le test dans le dossier <code>tests</code> à côté du modèle (par exemple <code>tests/test_pid_step_y_step.py</code> ; un nom pris reçoit <code>_2</code>, <code>_3</code>, et rien
+n'est jamais écrasé), le liste dans l'arbre Testing, l'exécute une fois et affiche <strong>PASS</strong> ou <strong>FAIL</strong> avec un bouton <strong>Open</strong>. Les tests ne sont écrits que dans
+l'espace de travail, et seulement par le côté Python de SimuCraft : le modèle doit donc se trouver dans le dossier ouvert dans l'Explorateur. Les tests générés utilisent
+<code>simucraft.testkit</code> ; ils s'exécutent donc aussi avec <code>pytest</code> seul et en CI.</p>
+<p>La ligne de commande et le serveur MCP créent les mêmes tests : <code>simucraft test new pid_step.json --kind requirement --signal y --check step</code>
+(<code>--param clé=valeur</code>, <code>--dry-run</code>, <code>--force</code>, <code>--json</code>), <code>simucraft test suggest pid_step.json --run</code> et l'outil <code>new_test</code>.</p>
+<h3 id="exemple-détaillé--pid_step">Exemple détaillé : pid_step</h3>
+<p>Sur une copie de <a href="../../../../examples/pid_step/fr/" rel="nofollow ugc noopener noreferrer">pid_step</a>, la réponse indicielle de <code>y</code> mesure un dépassement de 10,1 %, un temps de montée de 0,528 s et un
+temps d'établissement de 1,786 s (bande de 2 %, échelon à 1 s). La boîte de dialogue propose des limites environ 10 % au-dessus, arrondies au supérieur : 12 % de
+dépassement, 0,59 s de montée et 2 s d'établissement, et écrit :</p>
+<pre tabindex="0"><code class="language-python">def test_pid_step_y_step(run):
+    y = run.signal(SIGNAL)
+    info = step_info(run.t, y, step_time=1.0, settle_band=0.02, final=1.0)
+    assert info["overshoot"] &lt;= 12.0, f"overshoot {info['overshoot']:.1f} % is above 12 %"
+    assert info["rise_time"] &lt;= 0.59, f"rise time {info['rise_time']:.3g} s is above 0.59 s"
+    assert info["settling_time"] &lt;= 2.0, f"settling time {info['settling_time']:.3g} s is above 2 s"
+</code></pre>
+<p>Il réussit. Si vous doublez le <code>P</code> du PID Controller, de 10 à 20, il échoue avec <code>overshoot 16.6 % is above 12 %</code>.</p>
+<p>Aides utilisées par les tests générés : <code>assert_matches_baseline(run, path, atol, rtol, per_signal)</code> (avec <code>SIMUCRAFT_UPDATE_BASELINES=1</code>, les nouveaux résultats
+sont acceptés), <code>assert_finite(y)</code>, <code>is_monotonic(y, increasing, tol)</code>, <code>run.signal("Controller/u")</code> et <code>run.signal_key(key)</code>. Le moteur enregistre un NaN comme
+0 et un infini comme 1e300 (JSON n'a ni l'un ni l'autre), mais il les compte aussi : <code>run.assert_finite("y")</code> (ou <code>run.assert_finite_key(key)</code>) échoue au moindre
+NaN, infini ou débordement, et <code>run.nonfinite("y")</code> renvoie <code>{"first_t", "count", "nan", "inf"}</code> (ou <code>None</code> ; <code>run.nonfinite_signals()</code> liste tous les signaux concernés). La vérification <em>Never NaN or infinite</em> l'utilise. Le <code>assert_finite(y)</code> sur liste ne voit toujours que les infinis et les débordements, car un NaN dans les valeurs enregistrées est un 0.</p>
+<p><strong>Échantillons NaN et infinis.</strong> Quand un signal a eu des échantillons NaN ou infinis, le résultat contient un champ <code>nonfinite</code> et Problems affiche un avertissement par signal.
+Pour <code>1 / x</code>, avec <code>x</code> une Ramp qui part de -1 et passe par 0 à t = 1 s, l'avertissement est
+<em>signal 'y' (block 'Divide') became infinite at t = 1 s (1 sample NaN or infinite; recorded as 0 / ±1e300)</em>.
+Un résultat qui n'a que des échantillons finis n'a pas de champ <code>nonfinite</code>, et les anciens résultats sans ce champ se chargent toujours. Le comptage ne porte que sur le processus du moteur : un processus enfant de co-simulation (FMU, Julia, C ou composant Rust) n'est pas compté.</p>
+<h3 id="comparer-à-des-données-de-référence">Comparer à des données de référence</h3>
+<p>Choisissez un fichier CSV dans l'espace de travail : une ligne d'en-tête, le temps dans la première colonne, puis une colonne par valeur (une mesure, ou le résultat d'un autre outil). La boîte de dialogue lit le fichier, associe chaque colonne au signal de même nom (sans tenir compte de la casse), et vous laisse changer l'association ou exclure une colonne. Les tolérances sont une tolérance absolue et une tolérance relative : un échantillon peut différer de <code>atol + rtol * |reference|</code> (valeurs par défaut 0,001 et 0,001, assez souples pour une mesure ; resserrez-les pour le résultat d'un autre solveur). La simulation est interpolée aux temps du fichier, qui doivent se trouver dans la plage de l'exécution. Les fichiers Parquet ne sont pas lus : enregistrez les données en CSV. La simulation est interpolée linéairement aux instants du fichier : un signal maintenu ou discret (bloqueur d'ordre zéro, compteur) peut donc différer du fichier entre ses pas. Une valeur non finie (<code>nan</code>, <code>inf</code>) dans le fichier fait échouer le test.</p>
+<p>Sur une copie de <a href="../../../../examples/pid_step/fr/" rel="nofollow ugc noopener noreferrer">pid_step</a>, avec <code>data/measured.csv</code> contenant <code>y</code> toutes les 0,5 s (<code>0.5,0.0</code>, <code>1.5,0.7964</code>, ...), la boîte de dialogue écrit :</p>
+<pre tabindex="0"><code class="language-python">COLUMNS = {"y_measured": "y"}   # column of the file: signal of the model
+
+def test_pid_step_measured_reference(run):
+    compare_reference(run, Path(__file__).parent / REFERENCE, COLUMNS, atol=0.001, rtol=0.001)
+</code></pre>
+<p>Il réussit. Après avoir doublé <code>P</code>, il échoue avec <code>y vs y_measured: 16 of 21 samples differ; worst at t=1.5 (reference 0.7964, simulation 1.07106, tolerance 0.0018)</code>. La ligne de commande est <code>simucraft test new pid_step.json --kind reference --param file=data/measured.csv --param 'columns={"y_measured":"y"}'</code>.</p>
+<h3 id="vérifier-une-exigence">Vérifier une exigence</h3>
+<p>Le modèle liste les exigences des fichiers <code>*.req.json</code> de l'espace de travail (celles qui lient déjà un bloc de ce modèle en premier). Le test est la vérification de signal que vous choisissez, avec l'exigence sur sa première ligne, et <strong>Save and run</strong> ajoute aussi un lien <code>{"kind": "test", "test": ...}</code> vers cette exigence dans le fichier des exigences, pour que la vue Requirements la montre comme vérifiée (et en échec quand le test échoue). Seul le fichier des exigences change : le modèle n'est pas touché, un lien déjà présent n'est pas ajouté à nouveau, et le nouveau lien porte l'empreinte actuelle de l'exigence, donc il n'est pas signalé comme à relire. Pour l'exigence <code>PID-2</code> de <code>pid_step.req.json</code>, le lien est</p>
+<pre tabindex="0"><code class="language-json">{"kind": "test", "test": "tests/test_pid_step_y_step.py::test_pid_step_y_step", "reviewed": "71ac46476139"}
+</code></pre>
+<p>En ligne de commande : <code>simucraft test new pid_step.json --kind linked --signal y --check step --param requirement_file=pid_step.req.json --param requirement=PID-2</code>.
+Si la vue Requirements a ce fichier ouvert avec des modifications non enregistrées, enregistrez-le ou fermez-le d'abord : le lien est écrit dans le fichier sur le disque.</p>
+<h3 id="le-code-généré-correspond">Le code généré correspond</h3>
+<p>Proposé lorsque le modèle a une section <code>codegen</code> (voir <a href="../code-generation/" rel="nofollow ugc noopener noreferrer">Génération de code</a>). Le test copie le modèle dans un dossier temporaire, génère le code comme l'indique la section (ses langages, son périmètre et son solveur) avec le modèle de comparaison activé, le construit et l'exécute à côté des blocs d'origine. Il échoue quand la plus grande différence dépasse la tolérance (le <code>cosim.tolerance</code> de la section, 1e-9 par défaut). Sans compilateur C (<code>cc</code>) ou Rust (<code>rustc</code>), le test est ignoré et l'indication précise lequel manque ; la boîte de dialogue le signale. Le modèle est copié seul : les fichiers qu'il lit, comme un dictionnaire de données, ne le sont pas.</p>
+<h3 id="autres-fichiers">Autres fichiers</h3>
+<p>Avec un fichier autre qu'un modèle dans l'éditeur, la vue Testing affiche <strong>Create a test for &lt;file&gt;…</strong> :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Ce qu'il crée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>un fichier de bloc ou de composant Python (<code>.py</code>)</td>
+<td><code>tests/test_&lt;file&gt;.py</code> à côté : un test par fonction et classe publique (une fonction garde ses paramètres, une classe ses méthodes publiques), une vérification que le fichier se charge et que ses classes <code>@block</code> sont enregistrées. Pour <code>user_blocks/soft_saturation.py</code>, les tests sont <code>test_loads</code>, <code>test_registers_its_blocks</code> et <code>test_class_softsaturation</code>. Les appels sont à ajouter par vous</td>
+</tr>
+<tr>
+<td>un dictionnaire de données (<code>.dd.json</code>)</td>
+<td>chaque entrée a un nom valide et unique, une valeur qui s'évalue (les entrées suivantes peuvent utiliser les précédentes) et reste dans ses bornes <code>min</code> et <code>max</code> ; la liste des noms est conservée, donc une entrée supprimée ou renommée fait échouer le test. Pour <code>data/controllers.dd.json</code>, les noms sont <code>Kp, Ki, Kd, N, PLANT_NUM, PLANT_DEN, U_MAX, PLANT</code></td>
+</tr>
+<tr>
+<td>un fichier CSV de données</td>
+<td>ses colonnes sont toujours là, il a au moins la moitié des lignes d'aujourd'hui, et chaque colonne numérique reste dans la plage d'aujourd'hui à environ 10 % près. Pour <code>heater_step_measured.csv</code>, il s'agit de <code>temperature_rise_degC</code> dans [-0.3, 2.8]</td>
+</tr>
+<tr>
+<td>une extension de code (<code>extension.yaml</code>)</td>
+<td><code>tests/&lt;id&gt;_smoke.test.json</code> (format <code>extension-test-1</code>) avec une étape pour chaque commande et vue déclarée par le manifeste. Ajoutez ce que chaque étape doit montrer, puis exécutez-le avec <code>simucraft ext test</code> (il faut l'application SimuCraft)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tests-pytest">Tests pytest</h2>
+<p>Un module de test désigne le modèle qu'il teste avec <code>MODEL</code> (relatif au fichier de test) et utilise <code>simucraft.testkit</code> :</p>
+<pre tabindex="0"><code class="language-python">from simucraft.testkit import run_model, step_info
+
+MODEL = "../pid_step.json"
+PATH = __import__("pathlib").Path(__file__).parent / MODEL
+
+def test_step_response_spec():
+    run = run_model(PATH)
+    info = step_info(run.t, run.signal("y"), step_time=1.0, final=1.0)
+    assert info["overshoot"] &lt; 15 and info["settling_time"] &lt; 3
+
+def test_more_gain_means_more_overshoot():
+    hot = run_model(PATH, params={"PID Controller": {"P": "30"}})   # or workspace="Kp = 30"
+    ...
+</code></pre>
+<p><code>run.signal(name)</code> trouve un signal par nom de ligne ou de bloc ; <code>run.at(name, t)</code>, <code>run.final(name)</code>,
+<code>run.scope(block)</code>, <code>run.checks</code> (vérifications de compilation) et <code>run.verification</code> sont disponibles.
+<code>@pytest.mark.model("x.json")</code> fonctionne aussi.</p>
+<h2 id="bancs-de-test-visuels">Bancs de test visuels</h2>
+<p>Un banc de test (<code>*_harness.json</code>) est un modèle que l'on peut ouvrir, exécuter et regarder. Un bloc <strong>Model Under Test</strong>
+inclut tout le modèle et expose les signaux que vous nommez (par ex. <code>y, u</code>) ; <em>Workspace overrides</em> modifie des
+variables pour ce test uniquement (<code>PLANT = "linear"</code>). Envoyez les signaux vers des blocs <strong>Verification</strong> :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloc</th>
+<th>Réussit quand</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check Step Response</td>
+<td>le dépassement, le temps de montée et le temps d'établissement respectent les limites</td>
+</tr>
+<tr>
+<td>Check Bounds</td>
+<td>le signal reste dans [lower, upper] pendant une fenêtre de temps</td>
+</tr>
+<tr>
+<td>Check Final Value</td>
+<td>la dernière valeur est proche de la cible, à la tolérance près</td>
+</tr>
+<tr>
+<td>Check Tracking</td>
+<td>l'erreur entre deux signaux reste sous une limite</td>
+</tr>
+<tr>
+<td>Assertion</td>
+<td>l'entrée est vraie à chaque échantillon</td>
+</tr>
+</tbody>
+</table></div>
+<p>Une carte Model Under Test peut afficher sa propre image à la place de son icône : son groupe <em>Appearance</em> contient <em>Image</em>, <em>Image fit</em> et <em>Hide name</em>, comme sur un Subsystem. L'image ne change que l'apparence ; le test ne la voit pas (voir la page du bloc <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Subsystem</a> pour savoir comment en choisir une).</p>
+<p>Exécutez le banc dans l'éditeur : chaque vérification affiche <strong>PASS</strong>/<strong>FAIL</strong> (détails dans Properties et Problems).
+pytest collecte les bancs automatiquement : ils s'exécutent donc aussi depuis la vue Testing et en CI.</p>
+<h3 id="lire-les-résultats-des-vérifications-temporelles">Lire les résultats des vérifications temporelles</h3>
+<p>Les vérifications temporelles (<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Check Response Within</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Check Holds For</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Check Not Longer Than</a> et les autres blocs du groupe Verification qui relient deux instants) donnent l'un de trois résultats, et une exécution les montre à plusieurs endroits.</p>
+<h4 id="résultats">Résultats</h4>
+<ul>
+<li><strong>Passed</strong> : chaque attente s'est terminée à temps, chaque phase a duré assez longtemps.</li>
+<li><strong>Failed</strong> : la première violation est connue à l'échantillon près : son temps, le pas d'échantillonnage, l'événement qui a lancé l'attente (le déclencheur) et, pour un signal vectoriel, l'élément.</li>
+<li><strong>Inconclusive</strong> : l'exécution s'est arrêtée avant que la vérification puisse décider (une réponse pas encore due, une impulsion encore active). La vérification n'échoue pas, donc CI et pytest restent au vert, mais l'exigence <strong>n'est pas vérifiée</strong> : la vue des exigences la marque PARTIAL et le rapport affiche INCONCLUSIVE. Exécutez plus longtemps, ou mettez <em>When the run ends first</em> (<code>at_end</code>) sur <code>fail</code> pour rendre la vérification stricte. pytest et le panneau Tests ne peuvent pas montrer « inconclusive » : ils rapportent le test comme réussi.</li>
+</ul>
+<h4 id="ce-que-lon-voit">Ce que l'on voit</h4>
+<ul>
+<li><strong>Problems</strong> : une vérification en échec est une ligne d'erreur avec le temps de la première violation et du déclencheur ; une vérification non décidée est une ligne d'avertissement (« check not decided »), et son temps est celui du début de l'attente (le déclencheur). Les pas d'échantillonnage, les autres violations (une par élément) et le mot « inconclusive » sont dans l'info-bulle de la ligne. Un clic sur la ligne sélectionne le bloc et amène le temps de lecture des courbes à cet instant.</li>
+<li><strong>Arrêter l'exécution en cas d'échec</strong> : avec cette option l'exécution s'arrête à la première violation. La barre d'état dit <code>Stopped at t = ... by &lt;block&gt;: &lt;reason&gt;</code> (le texte complet au survol) ; c'est un arrêt, pas une simulation en échec, et tout ce qui précède cet instant est conservé.</li>
+<li><strong>Ombrage</strong> : la durée de chaque violation est ombrée à la couleur d'échec derrière les tracés (une attente non décidée à celle d'avertissement), dans la fenêtre du bloc de vérification, dans chaque Scope alimenté par le même signal et dans le Data Inspector sur le signal enregistré. L'ombrage est par signal, pas par élément : les durées de tous les éléments d'un signal vectoriel sont dessinées ensemble. La pastille <em>check results</em> dans le coin de la courbe masque et affiche l'ombrage.</li>
+<li><strong>Exigences</strong> : après une exécution, chaque bloc de vérification lié montre PASS, FAIL ou <code>? inconclusive</code> ; l'exigence est FAIL si une vérification liée a échoué et PARTIAL si l'une n'a pas été décidée et qu'aucune n'a échoué. Le badge du bloc non décidé sur le canevas indique OPEN.</li>
+</ul>
+<p>Exemples : <code>examples/tests/</code> — un fichier pytest pour chaque modèle d'exemple et des bancs pour
+pid_step, thermostat,
+ball tracking, variants, DC motor, discretisation, hydraulic servo, cruise control, house heating, Monte Carlo corners, optimised gains et
+co-simulation.</p>
+<p>L'exemple <a href="../../#example-thermostat_timing_checks" rel="nofollow ugc noopener noreferrer">Thermostat avec vérifications temporelles</a> utilise cinq vérifications temporelles sur un chauffage (réponse, durée d'allumage minimale et maximale, pompage et établissement), avec les variantes en échec de chacun.</p>
+<h2 id="couverture-du-modèle-et-génération-de-tests">Couverture du modèle et génération de tests</h2>
+<p>La <strong>couverture du modèle</strong> enregistre les parties d'un modèle qu'une exécution a atteintes. La <strong>génération de tests</strong> cherche des entrées qui atteignent les parties qu'aucun test n'a encore atteintes, les raccourcit et les enregistre comme des tests pytest ordinaires. Les deux sont désactivées par défaut. Une exécution mesurée avec la couverture coûte de 1 % à environ 20 % de temps en plus selon les exemples mesurés (ADR 0092 : +1 % sur le <a href="../../../../examples/state_chart_thermostat/fr/" rel="nofollow ugc noopener noreferrer">thermostat en diagramme d'états</a>, +8 % sur le thermostat à Relay, +19 % sur le petit feu de circulation). L'exemple détaillé est <a href="../../#example-button_long_press" rel="nofollow ugc noopener noreferrer">Bouton à appui long</a>.</p>
+<h3 id="ce-quest-un-résultat">Ce qu'est un résultat</h3>
+<p>La couverture compte des <strong>résultats</strong> : des sorties qu'une partie du modèle peut produire. Chaque résultat a un identifiant de cible formé de la clé du bloc, puis du type et du résultat, par exemple <code>2#state.4</code> (bloc 2, état 4).</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Un résultat est</th>
+<th>Dans <a href="../../#example-button_long_press" rel="nofollow ugc noopener noreferrer">Bouton à appui long</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>États</strong></td>
+<td>un état d'un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">State Chart</a> est entré</td>
+<td><code>LongPressReleased</code> est entré</td>
+</tr>
+<tr>
+<td><strong>Transitions</strong></td>
+<td>une transition d'un State Chart est prise</td>
+<td><code>Held → TimedOut</code> est pris</td>
+</tr>
+<tr>
+<td><strong>Décisions</strong></td>
+<td>une branche d'un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Switch</a> (laisse passer l'entrée 1 ou 3), d'un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Relational Operator</a> (vrai ou faux), d'un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Logical Operator</a> (son résultat vrai ou faux), ou un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Relay</a> qui bascule en activé ou désactivé</td>
+<td>la porte laisse passer sa première entrée</td>
+</tr>
+<tr>
+<td><strong>Régions</strong></td>
+<td>une <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Saturation</a> ou une <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Dead Zone</a> atteint sa région : sous, dans ou au-dessus des limites ; ou un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Rate Limiter</a> limite un front montant ou descendant, ou la sortie suit l'entrée</td>
+<td>le soft button est au-dessus de sa limite haute</td>
+</tr>
+<tr>
+<td><strong>Intervalles de table</strong></td>
+<td>un segment entre deux points de rupture d'une <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">1-D Lookup Table</a> est utilisé, ou l'extrapolation au-delà des extrémités</td>
+<td>pas dans ce modèle</td>
+</tr>
+<tr>
+<td><strong>Conditions</strong></td>
+<td>chaque entrée d'un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Logical Operator</a> est vue vraie et fausse</td>
+<td>pas dans ce modèle</td>
+</tr>
+</tbody>
+</table></div>
+<p>Seuls les blocs du tableau ont des résultats ; un bloc sans résultat n'est pas compté. Pour un signal de tableau, un résultat compte dès qu'un élément l'atteint.</p>
+<h3 id="mesurer-dans-lapplication">Mesurer dans l'application</h3>
+<p>Appuyez sur <strong>Run with model coverage</strong> dans la section MODEL COVERAGE du panneau Testing. Cela exécute le modèle ouvert une fois et conserve le résultat jusqu'à la prochaine exécution.</p>
+<ul>
+<li>La section affiche la part de tous les résultats atteints, en vert à partir de 80 %, en ambre à partir de 50 %, et en rouge en dessous ; et une ligne par type, avec une barre et son nombre (par exemple <code>state 1/5</code>). Les résultats qui ne peuvent jamais être atteints (états ou branches morts) sont comptés à part.</li>
+<li><strong>Show on the diagram and in charts</strong> dessine le résultat sur le canevas. Un bloc dont tous les résultats sont atteints a un contour vert plein et une coche ; certains atteints, un contour ambre en pointillés ; aucun, un contour rouge pointillé fin. Chaque bloc porte une pastille avec son nombre, comme <code>✓ 3/3</code> ou <code>1/3</code>. Survolez un bloc pour voir ce qui lui manque. La légende est en bas à gauche du diagramme. Les contours montrent le résultat aussi sans couleur.</li>
+<li>Dans un State Chart, un état atteint affiche <code>✓ ×N</code>, où N est le nombre de fois où il a été entré ; un état jamais entré affiche <code>× never</code>. Chaque transition porte son compte. La légende donne la part des résultats et les états et transitions atteints. Au survol, on voit quand le résultat a été atteint pour la première fois, ou à quelle distance il est passé.</li>
+<li><strong>Export JSON…</strong> écrit l'exécution dans un fichier de couverture (format <code>simucraft-model-coverage</code>, version 1). Les fichiers de couverture des exécutions de tests se fusionnent avec la ligne de commande (voir plus bas).</li>
+<li><strong>Résultats périmés.</strong> Un résultat décrit le modèle qui a été exécuté. Après une modification, la section affiche <em>The model changed since this run: run it again to refresh</em>, un bloc que vous avez modifié n'a plus de contour, et la légende du graphique indique <em>changed since the run</em>. Un résultat dont la définition a changé (le chemin d'un état de State Chart, la source et la cible d'une transition, l'opérateur d'un Relational Operator) n'est pas réutilisé : ses anciens comptes sont abandonnés.</li>
+</ul>
+<h3 id="générer-des-tests">Générer des tests</h3>
+<p>Appuyez sur <strong>Generate tests to cover gaps…</strong> dans la même section. La recherche lit le modèle depuis son fichier enregistré : enregistrez donc d'abord le modèle (avec des modifications non enregistrées, la boîte de dialogue le signale). La boîte de dialogue a quatre étapes.</p>
+<ol>
+<li><strong>Options.</strong> <em>REACH</em> énumère les six types de résultats, tous cochés par défaut. <em>BUDGET</em> règle les <strong>Runs</strong> (400 par défaut : le nombre d'exécutions du modèle), le <strong>Time cap (s)</strong> (60) et la <strong>Seed</strong> (1). <em>INPUT RANGES</em> comporte une ligne par Inport de premier niveau, avec le Minimum et le Maximum pris dans l'<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a> lui-même. Une modification dans ce tableau n'est qu'une hypothèse pour cette recherche : le modèle n'est pas changé. Une Inport booléenne n'a pas besoin de plage (ses valeurs sont 0 et 1). Une Inport sans plage est nommée dans la boîte de dialogue, et <strong>Start</strong> reste désactivé tant que vous n'en donnez pas une.</li>
+<li><strong>En cours.</strong> La boîte de dialogue montre les résultats atteints jusqu'ici, le temps écoulé et si la recherche cherche ou raccourcit les tests. <strong>Stop</strong> garde ce qui a été trouvé (indisponible pendant le raccourcissement des tests). <strong>Cancel</strong> jette la recherche.</li>
+<li><strong>Revue.</strong> Rien n'est encore enregistré. Chaque test proposé énumère les résultats qu'il ajoute et sa durée en secondes ; cochez les tests à conserver. <strong>NOT REACHED</strong> énumère les résultats que la recherche n'a pas atteints, chacun avec sa distance la plus courte. <strong>NEVER REACHABLE</strong> énumère les résultats que la structure du diagramme exclut (un état vers lequel aucune transition ne mène). <strong>Save n tests</strong> écrit les tests cochés, <strong>Search again</strong> revient aux options, et <strong>Close</strong> quitte sans enregistrer.</li>
+<li><strong>Enregistré.</strong> Chaque test s'exécute une fois, et la boîte de dialogue affiche <strong>PASS</strong>, <strong>FAIL</strong> ou <strong>NOT RUN</strong>, avec un bouton <strong>Open</strong>.</li>
+</ol>
+<p>Les fichiers vont dans le dossier <code>tests</code> du modèle : <code>tests/test_&lt;model&gt;_gen_&lt;n&gt;.py</code>, une référence <code>tests/baselines/test_&lt;model&gt;_gen_&lt;n&gt;.csv</code> avec les résultats du jour, et <code>tests/conftest.py</code> la première fois. La numérotation continue à partir des fichiers déjà présents, et rien n'est écrasé. Régénérer ajoute donc un nouvel ensemble numéroté ; il ne supprime pas le précédent.</p>
+<p>Chaque test généré enregistre ses entrées, son temps d'arrêt et ses cibles comme des littéraux, vérifie les cibles avec <code>assert_covered</code>, et compare l'exécution à la référence. Les premières lignes de <code>test_button_long_press_gen_1.py</code> sont :</p>
+<pre tabindex="0"><code class="language-python">INPUTS = {
+    "Button": {"dt": 0.1, "segments": [[0, 1], [0.2, 0], [0.3, 0.501, "ramp"], [2.6, 0.34]]},
+}
+STOP = 3.7
+TARGETS = [
+    "2#state.1",  # state Idle entered
+    ...               # 16 targets in all
+]
+
+def test_button_long_press_gen_1():
+    run = run_model(Path(__file__).parent / MODEL, inputs=INPUTS, sim={"stop_time": STOP}, coverage=True)
+    assert_covered(run, targets=TARGETS)
+    # generated: review the expected values (stored from the current model)
+    assert_matches_baseline(run, BASELINE)
+</code></pre>
+<p>La référence est ce que le modèle fait aujourd'hui, donc relisez-la avant de lui faire confiance. Le test échoue quand le modèle change ce qu'il atteint, et quand ses résultats changent.</p>
+<p><strong>Recherches reproductibles.</strong> Le budget d'exécutions est la limite reproductible : le même modèle, la même graine, les mêmes types de résultats, plages et budget donnent les mêmes fichiers, octet pour octet. La limite de temps ne l'est pas : elle arrête la recherche selon l'horloge, donc une machine plus lente peut s'arrêter plus tôt. Le résumé indique combien d'exécutions ont été utilisées, et <code>--runs N --seed S</code> répète une recherche arrêtée par la limite de temps (le raccourcissement est alors interrompu, donc les tests peuvent être plus longs que nécessaire).</p>
+<h3 id="ligne-de-commande">Ligne de commande</h3>
+<pre tabindex="0"><code>simucraft coverage button_long_press.json                    # run once and report
+simucraft coverage button_long_press.json --tests coverage/  # with the coverage files of test runs
+simucraft coverage merge coverage/                           # one merged file per model, in coverage/merged/
+simucraft test generate button_long_press.json --runs 400 --seed 1 --budget 60s
+</code></pre>
+<p><code>simucraft coverage MODEL</code> accepte <code>--tests DIR</code> (fichiers de couverture à fusionner), <code>--json</code>, <code>--out FILE</code> et <code>--min PCT</code> (statut de sortie 1 en dessous du pourcentage, pour la CI). <code>simucraft coverage merge DIR</code> accepte <code>--out DIR2</code> (par défaut <code>DIR/merged</code>) et <code>--json</code>.</p>
+<p><code>simucraft test generate MODEL</code> accepte :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Signification</th>
+<th>Défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--coverage KINDS</code></td>
+<td>les types à atteindre, séparés par des virgules : <code>states</code>, <code>transitions</code>, <code>decisions</code>, <code>regions</code>, <code>intervals</code>, <code>conditions</code>, ou <code>all</code></td>
+<td>all</td>
+</tr>
+<tr>
+<td><code>--budget 60s</code></td>
+<td>la limite de temps</td>
+<td>60 s</td>
+</tr>
+<tr>
+<td><code>--runs N</code></td>
+<td>le budget d'exécutions</td>
+<td>400</td>
+</tr>
+<tr>
+<td><code>--seed N</code></td>
+<td>la graine aléatoire</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>--assume NAME=LOW..HIGH</code></td>
+<td>une plage pour une Inport, pour cette recherche seulement (à répéter pour plusieurs Inport)</td>
+<td>aucune</td>
+</tr>
+<tr>
+<td><code>--out DIR</code></td>
+<td>écrit les tests dans <code>DIR/tests</code> (dans l'espace de travail)</td>
+<td>le dossier du modèle</td>
+</tr>
+<tr>
+<td><code>--workspace DIR</code></td>
+<td>l'espace de travail (les tests doivent y rester)</td>
+<td>le dossier courant</td>
+</tr>
+<tr>
+<td><code>--dry-run</code>, <code>--force</code>, <code>--json</code></td>
+<td>liste les fichiers sans écrire, écrase les fichiers existants, affiche la progression en lignes JSON</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour mesurer la couverture d'une suite de tests complète, lancez pytest avec <code>SIMUCRAFT_MODEL_COVERAGE</code> pointant vers un dossier. Chaque <code>run_model</code> y écrit alors un fichier de couverture, et <code>simucraft coverage MODEL --tests FOLDER</code> les fusionne avec l'exécution propre du modèle.</p>
+<p>Les outils Claude et MCP <code>model_coverage</code> (exécuter et rapporter) et <code>generate_tests</code> (avec <code>dry_run</code>) font la même chose. L'outil MCP limite les exécutions à 5000 et la limite de temps à 600 s.</p>
+<h3 id="dans-pytest">Dans pytest</h3>
+<p><code>assert_covered</code> prend des identifiants de cible, des types ou un pourcentage. Une cible peut désigner son bloc par son nom (<code>"Long press#state.4"</code>) à la place de sa clé :</p>
+<pre tabindex="0"><code class="language-python">from simucraft.testkit import assert_covered, run_model
+
+def test_long_press_is_reached():
+    run = run_model(PATH, inputs={"Button": {"dt": 0.1, "segments": [[0, 0], [0.2, 1], [2.5, 0]]}},
+                    sim={"stop_time": 8}, coverage=True)
+    assert_covered(run, targets=["2#state.4"])     # LongPressReleased entered
+    assert_covered(run, min_percent=70)            # and at least 70 % of all outcomes
+</code></pre>
+<p>Sans argument, <code>assert_covered</code> exige chaque résultat qui n'est pas statiquement inatteignable. Son message d'échec liste chaque résultat manqué, avec sa distance la plus courte.</p>
+<h3 id="dans-le-rapport-html">Dans le rapport HTML</h3>
+<p>Quand les résultats d'un rapport ont été mesurés avec la couverture, le rapport a un onglet <strong>Coverage NN%</strong>. Il montre les totaux par type et, pour chaque bloc, chaque résultat avec son nombre de passages et sa première fois, ainsi que les résultats jamais atteints. Voir le guide <a href="../html-report/" rel="nofollow ugc noopener noreferrer">Rapport HTML</a>.</p>
+<h3 id="limites">Limites</h3>
+<ul>
+<li>Les résultats ne sont observés qu'aux pas majeurs. Une brève excursion entre deux pas est manquée, donc le résultat dépend du solveur et du pas. Un diagramme compte une entrée ou une transition une fois par événement.</li>
+<li>Seuls les blocs listés plus haut ont des résultats. Les intégrateurs avec remise à zéro, les tables à deux dimensions et d'autres blocs ne signalent encore rien. Un bloc dont la mesure échoue est compté comme <em>could not be measured</em> dans le panneau Testing, et l'exécution continue.</li>
+<li>Les conditions ne sont comptées que pour les entrées d'un Logical Operator ; son résultat vrai et faux compte comme décision. Il n'y a pas de couverture MC/DC ni de couverture des parties d'une garde de diagramme.</li>
+<li>La recherche n'est pas une preuve. <strong>NOT REACHED</strong> signifie que la recherche n'a pas trouvé d'entrée, pas qu'il n'en existe aucune. <strong>NEVER REACHABLE</strong> ne vient que de la structure du diagramme (un état vers lequel aucune transition ne mène). Cela ne prouve pas qu'un résultat soumis à une garde ne peut jamais se produire.</li>
+<li>Les entrées viennent des Inport de premier niveau et ont besoin d'une plage. Les gardes du diagramme doivent être pures, car elles sont réévaluées pour mesurer leur distance.</li>
+<li>Les références générées sont les résultats d'aujourd'hui. Relisez les valeurs attendues avant de vous y fier.</li>
+</ul>
+</div>
+<nav aria-label="Autres guides dans Vérification" class="pager">
+<a class="button button-secondary" href="../requirements/" rel="next">Suivant : Exigences et traçabilité</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/testing-models/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/testing-models/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/testing-models/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/testing-models/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

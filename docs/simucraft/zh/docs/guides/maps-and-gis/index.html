@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>地图与 GIS：Map 模块、图层、服务与路线 - SimuCraft 指南</title>
+<meta content="Map 模块以 GIS 的方式显示地理数据，并随仿真时钟移动：带几何列的表格作为要素，来自 Slope 和 Viewshed 的栅格，以及带尾迹的移动对象（如列车）。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/maps-and-gis" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/maps-and-gis" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/maps-and-gis" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/maps-and-gis" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/maps-and-gis" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/maps-and-gis" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/maps-and-gis" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="地图与 GIS：Map 模块、图层、服务与路线 - SimuCraft 指南" property="og:title"/>
+<meta content="Map 模块以 GIS 的方式显示地理数据，并随仿真时钟移动：带几何列的表格作为要素，来自 Slope 和 Viewshed 的栅格，以及带尾迹的移动对象（如列车）。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/maps-and-gis" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-domains">应用领域</a></li>
+<li aria-current="page" lang="zh">地图与 GIS：Map 模块、图层、服务与路线</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">地图与 GIS：Map 模块、图层、服务与路线</h1>
+<p class="lead" lang="zh">Map 模块以 GIS 的方式显示地理数据，并随仿真时钟移动：带几何列的表格作为要素，来自 Slope 和 Viewshed 的栅格，以及带尾迹的移动对象（如列车）。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/maps-and-gis/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/maps-and-gis/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/maps-and-gis/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/maps-and-gis/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#map-模块">Map 模块</a></li>
+<li class="toc-2"><a href="#图层">图层</a></li>
+<li class="toc-2"><a href="#底图">底图</a></li>
+<li class="toc-2"><a href="#地图服务与-simucraft-的要求">地图服务与 SimuCraft 的要求</a></li>
+<li class="toc-2"><a href="#离线底图qgismbtiles-与-pmtiles">离线底图：QGIS、MBTiles 与 PMTiles</a></li>
+<li class="toc-2"><a href="#密钥">密钥</a></li>
+<li class="toc-2"><a href="#线性参照沿路线的位置">线性参照：沿路线的位置</a></li>
+<li class="toc-2"><a href="#版权与许可">版权与许可</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>Map</strong> 模块以 GIS 的方式显示地理数据，并随仿真时钟移动：带几何列的表格作为要素，来自 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Slope</a> 和 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Viewshed</a> 的栅格，以及带尾迹的移动对象（如列车）。它与 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Scope</a> 一样是接收端：既可以作为窗口打开，也可以停靠在图表旁边，并跟随 Watch time（观察时间），因此地图的时间滑块、播放条和 Scope 游标始终显示同一时刻。本指南涵盖该模块、图层、地图服务及使用服务前 SimuCraft 的要求、离线底图、密钥，以及线性参照（沿路线的位置）。生成数据的模块见 <a href="../etl/#gis-spatial-etl" rel="nofollow ugc noopener noreferrer">ETL 指南</a>。</p>
+<p>三个示例用到了本指南的全部内容：<a href="../../#example-rail_network_map" rel="nofollow ugc noopener noreferrer">铁路网络图</a>、<a href="../../#example-rail_live_trains" rel="nofollow ugc noopener noreferrer">实时列车</a>和 <a href="../../#example-rail_gradient_runtime" rel="nofollow ugc noopener noreferrer">Schiefe Ebene 的坡度与运行时间</a>（线路下方的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Slope</a> 栅格图层）。</p>
+<h2 id="map-模块">Map 模块</h2>
+<p>连接最多八个输入（<em>Number of input ports</em>）；<strong>每个输入就是一个图层</strong>。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th>变成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>带几何列的表格（EWKT 文本，例如 <code>SRID=4326;POINT (11.06 50.15)</code>，参见 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Read Features</a>）</td>
+<td><strong>要素图层</strong>：点、线、面及其多部分形式</td>
+</tr>
+<tr>
+<td>带 <code>raster</code> 列且没有几何列的表格</td>
+<td><strong>栅格图层</strong>（<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Slope</a> 写出的 GeoTIFF）</td>
+</tr>
+<tr>
+<td>流</td>
+<td><strong>移动对象</strong>（有 <em>Object id column</em> 时，默认为 <code>id</code>）或<strong>事件</strong>（没有 id 列）</td>
+</tr>
+<tr>
+<td>信号</td>
+<td>一个或多个对象的<strong>位置</strong>：<code>[x, y]</code>、<code>[x1, y1, x2, y2, ...]</code>，或在 <em>Signal layout</em> <code>x, y, value</code> 下的三元组 <code>[x, y, value]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Python 将所有内容转换为经纬度（EPSG:4326）并发送到地图。地图以 Web Mercator 投影绘制。在视图中，拖动可平移，滚动或捏合可缩放，双击可放大，按 <em>Fit</em> 可显示全部数据。平移和缩放从不改变模型；工具栏 <strong>...</strong> 菜单中的 <em>Save view</em> 会将位置保存在模块中。</p>
+<h2 id="图层">图层</h2>
+<p><strong>要素。</strong> 表格以 EPSG:4326 发送一次，四舍五入到约 1 cm。只有文本、数字和是/否列会随之发送，因此可用于标签和 Identify（识别）。使用 Identify 工具（默认）点击要素即可查看其属性；箭头可以逐个切换点击处的要素。<em>Simplify</em> 为显示而简化线和面，单位为米。限制为每图层 100 000 个要素、每个模块 1 000 000 个顶点以及 32 MB 数据；超出限制时地图会显示警告并只显示前面的要素。</p>
+<p><strong>样式。</strong> 图层面板（地图宽度至少为 560 像素时位于地图旁边，否则通过 <em>Layers</em> 菜单打开）按从上到下的顺序列出图层。方框用于显示或隐藏图层，箭头用于移动图层，点击名称即可设置样式：不透明度、颜色、线宽、点大小以及标签来源的字段。图层有三种样式之一。<strong>单一</strong>为一种颜色。<strong>分类</strong>取一个字段，为其每个取值指定一种颜色（最多 24 个取值，其余取值共用一种颜色 <em>other</em>）。<strong>分级</strong>取一个数值字段，把其取值范围分成 3 到 9 个等宽的级别，沿色带（<code>viridis</code>、<code>cividis</code>、<code>blues</code>、<code>reds</code> 或 <code>green-red</code>）着色。图例在图层名称下列出每个取值或级别的颜色。在面板中右键点击图层可使用 <em>Zoom to</em>、<em>Export GeoJSON...</em>（把图层的要素保存为文件）和 <em>Remove</em>（仅限服务图层：来自模块输入的图层在断开该输入后消失）。使用 Identify 工具时，窗口中显示的要素会在地图上被描出轮廓。在较小的底部停靠区中，面板可以滚动，因此始终能够到达样式设置。每次更改都是对模块 <em>Layers</em> 参数的编辑，因此可以撤销。左下角的图例跟随图层变化；比例尺和署名始终显示。</p>
+<p><strong>栅格。</strong> 运行结束时会出现栅格图层：地图将 GeoTIFF 变换到 Web Mercator，并绘制最长边至多 2048 像素的彩色图片。它位于底图之上、矢量图层之下，带有不透明度滑块，图例显示带单位的色条。颜色来自图层的 <em>ramp</em>（<code>viridis</code>、<code>cividis</code>、<code>blues</code>、<code>reds</code> 或 <code>green-red</code>）。</p>
+<p><strong>移动对象和事件。</strong> 信号流或信号为每个对象提供一条轨迹。对象绘制在不晚于 Watch time 的最后一个采样处（从不插值，与 Scope 的规则相同），身后带有 <em>Trail</em> 秒的尾迹。当采样带有值（<code>value</code> 列，或三元组的第三个数）时，对象及其尾迹按该值着色，例如按延误着色。运行期间新位置分批到达；运行结束后，播放或拖动时间滑块即可重放。没有 id 的流是一组事件，在其时间到达时出现。每个输入最多实时发送 1 000 个对象和 200 000 行；存储的结果按对象抽稀，并始终保留最后一个采样。</p>
+<p><strong>测量与导出。</strong> <em>Distance</em> 和 <em>Area</em> 在地图上进行测量（距离沿 WGS84 椭球面上的测地线计算）。<strong>...</strong> 菜单可将当前视图导出为 PNG 或 SVG，包含标题、图例、比例尺和署名。</p>
+<h2 id="底图">底图</h2>
+<p><em>Basemap</em> 决定图层之下的内容：<em>Default</em>（设置 &gt; Map 中的底图，除非你更改过，否则为 OpenStreetMap）、<em>OpenStreetMap</em>、<em>Offline file</em>（PMTiles 文件，见下文）或 <em>None</em>（带经纬网的纯背景，不需要网络，且每次生成的图片都相同；两个铁路示例使用此选项）。</p>
+<h2 id="地图服务与-simucraft-的要求">地图服务与 SimuCraft 的要求</h2>
+<p>图层面板中的 <strong>+ Add</strong> 会打开 <em>Add map layer</em>。选择类型，输入地址，然后按 <em>Load</em>：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>提供</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XYZ</td>
+<td>瓦片图层</td>
+<td>带有 <code>{z}</code>、<code>{x}</code> 和 <code>{y}</code> 的模板</td>
+</tr>
+<tr>
+<td>WMS</td>
+<td>视图的图片</td>
+<td>需要 Web Mercator（EPSG:3857）</td>
+</tr>
+<tr>
+<td>WMTS</td>
+<td>瓦片</td>
+<td>矩阵集必须是 Web Mercator 四叉树；其他集合（如 EPSG:2056）会被拒绝，并显示该集合的名称</td>
+</tr>
+<tr>
+<td>WFS</td>
+<td>要素</td>
+<td>以 GeoJSON 读取一次，默认 5 000 个要素，除非你提高 <em>Most features</em>（最多 50 000）</td>
+</tr>
+<tr>
+<td>ArcGIS REST</td>
+<td>瓦片、图片或要素</td>
+<td>带 Web Mercator 瓦片缓存的 MapServer、MapServer 导出，或 FeatureServer 图层</td>
+</tr>
+</tbody>
+</table></div>
+<p>SimuCraft 会读取服务提供的内容，你选择一个图层，为其命名并填写提供方要求的署名（它始终显示在地图上），然后按 <em>Add</em>。<em>Remove</em> 可将其移除。</p>
+<p><strong>未经你同意不会加载任何内容。</strong> 在你同意之前，地图绝不会访问网络：</p>
+<ul>
+<li>模型文件不能允许某个主机。当模型指定了某个服务时，地图会显示一条横幅 "This map wants to load tiles from <em>host</em>"，并提供 <em>Allow</em>（记住）、<em>This session</em> 和 <em>Not now</em>；<em>Refuse</em> 对该主机不再询问。</li>
+<li>你在对话框中添加的图层由可见的复选框 <em>Allow requests to host</em> 批准，这是你自己的操作。</li>
+<li>设置 &gt; Map 列出已批准的主机并提供 <em>Revoke</em>，还有 <em>Allow local map services</em>（纯 http 以及你网络中的地址，用于公司的地图服务器；每个主机仍需你的批准）和 <em>Offline: no map requests</em>（关闭网络）。</li>
+<li>除此之外只允许访问公共主机的 https。重定向会被再次检查，请求有大小限制和超时。</li>
+<li>瓦片缓存在磁盘上（默认 512 MB）。OpenStreetMap 的瓦片服务器仅供轻量级交互使用：如需更多，请在设置 &gt; Map 中设置你自己的提供方，或使用离线文件。</li>
+<li><code>simucraft map hosts MODEL</code> 列出模型的地图会访问的主机，且不发出任何请求。</li>
+</ul>
+<h2 id="离线底图qgismbtiles-与-pmtiles">离线底图：QGIS、MBTiles 与 PMTiles</h2>
+<p>对于无网络的工作，或为了让图片保持不变，请使用栅格 <strong>PMTiles</strong> 文件（png、jpeg 或 webp 瓦片；gzip 或无压缩；Brotli 或 Zstandard 文件会被拒绝并给出提示）。将 <em>Basemap</em> 选为 <strong>Offline file</strong>，并在 <em>Basemap file</em> 中给出文件（相对于模型的项目；项目之外的文件需要批准），或在设置 &gt; Map 中为每个地图设置（<em>Offline basemap file</em>）。制作方法如下：</p>
+<ol>
+<li>在 QGIS 中，将你想要的地图设为背景，然后运行 <em>Processing Toolbox &gt; Raster tools &gt; Generate XYZ tiles (MBTiles)</em>。选择范围和缩放级别；每增加一级，瓦片数量增长四倍，因此请保持范围和最高级别较小。</li>
+<li>使用 <code>pmtiles</code> 命令行工具转换 MBTiles 文件：<code>pmtiles convert map.mbtiles map.pmtiles</code>。</li>
+<li>将 <code>map.pmtiles</code> 放入项目，并在 <em>Basemap file</em> 中指定它。</li>
+</ol>
+<p>如果地图提示文件使用 Brotli 或 Zstandard 压缩，请将瓦片重新生成为 png 或 jpeg，并使用 gzip 或无压缩。注意你所切割瓦片的许可证：提供方的署名会进入署名中，而署名始终显示。</p>
+<h2 id="密钥">密钥</h2>
+<p>某些服务需要密钥。SimuCraft 将密钥按主机存放在<strong>系统钥匙串</strong>中，从不存入模型、缓存、日志或导出文件：</p>
+<ul>
+<li>添加对话框中的 <em>Set key...</em> 会为该地址的主机存储密钥，并说明它是作为查询参数还是作为请求头发送；模型只保留该选择。</li>
+<li>密钥只发送到它所属的主机，重定向到其他主机时不会发送。没有系统钥匙串时，无法存储密钥。</li>
+<li>在终端中：<code>simucraft map key set ORIGIN</code>（密钥从终端读取，绝不从命令行读取）、<code>simucraft map key status</code> 和 <code>simucraft map key delete ORIGIN</code>。<code>status</code> 从不显示密钥。</li>
+<li>如果模型指定的密钥未被存储，该图层不发出任何请求，并会在面板中说明。</li>
+</ul>
+<h2 id="线性参照沿路线的位置">线性参照：沿路线的位置</h2>
+<p>铁路、公路或管道是一条<strong>路线</strong>：沿其方向带有度量的线，即<strong>里程</strong>（从起点开始的距离，或公里标）。有四个模块使用它：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Locate Along Route</a></td>
+<td>对每个点（表格中的点，或流中的点），找出最近的路线、其沿路线的 <code>measure</code> 以及侧向 <code>offset</code>（左侧为正）</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Route Events</a></td>
+<td>反向操作：给定度量处的一个点，或两个度量之间的路线部分，并可选侧向偏移</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Points Along Line</a></td>
+<td>沿线按固定间距给出点，以及它们的度量</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Route Position</a></td>
+<td>将度量<strong>信号</strong>（每个对象一个）转换为位置信号 <code>[x1, y1, ...]</code>，用于在地图上显示仿真中的列车</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>路线可以从非 0 的度量开始：给出起点和终点的度量（<em>From</em> 和 <em>To measure column</em>），度量在两者之间按比例缩放。度量甚至可以沿线递减。<em>Measure unit</em> 为 <code>m</code> 或 <code>km</code>。</li>
+<li>距离在度量坐标系（<em>Metric CRS</em>，<code>auto</code> 为数据所在的 UTM 带）中计算，因此长度以米为单位，度为单位的路线也不成问题。</li>
+<li>由互不相接的若干部分组成的路线仍是一条路线；间隙不计入长度。超过终点的度量会被截断到终点。</li>
+<li><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Shortest Path</a> 模块从网络生成路线：其结果是两个停靠点之间的线，Locate Along Route 和 Route Position 可以将其作为路线使用。实时列车示例正是这样做的：路线是 Lichtenfels 至 Hof 的最短路径，车站定位在其上，时刻表将每列车的时间信号转换为沿路线的距离，Route Position 和 Map 则显示列车的移动。</li>
+</ul>
+<h2 id="版权与许可">版权与许可</h2>
+<p>地图图片带有其数据的署名。铁路示例使用 <a href="https://www.openstreetmap.org/copyright" rel="nofollow ugc noopener noreferrer">OpenStreetMap</a> 数据：© OpenStreetMap 贡献者，依据开放数据库许可证（ODbL 1.0）授权。<code>examples/data/rail/</code> 中的提取数据是派生数据库，依同一许可证提供，参见其 <code>LICENSE.md</code>。坡度示例还使用了高程模型，即 Copernicus Land Monitoring Service 的 EU-DEM，其地图图片带有两项署名："Generated using European Union's Copernicus Land Monitoring Service information" 和 "Produced using Copernicus data and information funded by the European Union - EU-DEM layers"。文件 <code>ofr_dem.tif</code> 经过裁剪、重投影和重采样，不代表欧盟的任何背书。</p>
+</div>
+<nav aria-label="应用领域中的更多指南" class="pager">
+<a class="button button-secondary" href="../data-import-export/" rel="prev">上一篇：数据导入与导出</a><a class="button button-secondary" href="../database-explorer/" rel="next">下一篇：Database Explorer</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/maps-and-gis/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/maps-and-gis/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/maps-and-gis/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/maps-and-gis/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

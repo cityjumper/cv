@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "10",
+    "step": "Ts",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Ramp",
+      "name": "Time ramp",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "slope": "1",
+        "start_time": "0",
+        "initial_output": "0"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Linear Interpolation (Collection)",
+      "name": "Force table",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "xp": "[0, 2, 4, 6, 8, 10]",
+        "fp": "[0, 1, 1, 0, -1, 0]",
+        "extrapolation": "clip"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Zero-Order Hold",
+      "name": "Hold",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Linear ODE RK4 (Collection)",
+      "name": "RK4",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "A": "A",
+        "B": "B",
+        "x0": "x0",
+        "substeps": "1",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 5,
+      "type": "State-Space",
+      "name": "ode4",
+      "pos": [
+        570,
+        190
+      ],
+      "params": {
+        "A": "A",
+        "B": "B",
+        "C": "[[1, 0], [0, 1]]",
+        "D": "[[0], [0]]",
+        "x0": "x0"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Sum",
+      "name": "Difference",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {
+        "signs": "+-"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Python Fcn",
+      "name": "Reshape",
+      "pos": [
+        740,
+        190
+      ],
+      "params": {
+        "expr": "np.reshape(u[0], (2, 1))",
+        "num_inputs": "1",
+        "out_dtype": "inherit"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Constant",
+      "name": "Readout matrix",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "value": "[[1, 0], [0.5, 1]]"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Matrix Multiply (Collection)",
+      "name": "Readout",
+      "pos": [
+        910,
+        80
+      ],
+      "params": {}
+    },
+    {
+      "id": 10,
+      "type": "Scope",
+      "name": "States",
+      "pos": [
+        1080,
+        80
+      ],
+      "params": {
+        "num_inputs": "2",
+        "layout": "Overlay",
+        "title": "Oscillator: RK4 component and State-Space (ode4)",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Scope",
+      "name": "Force",
+      "pos": [
+        1080,
+        190
+      ],
+      "params": {
+        "num_inputs": "1",
+        "layout": "Overlay",
+        "title": "Force from the table",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Scope",
+      "name": "Error",
+      "pos": [
+        1080,
+        300
+      ],
+      "params": {
+        "num_inputs": "1",
+        "layout": "Overlay",
+        "title": "RK4 minus ode4",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Scope",
+      "name": "Readout scope",
+      "pos": [
+        1080,
+        410
+      ],
+      "params": {
+        "num_inputs": "1",
+        "layout": "Overlay",
+        "title": "Readout C x",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "time",
+      "log": true
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "force",
+      "log": true
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ],
+      "name": "rk4",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ],
+      "name": "ode4",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ],
+      "name": "difference",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        10,
+        1
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        9,
+        1
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        13,
+        0
+      ],
+      "name": "readout",
+      "log": true
+    }
+  ],
+  "workspace": "Ts = 0.01   # sample time of the force and of the RK4 component [s]\nA = [[0, 1], [-4, -0.4]]   # damped oscillator: x'' = -4 x - 0.4 x' + u\nB = [[0], [1]]\nx0 = [1, 0]\n",
+  "description": "Numerical methods with the official collection: Linear ODE RK4 (Collection) and the built-in State-Space (ode4) integrate the same damped oscillator and agree; Linear Interpolation (Collection) draws the force from a table, Matrix Multiply (Collection) reads out the states."
+}

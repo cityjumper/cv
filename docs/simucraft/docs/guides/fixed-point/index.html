@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Fixed-point data types - SimuCraft guides</title>
+<meta content="A fixed-point signal stores each value as an integer and a fixed binary point." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/fixed-point" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/fixed-point" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/fixed-point" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/fixed-point" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/fixed-point" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/fixed-point" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/fixed-point" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Fixed-point data types - SimuCraft guides" property="og:title"/>
+<meta content="A fixed-point signal stores each value as an integer and a fixed binary point." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/fixed-point" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-getting-started">Getting started</a></li>
+<li aria-current="page" lang="en">Fixed-point data types</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Fixed-point data types</h1>
+<p class="lead" lang="en">A fixed-point signal stores each value as an integer and a fixed binary point.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/fixed-point/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/fixed-point/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/fixed-point/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/fixed-point/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#the-type-fixdtsigned-word-length-fraction-length">The type: fixdt(signed, word length, fraction length)</a></li>
+<li class="toc-2"><a href="#setting-a-type-in-the-properties-panel">Setting a type in the Properties panel</a></li>
+<li class="toc-2"><a href="#rounding-and-overflow">Rounding and overflow</a></li>
+<li class="toc-2"><a href="#how-types-propagate">How types propagate</a></li>
+<li class="toc-3"><a href="#errors-and-how-to-fix-them">Errors and how to fix them</a></li>
+<li class="toc-2"><a href="#supported-blocks">Supported blocks</a></li>
+<li class="toc-2"><a href="#seeing-the-types">Seeing the types</a></li>
+<li class="toc-2"><a href="#range-logging-and-type-proposal-fixed-point-tool">Range logging and type proposal (Fixed-Point Tool)</a></li>
+<li class="toc-3"><a href="#using-the-tool-in-the-app">Using the tool in the app</a></li>
+<li class="toc-3"><a href="#the-tool-is-a-built-in-extension">The tool is a built-in extension</a></li>
+<li class="toc-3"><a href="#locks">Locks</a></li>
+<li class="toc-3"><a href="#command-line">Command line</a></li>
+<li class="toc-3"><a href="#mcp-tools">MCP tools</a></li>
+<li class="toc-3"><a href="#how-a-proposal-is-computed">How a proposal is computed</a></li>
+<li class="toc-3"><a href="#statuses">Statuses</a></li>
+<li class="toc-2"><a href="#generating-c">Generating C</a></li>
+<li class="toc-2"><a href="#double-and-fixed-point-together">Double and fixed point together</a></li>
+<li class="toc-2"><a href="#limits">Limits</a></li>
+<li class="toc-2"><a href="#see-also">See also</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>A <strong>fixed-point</strong> signal stores each value as an integer and a fixed binary point. SimuCraft simulates it
+bit for bit: every product, sum and rounding is exact integer arithmetic, so the numbers in a run are the
+numbers the hardware would hold. Use it to see what a filter or controller does with the word lengths your hardware
+will have.</p>
+<p>Fixed point is opt-in. A model without a fixed-point type runs exactly as before, and a block that has not
+opted in refuses a fixed-point input rather than quietly turning it into a float.</p>
+<h2 id="the-type-fixdtsigned-word-length-fraction-length">The type: fixdt(signed, word length, fraction length)</h2>
+<p>A type is written <code>fixdt(signed, word length, fraction length)</code>:</p>
+<ul>
+<li><strong>signed</strong>: <code>1</code> or <code>0</code> (<code>true</code> and <code>false</code> are accepted too);</li>
+<li><strong>word length</strong>: the number of bits, from 1 to 64;</li>
+<li><strong>fraction length</strong>: the number of bits after the binary point. It may be negative or larger than the word
+length, with <math display="inline"><mrow><mo stretchy="false">|</mo><mi>f</mi><mi>l</mi><mo stretchy="false">|</mo><mo>≤</mo><mn>256</mn></mrow></math>.</li>
+</ul>
+<p>A stored integer <math display="inline"><mrow><mi>n</mi></mrow></math> means the real value <math display="inline"><mrow><mi>n</mi><mo>·</mo><msup><mn>2</mn><mrow><mo>−</mo><mi>f</mi><mi>l</mi></mrow></msup></mrow></math>. So <code>fixdt(1,16,15)</code> holds values from <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> to
+<math display="inline"><mrow><mn>1</mn><mo>−</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math> in steps of <math display="inline"><mrow><msup><mn>2</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math>, and <code>fixdt(0,8,4)</code> holds <math display="inline"><mrow><mn>0</mn></mrow></math> to <math display="inline"><mrow><mn>15.9375</mn></mrow></math> in steps of <math display="inline"><mrow><mn>0.0625</mn></mrow></math>.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What SimuCraft does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spaces and case</td>
+<td><code>fixdt(1, 16, 15)</code>, <code>FIXDT(1,16,15)</code> and <code>fixdt(true,16,15)</code> all work. The canonical text is <code>fixdt(1,16,15)</code></td>
+</tr>
+<tr>
+<td>Word length</td>
+<td>1 to 64. Outside that range the type is rejected</td>
+</tr>
+<tr>
+<td>Fraction length</td>
+<td><math display="inline"><mrow><mo>|</mo><mi>f</mi><mi>l</mi><mo>|</mo><mo>≤</mo><mn>256</mn></mrow></math></td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>Binary point only. Slope and bias are read when they form a pure binary point (bias 0, slope a power of two); any other slope or bias is rejected</td>
+</tr>
+</tbody>
+</table></div>
+<p>The text is read with a pattern, never evaluated, so a type string cannot run code.</p>
+<p>Slope and bias are read only when they amount to a pure binary point (ADR 0068 amendment, #539). <code>fixdt(1,16,2^-15,0)</code> (signed, word length, slope, bias) and <code>fixdt(1,16,1,-15,0)</code> (signed, word length, fractional slope F, exponent E, bias; the slope is <math display="inline"><mrow><mi>F</mi><mo>·</mo><msup><mn>2</mn><mi>E</mi></msup></mrow></math>) are the same type as <code>fixdt(1,16,15)</code>, and the canonical text stays <code>fixdt(1,16,15)</code>. This needs a bias of 0 and a slope that is exactly a power of two. Write it as <code>2^-15</code> or as a decimal number, which is read as a double-precision number, the usual default in numerical tools. Any other slope or bias is an error that names the nearest binary-point type:</p>
+<blockquote>
+<p>fixdt(1,16,0.3,0): slope/bias scaling is not supported (ADR 0068); nearest binary-point type fixdt(1,16,2)</p>
+</blockquote>
+<p>Full slope and bias arithmetic is tracked in #678.</p>
+<h2 id="setting-a-type-in-the-properties-panel">Setting a type in the Properties panel</h2>
+<p>Every data type field in the Properties panel is a text box with an arrow beside it. The arrow opens the
+preset types, and you can also type a type yourself.</p>
+<ul>
+<li><strong>Checked as you type.</strong> A text that is not a valid type shows a <em>Not applied</em> note under the box with the
+reason. The note floats over the panel, so no other field moves.</li>
+<li><strong>Commit.</strong> Press <strong>Enter</strong>, or move focus out of the box while the text is valid. The type is stored in
+its canonical form, so <code>fixdt(1, 16, 12)</code> is saved as <code>fixdt(1,16,12)</code>.</li>
+<li><strong>Revert.</strong> Press <strong>Esc</strong>, or leave the box with a text that is not valid. The value from before stays.</li>
+<li><strong>Presets.</strong> Picking a preset from the arrow commits it at once.</li>
+</ul>
+<p>The same field is used for <em>Convert to</em> on <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a>, for the
+output types of the blocks below and for <em>Output data type</em> under Signal Attributes on every block that has
+outputs.</p>
+<h2 id="rounding-and-overflow">Rounding and overflow</h2>
+<p>Two settings decide how a fixed-point result is stored in its type.</p>
+<p><strong>Rounding mode</strong> (the default is Floor). The result is rounded to the fraction length of the output type:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Floor</td>
+<td>towards <math display="inline"><mrow><mo>−</mo><mo>∞</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Ceiling</td>
+<td>towards <math display="inline"><mrow><mo>+</mo><mo>∞</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Zero</td>
+<td>towards 0</td>
+</tr>
+<tr>
+<td>Nearest</td>
+<td>to the nearest value; a tie goes up (towards <math display="inline"><mrow><mo>+</mo><mo>∞</mo></mrow></math>)</td>
+</tr>
+<tr>
+<td>Convergent</td>
+<td>to the nearest value; a tie goes to the even value</td>
+</tr>
+<tr>
+<td>Round</td>
+<td>to the nearest value; a tie goes away from 0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Saturate on overflow</strong> (on by default). A result outside the range of its type is:</p>
+<ul>
+<li><strong>on</strong>: clipped to the largest or smallest value of the type;</li>
+<li><strong>off</strong>: wrapped around, in two's complement. A value one step above the largest wraps to the smallest.</li>
+</ul>
+<p>The rounding and overflow settings apply only to fixed-point results. A double signal ignores them.</p>
+<p>On <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a> the same two settings appear as <em>Rounding mode</em> and
+<em>Saturate on overflow</em>. A conversion from double to fixed point is the usual way to start a fixed-point
+signal.</p>
+<p>Converting a fixed-point value to <code>single</code> rounds once, to nearest with ties to even, straight from the stored integer. A value too large for <code>single</code> becomes <code>inf</code> or <code>-inf</code>, the usual IEEE 754 result, and raises no warning.</p>
+<h2 id="how-types-propagate">How types propagate</h2>
+<p>Before the run, SimuCraft works out the type of every signal in one pass over the model. It works from the
+sources through the blocks, and it repeats the pass around feedback loops until the types settle.</p>
+<p>Each output of a block gets one of three rules:</p>
+<ul>
+<li><strong>inherit</strong>: the full-precision type of the operation. A Sum of two inputs, for example, gets the largest
+fraction length of its inputs and enough integer bits for the sum. A Product adds the word and fraction
+lengths. Nothing is rounded, so the result is exact.</li>
+<li><strong>Same as input</strong>: the type of input 1.</li>
+<li><strong>fixdt(...)</strong>: an explicit type. The result is rounded and saturated (or wrapped) into it.</li>
+</ul>
+<p>A full-precision type that needs more than 64 bits is an error. Use an explicit type for that output.</p>
+<p><strong>Checking the result.</strong> <code>check_model</code> reports the resolved type of every signal, and the canvas tooltip of a
+port shows the same type. The check also fails when the type it worked out differs from the value the block
+actually produces.</p>
+<h3 id="errors-and-how-to-fix-them">Errors and how to fix them</h3>
+<p><strong><code>&lt;block&gt; (&lt;type&gt;) does not support fixed-point input (fixdt(...) on input N)</code>.</strong> The block has not opted in
+to fixed point, so it cannot take that input. Put a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a> to
+double in front of it, or use one of the supported blocks below. Blocks that do not yet support fixed point
+include the <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete PID Controller</a>, the
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete State-Space</a>, the <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete SOS Filter</a>,
+and the routing blocks Mux, Demux, Selector and Manual Switch.</p>
+<p><strong><code>&lt;block&gt;: inputs mix fixdt(...) and double; insert a Data Type Conversion</code>.</strong> Some inputs of a block are
+fixed-point and others are double. Add a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a> so that every
+data input has the same kind of type. Either convert the double input to the fixed-point type, or convert
+the fixed-point input to double.</p>
+<p><strong><code>&lt;block&gt;: data inputs mix fixdt(...) and fixdt(...); insert a Data Type Conversion</code>.</strong> The two data inputs of a
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Switch</a> must have the same fixed-point type. Convert one of them to the other type.</p>
+<h2 id="supported-blocks">Supported blocks</h2>
+<p>A block works in fixed point when its signal input 1 is fixed-point. With double inputs its fixed-point
+settings are ignored and it runs as before.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Fixed-point settings</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a></td>
+<td><em>Convert to</em>, <em>Rounding mode</em>, <em>Saturate on overflow</em></td>
+<td>The entry point from double to fixed point, and back with <em>Convert to</em> = <code>double</code></td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Sum</a></td>
+<td><em>Fixed-point output type</em> (default inherit), <em>Rounding mode</em>, <em>Saturate on overflow</em></td>
+<td>Inputs are aligned to the largest fraction length and added exactly</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Gain</a></td>
+<td><em>Gain data type</em> (default Best precision), <em>Fixed-point output type</em>, <em>Rounding mode</em>, <em>Saturate on overflow</em></td>
+<td>Element-wise, or <code>Matrix (K*u)</code> / <code>Matrix (u*K)</code>: every output is an exact sum of products, rounded once. With <em>inherit</em> the integer bits grow by log2 of the inner dimension (taken from K)</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Product</a></td>
+<td><em>Fixed-point output type</em> (default inherit), <em>Rounding mode</em>, <em>Saturate on overflow</em></td>
+<td>Element-wise <code>*</code> and <code>/</code>, or <code>Matrix (*)</code> with <code>*</code> inputs only. A division is rounded once from the exact quotient, and a zero divisor gives the largest value (the smallest for a negative numerator), also when wrapping. Division and Matrix need <em>Same as input</em> or an explicit type: <em>inherit</em> is an error</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Unit Delay</a></td>
+<td>none</td>
+<td>Output has the input's type. The initial condition is converted into it</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Delay</a></td>
+<td>none</td>
+<td>Output has the input's type, for any length N. The initial condition is converted into it once and fills all N places. Generated code keeps one shift register of N times the signal width up to 1024 elements, and a ring buffer with a write pointer beyond that</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete-Time Integrator</a></td>
+<td><em>Gain data type</em> (K*Ts, default Best precision), <em>Accumulator (output) data type</em> (default Same as input), <em>Rounding mode</em>, <em>Saturate on overflow</em></td>
+<td>Inherit is an error: an accumulator needs a finite width</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete Transfer Fcn</a></td>
+<td><em>Coefficient data type</em> (default Best precision), <em>Output and state data type</em> (default Same as input), <em>Rounding mode</em>, <em>Saturate on overflow</em></td>
+<td>Coefficients are quantised to one type. Every state shares the output type</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">1-D Lookup Table</a></td>
+<td><em>Table data type</em> (default Best precision), <em>Fixed-point output type</em> (default Same as table), <em>Rounding mode</em>, <em>Saturate on overflow</em></td>
+<td>Breakpoints evenly spaced at a power of two input steps, the first one on the input's grid; any other grid is an error naming the nearest valid spacing. Linear extrapolation is double only. The interpolation is exact, then rounded once</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">2-D Lookup Table</a></td>
+<td><em>Table data type</em> (default Best precision), <em>Fixed-point output type</em> (default Same as table), <em>Rounding mode</em>, <em>Saturate on overflow</em></td>
+<td>Every dimension on a grid of <math display="inline"><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow></math> input steps (first breakpoint on the input's grid; another grid is an error naming the dimension). The index and the fraction come from shifts and the interpolation is exact in integers (last axis first), rounded once. Linear extrapolation is double only. An exact intermediate over 64 bits is an error</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">n-D Lookup Table</a></td>
+<td><em>Table data type</em> (default Best precision), <em>Fixed-point output type</em> (default Same as table), <em>Rounding mode</em>, <em>Saturate on overflow</em></td>
+<td>Every dimension on a grid of <math display="inline"><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow></math> input steps (first breakpoint on the input's grid; another grid is an error naming the dimension). The index and the fraction come from shifts and the interpolation is exact in integers (last axis first), rounded once. Linear extrapolation is double only. An exact intermediate over 64 bits is an error</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Prelookup</a></td>
+<td>-</td>
+<td>Prelookup: <em>none</em>. Gives the index <code>fixdt(0,16,0)</code> and the exact fraction <code>fixdt(0,max(k,1),k)</code>. Same grid rule and Clip only</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Interpolation Using Prelookup</a></td>
+<td><em>Table data type</em> (default Best precision, 16 bits), <em>Fixed-point output type</em> (default Same as table), <em>Rounding mode</em>, <em>Saturate on overflow</em></td>
+<td>k inputs are integers (fraction length 0), f inputs any fixed-point type; the weights are exact</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Saturation</a></td>
+<td>none</td>
+<td>Output has the input's type. The limits are rounded to nearest into it</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Relational Operator</a></td>
+<td>none</td>
+<td>Both inputs fixed-point (of any types) or both double. The comparison is exact. The output is a boolean</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Switch</a></td>
+<td>none</td>
+<td>The data inputs must share one type. A fixed-point control input is compared with the threshold exactly</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Gain data type</strong> and <strong>Coefficient data type</strong> choose the type of the constants. <em>Best precision</em> is the
+input's word length with the most fraction bits that still hold the largest constant. <em>Same as input</em> and
+an explicit <code>fixdt(...)</code> work too. Constants are rounded to nearest into their type.</p>
+<p><strong>Sinks and ports.</strong> <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Scope</a> and the other sinks record the real value of a fixed-point signal.
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a> and <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Outport</a> pass the signal through unchanged, so a fixed-point
+signal can cross a subsystem boundary.</p>
+<h2 id="seeing-the-types">Seeing the types</h2>
+<p>Two places show the types of a model:</p>
+<ul>
+<li><strong>Hover a port.</strong> The tooltip starts with the type, for example <code>Type: fixdt(1,16,12)</code>, and on the next line
+says what it means: <em>signed, 16 bits, 12 fraction bits</em>. Before the model is compiled the tooltip says the
+type is not compiled yet.</li>
+<li><strong>Port labels.</strong> Turn on <em>Port data types &amp; signal sizes</em> under Run and Debug &gt; Display. Each output port's
+type (for example <code>fixdt(1,16,12)</code>) is written under its wire, along with its size. The switch is stored in
+the model (<code>show_port_types</code> in its JSON) and written the next time the model is saved, so it reopens with its labels
+as you left them; toggling it alone does not count as an unsaved change, so it is not kept if you close without saving; below 90% zoom the
+labels are hidden.</li>
+</ul>
+<p><img alt="Port data type labels under the wires of the fixed-point IIR example" decoding="async" height="210" loading="lazy" src="../../../static/guides/fixed-point-port-labels.webp" width="840"/></p>
+<p><img alt="The Port data types &amp; signal sizes switch under Run and Debug &gt; Display" decoding="async" height="300" loading="lazy" src="../../../static/guides/fixed-point-display-switch.webp" width="560"/></p>
+<h2 id="range-logging-and-type-proposal-fixed-point-tool">Range logging and type proposal (Fixed-Point Tool)</h2>
+<p>Choosing a type by hand means knowing how far each signal goes. The Fixed-Point Tool measures that for you.
+It runs the model in double, logs the range of every signal, and proposes the narrowest <code>fixdt</code> that holds
+each range with the most fraction bits. You then apply the proposals, or lock the types you want to keep.
+The worked example is <a href="../../#example-fixed_point_type_tool" rel="nofollow ugc noopener noreferrer">Fixed-Point Tool: choosing types from measured ranges</a>.</p>
+<h3 id="using-the-tool-in-the-app">Using the tool in the app</h3>
+<p>There are two ways to open the tool. Open the <strong>FIXED-POINT</strong> control panel and press <strong>Fixed-Point Tool</strong>, or use the
+<strong>Fixed-Point Tool</strong> entry in the activity bar and choose <strong>Open Fixed-Point Tool</strong> (see
+<a href="#the-tool-is-a-built-in-extension" rel="nofollow ugc noopener noreferrer">The tool is a built-in extension</a>). Either way the tool opens as a tab for this model.
+Nothing runs until you press <strong>Propose</strong>.</p>
+<p>The settings sit above the table:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Word length</strong></td>
+<td>Total bits of every proposed type, sign included. Pick 8, 16 or 32, or <strong>Custom</strong> for 2 to 64.</td>
+<td>16</td>
+</tr>
+<tr>
+<td><strong>Safety margin</strong></td>
+<td>Percent added to each end of the logged range before the type is chosen. 0 to 100.</td>
+<td>10 %</td>
+</tr>
+<tr>
+<td><strong>Extra integer bits</strong></td>
+<td>Integer bits kept in reserve on top of the margin. Each one costs one fraction bit. 0 to 16.</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>Precision goal</strong></td>
+<td>Optional check. <strong>None</strong>, <strong>Fraction bits at least</strong> or <strong>Max abs error</strong>. It only flags signals. It never changes a type.</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Allow unsigned</strong></td>
+<td>A signal that never goes below zero gets an unsigned type, which gains one bit.</td>
+<td>on</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row of the table shows one signal:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Signal</strong></td>
+<td>The block output, by block name (and port if the block has several).</td>
+</tr>
+<tr>
+<td><strong>Range</strong></td>
+<td>The logged minimum and maximum. A constant shows its value.</td>
+</tr>
+<tr>
+<td><strong>Current</strong></td>
+<td>The type now in the model.</td>
+</tr>
+<tr>
+<td><strong>Proposed</strong></td>
+<td>The type the tool would write.</td>
+</tr>
+<tr>
+<td><strong>Risk</strong></td>
+<td><strong>None</strong>, <strong>Low</strong> or <strong>High</strong>. <strong>High</strong> means the logged range does not fit the type, current or locked. <strong>Low</strong> means it fits, but with less headroom than the margin. Hover to see the headroom in bits.</td>
+</tr>
+<tr>
+<td><strong>Q. err</strong></td>
+<td>The largest rounding error of a stored value: one step with floor rounding, half a step with nearest.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>What the tool did or why it did not propose a type. See the statuses below.</td>
+</tr>
+<tr>
+<td><strong>Actions</strong></td>
+<td><strong>Apply</strong> writes the proposed type into this block. <strong>Lock</strong> or <strong>Unlock</strong> keeps or frees the type.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Above the table, <strong>Apply all</strong> writes every proposed type that differs from the current one, as one undo
+step. Locked signals are skipped, and the button says how many it will change. <strong>Unlock all</strong> clears every
+lock. <strong>Ctrl+Z</strong> undoes an <strong>Apply</strong> or <strong>Apply all</strong>.</p>
+<p>A banner appears when the model or a setting has changed since the last proposal: <em>propose again</em>. Proposals
+are only valid for the model they were made from.</p>
+<h3 id="the-tool-is-a-built-in-extension">The tool is a built-in extension</h3>
+<p>The Fixed-Point Tool ships with SimuCraft as a <strong>built-in extension</strong> (<code>simucraft.fixed-point-tool</code>). It is on by
+default, so you do not have to install or allow anything. SimuCraft checks its files against this build when it starts
+and asks no permission, see <a href="../installing-extensions/#built-in-extensions" rel="nofollow ugc noopener noreferrer">Built-in extensions</a>.</p>
+<p><img alt="The Fixed-Point Tool entry in the sidebar, with its blocks listed" decoding="async" height="900" loading="lazy" src="../../../static/guides/fixed-point-builtin-view.webp" width="1440"/></p>
+<ul>
+<li><strong>The sidebar view.</strong> The extension adds an entry to the activity bar. Its view has the item <strong>Open Fixed-Point Tool</strong>
+and, below it, <strong>Fixed-point blocks (N)</strong>: a row for each block of the open model that has a <code>fixdt(...)</code> parameter,
+with the type and the word <code>locked</code> when you locked its type (see <a href="#locks" rel="nofollow ugc noopener noreferrer">Locks</a>). The list shows at most 200 rows and
+follows the model as you edit it.</li>
+<li><strong>Turning it off.</strong> Open the Extensions view, choose <strong>Fixed-Point Tool</strong> and press <strong>Disable</strong>. The tool is then gone:
+the <strong>FIXED-POINT</strong> section of the Control Design panel is not drawn, the Fixed-Point button of the code generation tab
+is gone (the rest of that tab does not move), and open Fixed-Point tabs close. They come back, for the same models, when
+you press <strong>Enable</strong> again.</li>
+<li><strong>It cannot be uninstalled.</strong> A built-in is part of SimuCraft, so the details page has no <strong>Uninstall</strong> button.
+Turn it off instead.</li>
+<li><strong>Safe mode.</strong> In safe mode every extension is off, so the tool is off too.</li>
+<li><strong>Simulation does not depend on it.</strong> With the tool off, or in safe mode, a model with <code>fixdt</code> types still simulates bit
+for bit, from the app, the command line and the MCP tools. Only the range logging and proposal tool goes away. Locks
+are stored in the model, so they are kept.</li>
+</ul>
+<p><img alt="The Control Design panel with the tool off: no FIXED-POINT section" decoding="async" height="900" loading="lazy" src="../../../static/guides/fixed-point-builtin-off.webp" width="1440"/></p>
+<h3 id="locks">Locks</h3>
+<p>A lock keeps a type out of reach of proposals and of <strong>Apply all</strong>. Locks are stored in the model file as a
+top-level key:</p>
+<pre tabindex="0"><code class="language-json">"fixed_point": {"locked": ["4:0", "4/6:1"]}
+</code></pre>
+<p>Each entry is a stored key, <code>"block id:port"</code>, with the port counted from 0. An id inside a subsystem is a
+path, so <code>"4/6:1"</code> is port 1 of block 6 in subsystem 4. A lock on any port of a block holds the block's
+single type parameter, and unlocking any port frees every port of that block. The key is removed when the
+last lock is removed, so a model with no locks is unchanged.</p>
+<h3 id="command-line">Command line</h3>
+<pre tabindex="0"><code class="language-text">simucraft fxtool propose MODEL [--wl 16] [--margin 10] [--extra-int-bits N]
+                               [--fraction-bits N | --max-abs-error E] [--signed]
+                               [--sweep FILE] [--log-in FILE]... [--log-out FILE]
+                               [--signals NAME[:PORT]...]
+simucraft fxtool apply MODEL    [the same options] [--no-verify]
+simucraft fxtool lock MODEL --signals NAME[:PORT]... [--unlock]
+</code></pre>
+<ul>
+<li><code>propose</code> writes the proposal to stdout as JSON and changes nothing. <code>MODEL</code> may be <code>-</code> to read the model
+from stdin; then give <code>--model-path</code> with the file it came from, so launch consent is keyed on that file.</li>
+<li><code>apply</code> writes the changes to the model file and reports them, with a <code>verify</code> count of samples at a type
+limit. <code>--no-verify</code> skips the second run. Give <code>--signals</code> to apply only some signals.</li>
+<li><code>lock</code> sets the lock flags for <code>--signals</code>. <code>--unlock</code> removes them. Nothing runs.</li>
+<li><code>--sweep FILE</code> is a JSON list of workspace overrides, one run for each entry. The ranges of all the runs are
+merged, so a sweep over amplitudes widens the range.</li>
+<li><code>--log-out</code> saves the merged range log. <code>--log-in</code> (repeatable) reuses a saved log instead of running.</li>
+<li><code>--signals</code> takes block names or paths, with an optional 1-based <code>:port</code>.</li>
+</ul>
+<h3 id="mcp-tools">MCP tools</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+<th>Writes the model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>propose_fixed_point</code></td>
+<td>Runs the model in double and proposes a type per signal.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>apply_fixed_point</code></td>
+<td>Writes the types, then re-runs the typed model to count overflows (unless <code>verify</code> is false).</td>
+<td>Yes, when something changed</td>
+</tr>
+<tr>
+<td><code>lock_fixed_point</code></td>
+<td>Locks or unlocks signals (<code>locked</code>: false to unlock).</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first two take the model <code>path</code>, <code>word_length</code>, <code>margin_percent</code>, <code>extra_int_bits</code>, <code>fraction_bits</code> or
+<code>max_abs_error</code>, <code>allow_unsigned</code>, and <code>runs</code> (workspace overrides). <code>apply_fixed_point</code> also takes <code>signals</code>,
+or <code>types</code> (a map from signal to type, not combined with <code>signals</code>). <code>log_file</code> names a saved range log in the
+model's folder. A path outside that folder is refused. <code>lock_fixed_point</code> takes <code>path</code> and <code>signals</code>.</p>
+<p><code>propose_fixed_point</code> and <code>apply_fixed_point</code> run the model, so they ask for the same consent as <code>simulate</code>:
+the client's elicitation offers, and a model that starts programs or a component you have not trusted is refused
+until you approve it. <code>lock_fixed_point</code> only edits the file and does not run anything.</p>
+<h3 id="how-a-proposal-is-computed">How a proposal is computed</h3>
+<ol>
+<li><strong>Double run.</strong> The model is copied and every fixed-point type that the tool writes is turned off: a Data
+Type Conversion <code>dtype</code> becomes <code>double</code>, and <code>out_dtype</code> and <code>output_type</code> or <code>gain_type</code> go back to their
+defaults. The ranges are those of the ideal signal, so proposing again after <strong>Apply</strong> sees the same ranges.
+Each entry of a sweep runs once, and the logs are merged.</li>
+<li><strong>Margin.</strong> Each bound moves outward by the margin percent of its own size. A range <math display="inline"><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>2.85</mn><mo>,</mo><mn>2.85</mn><mo stretchy="false">]</mo></mrow></math> at 10 %
+becomes about <math display="inline"><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>3.14</mn><mo>,</mo><mn>3.14</mn><mo stretchy="false">]</mo></mrow></math>.</li>
+<li><strong>Sign.</strong> The type is signed when the widened lower bound is negative. It is unsigned only when
+<strong>Allow unsigned</strong> is on and the widened range is not negative.</li>
+<li><strong>Fraction length.</strong> The tool takes the largest fraction length that holds both widened bounds, then
+subtracts <strong>Extra integer bits</strong>. The formula is in the example's mathematical background.</li>
+<li><strong>Precision goal.</strong> A goal of <em>fraction bits at least</em> or <em>max abs error</em> asks for a minimum number of fraction
+bits. A signal that has fewer gets the status <em>Goal missed</em>. The type itself never changes: the range wins.
+An error goal <math display="inline"><mrow><mi>e</mi></mrow></math> needs <math display="inline"><mrow><mi>n</mi></mrow></math> fraction bits, where <math display="inline"><mrow><mi>n</mi></mrow></math> is the smallest whole number with <math display="inline"><mrow><msup><mn>2</mn><mrow><mo>−</mo><mi>n</mi></mrow></msup><mo>≤</mo><mi>e</mi></mrow></math>. With
+nearest rounding one fewer bit is enough.</li>
+<li><strong>A bound of 0.</strong> A bound exactly at 0 does not limit the fraction length, because 0 is held at any
+precision. A range of exactly <math display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">]</mo></mrow></math> gets every fraction bit.</li>
+<li><strong>Too wide.</strong> A range too large for the word length is not an error. The row is <em>skipped</em> with the reason
+<em>Raise word length</em>.</li>
+<li><strong>Step.</strong> The tool also reports whether the type's step is no larger than the smallest change between
+logged samples. This is informational, and it never changes the type.</li>
+</ol>
+<p>Headroom is the number of bits by which the logged range could grow before it leaves the type. A tighter
+type has less headroom, and the <strong>Risk</strong> column flags it.</p>
+<h3 id="statuses">Statuses</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Proposed</strong></td>
+<td>A type was chosen. <strong>Apply</strong> writes it.</td>
+<td>Apply it, or apply all. Check the Risk column first.</td>
+</tr>
+<tr>
+<td><strong>Locked</strong></td>
+<td>A lock holds the current type. The proposal is ignored.</td>
+<td>Unlock the signal to let the tool retype it.</td>
+</tr>
+<tr>
+<td><strong>Follows input</strong></td>
+<td>The type comes from the input, as for Unit Delay, Saturation and Switch.</td>
+<td>Change the type upstream.</td>
+</tr>
+<tr>
+<td><strong>Double</strong></td>
+<td>The output is double, so there is no type to propose.</td>
+<td>Insert a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a> upstream and propose again.</td>
+</tr>
+<tr>
+<td><strong>Skipped</strong></td>
+<td>The signal is not numeric (bus, Boolean, complex, image), has no samples, is inside a Model Reference (another file), or does not fit the word length.</td>
+<td>Read the reason. For a word length that is too small, raise it. For a Model Reference, propose in that model's own file.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only <strong>Proposed</strong> rows can be applied. <strong>Apply</strong> and <strong>Apply all</strong> write only the block's output-type parameter:
+<code>out_dtype</code> if it is already fixed point, else <code>dtype</code> on a Data Type Conversion, else <code>output_type</code>. They never
+write <code>gain_type</code>, so a coefficient type stays as it is. Check coefficient types yourself: a coefficient must be
+able to hold its value, or the result is wrong even when the output type is generous.</p>
+<p>Apply re-checks each row against the model. If a block's type has changed since the proposal, Apply skips that row
+and reports <em>{n} signal(s) changed since the proposal skipped: propose again</em>, where {n} is the number of skipped signals.</p>
+<h2 id="generating-c">Generating C</h2>
+<p><a href="../code-generation/" rel="nofollow ugc noopener noreferrer">Generate Code</a> prints a model whose signals are fixed point as C with no floating point in the step
+function. It is the integer kernel that the VHDL and Verilog generators print, as C, and its outputs are the stored
+integers of the simulation, bit for bit (the tests compile it and compare every block, all six roundings, saturate and wrap).</p>
+<ul>
+<li><strong>Types.</strong> The state, the signals and the coefficient tables are <code>int8_t</code> to <code>uint64_t</code>, the smallest container that holds the
+word length. A model without double items has no <code>double</code>, no float constant and no <code>math.h</code> call in the step: the only floating point is the time <code>t</code>.</li>
+<li><strong>Widths.</strong> Every intermediate result has the width its exact range needs, so a product cannot overflow silently. An
+intermediate wider than 64 bits is refused with G810, naming the block and the width: use narrower types.</li>
+<li><strong>Ports.</strong> The ports hold the stored integers: <code>In.u</code> and <code>Out.y</code> are <code>int64_t</code> arrays, or in the struct layout one field
+of the container type per port. The header says for each column <em>stored integer of fixdt(1,16,12); value = stored·2^-12</em>,
+and the CSV of the driver holds the integers. A ufix64 port needs the struct layout (G607). A port's code type must be the signal's own fixed-point type or inherit, else G607: in the Code interface section the Signal type column shows that type, the other code types are greyed with a G607 hint, and a refused type already in the model is marked G607.</li>
+<li><strong>Mixing.</strong> A double signal, state or parameter next to fixed-point ones stays a <code>double</code> (see <a href="#double-and-fixed-point-together" rel="nofollow ugc noopener noreferrer">Double and fixed point
+together</a>). The ports of the flat layout are <code>int64_t</code> arrays when every port is fixed point
+or boolean, and <code>double</code> arrays otherwise.</li>
+<li><strong>Other languages.</strong> C++, Rust, Julia and Python print the same integer kernel (#591, ADR 0083): the same stored-integer ports, the same CSV of integers, the same bit-exact results. The Rust code is also correct under <code>-C overflow-checks=on</code>. G810 (an intermediate wider than 64 bits) applies to every language.</li>
+</ul>
+<p>See <a href="../code-generation/" rel="nofollow ugc noopener noreferrer">integer C for fixed-point models</a> in the code generation guide and the example
+<a href="../../#example-fixed_point_hdl_controller" rel="nofollow ugc noopener noreferrer">Fixed-point controller as VHDL and Verilog</a>, whose <em>Controller</em> is generated as C too.</p>
+<h2 id="double-and-fixed-point-together">Double and fixed point together</h2>
+<p>A control design usually has a double plant and a fixed-point controller. Such a model generates in every software language (#591): the double signals stay <code>double</code>, the fixed-point signals are stored integers equal to the simulation bit for bit, and a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a> is the boundary between them. In the generated code:</p>
+<ul>
+<li><strong>Double to fixed point</strong> is the same conversion as in the simulation: the value is scaled by <math display="inline"><mrow><msup><mn>2</mn><mrow><mi>f</mi><mi>l</mi></mrow></msup></mrow></math>, rounded with the block's <em>Rounding mode</em>, and saturated or wrapped. A value beyond the range saturates (or wraps), and an infinity saturates in both modes.</li>
+<li><strong>Fixed point to double</strong> is the stored integer times <math display="inline"><mrow><msup><mn>2</mn><mrow><mo>−</mo><mi>f</mi><mi>l</mi></mrow></msup></mrow></math>. It is exact for words of up to 53 bits; a wider stored value is rounded to the nearest double, as in the simulation.</li>
+<li><strong>NaN.</strong> The simulation stops with an error when a NaN reaches a conversion to fixed point (<em>cannot convert NaN</em>). The generated code cannot stop, so it converts a NaN to 0. This is the one known difference; a model that the simulation runs to the end has no NaN at a conversion.</li>
+<li><strong>int32 and boolean convert too.</strong> They are integers with fraction length 0, so a conversion between a fixed-point type and <code>int32</code> or <code>boolean</code> is the same integer code, and gives the stored integers of the simulation in every software language (VHDL and Verilog generate the <code>boolean</code> conversions and refuse an <code>int32</code> signal with G605): fixed point to <code>int32</code> rounds with the block's <em>Rounding mode</em> and saturates (or wraps) at the <code>int32</code> range, fixed point to <code>boolean</code> is true for any nonzero stored integer, and <code>int32</code> or <code>boolean</code> to fixed point rounds, then saturates or wraps. A conversion between a fixed-point type and <code>single</code> is refused with G812 naming the block: convert through double.</li>
+</ul>
+<p>The example <a href="../../#example-fixed_point_speed_loop" rel="nofollow ugc noopener noreferrer">Double plant, fixed-point controller</a> generates a continuous DC motor in double with a fixed-point PI controller.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Code generation: the software languages, VHDL and Verilog.</strong> A model whose signals are all fixed point (or boolean) is generated as integer code in C, C++, Rust, Julia or Python (see <a href="#generating-c" rel="nofollow ugc noopener noreferrer">Generating C</a>), or as VHDL or Verilog. A model that mixes double and fixed-point signals is generated in the five software languages; VHDL and Verilog refuse the double part (G605, with the scope to use). A conversion between a fixed-point type and <code>single</code> is refused with G812 (convert through double), an intermediate wider than 64 bits with G810, and every language refuses a block that has no fixed-point lowering yet (G407). The codes are listed in section 7 of the <a href="../code-generation-process/" rel="nofollow ugc noopener noreferrer">code generation process</a> guide.</li>
+<li><strong>No FMU export.</strong> Exporting a model with fixed-point signals stops with <em>FMU export does not support
+fixed-point signals</em>.</li>
+<li><strong>No linearisation.</strong> Linearising a model with fixed-point signals stops with <em>linearization does not
+support fixed-point signals</em>.</li>
+<li><strong>Slope and bias only as a binary point.</strong> Any other slope or bias is rejected. Full support is tracked in #678.</li>
+<li><strong>No matrix division, and limits in generated code.</strong> A Matrix Product with <code>/</code> is an error. Code generation refuses a Matrix Product of more than two fixed-point inputs (G503), and VHDL and Verilog refuse a fixed-point division (G606).</li>
+<li><strong>Wide types are slower.</strong> Arithmetic whose exact result needs more than 62 bits runs in Python integers
+instead of int64. This affects types with word lengths near 64 bits and wide intermediate results.</li>
+<li><strong>Blocks not listed above</strong> reject fixed-point input (see the errors above).</li>
+</ul>
+<h2 id="see-also">See also</h2>
+<ul>
+<li>The example <a href="../../#example-fixed_point_type_tool" rel="nofollow ugc noopener noreferrer">Fixed-Point Tool: choosing types from measured ranges</a> shows the
+tool proposing, applying and checking types. Its model is
+<a href="../../#example-fixed_point_type_tool" rel="nofollow ugc noopener noreferrer">fixed_point_type_tool.json</a>.</li>
+<li>The example <a href="../../#example-fixed_point_iir_filter" rel="nofollow ugc noopener noreferrer">Fixed-point IIR filter</a> runs <code>fixdt(1,16,12)</code> input through a
+fixed-point filter next to a double one, and logs the difference. Its model is
+<a href="../../#example-fixed_point_iir_filter" rel="nofollow ugc noopener noreferrer">fixed_point_iir_filter.json</a>.</li>
+<li>ADR 0068, <em>Fixed-point type representation, propagation and arithmetic</em>, is the design record for the
+type, the propagation pass and the block rules.</li>
+<li><a href="../signals-and-dimensions/" rel="nofollow ugc noopener noreferrer">Signals and dimensions</a> and <a href="../units/" rel="nofollow ugc noopener noreferrer">Units</a> cover the other
+properties a signal carries.</li>
+</ul>
+</div>
+<nav aria-label="More guides in Getting started" class="pager">
+<a class="button button-secondary" href="../units/" rel="prev">Previous: Units</a><a class="button button-secondary" href="../subsystems/" rel="next">Next: Subsystems</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/fixed-point/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/fixed-point/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/fixed-point/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/fixed-point/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

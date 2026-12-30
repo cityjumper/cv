@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "data_dictionary": "data/controllers.dd.json",
+  "workspace": "# Model workspace: runs after the data dictionary is loaded.\n# Values here override dictionary entries for this model only.\nKp = 12           # retuned for this model\nKi = 0.8 * Kp     # derived value\n# Switch the active variant: \"linear\" or \"saturated\"\n# PLANT = \"linear\"\n",
+  "sim": { "stop_time": "10", "step": "1e-3", "solver": "ode4" },
+  "blocks": [
+    { "id": 1, "type": "Step", "name": "Reference", "pos": [40, 180], "params": { "final_value": "2" } },
+    { "id": 2, "type": "Sum", "name": "Sum", "pos": [150, 187], "params": { "signs": "|+-" } },
+    { "id": 3, "type": "PID Controller", "name": "PID", "pos": [220, 175], "params": { "P": "Kp", "I": "Ki", "D": "Kd", "N": "N" } },
+    { "id": 4, "type": "Transfer Fcn", "name": "Linear Plant", "pos": [370, 110], "params": { "numerator": "PLANT_NUM", "denominator": "PLANT_DEN" } },
+    { "id": 5, "type": "Saturation", "name": "Actuator", "pos": [360, 230], "params": { "upper": "U_MAX", "lower": "-U_MAX" } },
+    { "id": 6, "type": "Transfer Fcn", "name": "Saturated Plant", "pos": [430, 225], "params": { "numerator": "PLANT_NUM", "denominator": "PLANT_DEN" } },
+    { "id": 7, "type": "Variant Source", "name": "Plant Variant", "pos": [570, 165], "params": { "conditions": "PLANT == \"linear\"\nPLANT == \"saturated\"" } },
+    { "id": 8, "type": "Scope", "name": "Response", "pos": [680, 160], "params": { "num_inputs": "2" } }
+  ],
+  "lines": [
+    { "src": [1, 0], "dst": [2, 0] },
+    { "src": [2, 0], "dst": [3, 0] },
+    { "src": [3, 0], "dst": [4, 0], "name": "u" },
+    { "src": [3, 0], "dst": [5, 0] },
+    { "src": [5, 0], "dst": [6, 0] },
+    { "src": [4, 0], "dst": [7, 0] },
+    { "src": [6, 0], "dst": [7, 1] },
+    { "src": [7, 0], "dst": [2, 1] },
+    { "src": [7, 0], "dst": [8, 1], "name": "y", "log": true },
+    { "src": [1, 0], "dst": [8, 0], "name": "reference" }
+  ]
+}

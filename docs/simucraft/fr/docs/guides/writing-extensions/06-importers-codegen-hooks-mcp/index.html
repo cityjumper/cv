@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Importeurs, génération de code, hooks et outils MCP - Écrire des extensions - guides SimuCraft</title>
+<meta content="L'API d'extension 1.5 à 1.8 ajoute quatre façons pour une extension de prendre part au travail d'un modèle : elle peut importer un modèle depuis un fichier et exporter un modèle (1.5), générer du code pour un nouveau la…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Importeurs, génération de code, hooks et outils MCP - Écrire des extensions - guides SimuCraft" property="og:title"/>
+<meta content="L'API d'extension 1.5 à 1.8 ajoute quatre façons pour une extension de prendre part au travail d'un modèle : elle peut importer un modèle depuis un fichier et exporter un modèle (1.5), générer du code pour un nouveau la…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">Exemples</a>
+
+<a href="../../../../languages/">Langages</a>
+<a aria-current="true" href="../../../">Documentation</a>
+<a href="../../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../../">Documentation</a></li>
+<li><a href="../../../#group-extending-simucraft">Étendre SimuCraft</a></li>
+<li><a href="../">Écrire des extensions</a></li>
+<li aria-current="page" lang="fr">Importeurs, génération de code, hooks et outils MCP</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Importeurs, génération de code, hooks et outils MCP</h1>
+<p class="lead" lang="fr">L'API d'extension 1.5 à 1.8 ajoute quatre façons pour une extension de prendre part au travail d'un modèle : elle peut importer un modèle depuis un fichier et exporter un modèle (1.5), générer du code pour un nouveau la…</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../../zh/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../../hi/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../../es/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<nav aria-label="Chapitres" class="guide-chapters">
+<h2 class="guide-side-h">Chapitres</h2>
+<ol>
+<li><a href="../">Écrire des extensions</a></li>
+<li><a href="../01-manifest-and-contributions/">Manifeste et contributions</a></li>
+<li><a href="../02-code-extensions/">Écrire des extensions de code</a></li>
+<li><a href="../03-views-model-api-network/">Vues, API du modèle et réseau</a></li>
+<li><a href="../04-testing-and-checking/">Tests et vérification</a></li>
+<li><a href="../05-sample-and-reference/">Exemple et référence</a></li>
+<li><span aria-current="page" lang="fr">Importeurs, génération de code, hooks et outils MCP</span></li>
+</ol>
+</nav>
+<details class="guide-toc">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#importeurs-et-exporteurs">Importeurs et exporteurs</a></li>
+<li class="toc-3"><a href="#le-manifeste">Le manifeste</a></li>
+<li class="toc-3"><a href="#ce-que-voit-lutilisateur">Ce que voit l'utilisateur</a></li>
+<li class="toc-3"><a href="#les-appels">Les appels</a></li>
+<li class="toc-3"><a href="#ce-que-simucraft-fait-dun-modèle-importé">Ce que SimuCraft fait d'un modèle importé</a></li>
+<li class="toc-3"><a href="#en-rust">En Rust</a></li>
+<li class="toc-3"><a href="#tests">Tests</a></li>
+<li class="toc-3"><a href="#lexemple--csv-tools">L'exemple : CSV Tools</a></li>
+<li class="toc-2"><a href="#cibles-de-génération-de-code-api-16">Cibles de génération de code (API 1.6)</a></li>
+<li class="toc-3"><a href="#le-manifeste-1">Le manifeste</a></li>
+<li class="toc-3"><a href="#ce-que-voit-lutilisateur-1">Ce que voit l'utilisateur</a></li>
+<li class="toc-3"><a href="#les-appels-1">Les appels</a></li>
+<li class="toc-3"><a href="#en-rust-1">En Rust</a></li>
+<li class="toc-3"><a href="#tests-1">Tests</a></li>
+<li class="toc-3"><a href="#lexemple--scir-listing">L'exemple : SCIR Listing</a></li>
+<li class="toc-2"><a href="#hooks-de-simulation-api-17">Hooks de simulation (API 1.7)</a></li>
+<li class="toc-3"><a href="#le-manifeste-2">Le manifeste</a></li>
+<li class="toc-3"><a href="#quand-les-hooks-sexécutent">Quand les hooks s'exécutent</a></li>
+<li class="toc-3"><a href="#ce-que-lit-et-ajoute-un-hook-après-lexécution">Ce que lit et ajoute un hook après l'exécution</a></li>
+<li class="toc-3"><a href="#en-rust-2">En Rust</a></li>
+<li class="toc-3"><a href="#tests-2">Tests</a></li>
+<li class="toc-3"><a href="#lexemple--run-checks">L'exemple : Run Checks</a></li>
+<li class="toc-2"><a href="#outils-mcp-api-18">Outils MCP (API 1.8)</a></li>
+<li class="toc-3"><a href="#le-manifeste-3">Le manifeste</a></li>
+<li class="toc-3"><a href="#ce-que-voit-un-agent-et-ce-quon-demande-à-lutilisateur">Ce que voit un agent, et ce qu'on demande à l'utilisateur</a></li>
+<li class="toc-3"><a href="#ce-que-votre-code-peut-faire-pendant-un-appel">Ce que votre code peut faire pendant un appel</a></li>
+<li class="toc-3"><a href="#le-pont-sans-interface">Le pont sans interface</a></li>
+<li class="toc-3"><a href="#en-rust-3">En Rust</a></li>
+<li class="toc-3"><a href="#tests-3">Tests</a></li>
+<li class="toc-3"><a href="#lexemple--convert-units">L'exemple : convert-units</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>L'API d'extension 1.5 à 1.8 ajoute quatre façons pour une extension de prendre part au travail d'un modèle : elle peut <strong>importer</strong> un modèle depuis un fichier et <strong>exporter</strong> un modèle (1.5), <strong>générer du code</strong> pour un nouveau langage cible (1.6), <strong>s'exécuter avant et après une simulation</strong> (1.7) et proposer des <strong>outils MCP</strong> aux agents IA (1.8). Elles sont arrivées une à une, et les quatre sont dans cette version.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Partie</th>
+<th>API</th>
+<th>État</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#importeurs-et-exporteurs" rel="nofollow ugc noopener noreferrer">Importeurs et exporteurs</a></td>
+<td>1.5</td>
+<td>dans cette version</td>
+</tr>
+<tr>
+<td><a href="#cibles-de-génération-de-code-api-16" rel="nofollow ugc noopener noreferrer">Cibles de génération de code</a></td>
+<td>1.6</td>
+<td>dans cette version</td>
+</tr>
+<tr>
+<td><a href="#hooks-de-simulation-api-17" rel="nofollow ugc noopener noreferrer">Hooks de simulation</a></td>
+<td>1.7</td>
+<td>dans cette version</td>
+</tr>
+<tr>
+<td><a href="#mcp-tools-api-18" rel="nofollow ugc noopener noreferrer">Outils MCP</a></td>
+<td>1.8</td>
+<td>dans cette version</td>
+</tr>
+</tbody>
+</table></div>
+<p>La conception est décrite dans l'ADR 0109 et <code>docs/design/extensions-m4.md</code>. Un SimuCraft plus ancien refuse un manifeste dont la clé <code>contributes</code> lui est inconnue (X003) : réglez donc <code>engines.simucraft</code> sur la version qui possède la fonction.</p>
+<h2 id="importeurs-et-exporteurs">Importeurs et exporteurs</h2>
+<p>Un <strong>importeur</strong> transforme un fichier choisi par l'utilisateur en un nouveau modèle. Un <strong>exporteur</strong> écrit le diagramme ouvert dans un fichier choisi par l'utilisateur. L'extension ne voit jamais de chemin : SimuCraft gère les deux boîtes de dialogue et chaque fichier écrit.</p>
+<h3 id="le-manifeste">Le manifeste</h3>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:picked      # importers
+  - files.write:picked     # exporters
+  - files.read:model       # exporters
+activationEvents:
+  - onImport:acme.csv-tools.csv-lookup
+  - onExport:acme.csv-tools.tables-csv
+contributes:
+  importers:
+    - id: acme.csv-tools.csv-lookup      # prefixed with the extension id
+      title: CSV as a lookup table       # 1 to 60 characters
+      extensions: [".csv", ".tsv"]       # 1 to 8 endings: a dot and 1 to 16 of a-z and 0-9
+      maxBytes: 4194304                  # optional: 8 MiB when left out, 32 MiB at most
+  exporters:
+    - id: acme.csv-tools.tables-csv
+      title: Lookup tables as CSV
+      extension: ".csv"
+</code></pre>
+<p>Une extension a au plus 8 importeurs et 8 exporteurs. Le validateur les contrôle :</p>
+<ul>
+<li><strong>X323</strong> : l'id n'est pas préfixé par l'id de l'extension, une terminaison est incorrecte ou réservée, ou <code>maxBytes</code> n'est pas compris entre 1 et 32 MiB.
+<code>.solidcraft</code> et <code>.scext</code> sont réservés aux fichiers propres de SimuCraft, pour les importeurs et les exporteurs. <code>.json</code> est réservé aux exporteurs seulement, de sorte qu'un importeur peut lire un fichier JSON d'un autre outil.</li>
+<li><strong>X324</strong> : un importeur a besoin de <code>files.read:picked</code> ; un exporteur a besoin de <code>files.write:picked</code> et <code>files.read:model</code>.</li>
+<li><strong>X308</strong> : <code>onImport:</code> et <code>onExport:</code> doivent désigner un importeur ou un exporteur de l'extension.</li>
+</ul>
+<p><code>files.write:picked</code> n'est pas une permission forte. Son texte dans la boîte de consentement est : <em>Write a file you choose in a Save dialog. It cannot write anywhere else, and only while that export runs.</em></p>
+<h3 id="ce-que-voit-lutilisateur">Ce que voit l'utilisateur</h3>
+<ul>
+<li><strong>File &gt; Import from Extension</strong> (« Importer depuis une extension ») et <strong>File &gt; Export with Extension</strong> (« Exporter avec une extension ») sont des sous-menus placés après <strong>Import SSP...</strong> (« Importer le SSP... »). Ils n'apparaissent que lorsqu'une extension active a un importeur ou un exporteur et détient les permissions dont il a besoin. Chaque élément affiche « {titre de l'extension} : {titre}... ». <strong>Export</strong> est désactivé tant qu'aucun diagramme n'est l'onglet actif.</li>
+<li><strong>Import</strong> ouvre la boîte Ouvrir du système, filtrée sur les terminaisons de l'importeur. Son titre commence par le nom de l'extension, de sorte qu'elle ne puisse pas passer pour une boîte de SimuCraft. Le fichier devient un descripteur, l'extension le lit, et le modèle qu'elle répond s'ouvre dans un nouvel onglet <strong>untitled</strong> (sans titre). Rien n'est écrit sur le disque avant que l'utilisateur enregistre le modèle, et la fermeture de l'onglet demande d'abord confirmation.</li>
+<li>L'onglet a une barre d'information : <em>Importé par {extension}. Vérifiez-le avant de l’exécuter.</em> Son bouton la masque. La barre reste en place et garde sa taille quand le pointeur bouge.</li>
+<li><strong>Export</strong> ouvre la boîte Enregistrer du système, qui demande avant de remplacer un fichier. La barre d'état indique ensuite ce qui a été écrit : <em>{name} ({size}) exporté avec {extension}</em>.</li>
+<li>Un importeur qui échoue, ou dont le modèle SimuCraft refuse, n'ouvre aucun onglet. Une note nomme l'extension et la raison, et le canal Output de l'extension la contient aussi. Fermer une boîte de dialogue n'est pas une erreur et n'affiche rien.</li>
+</ul>
+<h3 id="les-appels">Les appels</h3>
+<p>De SimuCraft vers l'extension :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Paramètres</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>importer/run</code></td>
+<td><code>{importer, file: {handle, name, size}}</code></td>
+<td><code>{model, title?}</code> : <code>model</code> est un objet de fichier de modèle d'au plus 2 MiB</td>
+</tr>
+<tr>
+<td><code>exporter/run</code></td>
+<td><code>{exporter, model, target: {handle, name}}</code></td>
+<td><code>{ok: true}</code> : <code>model</code> est le JSON du fichier enregistré du diagramme actif, d'au plus 2 MiB</td>
+</tr>
+</tbody>
+</table></div>
+<p>De l'extension vers SimuCraft :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Paramètres</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files/readPicked</code></td>
+<td><code>{handle, offset, length}</code></td>
+<td><code>{data, eof}</code> : <code>data</code> est en base64, <code>length</code> d'au plus 512 KiB. Demande <code>files.read:picked</code></td>
+</tr>
+<tr>
+<td><code>files/writePicked</code></td>
+<td><code>{handle, data, offset}</code></td>
+<td><code>{written}</code> : <code>data</code> en base64, d'au plus 512 KiB. Demande <code>files.write:picked</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Les règles qui rendent un export sûr :</p>
+<ul>
+<li>Les morceaux sont écrits dans l'ordre : <code>offset</code> doit être le nombre d'octets déjà écrits, donc sans trou ni réécriture, et la taille et le hachage du résultat ne dépendent pas de l'ordre des appels. Un morceau de plus de 512 KiB, ou un fichier de plus de 64 MiB au total, donne -32009 (<code>too_large</code>).</li>
+<li>SimuCraft écrit dans un fichier temporaire à côté de la cible (créé neuf, sans jamais suivre un lien). Il ne le renomme sur la cible que lorsque <code>exporter/run</code> répond <code>{ok: true}</code>. Une erreur, un délai dépassé ou un plantage le supprime, et l'ancien fichier reste tel quel.</li>
+<li>Le descripteur d'un export n'existe que pendant que sa requête <code>exporter/run</code> tourne. Une seule exportation d'une extension tourne à la fois.</li>
+<li>Le nom choisi par l'utilisateur doit être un nom simple et visible : pas de noms commençant par un point, pas <code>.solidcraft</code> ni <code>.scext</code>, pas de noms de périphériques Windows, et pas à l'intérieur de <code>.git</code>.</li>
+<li>Chaque requête dispose de 30 secondes.</li>
+<li><code>exporter/run</code> ne reçoit que le diagramme et les réglages du solveur (<code>Model::diagram_only()</code>), et non le code de l'espace de travail, les fichiers liés ni l'environnement.</li>
+</ul>
+<h3 id="ce-que-simucraft-fait-dun-modèle-importé">Ce que SimuCraft fait d'un modèle importé</h3>
+<p>SimuCraft vérifie d'abord le modèle que l'importeur a répondu, avec la même règle que pour les modèles livrés dans une extension (X141), par <code>simucraft ext check-model -</code> : une clé hors de celles qui sont permises, du code d'espace de travail, ou un bloc qui exécute du code ou touche aux fichiers, au réseau, à une base de données ou à un périphérique, refuse le modèle. Il ne garde ensuite que le diagramme, les réglages du solveur et la description. Un modèle qui échoue est refusé avec la raison, par exemple <code>X141 the model key 'workspace' ...</code>. La vérification est le code même du validateur, de sorte qu'un modèle importé passe exactement ce que passe un modèle livré. Les paramètres de blocs restent des expressions, et la barre d'information demande à l'utilisateur de les relire avant une exécution.</p>
+<p>Vous pouvez lancer la vérification vous-même :</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext check-model - &lt; model.json
+</code></pre>
+<p>Elle lit le modèle sur l'entrée standard. Elle affiche le rapport habituel (<code>--json</code> pour du JSON) et se termine avec le code 1 quand le modèle est refusé : X140 pour quelque chose qui n'est pas un objet JSON, X141 pour un bloc ou une clé refusés, X204 pour un modèle de plus de 2 MiB.</p>
+<h3 id="en-rust">En Rust</h3>
+<p>Le SDK a deux méthodes à implémenter, <code>import</code> et <code>export</code>, et des fonctions d'aide pour les morceaux :</p>
+<pre tabindex="0"><code class="language-rust">impl Extension for Ext {
+    fn import(&amp;mut self, importer: &amp;str, file: &amp;PickedFile) -&gt; RpcResult&lt;Imported&gt; {
+        let bytes = read_picked_all(&amp;file.handle, MAX_BYTES)?;     // chunks of 512 KiB, up to `maxBytes`
+        let model = build_model(&amp;bytes).map_err(|m| RpcError { code: -32602, message: m })?;
+        Ok(Imported { model, title: None })
+    }
+
+    fn export(&amp;mut self, exporter: &amp;str, model: &amp;Json, target: &amp;ExportTarget) -&gt; RpcResult&lt;()&gt; {
+        write_picked_all(&amp;target.handle, to_csv(model).as_bytes())  // in order, SimuCraft renames the file when this returns Ok
+    }
+}
+</code></pre>
+<p>Une erreur que l'utilisateur doit lire (une ligne du fichier qui est fausse) est un message de votre cru ; SimuCraft l'affiche dans la note.</p>
+<h3 id="tests">Tests</h3>
+<p>Le format de test a une étape <code>import</code> et une étape <code>export</code> (voir <a href="../04-testing-and-checking/#tests" rel="nofollow ugc noopener noreferrer">Tests et vérification</a>). Le faux utilisateur joue les boîtes de dialogue :</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "extension-test-1",
+  "name": "a CSV becomes a lookup table",
+  "project": "tests/project",
+  "steps": [
+    {"do": "import", "importer": "simucraft.csv-tools-rs.csv-lookup",
+     "expect": {"pick": ["calibration.csv"], "dialogCount": 1,
+                "model": [{"block": "calibration", "params": {"breakpoints": "[0, 1, 2, 3, 4]"}}]}}
+  ]
+}
+</code></pre>
+<p>Une étape <code>import</code> donne au test le modèle qu'elle a répondu, réduit au diagramme comme le fait SimuCraft, de sorte que <code>expect.model</code> vérifie ses blocs. La vérification X141 des blocs est <code>ext check-model -</code> ; lancez-la sur les modèles de fixture dans un test de modèle, comme le fait l'exemple. Une étape <code>export</code> a besoin d'un <code>model</code>, enregistre dans <code>expect.pickSave</code> et vérifie le fichier avec <code>expect.written</code> et <code>expect.files</code>.</p>
+<h3 id="lexemple--csv-tools">L'exemple : CSV Tools</h3>
+<p><code>examples/extensions/csv-tools-rs/</code> est un importeur et un exporteur écrits en Rust, dans la disposition des autres exemples Rust : <code>src/</code> avec la copie du SDK, <code>build.py</code> qui construit le fichier <code>extension/main.wasm</code> versionné, <code>build-stamp.json</code>, et <code>extension/tests/</code> avec sept tests de harnais.</p>
+<ul>
+<li><strong>Import.</strong> Un CSV à deux colonnes, <code>x,y</code> (les points de rupture et la table), ou à trois, <code>table,x,y</code> (jusqu'à six tables). L'en-tête est facultatif, le séparateur est une virgule, un point-virgule ou une tabulation, et une ligne qui commence par <code>#</code> est un commentaire. Le modèle contient une Ramp à partir du premier point de rupture, un bloc <strong>1-D Lookup Table</strong> pour chaque table (<code>breakpoints</code> et <code>table</code> en listes, interpolation <code>Linear</code>, <code>Clip</code> aux extrémités) et un Scope. La simulation dure autant que les points de rupture, en 200 pas. Un fichier qui enfreint une règle est refusé avec sa ligne, par exemple <code>line 4: the breakpoints of 'not-increasing' must increase, but 1 is not above 1</code>.</li>
+<li><strong>Export.</strong> Les blocs 1-D Lookup Table du diagramme sous forme de lignes <code>table,x,y</code>. Les <code>breakpoints</code> et <code>table</code> de chaque bloc doivent être des listes de nombres simples. Un bloc avec une expression comme <code>np.linspace(0, 1, 5)</code> est une erreur qui nomme le bloc, de sorte que le fichier n'omet jamais une table en silence.</li>
+</ul>
+<p>Le test de modèle <code>examples/tests/test_extension_csv_tools_rs.py</code> lance le modèle que l'importeur répond pour <code>calibration.csv</code> (x = 0, 1, 2, 3, 4 et y = 0, 0.8, 1.9, 3.1, 4.2). Il a 201 échantillons de 0 s à 4 s, et la sortie est la table : 0 à 0 s, 0.8 à 1 s, 1.35 à 1.5 s, 1.9 à 2 s, 3.1 à 3 s et 4.2 à 4 s, avec des droites entre les points. L'export de ce diagramme écrit 98 octets, <code>table,x,y</code> et cinq lignes, et SimuCraft affiche <em>calibration.csv (98 B) exporté avec CSV Tools</em>.</p>
+<p>Lisez-le à côté de cette page, et essayez-le :</p>
+<pre tabindex="0"><code class="language-bash">cd examples/extensions/csv-tools-rs
+cargo test --lib                    # the CSV and model rules, on your machine
+python build.py                     # rebuilds extension/main.wasm and the stamp
+</code></pre>
+<p>Installez le dossier <code>extension/</code> avec <strong>Install &gt; From Folder...</strong>, autorisez ses trois permissions, puis ouvrez <strong>File &gt; Import from Extension</strong>.</p>
+<h2 id="cibles-de-génération-de-code-api-16">Cibles de génération de code (API 1.6)</h2>
+<p>Une <strong>cible de génération de code</strong> ajoute un langage à la vue Code Generation. L'utilisateur la coche à côté de C ou de Rust, appuie sur Run, et l'extension transforme le modèle en fichiers. SimuCraft lui remet le <strong>SCIR</strong> du modèle (la même forme intermédiaire que lisent ses propres générateurs, voir <a href="../../code-generation-process/" rel="nofollow ugc noopener noreferrer">Processus de génération de code</a>), vérifie ce qui revient et l'écrit dans le dossier de sortie de la cible. L'extension n'écrit jamais de fichier, ne voit jamais un chemin de la machine, et ce qu'elle produit n'est <strong>ni compilé, ni exécuté, ni vérifié</strong> par SimuCraft : le rapport et l'historique disent « Generated by the extension ... SimuCraft did not check this code. »</p>
+<h3 id="le-manifeste-1">Le manifeste</h3>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:model
+activationEvents:
+  - onCodegen:acme.plc.st
+contributes:
+  codegenTargets:
+    - id: acme.plc.st                    # the extension id, a dot and a name
+      title: Structured Text             # 1 to 60 characters
+      fileExtensions: [".st", ".txt"]    # 1 to 8 endings: a dot and 1 to 16 of a-z and 0-9
+</code></pre>
+<p>Une extension compte au plus 4 cibles. Le <code>id</code> est aussi la <strong>clé de langage</strong> qu'un modèle enregistre dans <code>codegen.targets[].languages</code>, à côté de <code>c</code> ou <code>rust</code>. Une clé qui comporte deux points ou plus est un langage d'extension ; les langages intégrés n'en ont aucun. Le validateur vérifie :</p>
+<ul>
+<li><strong>X325</strong> : l'id n'est pas préfixé par l'id de l'extension ou n'est pas une clé de langage valide (<code>a-z</code>, <code>0-9</code> et <code>-</code> entre des points, au plus 64 caractères), ou <code>fileExtensions</code> contient une terminaison incorrecte.</li>
+<li><strong>X326</strong> : une cible demande la permission <code>files.read:model</code>, parce que le SCIR est une donnée du modèle.</li>
+<li><strong>X308</strong> : <code>onCodegen:</code> doit nommer une cible de l'extension.</li>
+</ul>
+<p><code>simucraft irgen</code>, l'outil MCP <code>generate_code</code> et la ligne de commande n'exécutent pas d'extension : ils ignorent la clé et ajoutent l'avertissement <strong>G118</strong> (« generated by an extension, in the IDE only »). Seule la vue Code Generation la génère.</p>
+<h3 id="ce-que-voit-lutilisateur-1">Ce que voit l'utilisateur</h3>
+<ul>
+<li>Dans l'onglet de la cible, sous les langages intégrés, une ligne <strong>From extensions</strong> liste chaque cible d'une extension active qui détient <code>files.read:model</code>, sous forme de case à cocher « {title} ({extension title}) ». Cocher la case enregistre la clé dans la cible. Rien ne bouge dans l'onglet quand le pointeur se déplace.</li>
+<li>Un langage dont l'extension n'est pas installée ou est désactivée affiche <strong>Needs extension {id}</strong>. La génération de cette cible échoue alors avec les mêmes mots et n'écrit rien. Décochez le langage pour le retirer de la cible.</li>
+<li><strong>Run</strong> génère d'abord les langages intégrés, puis chaque langage d'extension l'un après l'autre. Une cible qui n'a que des langages d'extension ne lance pas du tout le générateur intégré.</li>
+<li>Les fichiers vont dans <code>&lt;output folder&gt;/&lt;language key&gt;/&lt;path&gt;</code> à côté du modèle (le dossier de sortie est le <code>out_dir</code> de la cible, <code>codegen</code> par défaut). Un lien n'est jamais suivi, un fichier qui contient déjà le même texte n'est pas réécrit, et les autres sont d'abord écrits dans un fichier temporaire puis renommés.</li>
+<li>L'historique reçoit une entrée de type <strong>Extension</strong> (un badge brun). Son dossier se termine par <code>--extension</code>, son fournisseur est l'id de l'extension, son modèle la version, et ses réglages conservent le sha256 du wasm qui l'a produite. Le rapport HTML dit « Extension: {id} {version} (wasm sha256 ...) ».</li>
+</ul>
+<h3 id="les-appels-1">Les appels</h3>
+<p>De SimuCraft vers l'extension, envoyé après que l'utilisateur a appuyé sur Run :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Paramètres</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codegen/generate</code></td>
+<td><code>{target, options, model: {name, path}}</code></td>
+<td><code>{files: [{path, text}], notes?}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>De l'extension vers SimuCraft, valide seulement pendant que <code>codegen/generate</code> s'exécute (sinon -32010 <code>not_here</code>) :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Paramètres</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codegen/getScir</code></td>
+<td><code>{offset, length}</code></td>
+<td><code>{text, next, total, eof}</code> : un morceau du JSON SCIR d'au plus 512 KiB, coupé sur une frontière de caractère. Redemandez avec <code>offset: next</code> jusqu'à <code>eof</code>. Demande <code>files.read:model</code></td>
+</tr>
+<tr>
+<td><code>codegen/addFile</code></td>
+<td><code>{path, text}</code></td>
+<td><code>{}</code> : un fichier de sortie de plus, ajouté avant la réponse</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les limites, vérifiées quand un fichier est ajouté et à nouveau quand il est écrit :</p>
+<ul>
+<li>Au plus 200 fichiers, 4 MiB par fichier et 16 MiB au total, les fichiers de <code>addFile</code> et ceux de la réponse ensemble ; <code>notes</code> (Markdown, affiché dans le rapport) au plus 16 KiB ; le SCIR au plus 32 MiB (au-delà, <code>getScir</code> répond -32009 <code>too_large</code>).</li>
+<li>Un chemin est relatif, avec <code>/</code> comme séparateur, au plus 8 segments et 255 octets, sans <code>..</code>, sans nom à point comme <code>.env</code>, sans fichier de conception de l'application CAD, sans antislash ni <code>:</code>. Un nom qui ne diffère d'un nom antérieur que par la casse, et un fichier là où un dossier est nécessaire, sont refusés. Un fichier refusé arrête la génération, avec la raison.</li>
+<li><code>codegen/generate</code> dispose de 30 secondes.</li>
+</ul>
+<h3 id="en-rust-1">En Rust</h3>
+<pre tabindex="0"><code class="language-rust">impl Extension for Ext {
+    fn generate(&amp;mut self, target: &amp;str, options: &amp;Json, model: &amp;ModelRef) -&gt; RpcResult&lt;Generated&gt; {
+        let text = read_scir_all()?;                    // slices of 512 KiB, joined
+        let scir = parse(&amp;text).map_err(fail)?;         // your own parser and error
+        let (listing_text, summary) = listing(&amp;scir);
+        add_file(&amp;format!("{stem}.ops.csv"), &amp;counts_csv(&amp;summary))?;   // one more file
+        Ok(Generated { files: vec![(format!("{stem}.scir-listing.txt"), listing_text)], notes: Some(notes(&amp;summary)) })
+    }
+}
+</code></pre>
+<h3 id="tests-1">Tests</h3>
+<p>Un test a une fixture <code>scir</code> (la sortie de <code>simucraft ir</code> pour un modèle) et une étape <code>codegen</code> :</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "extension-test-1",
+  "name": "the listing of a PID loop names every op",
+  "scir": "tests/fixtures/pid_step.scir.json",
+  "steps": [
+    {"do": "codegen", "target": "simucraft.scir-listing-rs.listing",
+     "expect": {"generated": [{"path": "pid_step.scir-listing.txt", "contains": ["[output] 4 ops"]},
+                              {"path": "pid_step.ops.csv"}],
+                "notes": "SCIR listing of **pid_step**: 6 ops."}}
+  ]
+}
+</code></pre>
+<p>La réponse passe par les mêmes contrôles que dans l'IDE, de sorte qu'un test échoue pour un chemin ou une taille que SimuCraft refuserait. <code>expect.generated</code> liste les fichiers produits par l'étape (<code>path</code>, et <code>size</code>, <code>sha256</code> ou <code>contains</code> si vous voulez les vérifier) et <code>expect.notes</code> est le texte que les notes doivent contenir.</p>
+<h3 id="lexemple--scir-listing">L'exemple : SCIR Listing</h3>
+<p><code>examples/extensions/scir-listing-rs/</code> est une cible écrite en Rust, dans la disposition des autres exemples Rust. Elle écrit une liste textuelle des opérations du modèle et, avec <code>addFile</code>, un CSV du nombre d'ops de chaque sorte. Pour <code>pid_step</code>, la liste commence par</p>
+<pre tabindex="0"><code class="language-text">SCIR listing of pid_step (scir 1)
+solver ode4, step 0.001, 10000 steps, stop time 10.0
+4 signals, 2 parameters, 2 continuous states, 0 discrete states, 0 inputs, 2 outputs
+
+[output] 4 ops
+   1  step         Step (block 1)  writes s1_0
+   2  tf           Plant (block 4)  reads s3_0  writes s4_0
+   3  sum          Sum (block 2)  reads s1_0, s4_0  writes s2_0
+   4  pid          PID Controller (block 3)  reads s2_0  writes s3_0
+</code></pre>
+<p>le CSV est <code>op,count</code> avec les lignes <code>pid,2</code>, <code>step,1</code>, <code>sum,1</code> et <code>tf,2</code>, et les notes disent « SCIR listing of <strong>pid_step</strong>: 6 ops. ». L'option <code>prefix</code> de la cible nomme les fichiers. Un SCIR qui n'est pas en version 1 est refusé avec un message. Les quatre tests dans <code>extension/tests/</code> utilisent des fixtures SCIR produites par <code>simucraft ir</code> à partir de <code>examples/pid_step.json</code> et d'un exemple discret.</p>
+<pre tabindex="0"><code class="language-bash">cd examples/extensions/scir-listing-rs
+cargo test --lib                    # the listing rules, on your machine
+python build.py                     # rebuilds extension/main.wasm and the stamp
+</code></pre>
+<p>Installez le dossier <code>extension/</code> avec <strong>Install &gt; From Folder...</strong>, autorisez sa permission, ajoutez une cible à un modèle, cochez <strong>SCIR listing (text)</strong> sous <strong>From extensions</strong> et appuyez sur <strong>Run</strong>.</p>
+<h2 id="hooks-de-simulation-api-17">Hooks de simulation (API 1.7)</h2>
+<p>Un <strong>hook de simulation</strong> permet à une extension d'examiner un modèle <strong>avant</strong> une exécution, et les résultats <strong>après</strong> celle-ci. Un hook avant l'exécution peut arrêter l'exécution avec un message (l'utilisateur peut tout de même l'exécuter). Un hook après l'exécution lit les signaux que l'exécution a enregistrés et <em>ajoute</em> ses propres signaux et un rapport. Un hook ne fait qu'observer : il ne peut modifier ni le modèle ni un résultat, et un hook qui échoue, se bloque ou plante n'arrête ni ne modifie jamais une exécution.</p>
+<h3 id="le-manifeste-2">Le manifeste</h3>
+<pre tabindex="0"><code class="language-yaml">activationEvents: [onSimulation]
+permissions: [simulation.hooks]
+contributes:
+  simulationHooks:
+    beforeRun: {title: Naming rules}
+    afterRun: {title: Running RMS}
+</code></pre>
+<p>Une extension a au plus un hook de chaque sorte. <code>title</code> (au plus 60 caractères) est le nom que voit l'utilisateur : sur la page de détails, dans l'infobulle du bouton Exécuter et dans le message qui arrête une exécution. La permission <code>simulation.hooks</code> est nécessaire (X327), et <code>onSimulation</code> démarre l'extension lorsque l'utilisateur appuie sur Exécuter (X308 si elle ne déclare aucun hook). Le texte de consentement dit : « Examine le modèle avant chaque exécution et peut arrêter l'exécution avec un message (vous pouvez tout de même l'exécuter). Lit les résultats après chaque exécution et ajoute ses propres signaux et un rapport à côté. Ne peut pas modifier le modèle ni les résultats. »</p>
+<h3 id="quand-les-hooks-sexécutent">Quand les hooks s'exécutent</h3>
+<p>Les hooks ne s'exécutent que pour le bouton Exécuter. Ils ne s'exécutent pas pour un balayage de paramètres, un test, une exécution avec profilage ou avec couverture, une nouvelle exécution automatique après une modification, la ligne de commande ou le serveur MCP : ainsi, un verdict n'attend jamais une extension et ne dépend jamais d'elle. Les hooks après l'exécution ne s'exécutent pas pour une exécution qui a échoué ou n'a enregistré aucun signal.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Envoyée</th>
+<th>Paramètres</th>
+<th>Réponse</th>
+<th>Délai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>simulation/beforeRun</code></td>
+<td>quand l'utilisateur appuie sur Exécuter</td>
+<td><code>{rev, model, run: {kind: "run"}}</code> ; <code>model</code> est ce que renvoie <code>model/get</code></td>
+<td><code>{veto: false}</code> ou <code>{veto: true, message}</code></td>
+<td>2 s</td>
+</tr>
+<tr>
+<td><code>simulation/afterRun</code></td>
+<td>quand l'exécution est terminée</td>
+<td><code>{runId, t: {len, start, stop}, stopped, solver}</code></td>
+<td>n'importe quoi (<code>{}</code>)</td>
+<td>10 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tous les hooks avant l'exécution démarrent en même temps, et l'exécution les attend au plus 2 secondes, de sorte que les extensions ne s'additionnent pas. Un hook qui dépasse son délai, plante, répond une erreur ou une réponse qui n'est pas un verdict, ou reçoit un modèle de plus de 2 MiB, compte comme « pas de veto » et écrit une ligne dans son canal Output. Après trois dépassements de délai, le hook est ignoré jusqu'au redémarrage de SimuCraft. Un plantage compte parmi les trois plantages habituels. Le <code>message</code> d'un veto est un texte brut d'au plus 300 caractères.</p>
+<p>Quand un hook met son veto, l'exécution ne démarre pas. SimuCraft ajoute une ligne à Problèmes et une notification, « Exécution arrêtée par <em>title</em> : <em>message</em> », avec deux boutons : <strong>Exécuter quand même</strong> lance le modèle une fois, sans poser la question aux hooks avant l'exécution, et <strong>Désactiver pour ce projet</strong> arrête les hooks de l'extension pour le dossier ouvert (la page de détails de l'extension a un interrupteur, <strong>Exécuter ces hooks dans ce dossier</strong>, qui les réactive). L'infobulle du bouton Exécuter nomme les hooks avant l'exécution qui sont activés.</p>
+<h3 id="ce-que-lit-et-ajoute-un-hook-après-lexécution">Ce que lit et ajoute un hook après l'exécution</h3>
+<p>Dans <code>simulation/afterRun</code>, et seulement là, l'extension peut appeler :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Paramètres</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>results/list</code></td>
+<td>aucun</td>
+<td><code>[{key, name, width, len}]</code>, les signaux enregistrés ; <code>key</code> vaut <code>"block:port"</code></td>
+</tr>
+<tr>
+<td><code>results/get</code></td>
+<td><code>{key, from?, count?}</code></td>
+<td><code>{key, name, width, len, from, count, values, next, eof}</code> ; <code>values</code> est <code>[composant][échantillon]</code>, NaN est envoyé comme <code>null</code> ; la clé <code>"t"</code> est le vecteur de temps</td>
+</tr>
+<tr>
+<td><code>results/addSignal</code></td>
+<td><code>{name, values, unit?}</code></td>
+<td><code>{signals}</code> : ajoute un signal. <code>values</code> est un tableau de nombres, ou un tableau par composant (au plus 8)</td>
+</tr>
+<tr>
+<td><code>results/setReport</code></td>
+<td><code>{markdown}</code></td>
+<td><code>{bytes}</code> : le rapport de l'exécution (un second appel remplace le premier)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les limites sont de 1 MiB pour une réponse de <code>results/get</code> (omettez <code>count</code> pour obtenir autant d'échantillons qu'il en tient, et continuez à <code>next</code>) et de 32 MiB pour l'ensemble des lectures d'un appel de hook, 16 signaux ajoutés pour une exécution, chacun de la longueur de l'exécution, un nom d'au plus 64 caractères que vous n'avez pas déjà utilisé dans cette exécution, une unité d'au plus 16 caractères, et 256 KiB pour le rapport. Au-delà d'une limite, la méthode répond -32009 <code>too_large</code>. <code>runId</code> n'est valide que pendant que la requête s'exécute : un appel hors de là, ou avec un autre identifiant, répond -32010 <code>not_here</code>. Dans un hook, <code>model/applyEdit</code> et les méthodes qui demandent un geste de l'utilisateur (<code>window/pickFiles</code>, <code>workspace/copyFile</code> et semblables) répondent aussi -32010.</p>
+<p>Ce que le hook ajoute n'est gardé que s'il répond ok. Les signaux apparaissent dans le <strong>Data Inspector</strong>, dans un groupe « De <em>extension</em> » avec un badge <strong>Dérivé</strong>, et le rapport s'ouvre depuis le bouton <strong>Rapport d'exécution</strong> de ce groupe, dans un onglet « Rapport d'exécution : <em>extension</em> ». Le rapport est affiché comme une page inerte : aucune image ne se charge et un lien n'ouvre rien, sauf un lien <code>command:</code> vers les commandes propres de l'extension. Les signaux ajoutés restent à part de ceux du moteur : ils ne remplacent jamais l'un d'eux, et aucun contrôle, exigence, verdict de test, résultat de couverture, Compare, génération de code ni exécution enregistrée ne les lit. Ils ne sont pas enregistrés dans une session.</p>
+<h3 id="en-rust-2">En Rust</h3>
+<pre tabindex="0"><code class="language-rust">impl Extension for Ext {
+    fn before_run(&amp;mut self, model: &amp;Json) -&gt; RpcResult&lt;Option&lt;String&gt;&gt; {
+        Ok(rms::todo_message(&amp;rms::todo_blocks(model)))     // Some(message) vetoes
+    }
+
+    fn after_run(&amp;mut self, run: &amp;RunInfo) -&gt; RpcResult&lt;()&gt; {
+        for info in results_list()? {
+            let y = results_get_all(&amp;info.key)?.into_iter().next().unwrap_or_default();
+            add_signal(&amp;format!("{} running RMS", info.name), None, &amp;[rms::running_rms(&amp;y)])?;
+        }
+        set_report("# Run checks\n...")
+    }
+}
+</code></pre>
+<h3 id="tests-2">Tests</h3>
+<p>Une étape <code>beforeRun</code> a besoin du fixture <code>model</code> de premier niveau, une étape <code>afterRun</code> du fixture <code>results</code> de premier niveau (<code>{t, signals: [{key, name, data}], stopped, solver}</code>, <code>data</code> est <code>[composant][échantillon]</code>) :</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "extension-test-1",
+  "name": "a block named TODO stops the run, with a message that names it",
+  "model": "tests/fixtures/todo.json",
+  "steps": [
+    {"do": "beforeRun", "expect": {"veto": true, "message": "Scope block 5 is still named TODO"}}
+  ]
+}
+</code></pre>
+<p><code>expect.veto</code> vaut <code>true</code> ou <code>false</code>, <code>expect.message</code> est un texte que le message doit contenir, <code>expect.signals</code> liste les signaux ajoutés (<code>name</code>,
+et <code>unit</code>, <code>components</code>, <code>len</code>, et le <code>first</code> et le <code>last</code> échantillon du premier composant si vous voulez les vérifier) et <code>expect.report</code> est un texte que
+le rapport doit contenir. Les réponses passent par les mêmes contrôles que dans l'IDE.</p>
+<h3 id="lexemple--run-checks">L'exemple : Run Checks</h3>
+<p><code>examples/extensions/run-checks-rs/</code> est écrit en Rust, dans la disposition des autres exemples Rust. Son hook avant l'exécution, <strong>Naming rules</strong>,
+arrête une exécution tant qu'un bloc s'appelle encore <code>TODO</code> : pour un modèle dont le Scope s'appelle TODO, le message est « The Scope block 5 is still named TODO. Give
+it a real name before the run. » Son hook après l'exécution, <strong>Running RMS</strong>, ajoute un signal « <em>name</em> running RMS » pour chaque signal enregistré d'un
+composant, et un rapport. Pour <code>examples/pid_step.json</code> avec un pas de 0.02 s, le rapport est</p>
+<pre tabindex="0"><code class="language-text"># Run checks
+
+501 samples from t = 0.000000 to t = 10.000000, solver ode4.
+
+| Signal | Samples | Peak | Final RMS |
+| --- | ---: | ---: | ---: |
+| u | 501 | 110.026667 | 5.702193 |
+| y | 501 | 1.101447 | 0.933094 |
+</code></pre>
+<p>et le Data Inspector affiche « u running RMS » et « y running RMS » sous « De Run Checks ». Les tests des hooks dans <code>extension/tests/</code> utilisent des fixtures produites par le moteur à partir de ce modèle.</p>
+<pre tabindex="0"><code class="language-bash">cd examples/extensions/run-checks-rs
+cargo test --lib                    # the rules, on your machine
+python build.py                     # rebuilds extension/main.wasm and the stamp
+</code></pre>
+<p>Installez le dossier <code>extension/</code> avec <strong>Install &gt; From Folder...</strong>, autorisez sa permission, donnez à un bloc le nom <code>TODO</code> et appuyez sur <strong>Exécuter</strong>.</p>
+<h2 id="outils-mcp-api-18">Outils MCP (API 1.8)</h2>
+<p>Une extension peut proposer des <strong>outils aux agents IA</strong> : un agent qui travaille avec le <a href="../../claude-mcp-server/#tools-from-extensions" rel="nofollow ugc noopener noreferrer">serveur MCP de SimuCraft</a>
+(Claude, par exemple) les voit à côté des outils intégrés et peut les appeler. Un outil est une petite fonction de votre extension, avec un nom, une
+description et un schéma JSON pour ses arguments. Il répond par du texte et, si vous le voulez, par des données.</p>
+<p>Un agent est un appelant d'une autre nature qu'une personne, donc les règles sont plus strictes que pour une commande. Ce que l'extension écrit
+(sa description et ses réponses) est <strong>une donnée pour l'agent, jamais une instruction</strong> : SimuCraft le nettoie, le coupe à une taille et
+l'encadre d'une balise qui le signale. L'extension tourne dans le même bac à sable que pour tout autre appel, avec les permissions que
+l'utilisateur a accordées et pas davantage.</p>
+<h3 id="le-manifeste-3">Le manifeste</h3>
+<pre tabindex="0"><code class="language-yaml">activationEvents: [onMcpTool:convert-units]
+permissions: [mcp.tools]
+contributes:
+  mcpTools:
+    - name: convert-units
+      description: Convert a number from one unit to another.
+      input:
+        type: object
+        additionalProperties: false
+        required: [value, from, to]
+        properties:
+          value: {type: number}
+          from: {type: string, maxLength: 16}
+          to: {type: string, maxLength: 16}
+</code></pre>
+<ul>
+<li><code>name</code> : une lettre minuscule, puis des lettres minuscules, des chiffres et <code>-</code>, au plus 32 caractères. Un agent voit l'outil sous la forme
+<code>x_&lt;publisher&gt;_&lt;name&gt;__&lt;tool&gt;</code> (le point de l'id de l'extension devient <code>_</code>), au plus 64 caractères : <code>x_simucraft_run-checks-rs__convert-units</code>. Le
+préfixe <code>x_</code> appartient aux extensions, donc un outil ne porte jamais le nom d'un outil intégré (X328).</li>
+<li><code>description</code> : de 1 à 300 caractères de texte brut, sans caractère de contrôle ni de format (X331). L'agent voit « [Extension <em>id</em>, non fiable] <em>description</em> ».</li>
+<li><code>input</code> : un schéma JSON des arguments, dans un petit sous-ensemble (X329) : la racine est un <code>object</code> ; <code>string</code> (<code>maxLength</code> jusqu'à 4096, <code>enum</code>,
+<code>pattern</code> sans lookaround ni rétroréférence), <code>number</code> et <code>integer</code> (<code>minimum</code>, <code>maximum</code>), <code>boolean</code> et <code>array</code> de ces types (<code>maxItems</code> jusqu'à 256) ;
+au plus 4 niveaux de profondeur et 8 Kio. Une chaîne sans <code>maxLength</code> compte pour 4096 caractères et un tableau sans <code>maxItems</code> pour 256 éléments, si bien
+qu'aucun argument n'est illimité. <code>additionalProperties</code> ne peut valoir que <code>false</code>. SimuCraft vérifie les arguments par rapport au schéma avant que
+votre code ne s'exécute.</li>
+<li><code>model: true</code> : l'outil lit un modèle. L'agent reçoit un argument supplémentaire <code>model</code> (un chemin à l'intérieur du dossier du serveur MCP), et
+l'outil reçoit le modèle à plat. Il demande la permission <code>files.read:model</code> (X330) ; le schéma ne doit pas déclarer lui-même une propriété <code>model</code>.</li>
+<li>16 outils au plus. La permission <code>mcp.tools</code> est nécessaire (X330), et <code>onMcpTool:&lt;name&gt;</code> démarre l'extension quand un agent appelle l'outil (X308 pour
+un nom non déclaré).</li>
+</ul>
+<p><code>mcp.tools</code> est une permission <strong>forte</strong> : la boîte de consentement affiche « Proposer des outils aux agents IA qui se connectent à SimuCraft (MCP).
+L'agent décide quand les appeler et avec quel texte, et il lit ce qu'ils répondent. »</p>
+<h3 id="ce-que-voit-un-agent-et-ce-quon-demande-à-lutilisateur">Ce que voit un agent, et ce qu'on demande à l'utilisateur</h3>
+<ul>
+<li><strong>La liste.</strong> Un outil n'est listé que pendant que l'extension est installée, activée pour le dossier et autorisée par l'utilisateur. Un client qui ne
+peut pas poser de question à la personne (elicitation MCP) ne voit pas un outil d'une extension qui détient aussi une permission forte (<code>network:</code>,
+<code>files.write:project:*</code>, <code>git:read</code>, <code>model.edit</code>, <code>process.launch</code>).</li>
+<li><strong>Le consentement.</strong> La première fois qu'un agent appelle un tel outil dans une session, la personne est interrogée une fois, par le client : l'outil,
+l'extension, ce que l'extension peut faire d'autre, et les arguments. Pas de réponse ou un non sont une erreur, et l'extension n'est pas démarrée. Aucun
+argument <code>confirmed</code> que l'agent pourrait se donner lui-même n'existe.</li>
+<li><strong>Les annotations.</strong> <code>readOnlyHint</code> n'est mis que lorsque l'extension ne détient aucune permission d'écriture, de réseau, de modification du modèle ou de
+processus ; <code>openWorldHint</code> quand elle détient une permission <code>network:</code>. Elles viennent de ce que l'utilisateur a autorisé, jamais du manifeste.</li>
+<li><strong>La réponse.</strong> Le texte (au plus 64 Kio) et les données (au plus 256 Kio) sont nettoyés des caractères de contrôle, bidirectionnels et de format, coupés
+à ces tailles et renvoyés sous la forme <code>&lt;untrusted-data source="extension:&lt;id&gt;"&gt;...&lt;/untrusted-data&gt;</code> ; une balise de ce nom à l'intérieur de la réponse
+est rendue inoffensive. Une erreur que renvoie votre outil est encadrée de la même façon. Une réponse qui dépasse les limites est une erreur de
+l'extension (-32009), et non une coupure.</li>
+<li><strong>Les limites.</strong> 10 secondes par appel, 30 appels par minute pour chaque extension. Les outils des extensions n'atteignent les agents que par le serveur
+MCP ; l'assistant intégré à SimuCraft ne les reçoit pas.</li>
+</ul>
+<h3 id="ce-que-votre-code-peut-faire-pendant-un-appel">Ce que votre code peut faire pendant un appel</h3>
+<p>Un appel n'a ni fenêtre, ni modèle ouvert, ni personne devant l'écran. Ces méthodes fonctionnent : <code>settings/get</code> (vos propres paramètres), <code>storage/*</code>,
+<code>workspace/readFile</code> (avec <code>root: "project"</code> et <code>files.read:project</code> ; le projet est le dossier du serveur MCP, avec les refus habituels des dossiers
+personnels et système), <code>http-fetch</code> (vos hôtes <code>network:</code>), <code>git/*</code> (avec <code>git:read</code>) et <code>output/append</code> (conservé, au plus 64 Kio, et renvoyé comme <code>log</code>).
+Tout ce qui demande un geste, une boîte de dialogue ou un modèle ouvert (<code>model/get</code>, <code>model/applyEdit</code>, <code>window/*</code>, <code>files/readPicked</code>, <code>files/writePicked</code>,
+<code>clipboard/*</code>, <code>workspace/copyFile</code>, <code>codegen/*</code>, <code>results/*</code>, <code>image/metrics</code>, et <code>workspace/readFile</code> avec <code>root: "model"</code>) répond <strong>-32010</strong>. Un outil qui
+prend un modèle le reçoit comme l'argument <code>model</code> de l'appel.</p>
+<h3 id="le-pont-sans-interface">Le pont sans interface</h3>
+<p>Le serveur MCP est un programme Python ; votre extension tourne dans l'application SimuCraft. Le serveur demande à l'application par deux commandes, que
+vous pouvez aussi lancer vous-même pour tester un outil comme le verrait un agent :</p>
+<pre tabindex="0"><code class="language-bash">simucraft --ext-mcp list --json
+echo '{"arguments": {"value": 1, "from": "mi", "to": "m"}}' | simucraft --ext-mcp call x_simucraft_run-checks-rs__convert-units --root . --json
+</code></pre>
+<p>Elles n'ouvrent aucune fenêtre et lisent les mêmes extensions installées et les mêmes autorisations (<code>state.json</code>) que l'application, sans jamais les écrire.
+Elles respectent le mode sans échec (<code>list</code> ne donne aucun outil, <code>call</code> se termine avec le code de sortie 3) et le bac à sable du système d'exploitation de
+l'hôte d'extension : si le bac à sable ne peut pas être appliqué, l'appel est refusé (code de sortie 4) et l'extension ne tourne jamais. La réponse d'un appel
+est <code>{"ok": true, "text": ..., "data": ...}</code> ; un refus est <code>{"ok": false, "code": ..., "message": ...}</code>.</p>
+<h3 id="en-rust-3">En Rust</h3>
+<pre tabindex="0"><code class="language-rust">fn mcp_tool(&amp;mut self, tool: &amp;str, arguments: &amp;Json, model: Option&lt;&amp;Json&gt;) -&gt; RpcResult&lt;McpAnswer&gt; {
+    // `arguments` follow your input schema; `model` is set for a tool with `model: true`
+    Ok(McpAnswer::with_data("1 mi = 1609.344 m", serde_json::json!({"result": 1609.344})))
+}
+</code></pre>
+<p><code>McpAnswer::text(..)</code> répond par du texte seul. Un <code>Err(RpcError { code: -32602, .. })</code> est une erreur de l'appel, que voit l'agent.</p>
+<h3 id="tests-3">Tests</h3>
+<p>L'étape de test <code>mcpTool</code> appelle un outil comme le fait le pont, avec les mêmes vérifications des arguments, des permissions et des limites :</p>
+<pre tabindex="0"><code class="language-json">{
+  "do": "mcpTool",
+  "tool": "convert-units",
+  "arguments": {"value": 100, "from": "degC", "to": "degF"},
+  "expect": {"text": "100 degC = 212 degF", "data": {"result": 212}}
+}
+</code></pre>
+<p><code>expect.text</code> est un texte que la réponse doit contenir, <code>expect.data</code> une valeur à laquelle les données doivent correspondre (un objet par les clés que vous
+donnez, un tableau élément par élément, un nombre à une tolérance relative de 1e-9 près : l'exemple attend 212 et l'outil calcule 211.99999999999997), et
+<code>expect.error</code> un texte que doit contenir une erreur. Une étape aux arguments hors du schéma, ou un outil que le manifeste ne déclare pas, échoue comme elle
+échouerait pour un agent (X315 pour un nom non déclaré).</p>
+<h3 id="lexemple--convert-units">L'exemple : convert-units</h3>
+<p>L'exemple <a href="#the-sample-run-checks" rel="nofollow ugc noopener noreferrer">Run Checks</a> a un outil <code>convert-units</code> : il convertit entre des unités de longueur, de masse, de temps, de température et
+d'angle (<code>m</code>, <code>km</code>, <code>cm</code>, <code>mm</code>, <code>in</code>, <code>ft</code>, <code>mi</code>, <code>kg</code>, <code>g</code>, <code>lb</code>, <code>s</code>, <code>ms</code>, <code>min</code>, <code>h</code>, <code>K</code>, <code>degC</code>, <code>degF</code>, <code>rad</code>, <code>deg</code>) et refuse deux unités qui ne
+mesurent pas la même chose. Il ne demande aucune permission autre que <code>mcp.tools</code>, si bien qu'un agent peut l'appeler sans question. Les deux tests dans
+<code>extension/tests/</code> (<code>convert-units.test.json</code> et <code>convert-units-refuses.test.json</code>) l'exécutent. Le vrai binaire répond, pour 1 mi vers m et pour 100 degC
+vers degF :</p>
+<pre tabindex="0"><code class="language-text">{"data":{"from":"mi","result":1609.344,"to":"m","value":1.0},"ok":true,"sandbox":"seatbelt","text":"1 mi = 1609.344 m"}
+{"data":{"from":"degC","result":211.99999999999997,"to":"degF","value":100.0},"ok":true,"sandbox":"seatbelt","text":"100 degC = 212 degF"}
+</code></pre>
+<p>(<code>sandbox</code> est le bac à sable du système d'exploitation de la machine : <code>seatbelt</code> sous macOS, <code>landlock</code> sous Linux. Le texte est arrondi pour la lecture ;
+les données gardent le nombre.)</p>
+<hr/>
+<p><a href="../05-sample-and-reference/" rel="nofollow ugc noopener noreferrer">&lt;- Précédent: Exemple et référence</a> · <a href="../" rel="nofollow ugc noopener noreferrer">Vue d'ensemble</a></p>
+</div>
+<nav aria-label="Chapitres" class="pager">
+<a class="button button-secondary" href="../05-sample-and-reference/" rel="prev">Précédent : Exemple et référence</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../../zh/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../../hi/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../../es/docs/guides/writing-extensions/06-importers-codegen-hooks-mcp/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

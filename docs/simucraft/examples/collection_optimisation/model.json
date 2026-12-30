@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "300",
+    "step": "1",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Constant",
+      "name": "Design matrix X",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "value": "X"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Constant",
+      "name": "Observations y",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "value": "y"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Least Squares (Collection)",
+      "name": "Least squares",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "rcond": "1e-12"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Constant",
+      "name": "Normal-equation vector b",
+      "pos": [
+        60,
+        300
+      ],
+      "params": {
+        "value": "b"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Gradient Descent (Collection)",
+      "name": "Gradient descent",
+      "pos": [
+        230,
+        190
+      ],
+      "params": {
+        "Q": "Q",
+        "theta0": "[0, 0]",
+        "alpha": "alpha",
+        "sample_time": "1"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Scope",
+      "name": "Theta",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "num_inputs": "2",
+        "layout": "Overlay",
+        "title": "theta = [intercept, slope]: least squares and gradient descent",
+        "xlabel": "Iteration",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Scope",
+      "name": "Cost",
+      "pos": [
+        570,
+        190
+      ],
+      "params": {
+        "num_inputs": "1",
+        "layout": "Overlay",
+        "title": "Gradient descent: cost",
+        "xlabel": "Iteration",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Scope",
+      "name": "Gradient norm",
+      "pos": [
+        570,
+        300
+      ],
+      "params": {
+        "num_inputs": "1",
+        "layout": "Overlay",
+        "title": "Gradient descent: |Q theta - b|",
+        "xlabel": "Iteration",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Sum",
+      "name": "Difference",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "signs": "+-"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Scope",
+      "name": "Gap",
+      "pos": [
+        570,
+        410
+      ],
+      "params": {
+        "num_inputs": "1",
+        "layout": "Overlay",
+        "title": "Gradient descent minus least squares",
+        "xlabel": "Iteration",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Display",
+      "name": "Residual",
+      "pos": [
+        570,
+        520
+      ],
+      "params": {}
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        1
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ],
+      "name": "theta_ls",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ],
+      "name": "theta_gd",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        1
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "cost",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        2
+      ],
+      "dst": [
+        8,
+        0
+      ],
+      "name": "grad_norm",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        9,
+        1
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ],
+      "name": "gap",
+      "log": true
+    },
+    {
+      "src": [
+        3,
+        1
+      ],
+      "dst": [
+        11,
+        0
+      ],
+      "name": "residual",
+      "log": true
+    }
+  ],
+  "workspace": "import numpy as np\n# 20 noisy points of the line y = 1.5 + 2 x (seeded, so every run gives the same data)\nrng = np.random.default_rng(5)\nx = np.linspace(0, 1, 20)\ny = 1.5 + 2.0 * x + 0.1 * rng.standard_normal(20)\nX = np.column_stack([np.ones_like(x), x])   # design matrix [1, x]: theta = [intercept, slope]\nQ = X.T @ X       # the quadratic form of the problem: minimise 1/2 th'Q th - b'th\nb = X.T @ y\nalpha = 0.05      # step of gradient descent; must stay below 2 / (largest eigenvalue of Q) = 0.078\n",
+  "description": "Optimisation with the official collection: Least Squares (Collection) fits a line to noisy data in one shot, and Gradient Descent (Collection) iterates to the same solution."
+}

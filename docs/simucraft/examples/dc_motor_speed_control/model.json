@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "description": "DC motor speed control: an Auto-Tuned PID drives a controlled voltage source; the motor turns a load inertia with friction. Electrical and rotational physical networks in one model. Select the PID and press Tune\u2026 to retune it with the sliders.",
+  "sim": {
+    "stop_time": "2",
+    "step": "1e-3",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Speed reference",
+      "pos": [
+        40,
+        60
+      ],
+      "params": {
+        "step_time": "0.1",
+        "final_value": "w_ref"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Sum",
+      "pos": [
+        170,
+        70
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Auto-Tuned PID Controller",
+      "name": "Speed PID",
+      "pos": [
+        240,
+        55
+      ],
+      "params": {
+        "controller": "PI",
+        "P": "0.48",
+        "I": "1.17",
+        "D": "0",
+        "limit_output": "true",
+        "upper": "24",
+        "lower": "-24",
+        "response": "0.5",
+        "robustness": "0.6"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Controlled Voltage Source",
+      "name": "Drive",
+      "pos": [
+        380,
+        60
+      ],
+      "params": {}
+    },
+    {
+      "id": 5,
+      "type": "Current Sensor",
+      "name": "Current",
+      "pos": [
+        480,
+        -40
+      ],
+      "params": {}
+    },
+    {
+      "id": 6,
+      "type": "DC Motor",
+      "name": "Motor",
+      "pos": [
+        560,
+        60
+      ],
+      "params": {}
+    },
+    {
+      "id": 7,
+      "type": "Electrical Reference",
+      "name": "Ground",
+      "pos": [
+        395,
+        170
+      ],
+      "params": {}
+    },
+    {
+      "id": 8,
+      "type": "Inertia",
+      "name": "Load",
+      "pos": [
+        720,
+        150
+      ],
+      "params": {
+        "m": "5e-4"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Rotational Damper",
+      "name": "Bearing friction",
+      "pos": [
+        720,
+        30
+      ],
+      "params": {
+        "b": "2e-4"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Mechanical Rotational Reference",
+      "name": "Frame",
+      "pos": [
+        830,
+        30
+      ],
+      "params": {}
+    },
+    {
+      "id": 11,
+      "type": "Ideal Rotational Motion Sensor",
+      "name": "Speed sensor",
+      "pos": [
+        760,
+        240
+      ],
+      "params": {}
+    },
+    {
+      "id": 12,
+      "type": "Scope",
+      "name": "Speed",
+      "pos": [
+        960,
+        40
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Speed (rad/s)"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Scope",
+      "name": "Voltage and current",
+      "pos": [
+        960,
+        160
+      ],
+      "params": {
+        "num_inputs": "2",
+        "layout": "Stacked"
+      }
+    },
+    {
+      "id": 14,
+      "type": "3D Scene",
+      "name": "3D view",
+      "pos": [
+        960,
+        290
+      ],
+      "params": {
+        "title": "DC motor and load",
+        "view": "3D",
+        "orientation": "as drawn"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "w_ref"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "error"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "voltage",
+      "log": true
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        13,
+        0
+      ]
+    },
+    {
+      "src": [
+        11,
+        1
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "speed",
+      "log": true
+    },
+    {
+      "src": [
+        11,
+        1
+      ],
+      "dst": [
+        12,
+        1
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        13,
+        1
+      ],
+      "name": "current",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        1000
+      ],
+      "dst": [
+        5,
+        1000
+      ]
+    },
+    {
+      "src": [
+        5,
+        1001
+      ],
+      "dst": [
+        6,
+        1000
+      ]
+    },
+    {
+      "src": [
+        6,
+        1001
+      ],
+      "dst": [
+        7,
+        1000
+      ]
+    },
+    {
+      "src": [
+        4,
+        1001
+      ],
+      "dst": [
+        7,
+        1000
+      ]
+    },
+    {
+      "src": [
+        6,
+        1002
+      ],
+      "dst": [
+        8,
+        1000
+      ]
+    },
+    {
+      "src": [
+        6,
+        1002
+      ],
+      "dst": [
+        9,
+        1000
+      ]
+    },
+    {
+      "src": [
+        9,
+        1001
+      ],
+      "dst": [
+        10,
+        1000
+      ]
+    },
+    {
+      "src": [
+        11,
+        1000
+      ],
+      "dst": [
+        6,
+        1002
+      ]
+    }
+  ],
+  "workspace": "w_ref = 100  # rad/s"
+}

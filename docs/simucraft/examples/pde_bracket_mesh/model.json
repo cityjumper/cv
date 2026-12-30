@@ -1,0 +1,185 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "4",
+  "step": "0.2"
+ },
+ "workspace": "F_max = 4000          # N at the pin after 4 s\nt_bracket = 0.008     # m\nyield_stress = 250e6  # Pa\n",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Ramp",
+   "name": "Load",
+   "pos": [
+    40,
+    120
+   ],
+   "params": {
+    "slope": "F_max/4",
+    "start_time": "0"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Structural Mechanics",
+   "name": "Bracket",
+   "pos": [
+    220,
+    110
+   ],
+   "params": {
+    "analysis": "static",
+    "n_inputs": "1",
+    "sample_time": "0.2",
+    "geometry": "MeshFile(\"data/pde/bracket.msh\", scale=0.001)",
+    "thickness": "t_bracket",
+    "mode": "plane stress",
+    "materials": "all: E=200e9 nu=0.3 rho=7850   # steel",
+    "bcs": "bolt_1, bolt_2: fixed\npin: force y=-u1",
+    "outputs": "peak = max(vonmises)\nsafety = yield_stress/max(max(vonmises), 1)\npin_drop = -uy(0.118, 0.06)\nbolt_force = reaction_y(bolt_1)",
+    "image": "true",
+    "image_field": "vonmises",
+    "image_range": "0 yield_stress",
+    "image_width": "360"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Scope",
+   "name": "Peak stress",
+   "pos": [
+    500,
+    40
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Peak von Mises stress (Pa)"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Scope",
+   "name": "Safety factor",
+   "pos": [
+    500,
+    130
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Safety factor against yield"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Scope",
+   "name": "Pin deflection",
+   "pos": [
+    500,
+    220
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Pin deflection (m)"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Scope",
+   "name": "Bolt force",
+   "pos": [
+    500,
+    310
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Upper bolt reaction (N)"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Image Viewer",
+   "name": "Stress",
+   "pos": [
+    700,
+    120
+   ],
+   "params": {
+    "sample_time": "0.2",
+    "max_frames": "30",
+    "max_width": "360"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "load",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    0
+   ],
+   "dst": [
+    3,
+    0
+   ],
+   "name": "peak",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    1
+   ],
+   "dst": [
+    4,
+    0
+   ],
+   "name": "safety",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    2
+   ],
+   "dst": [
+    5,
+    0
+   ],
+   "name": "pin_drop",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    3
+   ],
+   "dst": [
+    6,
+    0
+   ],
+   "name": "bolt_force",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    4
+   ],
+   "dst": [
+    7,
+    0
+   ]
+  }
+ ]
+}

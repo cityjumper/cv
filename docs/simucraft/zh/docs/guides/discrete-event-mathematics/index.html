@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>离散事件仿真的数学原理 - SimuCraft 指南</title>
+<meta content="本指南解释 Discrete Event 库背后的数学：时间如何推进，随机数和到达如何生成，各模块遵循 哪些排队规则，统计量如何计算，以及结果如何用排队论进行检验。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/discrete-event-mathematics" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/discrete-event-mathematics" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/discrete-event-mathematics" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/discrete-event-mathematics" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/discrete-event-mathematics" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/discrete-event-mathematics" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/discrete-event-mathematics" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="离散事件仿真的数学原理 - SimuCraft 指南" property="og:title"/>
+<meta content="本指南解释 Discrete Event 库背后的数学：时间如何推进，随机数和到达如何生成，各模块遵循 哪些排队规则，统计量如何计算，以及结果如何用排队论进行检验。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/discrete-event-mathematics" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-domains">应用领域</a></li>
+<li aria-current="page" lang="zh">离散事件仿真的数学原理</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">离散事件仿真的数学原理</h1>
+<p class="lead" lang="zh">本指南解释 Discrete Event 库背后的数学：时间如何推进，随机数和到达如何生成，各模块遵循 哪些排队规则，统计量如何计算，以及结果如何用排队论进行检验。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/discrete-event-mathematics/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/discrete-event-mathematics/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/discrete-event-mathematics/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/discrete-event-mathematics/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#1-离散事件动态">1. 离散事件动态</a></li>
+<li class="toc-3"><a href="#与时间驱动引擎的耦合">与时间驱动引擎的耦合</a></li>
+<li class="toc-2"><a href="#2-随机数">2. 随机数</a></li>
+<li class="toc-3"><a href="#生成器与随机流">生成器与随机流</a></li>
+<li class="toc-3"><a href="#分布">分布</a></li>
+<li class="toc-2"><a href="#3-到达过程">3. 到达过程</a></li>
+<li class="toc-2"><a href="#4-队列服务台与阻塞">4. 队列、服务台与阻塞</a></li>
+<li class="toc-3"><a href="#排队规则">排队规则</a></li>
+<li class="toc-3"><a href="#容量slots-机制">容量：Slots 机制</a></li>
+<li class="toc-3"><a href="#服务后阻塞">服务后阻塞</a></li>
+<li class="toc-3"><a href="#故障">故障</a></li>
+<li class="toc-2"><a href="#5-资源路由与组批">5. 资源、路由与组批</a></li>
+<li class="toc-2"><a href="#6-统计量">6. 统计量</a></li>
+<li class="toc-3"><a href="#利特尔定律">利特尔定律</a></li>
+<li class="toc-2"><a href="#7-输出分析">7. 输出分析</a></li>
+<li class="toc-3"><a href="#simucraft-中的实现simucraftdesexperiment">SimuCraft 中的实现：simucraft.des.experiment</a></li>
+<li class="toc-2"><a href="#8-用排队论检验">8. 用排队论检验</a></li>
+<li class="toc-2"><a href="#9-动画">9. 动画</a></li>
+<li class="toc-2"><a href="#参考资料">参考资料</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>本指南解释 <a href="../discrete-event-simulation/" rel="nofollow ugc noopener noreferrer">Discrete Event</a> 库背后的数学：时间如何推进，随机数和到达如何生成，各模块遵循
+哪些排队规则，统计量如何计算，以及结果如何用排队论进行检验。每一节都说明 SimuCraft 实际做了什么，以及可以去哪里深入阅读。代码位于
+<code>python/src/simucraft/des/</code>（内核、随机变量、导出）和 <code>python/src/simucraft/library/des.py</code>（各模块）。</p>
+<h2 id="1-离散事件动态">1. 离散事件动态</h2>
+<p>离散事件系统的状态 <math display="inline"><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> 只在事件时刻 <math display="inline"><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>≤</mo><msub><mi>t</mi><mn>2</mn></msub><mo>≤</mo><mo>…</mo></mrow></math> 改变，在两次事件之间保持不变（分段常数轨迹）。因此仿真维护一个
+<strong>未来事件表</strong>（FEL），并反复执行：</p>
+<ol>
+<li>从 FEL 中取出最早的事件 <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo>,</mo><msub><mi>e</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></math>；</li>
+<li>把时钟设为 <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub></mrow></math>；</li>
+<li>执行 <math display="inline"><mrow><msub><mi>e</mi><mi>k</mi></msub></mrow></math>，它改变状态，并可能安排或取消未来事件。</li>
+</ol>
+<p>这就是<em>下一事件时间推进</em>（Law，第 1 章）。SimuCraft 采用<strong>进程交互</strong>世界观：每个实体是一个 SimPy 进程（Python 生成器），在模块间
+移动，并通过产生事件来等待（<code>timeout(d)</code>、获得容量、闸门打开）。SimPy 用按 <math display="inline"><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mtext>优先级</mtext><mo>,</mo><mtext>插入序号</mtext><mo stretchy="false">)</mo></mrow></math> 排序的二叉堆保存
+FEL，因此同时发生的事件以固定、可复现的顺序执行（Matloff；SimPy 文档）。对 <math display="inline"><mrow><mi>n</mi></mrow></math> 个待处理事件，取出和插入的代价为 <math display="inline"><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></mrow></math>。</p>
+<h3 id="与时间驱动引擎的耦合">与时间驱动引擎的耦合</h3>
+<p>模型中所有离散事件模块被替换为一个网络模块，它拥有一个 <code>simpy.Environment</code>。在求解器的每个主步长 <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math>：</p>
+<ol>
+<li><strong>output</strong> —— 执行所有 <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub><mo>≤</mo><msub><mi>t</mi><mi>j</mi></msub></mrow></math> 的事件（<code>run(until=t_j)</code>，然后执行恰好在 <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> 的事件），并读取统计输出：它们是 <math display="inline"><mrow><msubsup><mi>t</mi><mi>j</mi><mrow><mo>+</mo></mrow></msubsup></mrow></math>
+时刻的状态；</li>
+<li><strong>update</strong> —— 锁存信号输入 <math display="inline"><mrow><mi>u</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></math>；其作用（闸门打开、服务台数量改变、到达率改变）是 <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> 时刻的事件，在读取 <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> 的输出之后
+立即执行。</li>
+</ol>
+<p>该网络没有直接馈通：在 <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> 读取的输入从 <math display="inline"><mrow><msub><mi>t</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math> 起影响输出。因此经过它的反馈回路（队列长度 → 逻辑 → 闸门）是良定的，不存在代数环。
+事件时刻是精确的，与步长 <math display="inline"><mrow><mi>h</mi></mrow></math> 无关。只有与信号的交换是采样的：在两步之间变化的信号最多延迟 <math display="inline"><mrow><mi>h</mi></mrow></math> 起作用。这是混合仿真中常用的<em>主步长</em>
+耦合（Zeigler 等，第 9 章）。求解器的中间阶段（Runge–Kutta 中间点）看到的是上一个主步长的输出，因此事件时钟永不倒退。</p>
+<h2 id="2-随机数">2. 随机数</h2>
+<h3 id="生成器与随机流">生成器与随机流</h3>
+<p>随机数来自 NumPy 的默认位生成器 <strong>PCG64</strong>（O'Neill 2014），周期为 <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>128</mn></mrow></msup></mrow></math>。每个进行抽样的模块都有自己的生成器，用由两个整数构成的
+<code>SeedSequence</code> 初始化：模型种子（工作区变量 <code>des_seed</code>，默认 0）和模块路径名的 CRC-32 哈希：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mtext>stream</mtext><mi>b</mi></msub><mo>=</mo><mtext>PCG64</mtext><mo>(</mo><mtext>SeedSequence</mtext><mo stretchy="false">(</mo><mo stretchy="false">[</mo><mspace></mspace><mtext>des\_seed</mtext><mo>,</mo><mtext> </mtext><mtext>crc32</mtext><mo stretchy="false">(</mo><msub><mtext>path</mtext><mi>b</mi></msub><mo stretchy="false">)</mo><mspace></mspace><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mo>)</mo><mo>.</mo></mrow></math></div>
+<p><code>SeedSequence</code> 把输入混合成相互远离的状态，因此各随机流表现为相互独立（NumPy 文档；L'Ecuyer 2017 关于多随机流）。由此得到两个性质：</p>
+<ul>
+<li><strong>可复现。</strong> 相同的模型和种子得到相同的运行结果。</li>
+<li><strong>公共随机数（CRN）。</strong> 一个模块的随机流只取决于它的名称和种子。添加、删除或修改其他模块不会改变它的随机数，因此用同一种子比较的两种
+配置看到相同的到达和服务时间。对于均值之差 <math display="inline"><mrow><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover></mrow></math>，CRN 引入正相关，从而减小
+<math display="inline"><mrow><mo>Var</mo><mo stretchy="false">(</mo><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mo>Var</mo><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>+</mo><mo>Var</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mn>2</mn><mo>Cov</mo><mo stretchy="false">(</mo><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>,</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow></math>
+（Law，第 11 章）。</li>
+</ul>
+<h3 id="分布">分布</h3>
+<p>时长和属性是 Python 表达式；分布函数从模块的随机流中抽样：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>函数</th>
+<th>分布</th>
+<th>实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exponential(m)</code></td>
+<td><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>m</mi></mrow></mfrac><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi><mo>/</mo><mi>m</mi></mrow></msup></mrow></math>，均值 <math display="inline"><mrow><mi>m</mi></mrow></math></td>
+<td>NumPy 指数分布；<math display="inline"><mrow><mi>m</mi><mo>≤</mo><mn>0</mn></mrow></math> 时为 0</td>
+</tr>
+<tr>
+<td><code>uniform(a, b)</code></td>
+<td><math display="inline"><mrow><mi>U</mi><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></math></td>
+<td>NumPy 均匀分布</td>
+</tr>
+<tr>
+<td><code>triangular(a, c, b)</code></td>
+<td>最小 <math display="inline"><mrow><mi>a</mi></mrow></math>、众数 <math display="inline"><mrow><mi>c</mi></mrow></math>、最大 <math display="inline"><mrow><mi>b</mi></mrow></math>；均值 <math display="inline"><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo stretchy="false">)</mo><mo>/</mo><mn>3</mn></mrow></math></td>
+<td>NumPy 三角分布</td>
+</tr>
+<tr>
+<td><code>normal(μ, σ, lo=0)</code></td>
+<td>截断到 <math display="inline"><mrow><mi>x</mi><mo>≥</mo><mi>l</mi><mi>o</mi></mrow></math> 的正态分布</td>
+<td><strong>拒绝法</strong>：最多抽 64 次直到 <math display="inline"><mrow><mi>x</mi><mo>≥</mo><mi>l</mi><mi>o</mi></mrow></math>，否则返回 <math display="inline"><mrow><mo>max</mo><mo stretchy="false">(</mo><mi>l</mi><mi>o</mi><mo>,</mo><mi>μ</mi><mo stretchy="false">)</mo></mrow></math></td>
+</tr>
+<tr>
+<td><code>lognormal(m, s)</code></td>
+<td><math display="inline"><mrow><mi>X</mi></mrow></math> 的<strong>均值为 <math display="inline"><mrow><mi>m</mi></mrow></math>、标准差为 <math display="inline"><mrow><mi>s</mi></mrow></math></strong> 的对数正态分布</td>
+<td><math display="inline"><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mi>ln</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><mo>/</mo><msup><mi>m</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math>，<math display="inline"><mrow><mi>μ</mi><mo>=</mo><mi>ln</mi><mi>m</mi><mo>−</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></math>，<math display="inline"><mrow><mi>X</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>μ</mi><mo>+</mo><mi>σ</mi><mi>Z</mi></mrow></msup></mrow></math></td>
+</tr>
+<tr>
+<td><code>erlang(k, m)</code></td>
+<td><math display="inline"><mrow><mi>k</mi></mrow></math> 个指数变量之和，均值 <math display="inline"><mrow><mi>m</mi></mrow></math></td>
+<td>形状 <math display="inline"><mrow><mi>k</mi></mrow></math>、尺度 <math display="inline"><mrow><mi>m</mi><mo>/</mo><mi>k</mi></mrow></math> 的 Gamma 分布</td>
+</tr>
+<tr>
+<td><code>gamma(k, θ)</code></td>
+<td>Gamma 分布，均值 <math display="inline"><mrow><mi>k</mi><mi>θ</mi></mrow></math></td>
+<td>NumPy Gamma</td>
+</tr>
+<tr>
+<td><code>weibull(k, λ)</code></td>
+<td><math display="inline"><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>x</mi><mo>/</mo><mi>λ</mi><msup><mo stretchy="false">)</mo><mi>k</mi></msup></mrow></msup></mrow></math></td>
+<td><math display="inline"><mrow><mi>λ</mi><mo>·</mo></mrow></math> NumPy Weibull(<math display="inline"><mrow><mi>k</mi></mrow></math>)</td>
+</tr>
+<tr>
+<td><code>poisson(λ)</code>、<code>bernoulli(p)</code>、<code>randint(a, b)</code></td>
+<td>离散分布</td>
+<td>NumPy；<code>randint</code> 包含 <math display="inline"><mrow><mi>b</mi></mrow></math></td>
+</tr>
+<tr>
+<td><code>discrete({v: p, …})</code></td>
+<td><math display="inline"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><mo>/</mo><mo>∑</mo><mi>p</mi></mrow></math></td>
+<td>概率归一化，逆变换法</td>
+</tr>
+</tbody>
+</table></div>
+<p>对数正态的参数由 <math display="inline"><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>X</mi><mo stretchy="false">]</mo><mo>=</mo><msup><mi>e</mi><mrow><mi>μ</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></msup></mrow></math> 和 <math display="inline"><mrow><mo>Var</mo><mi>X</mi><mo>=</mo><mo stretchy="false">(</mo><msup><mi>e</mi><mrow><msup><mi>σ</mi><mn>2</mn></msup></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace></mspace><msup><mi>e</mi><mrow><mn>2</mn><mi>μ</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow></msup></mrow></math> 解出
+<math display="inline"><mrow><mi>μ</mi><mo>,</mo><mi>σ</mi></mrow></math>。这样时长用其自身的均值和离散程度来参数化，这正是数据通常的报告方式。正态分布被截断，因为时长不能为负。使用拒绝法时，
+当 <math display="inline"><mrow><mi>μ</mi></mrow></math> 距零不到约 <math display="inline"><mrow><mn>2</mn><mi>σ</mi></mrow></math>，均值会略微升高；这时对数正态或 Gamma 分布是更好的模型（Law，第 6 章，关于输入分布的选择）。</p>
+<h2 id="3-到达过程">3. 到达过程</h2>
+<p><strong>更新到达。</strong> 设置 <em>Time between arrivals</em> <math display="inline"><mrow><mi>A</mi></mrow></math> 时，到达间隔 <math display="inline"><mrow><msub><mi>A</mi><mn>1</mn></msub><mo>,</mo><msub><mi>A</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo></mrow></math> 独立抽样，到达构成一个更新过程。<code>exponential(m)</code>
+给出速率 <math display="inline"><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mi>m</mi></mrow></math> 的<strong>泊松过程</strong>：长度为 <math display="inline"><mrow><mi>τ</mi></mrow></math> 的区间内到达数服从 Poisson<math display="inline"><mrow><mo stretchy="false">(</mo><mi>λ</mi><mi>τ</mi><mo stretchy="false">)</mo></mrow></math>，不相交区间的到达相互独立。</p>
+<p><strong>时变（非齐次）泊松到达。</strong> 勾选 <em>Arrival rate from input</em> 时，速率 <math display="inline"><mrow><mi>λ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> 是一个信号，在两个主步长之间保持不变：强度是分段
+常数。生成器以当前速率抽取 <math display="inline"><mrow><mi>A</mi><mi>~</mi><mtext>Exp</mtext><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow></math>。若到达前速率变为 <math display="inline"><mrow><msup><mi>λ</mi><mi>′</mi></msup></mrow></math>，则丢弃待定的抽样，从变化时刻起重新抽取
+<math display="inline"><mrow><msup><mi>A</mi><mi>′</mi></msup><mi>~</mi><mtext>Exp</mtext><mo stretchy="false">(</mo><msup><mi>λ</mi><mi>′</mi></msup><mo stretchy="false">)</mo></mrow></math>。由于<strong>无记忆性</strong></p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>&gt;</mo><mi>s</mi><mo>+</mo><mi>u</mi><mspace></mspace><mo stretchy="false">|</mo><mspace></mspace><mi>A</mi><mo>&gt;</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>&gt;</mo><mi>u</mi><mo stretchy="false">)</mo><mo>,</mo></mrow></math></div>
+<p>指数时钟的剩余时间仍然服从指数分布，因此这样做是精确的。在每次速率变化时重启时钟，就得到强度为 <math display="inline"><mrow><mi>λ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> 的非齐次泊松过程，其在
+<math display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo stretchy="false">]</mo></mrow></math> 内的到达数服从 Poisson<math display="inline"><mrow><mrow><mo fence="true" stretchy="true">(</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>λ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi><mo fence="true" stretchy="true">)</mo></mrow></mrow></math>（Ross，第 5 章）。速率为 0 时暂停到达，直到速率重新为正。另一种
+方法是<em>稀疏化</em>（Lewis &amp; Shedler 1979），它需要上界 <math display="inline"><mrow><msub><mi>λ</mi><mrow><mo>max</mo></mrow></msub></mrow></math>；重启时钟则不需要。</p>
+<p><strong>Maximum number of entities</strong> 在 <math display="inline"><mrow><mi>N</mi></mrow></math> 次到达后停止生成器。<strong>First arrival time</strong> 替代第一个到达间隔。</p>
+<h2 id="4-队列服务台与阻塞">4. 队列、服务台与阻塞</h2>
+<h3 id="排队规则">排队规则</h3>
+<p>队列保存实体，直到下一个模块接收其中一个，然后放行：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>下一个实体</th>
+<th>平局</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIFO</td>
+<td>最早到达者</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LIFO</td>
+<td>最晚到达者</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Priority</td>
+<td>优先级属性值最小者</td>
+<td>最早到达者（FIFO）</td>
+</tr>
+</tbody>
+</table></div>
+<p>优先级是<strong>非抢占式</strong>的：正在服务的实体绝不会被更紧急的到达打断。对于带优先级类别的 M/G/1 队列，Cobham 公式给出第 <math display="inline"><mrow><mi>k</mi></mrow></math> 类的平均等待
+（类别 <math display="inline"><mrow><mn>1</mn><mo>…</mo><mi>K</mi></mrow></math>，类别 1 最紧急，<math display="inline"><mrow><msub><mi>ρ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>E</mi><mo stretchy="false">[</mo><msub><mi>S</mi><mi>i</mi></msub><mo stretchy="false">]</mo></mrow></math>，<math display="inline"><mrow><msub><mi>σ</mi><mi>k</mi></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>≤</mo><mi>k</mi></mrow></msub><msub><mi>ρ</mi><mi>i</mi></msub></mrow></math>）：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>W</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>λ</mi><mi>i</mi></msub><mi>E</mi><mo stretchy="false">[</mo><msubsup><mi>S</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn></mrow><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>σ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>σ</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></mfrac><mo>.</mo></mrow></math></div>
+<p>它说明了为什么紧急类别等待很短，而最不紧急的类别承担了拥堵（Kleinrock，第 2 卷，第 3 章）。测试
+<code>test_priority_queue_serves_urgent_entities_first</code> 检验平均等待时间的顺序。</p>
+<h3 id="容量slots-机制">容量：Slots 机制</h3>
+<p>服务台、有限队列、资源池和 SimPy Process 模块共用一个基本机制：容量 <math display="inline"><mrow><mi>c</mi></mrow></math>（可以为 <math display="inline"><mrow><mo>∞</mo></mrow></math>，也可以由信号改变），以及按
+<math display="inline"><mrow><mo stretchy="false">(</mo><mtext>键</mtext><mo>,</mo><mtext>到达序号</mtext><mo stretchy="false">)</mo></mrow></math> 排序的请求队列。当 <math display="inline"><mrow><mtext>已用</mtext><mo>+</mo><mi>a</mi><mo>≤</mo><mi>c</mi></mrow></math> 时批准对 <math display="inline"><mrow><mi>a</mi></mrow></math> 个单位的请求，并且队首必须先于其后的请求获得批准
+（<strong>严格顺序，不允许超越</strong>）。这防止大请求被饿死。当 <math display="inline"><mrow><mi>c</mi></mrow></math> 降到低于正在使用的单位数时，不会收回任何单位；新的批准要等到空闲单位足够。</p>
+<h3 id="服务后阻塞">服务后阻塞</h3>
+<p>每次转移都遵循<em>带阻塞的拉动</em>规则：只有当模块 <math display="inline"><mrow><mi>B</mi></mrow></math> 已为实体分配容量后，实体才离开模块 <math display="inline"><mrow><mi>A</mi></mrow></math> 进入 <math display="inline"><mrow><mi>B</mi></mrow></math>。已完成服务但后继已满的服务台会保留
+该实体<strong>及其服务台</strong>。在排队网络文献中，这称为<strong>服务后阻塞</strong>（BAS，也称制造型或第 1 类阻塞；Perros 1994）。因此有限缓冲区把各工位
+耦合在一起。缓冲区满会使其前面的机器停下（<em>阻塞</em>），缓冲区空会使其后面的机器闲置（<em>饥饿</em>），正如生产线示例所示。设置
+<em>When full = Discard</em> 的队列则丢弃到达时发现队列已满的实体（<strong>拒绝</strong>，或<em>损失</em>）。在没有队列的极限情况下，这就是 Erlang 损失系统，其
+阻塞概率由 Erlang B 公式给出。</p>
+<h3 id="故障">故障</h3>
+<p>带故障的服务台交替经历正常时间 <math display="inline"><mrow><mi>U</mi><mi>~</mi></mrow></math> <em>time to failure</em> 和停机时间 <math display="inline"><mrow><mi>D</mi><mi>~</mi></mrow></math> <em>time to repair</em>，两者都按日历时间计算。修理期间容量为 0，
+正在进行的服务被中断，并以剩余时间<strong>继续</strong>（抢占后恢复），而已完成但被阻塞的实体保持不动。长期可用率是更新报酬比</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>U</mi><mo stretchy="false">]</mo></mrow><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>U</mi><mo stretchy="false">]</mo><mo>+</mo><mi>E</mi><mo stretchy="false">[</mo><mi>D</mi><mo stretchy="false">]</mo></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>μ</mi><mrow><mtext>eff</mtext></mrow></msub><mo>=</mo><mi>A</mi><mspace></mspace><mi>μ</mi><mo>,</mo></mrow></math></div>
+<p>因此平均服务时间为 <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>μ</mi></mrow></math> 的机器平均而言相当于速率为 <math display="inline"><mrow><mi>A</mi><mi>μ</mi></mrow></math> 的较慢机器，但波动更大（Hopp &amp; Spearman，第 8 章）。测试
+<code>test_breakdowns_take_the_expected_share_of_time</code> 检验 <math display="inline"><mrow><mi>A</mi><mo>≈</mo><mn>40</mn><mo>/</mo><mn>50</mn></mrow></math>。</p>
+<h2 id="5-资源路由与组批">5. 资源、路由与组批</h2>
+<p><strong>Seize / Release。</strong> Resource Pool 是一个 Slots 容量，其单位带有编号 <math display="inline"><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo></mrow></math>，优先分配最小的空闲编号（供动画使用）。Seize 以
+优先级表达式为键请求 <math display="inline"><mrow><mi>a</mi></mrow></math> 个单位（小者优先，其次 FIFO）。一个资源池的所有 Seize 模块共用一条有序等待队列，因此优先级在它们之间同样有效。
+单位一直保留到 Release。</p>
+<p><strong>Output Switch。</strong></p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Round robin</td>
+<td>输出 <math display="inline"><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Probabilities</td>
+<td>以概率 <math display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>/</mo><mo>∑</mo><mi>p</mi></mrow></math> 选择输出 <math display="inline"><mrow><mi>i</mi></mrow></math>（在模块随机流上用逆变换法）</td>
+</tr>
+<tr>
+<td>By expression</td>
+<td>由实体计算出的输出编号</td>
+</tr>
+<tr>
+<td>Shortest queue（<strong>JSQ</strong>）</td>
+<td><em>负荷</em>最小的输出，平局取最小编号；队列的负荷是其长度加上后继模块的负荷，服务台的负荷是正在服务的数量，关闭闸门的负荷为 <math display="inline"><mrow><mo>∞</mo></mrow></math></td>
+</tr>
+<tr>
+<td>First available</td>
+<td>当前能接收的第一个输出；否则等待网络中的下一次变化后重试</td>
+</tr>
+</tbody>
+</table></div>
+<p>对相同的指数服务台，JSQ 在与状态无关的规则中是最优的（Winston 1977），在许多其他情况下也接近最优。它能平衡并行通道，而轮转和随机分配
+做不到。以概率 <math display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math> 随机拆分泊松流，会得到速率为 <math display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mi>λ</mi></mrow></math> 的独立泊松流，这是 Jackson 网络分析的基础（Kleinrock，第 1 卷，第 4 章）。</p>
+<p><strong>组批。</strong> Entity Batch 用每 <math display="inline"><mrow><mi>N</mi></mrow></math> 个连续到达组成一批。批次的系统内时间从其最早成员的创建开始计算，因此衡量的是交付周期。Unbatch 按原有
+顺序放行各成员。</p>
+<h2 id="6-统计量">6. 统计量</h2>
+<p>按照 Law（第 1 章），收集两类统计量：</p>
+<p><strong>时间持续型</strong>（分段常数的计数 <math display="inline"><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math>：模块中的实体、忙碌的单位）。内核在每次变化时刻 <math display="inline"><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></math> 更新曲线下面积：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mover><mi>n</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>T</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>n</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>T</mi></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mi>n</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mspace></mspace><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math></div>
+<p><strong>计数型</strong>（每个实体一个值）。模块中的平均时间为 <math display="inline"><mrow><mover><mi>W</mi><mo stretchy="true">¯</mo></mover><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></msubsup><mo stretchy="false">(</mo><msub><mi>d</mi><mi>j</mi></msub><mo>−</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></math>，对已离开的 <math display="inline"><mrow><mi>N</mi></mrow></math> 个实体求平均，
+<math display="inline"><mrow><msub><mi>a</mi><mi>j</mi></msub></mrow></math> 为到达时刻，<math display="inline"><mrow><msub><mi>d</mi><mi>j</mi></msub></mrow></math> 为离开时刻。终止器处的平均系统内时间用创建时刻代替 <math display="inline"><mrow><msub><mi>a</mi><mi>j</mi></msub></mrow></math>。</p>
+<p>容量可能随时间变化时，<strong>利用率</strong>是两个时间平均之比：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>U</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mtext>busy</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>c</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow></mfrac><mo>,</mo></mrow></math></div>
+<p>容量不变时它简化为 <math display="inline"><mrow><mover><mi>n</mi><mo stretchy="true">¯</mo></mover><mo>/</mo><mi>c</mi></mrow></math>。忙碌包括被阻塞的服务台，因为它们被占用着。<strong>产出率</strong>为 <math display="inline"><mrow><mi>X</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>N</mi><mrow><mtext>out</mtext></mrow></msub><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>/</mo><mi>T</mi></mrow></math>。</p>
+<h3 id="利特尔定律">利特尔定律</h3>
+<p>对于任何有实体进出的模块或子系统，在长时间运行中有</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>L</mi><mo>=</mo><mi>λ</mi><mi>W</mi><mo>,</mo></mrow></math></div>
+<p>其中 <math display="inline"><mrow><mi>L</mi></mrow></math> 是内部的时间平均数量，<math display="inline"><mrow><mi>λ</mi></mrow></math> 是产出率，<math display="inline"><mrow><mi>W</mi></mrow></math> 是内部的平均时间（Little 1961）。无论到达和服务分布以及排队规则如何，它都成立。
+内核独立地计算 <math display="inline"><mrow><mi>L</mi></mrow></math> 和 <math display="inline"><mrow><mi>W</mi></mrow></math>（面积与计数），因此利特尔定律既能检查模型，也能检查内核本身。<code>test_littles_law_and_conservation</code> 在一个 M/M/1
+队列上以 3 % 的精度检验它，并同时检验守恒律：已创建 = 队列中 + 服务中 + 已离开。</p>
+<h2 id="7-输出分析">7. 输出分析</h2>
+<p>随机模型的一次运行给出一个实现；其统计量是随机变量。</p>
+<p><strong>初始偏差。</strong> 运行从空系统开始，因此早期观测有偏（<em>初始化偏差</em>）。对于稳态指标，应剔除预热期，例如用 Welch 图解法选择：画出某统计量在
+多次重复运行上的移动平均，在曲线变平处截断（Law，第 9 章）。统计输出是信号，因此可以在 Data Inspector 或测试中截去预热期。</p>
+<p><strong>重复运行。</strong> 进行 <math display="inline"><mrow><mi>R</mi></mrow></math> 次独立重复运行（不同的 <code>des_seed</code>），得到估计值 <math display="inline"><mrow><msub><mi>Y</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>Y</mi><mi>R</mi></msub></mrow></math>。均值的 <math display="inline"><mrow><mn>100</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false">)</mo><mspace></mspace><mi>%</mi></mrow></math> 置信区间为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mi>±</mi><msub><mi>t</mi><mrow><mi>R</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace></mspace><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace></mspace><mfrac><mrow><mi>S</mi></mrow><mrow><msqrt><mi>R</mi></msqrt></mrow></mfrac><mo>,</mo><mspace></mspace><msup><mi>S</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>R</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munder><mo>∑</mo><mi>r</mi></munder><mo stretchy="false">(</mo><msub><mi>Y</mi><mi>r</mi></msub><mo>−</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>.</mo></mrow></math></div>
+<p>由于各 <math display="inline"><mrow><msub><mi>Y</mi><mi>r</mi></msub></mrow></math> 相互独立，重复运行是最简单的有效方法。另一种方法是批均值法，把一次长运行分成若干批，各批需要足够长才能近似独立。比较两个
+设计时，对两者使用相同的种子（CRN，第 2 节），并在配对差值上构造区间（Law，第 10–11 章）。</p>
+<h3 id="simucraft-中的实现simucraftdesexperiment">SimuCraft 中的实现：<code>simucraft.des.experiment</code></h3>
+<p><code>replicate</code> 计算 <math display="inline"><mrow><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover></mrow></math>、<math display="inline"><mrow><mi>S</mi></mrow></math> 和半宽 <math display="inline"><mrow><msub><mi>t</mi><mrow><mi>R</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>0.975</mn></mrow></msub><mspace></mspace><mi>S</mi><mo>/</mo><msqrt><mi>R</mi></msqrt></mrow></math>（Student 分位数查表，并按 <math display="inline"><mrow><mn>1</mn><mo>/</mo><mtext>自由度</mtext></mrow></math> 插值）。<code>compare</code>
+用相同种子运行每种配置，返回配对差值 <math display="inline"><mrow><msub><mi>D</mi><mi>r</mi></msub><mo>=</mo><msubsup><mi>Y</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>−</mo><msubsup><mi>Y</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow></math> 的统计量，其区间为 <math display="inline"><mrow><mover><mi>D</mi><mo stretchy="true">¯</mo></mover><mi>±</mi><msub><mi>t</mi><mrow><mi>R</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>0.975</mn></mrow></msub><mspace></mspace><msub><mi>S</mi><mi>D</mi></msub><mo>/</mo><msqrt><mi>R</mi></msqrt></mrow></math>；在公共
+随机数下，<math display="inline"><mrow><msub><mi>S</mi><mi>D</mi></msub></mrow></math> 远小于各自均值的 <math display="inline"><mrow><mi>S</mi></mrow></math>。</p>
+<p><strong>模拟退火优化。</strong> <code>anneal</code> 在离散设计空间 <math display="inline"><mrow><mi>x</mi></mrow></math>（每个坐标是一个有序列表，例如充电桩数量和功率）上最小化目标 <math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math>，其中 <math display="inline"><mrow><mi>f</mi></mrow></math>
+通过仿真估计：</p>
+<ol>
+<li>在初始设计处评估 <math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math>（<math display="inline"><mrow><mi>R</mi></mrow></math> 个固定种子上的均值，经目标函数与成本组合）；</li>
+<li>提出一个邻居 <math display="inline"><mrow><msup><mi>x</mi><mi>′</mi></msup></mrow></math>：把一个坐标移到相邻值；</li>
+<li>以 Metropolis 概率 <math display="inline"><mrow><mo>min</mo><mo stretchy="false">{</mo><mn>1</mn><mo>,</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><msup><mi>x</mi><mi>′</mi></msup><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mi>T</mi></mrow></msup><mo stretchy="false">}</mo></mrow></math> 接受；</li>
+<li>降温 <math display="inline"><mrow><msub><mi>T</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>α</mi><msub><mi>T</mi><mi>k</mi></msub></mrow></math>（<math display="inline"><mrow><mi>α</mi><mo>=</mo><mn>0.9</mn></mrow></math>，<math display="inline"><mrow><msub><mi>T</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">|</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>/</mo><mn>10</mn></mrow></math>），重复直到用完预算。</li>
+</ol>
+<p>接受部分较差的移动使搜索能够跳出局部极小（Kirkpatrick, Gelatt &amp; Vecchi 1983）。由于每个设计都用<strong>相同</strong>的种子评估，搜索过程中 <math display="inline"><mrow><mi>f</mi></mrow></math>
+是 <math display="inline"><mrow><mi>x</mi></mrow></math> 的确定性函数（样本平均近似），噪声不会误导邻居之间的比较，且每个设计只仿真一次（缓存）。估计值中的最小值存在向下偏差
+（<em>优化者的诅咒</em>，Smith &amp; Winkler 2006），因此最佳设计应在新的种子上<strong>确认</strong>，正如 <code>des_bus_depot_optimize.py</code> 所做的那样（Fu 2015
+综述了仿真优化）。</p>
+<h2 id="8-用排队论检验">8. 用排队论检验</h2>
+<p>内核用闭式结果进行测试（<code>python/tests/test_des.py</code>）。</p>
+<p><strong>M/M/c（Erlang C）。</strong> 速率 <math display="inline"><mrow><mi>λ</mi></mrow></math> 的泊松到达，<math display="inline"><mrow><mi>c</mi></mrow></math> 个速率为 <math display="inline"><mrow><mi>μ</mi></mrow></math> 的指数服务台，提供负荷 <math display="inline"><mrow><mi>a</mi><mo>=</mo><mi>λ</mi><mo>/</mo><mi>μ</mi></mrow></math>，利用率
+<math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mi>a</mi><mo>/</mo><mi>c</mi><mo>&lt;</mo><mn>1</mn></mrow></math>。到达者需要等待的概率和平均排队等待时间为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mfrac><mrow><msup><mi>a</mi><mi>c</mi></msup></mrow><mrow><mi>c</mi><mo>!</mo></mrow></mfrac><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac></mrow><mrow><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>c</mi><mo>−</mo><mn>1</mn></mrow></msubsup><mfrac><mrow><msup><mi>a</mi><mi>k</mi></msup></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mi>a</mi><mi>c</mi></msup></mrow><mrow><mi>c</mi><mo>!</mo></mrow></mfrac><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>W</mi><mi>q</mi></msub><mo>=</mo><mfrac><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mrow><mi>c</mi><mi>μ</mi><mo>−</mo><mi>λ</mi></mrow></mfrac><mo>.</mo></mrow></math></div>
+<p>对于 <math display="inline"><mrow><mi>λ</mi><mo>=</mo><mn>0.5</mn></mrow></math>、<math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>μ</mi><mo>=</mo><mn>3</mn></mrow></math>、<math display="inline"><mrow><mi>c</mi><mo>=</mo><mn>2</mn></mrow></math>（<math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mn>0.75</mn></mrow></math>），测试要求仿真得到的 <math display="inline"><mrow><msub><mi>W</mi><mi>q</mi></msub></mrow></math>（3 次各 20 000 时间单位的重复运行的平均）与
+<math display="inline"><mrow><mi>C</mi><mo>/</mo><mo stretchy="false">(</mo><mi>c</mi><mi>μ</mi><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>3.86</mn></mrow></math> 相差不超过 12 %，利用率与 0.75 相差不超过 0.02。开发过程中，在 <math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mn>0.875</mn></mrow></math> 下进行 8 次重复运行，得到
+<math display="inline"><mrow><msub><mi>W</mi><mi>q</mi></msub><mo>=</mo><mn>11.62</mn><mi>±</mi><mn>0.26</mn></mrow></math>，精确值为 11.43；利用率为 0.877，理论值为 0.875。</p>
+<p><strong>帮助直觉的近似。</strong> 对于一般到达和服务的单服务台（G/G/1），Kingman 公式</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>W</mi><mi>q</mi></msub><mo>≈</mo><mfrac><mrow><mi>ρ</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac><mo>·</mo><mfrac><mrow><msubsup><mi>c</mi><mi>a</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>c</mi><mi>s</mi><mn>2</mn></msubsup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>·</mo><mi>E</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo></mrow></math></div>
+<p>（<math display="inline"><mrow><msub><mi>c</mi><mi>a</mi></msub></mrow></math>、<math display="inline"><mrow><msub><mi>c</mi><mi>s</mi></msub></mrow></math> 为变异系数）解释了所有示例中看到的现象：当利用率接近 1 时，等待按 <math display="inline"><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false">)</mo></mrow></math> 增长，并与波动成正比（Kingman 1961；
+Hopp &amp; Spearman，第 8 章）。</p>
+<p>其他测试检验时变泊松流的到达数与 <math display="inline"><mrow><mo>∫</mo><mi>λ</mi><mspace></mspace><mi>d</mi><mi>t</mi></mrow></math> 的一致性、概率路由的比例、LIFO 顺序、有限缓冲区的阻塞、丢弃、故障下的可用率、批次
+计数以及 SimPy Process 的资源使用。<code>test_codegen.py</code> 检验 <strong>View Code</strong>（生成的程序）对离散事件模型复现引擎的结果。</p>
+<h2 id="9-动画">9. 动画</h2>
+<p>动画重放事件日志，而不是重新仿真。对每个实体，其事件按时间排序。在显示时刻 <math display="inline"><mrow><mi>τ</mi></mrow></math>，二分查找找到不晚于 <math display="inline"><mrow><mi>τ</mi></mrow></math> 的最后一个事件，从而得到
+实体所在的模块和状态（每个实体 <math display="inline"><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mi>m</mi><mo stretchy="false">)</mo></mrow></math>）。在模块内部：</p>
+<ul>
+<li>队列和 Seize 模块：模块顺序（FIFO、LIFO 或优先级，同第 4 节）中的名次 <math display="inline"><mrow><mi>r</mi></mrow></math> 对应队伍中的第 <math display="inline"><mrow><mi>r</mi></mrow></math> 个位置；</li>
+<li>服务台：一个固定槽位，即进入时最小的空闲槽位，一直保持到离开；</li>
+<li>延迟：位于场景路径上，按<strong>弧长</strong>比例 <math display="inline"><mrow><mi>f</mi><mo>=</mo><mo stretchy="false">(</mo><mi>τ</mi><mo>−</mo><msub><mi>t</mi><mrow><mtext>进入</mtext></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mtext>完成</mtext></mrow></msub><mo>−</mo><msub><mi>t</mi><mrow><mtext>进入</mtext></mrow></msub><mo stretchy="false">)</mo></mrow></math> 确定位置；</li>
+<li>资源单位：在 <math display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>t</mi><mrow><mtext>seize</mtext></mrow></msub><mo>,</mo><msub><mi>t</mi><mrow><mtext>release</mtext></mrow></msub><mo stretchy="false">)</mo></mrow></math> 期间显示在持有它的实体旁边。</li>
+</ul>
+<p>模块之间的移动在模型时间中不耗时。它们按真实时间做指数平滑绘制，<math display="inline"><mrow><mi>x</mi><mo>←</mo><mi>x</mi><mo>+</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mrow><mo>*</mo></mrow></msup><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo><mo>min</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>10</mn><mspace></mspace><mi>Δ</mi><mi>t</mi><mo stretchy="false">)</mo></mrow></math>，使跳变看起来像
+运动，而不改变任何时刻。图表使用与统计量相同的分段常数序列。系统内时间直方图在 <math display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mo>max</mo><mo stretchy="false">]</mo></mrow></math> 上使用 24 个固定分箱。</p>
+<h2 id="参考资料">参考资料</h2>
+<ul>
+<li>A. M. Law, <em>Simulation Modeling and Analysis</em>, 第 5 版, McGraw-Hill, 2015 —— 事件调度（第 1 章）、输入分布（第 6 章）、
+随机数与随机变量（第 7–8 章）、输出分析（第 9–11 章）</li>
+<li>J. Banks, J. S. Carson, B. L. Nelson, D. M. Nicol, <em>Discrete-Event System Simulation</em>, 第 5 版, Pearson, 2010</li>
+<li>B. P. Zeigler, A. Muzy, E. Kofman, <em>Theory of Modeling and Simulation</em>, 第 3 版, Academic Press, 2018 —— DEVS 与混合耦合</li>
+<li>N. Matloff, <em>Introduction to Discrete-Event Simulation and the SimPy Language</em>, UC Davis, 2008；SimPy 文档，
+<a href="https://simpy.readthedocs.io" rel="nofollow ugc noopener noreferrer">https://simpy.readthedocs.io</a></li>
+<li>M. E. O'Neill, <em>PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number
+Generation</em>, HMC-CS-2014-0905, 2014；NumPy random 文档，<a href="https://numpy.org/doc/stable/reference/random/" rel="nofollow ugc noopener noreferrer">https://numpy.org/doc/stable/reference/random/</a></li>
+<li>P. L'Ecuyer, "History of uniform random number generation", <em>Proc. Winter Simulation Conference</em>, 2017</li>
+<li>S. M. Ross, <em>Introduction to Probability Models</em>, 第 12 版, Academic Press, 2019 —— 泊松过程（第 5 章）</li>
+<li>P. A. W. Lewis, G. S. Shedler, "Simulation of nonhomogeneous Poisson processes by thinning", <em>Naval Research
+Logistics Quarterly</em> 26(3), 1979</li>
+<li>L. Kleinrock, <em>Queueing Systems</em>, 第 1 卷（Theory, 1975）和第 2 卷（Computer Applications, 1976）, Wiley</li>
+<li>H. G. Perros, <em>Queueing Networks with Blocking</em>, Oxford University Press, 1994</li>
+<li>W. J. Hopp, M. L. Spearman, <em>Factory Physics</em>, 第 3 版, Waveland, 2011</li>
+<li>W. Winston, "Optimality of the shortest line discipline", <em>Journal of Applied Probability</em> 14(1), 1977</li>
+<li>J. D. C. Little, "A proof for the queuing formula L = λW", <em>Operations Research</em> 9(3), 1961</li>
+<li>J. F. C. Kingman, "The single server queue in heavy traffic", <em>Proc. Cambridge Philosophical Society</em> 57(4), 1961</li>
+<li>P. D. Welch, "The statistical analysis of simulation results", 收录于 <em>Computer Performance Modeling Handbook</em>,
+Academic Press, 1983</li>
+<li>S. Kirkpatrick, C. D. Gelatt, M. P. Vecchi, "Optimization by simulated annealing", <em>Science</em> 220(4598), 1983</li>
+<li>J. E. Smith, R. L. Winkler, "The optimizer's curse", <em>Management Science</em> 52(3), 2006</li>
+<li>M. C. Fu, ed., <em>Handbook of Simulation Optimization</em>, Springer, 2015</li>
+</ul>
+</div>
+<nav aria-label="应用领域中的更多指南" class="pager">
+<a class="button button-secondary" href="../discrete-event-simulation/" rel="prev">上一篇：离散事件仿真</a><a class="button button-secondary" href="../des-animation-scenes/" rel="next">下一篇：构建动画场景</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/discrete-event-mathematics/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/discrete-event-mathematics/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/discrete-event-mathematics/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/discrete-event-mathematics/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

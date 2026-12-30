@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>ऊँचाई मार्ग: एक DEM पर वाहन - SimuCraft उदाहरण</title>
+<meta content="Raster ETL in one model. A small digital elevation model (DEM, data/gis_dem.tif) is a GeoTIFF in longitude and latitude (EPSG:4326): 52 by 13 cells of 0.0004 by 0.0003 degrees, about 28 m by 33 m. A vehicle simulated with two integrators drives a straight route in UTM zone 30N metres (EPSG:32630). Points From Columns turns each position into a point, and Sample Raster reprojects the points to the DEM and interpolates the elevation (Method bilinear). A Derived Column with SQL window functions turns the samples into a profile with the distance along the route and the gradient, and an Aggregate gives the total climb and the steepest grade. Raster Statistics summarises the DEM, and Zonal Statistics gives the elevation inside the three zones of the geofence example. The DEM is made by the script examples/data/make_gis_dem.py." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="ऊँचाई मार्ग: एक DEM पर वाहन - SimuCraft उदाहरण" property="og:title"/>
+<meta content="Raster ETL in one model. A small digital elevation model (DEM, data/gis_dem.tif) is a GeoTIFF in longitude and latitude (EPSG:4326): 52 by 13 cells of 0.0004 by 0.0003 degrees, about 28 m by 33 m. A vehicle simulated with two integrators drives a straight route in UTM zone 30N metres (EPSG:32630). Points From Columns turns each position into a point, and Sample Raster reprojects the points to the DEM and interpolates the elevation (Method bilinear). A Derived Column with SQL window functions turns the samples into a profile with the distance along the route and the gradient, and an Aggregate gives the total climb and the steepest grade. Raster Statistics summarises the DEM, and Zonal Statistics gives the elevation inside the three zones of the geofence example. The DEM is made by the script examples/data/make_gis_dem.py." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Elevation route: a vehicle over a DEM</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">ऊँचाई मार्ग: एक DEM पर वाहन</h1>
+<div class="lead" lang="hi"><p>एक ही मॉडल में रास्टर ETL। एक छोटा डिजिटल एलिवेशन मॉडल (DEM, <code>data/gis_dem.tif</code>) देशांतर और अक्षांश (EPSG:4326) में एक GeoTIFF है: 52 गुणा 13 सेल, हर सेल 0.0004 गुणा 0.0003 डिग्री, लगभग 28 m गुणा 33 m। दो इंटीग्रेटर से सिम्युलेट किया गया वाहन UTM zone 30N मीटर (EPSG:32630) में एक सीधे मार्ग पर चलता है। <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Points From Columns</a> हर स्थिति को एक पॉइंट में बदलता है, और <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Sample Raster</a> पॉइंट्स को DEM के CRS में पुनः प्रक्षेपित करता है और ऊँचाई इंटरपोलेट करता है (<em>Method</em> <code>bilinear</code>)। <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Derived Column</a> SQL window functions से नमूनों को एक प्रोफ़ाइल में बदलता है, जिसमें मार्ग के साथ दूरी और ढाल हैं, और <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Aggregate</a> कुल चढ़ाई और सबसे तीखी ढाल देता है। <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Raster Statistics</a> DEM का सारांश देता है, और <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Zonal Statistics</a> <a href="../../gis_vehicle_geofence/hi/" rel="nofollow ugc noopener noreferrer">geofence उदाहरण</a> के तीन क्षेत्रों की ऊँचाई देता है। DEM स्क्रिप्ट <code>examples/data/make_gis_dem.py</code> से बनता है।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-etl">ETL</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">ETL</span><span class="chip">GIS</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="gis_elevation_route.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=gis_elevation_route">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/gis_elevation_route.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_elevation_route-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Elevation route: a vehicle over a DEM" decoding="async" fetchpriority="high" height="405" loading="eager" src="../../../static/gallery/gis_elevation_route-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/gis_elevation_route-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/gis_elevation_route-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>ब्लॉक</th>
+<th>मॉडल</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Speed x</em>, <em>x</em>, <em>Speed y</em>, <em>y</em> (Constant, Integrator)</td>
+<td><code>E0 = 500000</code>, <code>N0 = 5710000</code> m से 7 m/s और 0.5 m/s</td>
+</tr>
+<tr>
+<td><em>Route</em> (Signals To Table)</td>
+<td>कॉलम <code>x, y</code>, हर सेकंड एक पंक्ति</td>
+</tr>
+<tr>
+<td><em>Route points</em> (Points From Columns)</td>
+<td><code>x</code>, <code>y</code>, CRS <code>EPSG:32630</code></td>
+</tr>
+<tr>
+<td><em>Elevation</em> (Sample Raster)</td>
+<td><code>data/gis_dem.tif</code>, बैंड 1, <code>bilinear</code>, कॉलम <code>elevation</code></td>
+</tr>
+<tr>
+<td><em>Profile</em> (Derived Column)</td>
+<td><code>step</code>, <code>distance</code> (<code>step</code> का चलता योग), <code>rise</code> और <code>gradient = 100 * rise / step</code> (प्रतिशत)</td>
+</tr>
+<tr>
+<td><em>Profile columns</em>, <em>Profile CSV</em></td>
+<td><code>t, distance, elevation, rise, gradient</code>, <code>out/gis_route_profile.csv</code> में</td>
+</tr>
+<tr>
+<td><em>Route summary</em>, <em>Summary CSV</em></td>
+<td>प्रारंभ और अंत की ऊँचाई, सबसे ऊँचा बिंदु, कुल चढ़ाई, सबसे तीखी ढाल, <code>out/gis_route_summary.csv</code> में</td>
+</tr>
+<tr>
+<td><em>DEM overview</em>, <em>DEM CSV</em> (Raster Statistics)</td>
+<td><code>out/gis_dem_stats.csv</code> में</td>
+</tr>
+<tr>
+<td><em>Zones</em>, <em>Zone elevation</em>, <em>Zone columns</em>, <em>Zone CSV</em></td>
+<td><code>data/gis_zones.geojson</code>; माध्य, न्यूनतम, अधिकतम और गिनती, प्रीफ़िक्स <code>elev_</code>, <code>out/gis_zone_elevation.csv</code> में</td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">गणितीय पृष्ठभूमि</h2>
+<p>DEM के नीचे का भूभाग मीटर में UTM ऑफ़सेट <math display="inline"><mrow><mi>e</mi><mo>=</mo><mi>E</mi><mo>−</mo><msub><mi>E</mi><mn>0</mn></msub></mrow></math> और <math display="inline"><mrow><mi>n</mi><mo>=</mo><mi>N</mi><mo>−</mo><msub><mi>N</mi><mn>0</mn></msub></mrow></math> की एक सहज सतह है:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>z</mi><mo stretchy="false">(</mo><mi>e</mi><mo>,</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mn>20</mn><mo>+</mo><mn>0.05</mn><mspace></mspace><mi>e</mi><mo>+</mo><mn>0.02</mn><mspace></mspace><mi>n</mi><mo>+</mo><mn>25</mn><mspace></mspace><mi>exp</mi><mspace></mspace><mrow><mo fence="true" stretchy="true">(</mo><mo>−</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>e</mi><mo>−</mo><mn>400</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><msup><mi>n</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo>·</mo><msup><mn>150</mn><mn>2</mn></msup></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>उत्तर-पूर्व की ओर चढ़ता एक समतल, और मूल बिंदु से 400 m पूर्व में 25 m ऊँची एक पहाड़ी। जनरेटर इसे सेल केंद्रों पर मूल्यांकित करता है। वाहन <math display="inline"><mrow><mi>e</mi><mo>=</mo><mn>7</mn><mi>t</mi></mrow></math>, <math display="inline"><mrow><mi>n</mi><mo>=</mo><mn>0.5</mn><mspace></mspace><mi>t</mi></mrow></math> है, इसलिए वह हर सेकंड <math display="inline"><mrow><msqrt><mrow><msup><mn>7</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.5</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>7.018</mn></mrow></math> m चलता है और 120 s के बाद मार्ग UTM मानचित्र पर 842.1 m लंबा है (WGS84 दीर्घवृत्तज्या पर मापने पर यह 842.48 m है, 0.04 % अधिक)। द्विरेखीय इंटरपोलेशन समतल को ठीक-ठीक दोहराता है और घुमावदार सतह पर <math display="inline"><mrow><msup><mi>h</mi><mn>2</mn></msup><msup><mi>f</mi><mi>″</mi></msup><mo>/</mo><mn>8</mn></mrow></math> के भीतर रहता है, जो 30 m सेलों और इस पहाड़ी के लिए कुछ सेंटीमीटर से 0.14 m है; मॉडल टेस्ट 0.2 m की जाँच करता है। प्रोफ़ाइल हर सेकंड नमूना लेती है, इसलिए ढाल 7 m पर एक अंतर है (DEM के बाहरी आधे सेल का बिंदु किनारे का मान पाता है, इंटरपोलेशन वहाँ सीमित रहता है): नमूनों द्वारा दिखाई गई सबसे तीखी ढाल वास्तविक अधिकतम ढलान से थोड़ी कम है।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">परिणाम</h2>
+<p>रन से कॉपी किया गया (मॉडल टेस्ट भू-आकृति सूत्र से इन्हें फिर से गणना करता है):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>समय (s)</th>
+<th>दूरी (m)</th>
+<th>ऊँचाई (m)</th>
+<th>ढाल (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0.00</td>
+<td>20.73</td>
+<td>कोई नहीं (पहला नमूना)</td>
+</tr>
+<tr>
+<td>30</td>
+<td>210.54</td>
+<td>41.89</td>
+<td>14.11</td>
+</tr>
+<tr>
+<td>60</td>
+<td>421.07</td>
+<td>65.76</td>
+<td>3.07</td>
+</tr>
+<tr>
+<td>90</td>
+<td>631.61</td>
+<td>59.76</td>
+<td>-2.29</td>
+</tr>
+<tr>
+<td>120</td>
+<td>842.14</td>
+<td>63.52</td>
+<td>4.42</td>
+</tr>
+</tbody>
+</table></div>
+<p>मार्ग 20.73 m से शुरू होता है, पहाड़ी की पश्चिमी ओर से उसके सबसे ऊँचे बिंदु 66.14 m तक चढ़ता है (65 s पर, 456.2 m), और 63.52 m पर समाप्त होता है। कुल चढ़ाई, यानी धनात्मक उत्थानों का योग, 49.82 m है, जो 42.79 m के शुद्ध उत्थान से अधिक है क्योंकि मार्ग पहाड़ी के पीछे थोड़ा नीचे उतरता है। सबसे तीखी ढाल 35 s (245.6 m) पर 15.0 % है; उन्हीं नमूनों पर भूभाग की विश्लेषणात्मक अधिकतम 15.06 % है।</p>
+<p>DEM में 672 डेटा वाले सेल और 4 nodata सेल हैं (उत्तर-पूर्वी कोने में 2 गुणा 2 का एक ब्लॉक, जहाँ मार्ग नहीं पहुँचता), न्यूनतम 9.61 m, अधिकतम 87.00 m और माध्य 53.39 m। क्षेत्र (जिन सेलों का केंद्र क्षेत्र के भीतर हो, हर क्षेत्र के 42):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>क्षेत्र</th>
+<th>माध्य (m)</th>
+<th>न्यूनतम (m)</th>
+<th>अधिकतम (m)</th>
+<th>सेल</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>depot</td>
+<td>41.27</td>
+<td>28.94</td>
+<td>54.02</td>
+<td>42</td>
+</tr>
+<tr>
+<td>yard</td>
+<td>59.05</td>
+<td>56.46</td>
+<td>62.11</td>
+<td>42</td>
+</tr>
+<tr>
+<td>annex</td>
+<td>75.01</td>
+<td>69.19</td>
+<td>80.84</td>
+<td>42</td>
+</tr>
+</tbody>
+</table></div>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_elevation_route-plot-dark.webp"/> <img alt="Elevation route: a vehicle over a DEM के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="984" loading="lazy" src="../../../static/gallery/gis_elevation_route-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (1.07 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">Speed x:1</th><td>7</td><td>7</td><td>7</td></tr>
+<tr><th scope="row">x</th><td>5.008e+05</td><td>5e+05</td><td>5.008e+05</td></tr>
+<tr><th scope="row">Speed y:1</th><td>0.5</td><td>0.5</td><td>0.5</td></tr>
+<tr><th scope="row">y</th><td>5.71e+06</td><td>5.71e+06</td><td>5.71e+06</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">इसे आज़माएँ</h2>
+<ol>
+<li>मॉडल चलाएँ और <em>Elevation</em> के बाद वाली लाइन चुनें। डेटा टैब में <code>elevation</code> कॉलम के आगे <code>geometry(EPSG:32630)</code> कॉलम दिखेगा। प्रोफ़ाइल <code>out/gis_route_profile.csv</code> में है।</li>
+<li><em>Elevation</em> का <em>Method</em> <code>nearest</code> करें: प्रोफ़ाइल सीढ़ी जैसी हो जाती है। 120 चरणों में से 88 में कोई चढ़ाई नहीं होती और सबसे तीखी ढाल 36 s पर 58.9 % है: 7 m के एक चरण के भीतर एक सेल की सीमा पर ऊँचाई 4.14 m उछलती है। यह सीढ़ी-पद्धति का नमूनाकरण आर्टिफ़ैक्ट है, भूभाग नहीं (एक रन से कॉपी किया गया)।</li>
+<li><em>Zone elevation</em> का <em>All cells touched</em> चालू करें: हर क्षेत्र अब अपने क्षेत्रफल को छूने वाले 56 सेल गिनता है, 42 के बजाय, और depot का माध्य 39.07 m हो जाता है (एक रन से कॉपी किया गया)।</li>
+</ol>
+<p><strong>टेस्ट:</strong> <code>examples/tests/test_gis_elevation_route.py</code>।</p>
+<p>रास्टर ब्लॉकों और रास्टर का ज्यामिति कॉलम से संबंध जानने के लिए <a href="../../../hi/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">ETL गाइड</a> देखें।</p>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Aggregate</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Constant</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Derived Column</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Integrator</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Points From Columns</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Raster Statistics</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Read Features</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Sample Raster</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Select Columns</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Signals To Table</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Write Table</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Zonal Statistics</a></li> </ul>
+</section>
+<nav aria-label="ETL में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../gis_vehicle_geofence/hi/" rel="prev">पिछला: Vehicle geofence: zones, UTM and enter and exit events</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

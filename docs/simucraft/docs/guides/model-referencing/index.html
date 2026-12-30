@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Model referencing &amp; environments - SimuCraft guides</title>
+<meta content="Split large systems into files." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/model-referencing" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/model-referencing" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/model-referencing" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/model-referencing" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/model-referencing" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/model-referencing" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/model-referencing" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Model referencing &amp; environments - SimuCraft guides" property="og:title"/>
+<meta content="Split large systems into files." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/model-referencing" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-modelling">Modelling</a></li>
+<li aria-current="page" lang="en">Model referencing &amp; environments</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Model referencing &amp; environments</h1>
+<p class="lead" lang="en">Split large systems into files.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/model-referencing/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/model-referencing/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/model-referencing/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/model-referencing/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose guide-prose" lang="en">
+<p>Split large systems into files. (To group blocks <em>within</em> a file, use a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Subsystem</a> — see
+the <a href="../subsystems/" rel="nofollow ugc noopener noreferrer">subsystems</a> guide.) A model becomes reusable by giving it <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a> and
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Outport</a> blocks; another model includes it with a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Model Reference</a>
+block (its ports follow the referenced model's Inports/Outports — use <strong>Refresh ports</strong> after editing it).</p>
+<p><img alt="Inline and co-simulated references" decoding="async" height="230" loading="lazy" src="../../../static/guides/model_reference.svg" width="600"/></p>
+<h2 id="execution-modes">Execution modes</h2>
+<p><strong>Inline</strong> merges the referenced blocks into the parent: one solver, one Python environment, exact results.</p>
+<p><strong>Co-simulation</strong> runs the referenced model in a <strong>separate process</strong> in a uv project. The environment is a
+<strong>property of the Model Reference block</strong> (<em>Python environment</em> in its Properties); when empty, the referenced
+model's own environment (Properties of that model with nothing selected) is used, else the main one. Enable
+<em>Environment badges</em> in Run and Debug to see on the canvas where every reference runs. That environment can have its own
+Python version, packages and blocks (<code>&lt;env&gt;/blocks/*.py</code>). Every communication step <math display="inline"><mrow><msub><mi>T</mi><mi>c</mi></msub></mrow></math> the parent sends the
+inputs and receives the outputs:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>y</mi><mrow><mi>k</mi></mrow></msub><mo>=</mo><mi>F</mi><mo>(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>u</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>)</mo><mo>,</mo><mspace></mspace><msub><mi>t</mi><mi>k</mi></msub><mo>=</mo><mi>k</mi><mspace></mspace><msub><mi>T</mi><mi>c</mi></msub></mrow></math></div>
+<p>so the outputs lag the inputs by one step. In a feedback loop that adds a delay of <math display="inline"><mrow><msub><mi>T</mi><mi>c</mi></msub></mrow></math> — keep it small
+compared with the loop's time constants. The first run of a co-simulated reference asks you to approve the program it starts (<code>C866</code>); see <a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">Approving programs a model starts</a>.</p>
+<h2 id="co-simulation-with-other-languages">Co-simulation with other languages</h2>
+<p>The <strong><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a></strong> block (Ports &amp; Subsystems) runs a component written in <strong>Python, Julia, C
+or Rust</strong>, or any program that speaks the SimuCraft co-simulation protocol, as a separate process. Every communication
+step it sends the component its inputs and reads back its outputs, exactly like a co-simulated Model Reference. Choose
+the <strong>Language</strong> and the <strong>Source file</strong>, list the component's <strong>Parameters</strong> (<code>name = value</code>, workspace variables
+allowed) and set <strong>Inputs</strong> and <strong>Outputs</strong>. C and Rust sources are compiled automatically (into <code>.simucraft/build/</code>
+next to the model) and rebuilt when they change.</p>
+<p>A component is an <code>init</code> and a <code>step</code> function; the helpers in <code>python/src/simucraft/cosim/lib/</code> (<code>simucraft_cosim.h</code>,
+<code>simucraft_cosim.rs</code>, <code>SimuCraftCosim.jl</code>, and <code>simucraft.cosim.run</code> in Python) speak the protocol, which is one text line
+each way: <code>init</code> / <code>ready</code>, then <code>step</code> / <code>y</code> every communication step, then <code>quit</code>. Example:
+<a href="../../../examples/cosim_multilang/" rel="nofollow ugc noopener noreferrer">cosim_multilang</a>, a DC motor speed loop with the controller in Rust, the amplifier in Python,
+the motor in C and the sensor in Julia. The interface, a template for each language and how to test a component are in
+the <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">Co-simulation</a> guide.</p>
+<h2 id="compatibility-checks">Compatibility checks</h2>
+<p>When a model compiles, SimuCraft checks the interface and the numerics and lists findings in <strong>Problems</strong>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Port count differs from the referenced model</td>
+<td>error</td>
+</tr>
+<tr>
+<td>Declared Inport/Outport type or width differs from the signal</td>
+<td>error</td>
+</tr>
+<tr>
+<td>Declared sample time differs</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>Model with its own environment referenced inline</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>Child fixed step or sample times do not divide the communication step</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>Child samples faster than the communication step</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>Parent variable-step vs child fixed-step</td>
+<td>info</td>
+</tr>
+</tbody>
+</table></div>
+<p>Example: closed_loop — the same controller drives an inline variant
+plant and a co-simulated plant running on Python 3.12 in <code>plant_env</code>.</p>
+</div>
+<nav aria-label="More guides in Modelling" class="pager">
+<a class="button button-secondary" href="../data-dictionaries/" rel="prev">Previous: Data dictionaries</a><a class="button button-secondary" href="../state-charts/" rel="next">Next: State charts</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/model-referencing/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/model-referencing/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/model-referencing/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/model-referencing/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

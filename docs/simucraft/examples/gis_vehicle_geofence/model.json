@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "description": "Spatial ETL: zones read from GeoJSON are reprojected to UTM metres, measured and written to a GeoPackage; a vehicle simulated with integrators is tracked by a Geofence that tags each record with its zone and emits enter and exit events, and the dwell per zone is aggregated in 30 s windows.",
+  "sim": {
+    "stop_time": "120",
+    "step": "1",
+    "solver": "ode1"
+  },
+  "workspace": "E0 = 500000\nN0 = 5710000\n",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Constant",
+      "name": "Speed x",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "value": "7"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Integrator",
+      "name": "x",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "initial_condition": "E0"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Constant",
+      "name": "Speed y",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "value": "0.5"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Integrator",
+      "name": "y",
+      "pos": [
+        230,
+        190
+      ],
+      "params": {
+        "initial_condition": "N0"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Signals To Stream",
+      "name": "Track",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "columns": "x, y",
+        "time_column": "t",
+        "sample_time": "1",
+        "max_delay": "0",
+        "flush_at_end": "true"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Read Features",
+      "name": "Zones (WGS84)",
+      "pos": [
+        60,
+        300
+      ],
+      "params": {
+        "file": "data/gis_zones.geojson",
+        "layer": "",
+        "columns": "",
+        "geometry": "geometry"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Reproject",
+      "name": "Zones (UTM 30N)",
+      "pos": [
+        230,
+        300
+      ],
+      "params": {
+        "target_crs": "EPSG:32630",
+        "geometry": "geometry"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Geometry Properties",
+      "name": "Zone area",
+      "pos": [
+        400,
+        190
+      ],
+      "params": {
+        "area": "true",
+        "length": "false",
+        "centroid": "false",
+        "bounds": "false",
+        "method": "auto",
+        "prefix": "",
+        "geometry": "geometry"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Write Features",
+      "name": "Zone file",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "file": "out/gis_zones_utm.gpkg",
+        "layer": "zones",
+        "mode": "replace",
+        "geometry": "geometry"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Geofence",
+      "name": "Geofence",
+      "pos": [
+        570,
+        190
+      ],
+      "params": {
+        "x": "x",
+        "y": "y",
+        "crs": "EPSG:32630",
+        "id_column": "",
+        "zone_column": "name",
+        "geometry": "geometry",
+        "events_output": "true"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Stream Filter",
+      "name": "In a zone",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {
+        "condition": "zone IS NOT NULL",
+        "reject_output": "false"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Window Aggregate",
+      "name": "Dwell per 30 s",
+      "pos": [
+        910,
+        80
+      ],
+      "params": {
+        "window": "tumbling",
+        "size": "30",
+        "slide": "10",
+        "gap": "30",
+        "group_by": "zone",
+        "aggregates": "records = count(*)\nfirst_x = min(x)\nlast_x = max(x)",
+        "allowed_lateness": "0",
+        "late_output": "false"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Stream To Table",
+      "name": "Dwell rows",
+      "pos": [
+        1080,
+        80
+      ],
+      "params": {
+        "max_rows": "1000000"
+      }
+    },
+    {
+      "id": 14,
+      "type": "Write Table",
+      "name": "Dwell CSV",
+      "pos": [
+        1250,
+        80
+      ],
+      "params": {
+        "file": "out/gis_dwell.csv",
+        "table": "etl",
+        "sheet": "Sheet1",
+        "mode": "replace",
+        "key": ""
+      }
+    },
+    {
+      "id": 15,
+      "type": "Stream To Table",
+      "name": "Event rows",
+      "pos": [
+        740,
+        190
+      ],
+      "params": {
+        "max_rows": "1000000"
+      }
+    },
+    {
+      "id": 16,
+      "type": "Write Table",
+      "name": "Events CSV",
+      "pos": [
+        1250,
+        190
+      ],
+      "params": {
+        "file": "out/gis_events.csv",
+        "table": "etl",
+        "sheet": "Sheet1",
+        "mode": "replace",
+        "key": ""
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "x"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ],
+      "name": "y"
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        10,
+        1
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ]
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ]
+    },
+    {
+      "src": [
+        11,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ]
+    },
+    {
+      "src": [
+        12,
+        0
+      ],
+      "dst": [
+        13,
+        0
+      ]
+    },
+    {
+      "src": [
+        13,
+        0
+      ],
+      "dst": [
+        14,
+        0
+      ]
+    },
+    {
+      "src": [
+        10,
+        1
+      ],
+      "dst": [
+        15,
+        0
+      ]
+    },
+    {
+      "src": [
+        15,
+        0
+      ],
+      "dst": [
+        16,
+        0
+      ]
+    }
+  ]
+}

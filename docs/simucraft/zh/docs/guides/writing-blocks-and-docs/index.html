@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>编写模块及其文档 - SimuCraft 指南</title>
+<meta content="使用 Library → New Block 创建模块，或在 python/userblocks/ 中编写一个类。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-blocks-and-docs" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-blocks-and-docs" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-blocks-and-docs" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-blocks-and-docs" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-blocks-and-docs" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-blocks-and-docs" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-blocks-and-docs" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="编写模块及其文档 - SimuCraft 指南" property="og:title"/>
+<meta content="使用 Library → New Block 创建模块，或在 python/userblocks/ 中编写一个类。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-blocks-and-docs" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">编写模块及其文档</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">编写模块及其文档</h1>
+<p class="lead" lang="zh">使用 Library → New Block 创建模块，或在 python/userblocks/ 中编写一个类。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/writing-blocks-and-docs/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/writing-blocks-and-docs/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/writing-blocks-and-docs/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/writing-blocks-and-docs/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose guide-prose" lang="zh">
+<p>使用 <strong>Library → New Block</strong> 创建模块，或在 <code>python/user_blocks/</code> 中编写一个类。关于实现途径的选择以及每种 Python 模块的完整示例，请参见<a href="../creating-blocks/" rel="nofollow ugc noopener noreferrer">创建模块</a>。输入以浮点数、布尔值或 numpy 数组的形式传入；
+参见<a href="../signals-and-dimensions/" rel="nofollow ugc noopener noreferrer">信号与维度</a>。Properties 中的 <strong>See source</strong> 可以打开任意模块的类，是很好的起点。
+可以用 <code>doc</code> 属性或模块旁的 Markdown 文件 <code>docs/&lt;block_type&gt;.md</code>（空格替换为 <code>_</code>）为模块编写文档。</p>
+<p>模块可以用 <code>self.warn(t, message, detail)</code> 报告只有在运行时才会出现的问题，该调用在主步的 <code>update()</code> 中发出。运行结束后，检查结果会为每条消息列出一次，并附上时间和采样次数（参见<a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">运行时警告</a>）。</p>
+<p>Library 会在每个模块上显示语言徽标（Python 为 <strong>Py</strong>），鼠标悬停时显示其语言和运行时版本、模块版本以及所需的包。
+这些信息会自动获取：版本取自模块的 <code>__version__</code>，包取自模块代码中使用的 import。也可以在类上设置 <code>version = "1.0"</code>
+或 <code>requires = ["scipy&gt;=1.10"]</code> 来自行指定。</p>
+<h2 id="文档语法">文档语法</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$x^2 + \frac{a}{b}$</code></td>
+<td>行内公式</td>
+</tr>
+<tr>
+<td><code>$$ ... $$</code></td>
+<td>独立公式（<code>\frac</code>、<code>\sqrt</code>、<code>^</code>、<code>_</code>、希腊字母、<code>\int</code>、<code>\sum</code>、矩阵）</td>
+</tr>
+<tr>
+<td><code>![caption](media/plot.svg)</code></td>
+<td>图片（PNG、JPEG、SVG；路径相对于文档）</td>
+</tr>
+<tr>
+<td><code>![video: Title](https://youtube.com/watch?v=ID)</code></td>
+<td>打开视频的视频卡片（显示 YouTube 缩略图）</td>
+</tr>
+<tr>
+<td><code>[text](https://...)</code></td>
+<td>网页链接</td>
+</tr>
+<tr>
+<td><code>[PID](&lt;block:PID Controller&gt;)</code></td>
+<td>指向另一个模块文档的链接</td>
+</tr>
+<tr>
+<td><code>[guide](guide:buses.md)</code></td>
+<td>指向指南的链接</td>
+</tr>
+<tr>
+<td><code>[example](example:pid_step.json)</code></td>
+<td>打开示例模型</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>翻译：</strong> 在英文页面旁添加 <code>docs/&lt;block_type&gt;.&lt;lang&gt;.md</code>，例如 <code>pid_controller.es.md</code>。支持的语言有 <code>zh</code>（中文）、
+<code>hi</code>（印地语）、<code>es</code>（西班牙语）和 <code>fr</code>（法语）。文档的 <em>Language</em> 选择器会显示它，页面中自动生成的部分也会被翻译。
+指南的翻译方式相同：在英文指南旁放置 <code>docs/guides/&lt;guide&gt;.&lt;lang&gt;.md</code>（由 Documentation 视图的 <em>Language</em> 选择器选用）。</p>
+<p><strong>长指南</strong>会拆分为概览和若干章节：概览仍在 <code>docs/guides/&lt;guide&gt;.md</code>，章节位于 <code>docs/guides/&lt;guide&gt;/NN-&lt;name&gt;.md</code>（各有 <code>.&lt;lang&gt;.md</code> 译文），每章顶部和底部都有“上一章”、“概览”和“下一章”链接。指南打开时，侧边栏会在其下显示各章节。仍然用 <code>guide:&lt;guide&gt;.md#heading</code> 链接到概览：移到章节中的小节的锚点会在章节中找到。查看器中的每个页面还有“本页内容”大纲。</p>
+<p><strong>参考资料：</strong> 在类上设置 <code>references = [("Title", "https://...")]</code> 会添加 References 一节。内置模块的参考资料来自
+<code>simucraft/library/references.py</code>。</p>
+<p><strong>测试：</strong> <em>Tests</em> 一节列出所有提到该模块类型名的 pytest 测试（例如 <code>("Gain", {...})</code>）、所有包含该模块的示例模型的测试，
+以及所有使用它的可视化测试框架。测试的 docstring 会作为其测试方式显示，所以请为测试写一行 docstring。
+该列表可以折叠：单击标题（再单击某个文件）即可展开。</p>
+<p>Parameters 表格会根据模块的 <code>params</code> 自动生成，包括控件类型、默认值、范围、单位和帮助文本 —— 因此文档中只需描述<em>行为</em>和<em>数学原理</em>。</p>
+<pre tabindex="0"><code class="language-python">@block
+class LowPass(Block):
+    """First-order low-pass filter."""
+    doc = r"""
+    $$\tau \dot{y} + y = u$$
+    ![Bode plot](media/lowpass.svg)
+    """
+</code></pre>
+</div>
+<nav aria-label="扩展 SimuCraft中的更多指南" class="pager">
+<a class="button button-secondary" href="../creating-blocks/" rel="prev">上一篇：创建模块</a><a class="button button-secondary" href="../component-sdk/" rel="next">下一篇：用 Python 编写组件</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/writing-blocks-and-docs/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/writing-blocks-and-docs/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/writing-blocks-and-docs/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/writing-blocks-and-docs/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

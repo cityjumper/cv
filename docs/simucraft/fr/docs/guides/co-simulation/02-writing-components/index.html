@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Écrire des composants - Co-simulation - guides SimuCraft</title>
+<meta content="Les aides de python/src/simucraft/cosim/lib/ implémentent le protocole ; un composant se réduit donc à deux fonctions." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/co-simulation/02-writing-components" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/02-writing-components" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation/02-writing-components" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/co-simulation/02-writing-components" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/co-simulation/02-writing-components" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/co-simulation/02-writing-components" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/02-writing-components" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Écrire des composants - Co-simulation - guides SimuCraft" property="og:title"/>
+<meta content="Les aides de python/src/simucraft/cosim/lib/ implémentent le protocole ; un composant se réduit donc à deux fonctions." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/co-simulation/02-writing-components" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">Exemples</a>
+
+<a href="../../../../languages/">Langages</a>
+<a aria-current="true" href="../../../">Documentation</a>
+<a href="../../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../../">Documentation</a></li>
+<li><a href="../../../#group-integration">Intégration</a></li>
+<li><a href="../">Co-simulation</a></li>
+<li aria-current="page" lang="fr">Écrire des composants</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Écrire des composants</h1>
+<p class="lead" lang="fr">Les aides de python/src/simucraft/cosim/lib/ implémentent le protocole ; un composant se réduit donc à deux fonctions.</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/co-simulation/02-writing-components/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../../zh/docs/guides/co-simulation/02-writing-components/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../../hi/docs/guides/co-simulation/02-writing-components/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../../es/docs/guides/co-simulation/02-writing-components/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<nav aria-label="Chapitres" class="guide-chapters">
+<h2 class="guide-side-h">Chapitres</h2>
+<ol>
+<li><a href="../">Co-simulation</a></li>
+<li><a href="../01-basics-and-protocols/">Principes et protocoles</a></li>
+<li><span aria-current="page" lang="fr">Écrire des composants</span></li>
+<li><a href="../03-approving-and-testing/">Approbation et tests</a></li>
+<li><a href="../04-fmu-and-ssp/">FMU et SSP</a></li>
+</ol>
+</nav>
+<div class="prose guide-prose" lang="fr">
+<h2 id="écrire-un-composant">Écrire un composant</h2>
+<p>Les aides de <code>python/src/simucraft/cosim/lib/</code> implémentent le protocole ; un composant se réduit donc à deux fonctions :</p>
+<ul>
+<li><strong>init</strong>(parameters, t0, h) : initialise l'état, en lisant chaque paramètre par son nom avec une valeur par défaut ;</li>
+<li><strong>step</strong>(t, dt, u) → y : avance de <code>dt</code> jusqu'à <code>t</code> avec les entrées <code>u</code> maintenues, et renvoie les sorties à <code>t</code>.</li>
+</ul>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Langage</th>
+<th>Aide</th>
+<th>Compilé / lancé avec</th>
+<th>Nécessite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td><code>#include "simucraft_cosim.h"</code>, <code>sc_run(n_in, n_out, init, step)</code></td>
+<td><code>cc -O2 -std=c99 -I&lt;helpers&gt; … -lm</code></td>
+<td>un compilateur C : <code>CC</code>, <code>cc</code>, <code>gcc</code> ou <code>clang</code></td>
+</tr>
+<tr>
+<td>Rust</td>
+<td><code>include!(…/simucraft_cosim.rs)</code>, <code>impl Component</code>, <code>run(n_in, n_out, &amp;mut c)</code></td>
+<td><code>rustc -O --edition 2021</code></td>
+<td><code>rustc</code> (rustup), ou <code>SIMUCRAFT_RUSTC</code></td>
+</tr>
+<tr>
+<td>Julia</td>
+<td><code>include(…/SimuCraftCosim.jl)</code>, <code>SimuCraftCosim.run(step; n_in, n_out, init)</code></td>
+<td><code>julia --startup-file=no</code></td>
+<td><code>julia</code> (juliaup), ou <code>SIMUCRAFT_JULIA</code></td>
+</tr>
+<tr>
+<td>Python</td>
+<td><code>from simucraft.cosim import run</code>, <code>run(step, n_in, n_out, init)</code></td>
+<td>le Python de SimuCraft, ou un projet uv (<em>Python environment</em>)</td>
+<td>rien de plus</td>
+</tr>
+<tr>
+<td>Executable</td>
+<td>votre propre implémentation du protocole</td>
+<td>la <em>Command</em> du bloc</td>
+<td>tout ce qui lit et écrit des lignes (Go, Fortran, Java, un script shell…)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chaque modèle ci-dessous est le même composant : un gain suivi d'un retard du premier ordre, <math display="inline"><mrow><mover><mi>y</mi><mo>˙</mo></mover><mo>=</mo><mo stretchy="false">(</mo><mtext>gain</mtext><mo>·</mo><mi>u</mi><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo><mo>/</mo><mi>τ</mi></mrow></math>, avec une entrée, une sortie et les paramètres <code>gain</code> et <code>tau</code>. Ils sont testés pour donner des résultats identiques.</p>
+<p><strong>C</strong> (<code>component.c</code>) :</p>
+<pre tabindex="0"><code class="language-c">/* A SimuCraft co-simulation component in C: a gain followed by a first-order lag.
+ *   y' = (gain * u - y) / tau
+ * Inputs: u. Outputs: y. Parameters: gain (default 1), tau in seconds (default 0.1).
+ * Use it in a Co-Simulation block with Language = C, Inputs = 1, Outputs = 1.
+ */
+#include &lt;math.h&gt;
+#include "simucraft_cosim.h"
+
+static double gain, tau, y;
+
+static void init(const sc_params *p, double t0, double h) {
+    (void)t0;
+    (void)h;
+    gain = sc_param(p, "gain", 1.0);
+    tau = sc_param(p, "tau", 0.1);
+    y = 0.0; /* the output at t0 */
+}
+
+/* Advance from t - dt to t with the inputs u held; write the outputs at t. dt is 0 on the first call. */
+static void step(double t, double dt, const double *u, double *out) {
+    (void)t;
+    double a = tau &gt; 0 ? exp(-dt / tau) : 0.0; /* exact for an input held over the step */
+    y = a * y + (1.0 - a) * gain * u[0];
+    out[0] = y;
+}
+
+int main(void) { return sc_run(1, 1, init, step); }
+</code></pre>
+<p><strong>Rust</strong> (<code>component.rs</code>, un seul fichier n'utilisant que la bibliothèque standard) :</p>
+<pre tabindex="0"><code class="language-rust">// A SimuCraft co-simulation component in Rust: a gain followed by a first-order lag.
+//   y' = (gain * u - y) / tau
+// Inputs: u. Outputs: y. Parameters: gain (default 1), tau in seconds (default 0.1).
+// Use it in a Co-Simulation block with Language = Rust, Inputs = 1, Outputs = 1.
+include!(concat!(env!("SIMUCRAFT_COSIM_LIB"), "/simucraft_cosim.rs"));
+
+struct Lag {
+    gain: f64,
+    tau: f64,
+    y: f64,
+}
+
+impl Component for Lag {
+    fn init(&amp;mut self, p: &amp;Params, _t0: f64, _h: f64) {
+        self.gain = p.get("gain", 1.0);
+        self.tau = p.get("tau", 0.1);
+        self.y = 0.0; // the output at t0
+    }
+
+    // Advance from t - dt to t with the inputs u held; write the outputs at t. dt is 0 on the first call.
+    fn step(&amp;mut self, _t: f64, dt: f64, u: &amp;[f64], out: &amp;mut [f64]) {
+        let a = if self.tau &gt; 0.0 { (-dt / self.tau).exp() } else { 0.0 }; // exact for an input held over the step
+        self.y = a * self.y + (1.0 - a) * self.gain * u[0];
+        out[0] = self.y;
+    }
+}
+
+fn main() {
+    run(1, 1, &amp;mut Lag { gain: 1.0, tau: 0.1, y: 0.0 });
+}
+</code></pre>
+<p><strong>Julia</strong> (<code>component.jl</code>, Base uniquement, sans paquets) :</p>
+<pre tabindex="0"><code class="language-julia"># A SimuCraft co-simulation component in Julia: a gain followed by a first-order lag.
+#   y' = (gain * u - y) / tau
+# Inputs: u. Outputs: y. Parameters: gain (default 1), tau in seconds (default 0.1).
+# Use it in a Co-Simulation block with Language = Julia, Inputs = 1, Outputs = 1.
+include(joinpath(ENV["SIMUCRAFT_COSIM_LIB"], "SimuCraftCosim.jl"))
+using .SimuCraftCosim
+
+const s = Dict("gain" =&gt; 1.0, "tau" =&gt; 0.1, "y" =&gt; 0.0)
+
+function init(p, t0, h)
+    s["gain"] = get(p, "gain", 1.0)
+    s["tau"] = get(p, "tau", 0.1)
+    s["y"] = 0.0  # the output at t0
+end
+
+# Advance from t - dt to t with the inputs u held; return the outputs at t. dt is 0 on the first call.
+function step(t, dt, u)
+    a = s["tau"] &gt; 0 ? exp(-dt / s["tau"]) : 0.0  # exact for an input held over the step
+    s["y"] = a * s["y"] + (1 - a) * s["gain"] * u[1]
+    [s["y"]]
+end
+
+SimuCraftCosim.run(step; n_in = 1, n_out = 1, init = init)
+</code></pre>
+<p><strong>Python</strong> (<code>component.py</code>) :</p>
+<pre tabindex="0"><code class="language-python">"""A SimuCraft co-simulation component in Python: a gain followed by a first-order lag.
+
+    y' = (gain * u - y) / tau
+
+Inputs: u. Outputs: y. Parameters: gain (default 1), tau in seconds (default 0.1).
+Use it in a Co-Simulation block with Language = Python, Inputs = 1, Outputs = 1.
+"""
+
+import math
+
+from simucraft.cosim import run
+
+s = {"gain": 1.0, "tau": 0.1, "y": 0.0}
+
+
+def init(p, t0, h):
+    s["gain"] = p.get("gain", 1.0)
+    s["tau"] = p.get("tau", 0.1)
+    s["y"] = 0.0  # the output at t0
+
+
+def step(t, dt, u):
+    """Advance from t - dt to t with the inputs u held; return the outputs at t. dt is 0 on the first call."""
+    a = math.exp(-dt / s["tau"]) if s["tau"] &gt; 0 else 0.0  # exact for an input held over the step
+    s["y"] = a * s["y"] + (1 - a) * s["gain"] * u[0]
+    return [s["y"]]
+
+
+if __name__ == "__main__":
+    run(step, n_in=1, n_out=1, init=init)
+</code></pre>
+<p>Pour adapter un modèle, modifiez le commentaire en haut (ce que sont les entrées, sorties et paramètres, avec leurs unités), l'état, <code>init</code> et <code>step</code>, ainsi que les deux nombres passés à l'aide (entrées, sorties). Gardez le reste.</p>
+<h2 id="environnements-versions-et-conteneurs">Environnements, versions et conteneurs</h2>
+<p>Chaque bloc Co-Simulation a <strong>son propre environnement</strong>, affiché et modifiable dans Properties sous <em>Environment</em> et <em>Runs in</em> :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Réglage</th>
+<th>Python</th>
+<th>Julia</th>
+<th>Rust</th>
+<th>C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Environment</strong> : un dossier de projet, relatif au modèle</td>
+<td>projet uv (<code>pyproject.toml</code>, <code>uv.lock</code>, <code>.python-version</code>)</td>
+<td>projet Julia (<code>Project.toml</code>, <code>Manifest.toml</code>)</td>
+<td>projet Cargo (<code>Cargo.toml</code>, <code>Cargo.lock</code>, <code>rust-toolchain.toml</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Version</strong> : remplace la valeur par défaut et l'épingle du projet</td>
+<td>une version de Python, installée par uv</td>
+<td>un canal juliaup (<code>1.10</code>, <code>release</code>, <code>lts</code>)</td>
+<td>une toolchain rustup (<code>stable</code>, <code>1.84.0</code>, <code>nightly</code>)</td>
+<td>un compilateur (<code>gcc-14</code>, <code>clang</code>)</td>
+</tr>
+<tr>
+<td><strong>Runs in</strong></td>
+<td>Local ou Container</td>
+<td>Local ou Container</td>
+<td>Local ou Container</td>
+<td>Local ou Container</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Environment.</strong> Avec un dossier de projet, le composant peut utiliser les paquets du projet : <code>uv run --project</code> installe les dépendances d'un projet uv, un projet Julia est instancié (<code>Pkg.instantiate</code>) lorsqu'il change et lancé avec <code>--project</code>, et un projet Cargo est construit avec <code>cargo build --release</code> (son <code>[[bin]]</code> est le fichier du composant, si bien qu'un composant d'un seul fichier peut utiliser des crates). Properties liste les fichiers du projet (cliquez sur l'un d'eux pour l'ouvrir), les dépendances avec la version demandée par chacune et celle qui est verrouillée, ainsi que la version demandée par le projet. <strong>Create environment</strong> écrit un projet minimal dans un dossier vide ; <strong>Set up</strong> installe la version et les dépendances (<code>uv sync</code>, <code>Pkg.instantiate</code>, <code>cargo</code>), télécharge ou construit l'image du conteneur, construit le composant et affiche le journal.</p>
+<p><strong>Notifications.</strong> <strong>Create environment</strong> et <strong>Set up</strong> s'exécutent en arrière-plan et affichent une notification intitulée <em>Setting up co-simulation</em> (ou <em>Creating the co-simulation environment</em>), avec l'étape en cours, par exemple <em>Installing Julia packages (Pkg.instantiate)…</em>, <em>Fetching and building the Rust crate (cargo build)…</em> ou <em>Pulling the container image…</em>. La préparation d'un conteneur affiche aussi ses étapes sur l'image, comme <em>Checking the container image…</em> et <em>Building the image <code>&lt;tag&gt;</code>…</em>. Elle ne peut pas être annulée. Une fois prête, la notification indique <em>Co-simulation environment ready</em> et nomme le bloc ; une préparation de conteneur qui dispose déjà de son image affiche plutôt <em>Container image ready</em> avec la référence de l'image. En cas d'échec (<em>Couldn't set up the co-simulation environment</em>, ou <em>Couldn't create the co-simulation environment</em>), elle donne la raison avec deux boutons : <strong>Show block</strong> sélectionne le bloc, et <strong>Show log</strong> ouvre le panneau OUTPUT sur le canal <strong>Environments</strong>. La sortie complète de la préparation se trouve également sur ce canal. Si SimuCraft a besoin de votre approbation pour lancer un programme, le dialogue <strong>Run programs from this model?</strong> s'ouvre et aucune notification n'apparaît.</p>
+<p><strong>Version.</strong> Le menu liste les versions installées ici, à partir de juliaup (<code>juliaup status</code>), rustup (<code>rustup toolchain list</code>), uv (<code>uv python list</code>) ou des compilateurs présents dans le PATH ; toute autre version peut être saisie. Le badge et <em>Runs with</em> affichent la version exacte qui sera utilisée. Choisir une version de Julia nécessite juliaup ; une toolchain Rust nécessite rustup.</p>
+<p><strong>Container.</strong> Avec <em>Runs in</em> = Container (les anciens modèles disent <code>Docker</code>, un alias conservé), le composant s'exécute dans son propre conteneur OCI, démarré par Docker, Podman ou nerdctl (le premier trouvé, ou <code>SIMUCRAFT_CONTAINER_ENGINE</code>), sur le <em>Network</em> du bloc (par défaut <code>simucraft</code>, créé s'il manque ; <code>none</code> = pas de réseau) : chaque composant dispose d'un système isolé et reproductible. Le dossier du modèle est monté sur <code>/work</code> (seuls les fichiers qui s'y trouvent sont visibles) et les aides sur <code>/opt/simucraft/lib</code> ; C et Rust sont compilés à l'intérieur de l'image. L'<em>Image</em> est celle que vous indiquez, sinon l'image construite à partir d'un <code>Dockerfile</code> dans le dossier de l'environnement, sinon l'image par défaut du langage (<code>python:3.13-slim</code>, une image uv pour les projets uv, <code>julia:1.11</code>, <code>gcc:14</code>, <code>rust:1-slim</code> ; <em>Version</em> choisit le tag). Tous les protocoles fonctionnent : Text et Binary passent par l'entrée et la sortie standard du conteneur, FMI 3.0 par le pont, DCP par UDP avec le port publié sur 127.0.0.1. Les paquets Julia, les environnements uv et les crates Cargo sont mis en cache dans des volumes nommés, si bien que seule la première exécution les télécharge ; la première exécution d'une image la télécharge aussi (Set up le fait à l'avance). Les conteneurs s'exécutent sans nouveaux privilèges, avec une limite de processus et peu de capacités, et avec les limites <em>Memory</em> et <em>CPUs</em> du bloc. Détails, épinglage des images sur un digest et limites de sécurité : <a href="../../containers/" rel="nofollow ugc noopener noreferrer">conteneurs</a>.</p>
+<p><strong>Déposer des fichiers.</strong> Déposez un fichier sur un bloc Co-Simulation (depuis le Finder, l'Explorateur ou l'Explorer de SimuCraft), ou sur le canevas pour en ajouter un : une source règle le langage et la source ; un fichier <code>.fmu</code> ou un dossier FMU règle FMI 3.0 ; un <code>pyproject.toml</code>, <code>Project.toml</code> ou <code>Cargo.toml</code> (ou son dossier) règle l'environnement ; un <code>Dockerfile</code> fait exécuter le bloc dans un conteneur avec cette image ; et une description d'esclave DCP règle DCP. <em>Run and Debug › Display › Co-simulation protocol</em> affiche le protocole de chaque bloc, la manière dont ses valeurs voyagent et s'il s'exécute dans un conteneur sous le bloc.</p>
+<p>Exemple : <a href="../../../../../examples/cosim_envs/fr/" rel="nofollow ugc noopener noreferrer">cosim_envs</a>, une boucle de moteur dont le contrôleur s'exécute dans un projet Julia, l'amplificateur dans un projet uv avec Python 3.12, le moteur dans un projet Cargo et le tachymètre en C ; et le même modèle avec chaque composant dans son propre conteneur, sur quatre protocoles, avec des résultats identiques bit à bit.</p>
+<h2 id="compilateurs-environnements-et-versions">Compilateurs, environnements et versions</h2>
+<p>Chaque modèle indique ce qui exécute ses composants sur cette machine :</p>
+<ul>
+<li><strong>Sur le canevas</strong>, avec <em>Environment badges</em> activé (Run and Debug › Display), chaque bloc Co-Simulation affiche un badge avec son compilateur ou runtime et sa version, par exemple <code>rustc 1.84.0</code>, <code>clang 17.0.0</code> ou <code>Julia 1.11.2</code>. Il est rouge lorsque l'outil est absent.</li>
+<li><strong>Dans Properties</strong>, un bloc Co-Simulation sélectionné affiche <em>Runs with</em> : le langage, le chemin du programme et sa ligne de version complète. Sans sélection, <strong>Languages</strong> liste tous les langages utilisés par le modèle, avec leur version.</li>
+<li><strong>View Code</strong> (Run and Debug) liste chaque composant en tête du programme généré : le bloc, sa source, son langage et sa version, le pas de communication et la commande exacte qui le lance.</li>
+</ul>
+<p>SimuCraft trouve les outils dans le PATH et dans les dossiers d'installation habituels (<code>~/.cargo/bin</code>, <code>~/.juliaup/bin</code>, <code>/opt/homebrew/bin</code>, <code>/usr/local/bin</code>), si bien qu'il fonctionne aussi lorsqu'il est lancé depuis le Finder ou le menu Démarrer. Pour choisir un outil particulier, réglez <code>CC</code> (C), <code>SIMUCRAFT_RUSTC</code> (Rust) ou <code>SIMUCRAFT_JULIA</code> (Julia) sur son chemin. Les mêmes choix apparaissent comme lignes dans Settings, sous <em>Python &amp; environments</em> ; une variable d'environnement reste prioritaire sur eux. L'onglet Environments indique quel outil utilise chaque bloc et ce qui manque : voir <a href="../../environments/" rel="nofollow ugc noopener noreferrer">Environnements pour Julia, Rust et C</a>. Un composant Python s'exécute avec le Python de SimuCraft, ou dans le projet uv indiqué comme son <em>Python environment</em>.</p>
+<p><strong>Lorsqu'un langage manque.</strong> Lorsque vous ouvrez un modèle dont les composants ont besoin d'un compilateur ou d'un runtime absent de cette machine, SimuCraft le signale immédiatement : une bannière rouge au-dessus du schéma nomme le langage manquant, explique comment l'installer et propose <strong>Check again</strong> (après installation). Le même message figure dans <strong>Problems</strong>, et le badge du bloc est rouge. La simulation ne peut pas s'exécuter tant que l'outil n'est pas installé. <strong>Tools &gt; Environments…</strong> liste d'un coup l'outil manquant pour chaque bloc, avec la commande qui l'installe et un bouton pour préparer ce qui est prêt à l'être. Voir <a href="../../environments/" rel="nofollow ugc noopener noreferrer">Environnements pour Julia, Rust et C</a>.</p>
+<p><strong>Construction.</strong> Les programmes compilés sont placés dans <code>.simucraft/build/</code> à côté du modèle (avec un <code>.gitignore</code>, pour rester hors de git). Un programme est reconstruit lorsque sa source ou l'aide est plus récente. Si la compilation échoue, les messages du compilateur sont affichés.</p>
+<hr/>
+<p><a href="../01-basics-and-protocols/" rel="nofollow ugc noopener noreferrer">&lt;- Précédent: Principes et protocoles</a> · <a href="../" rel="nofollow ugc noopener noreferrer">Vue d'ensemble</a> · <a href="../03-approving-and-testing/" rel="nofollow ugc noopener noreferrer">Suivant: Approbation et tests -&gt;</a></p>
+</div>
+<nav aria-label="Chapitres" class="pager">
+<a class="button button-secondary" href="../01-basics-and-protocols/" rel="prev">Précédent : Principes et protocoles</a><a class="button button-secondary" href="../03-approving-and-testing/" rel="next">Suivant : Approbation et tests</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/co-simulation/02-writing-components/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../../zh/docs/guides/co-simulation/02-writing-components/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../../hi/docs/guides/co-simulation/02-writing-components/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../../es/docs/guides/co-simulation/02-writing-components/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

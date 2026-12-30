@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Code checks - SimuCraft guides</title>
+<meta content="A project often has code next to its models: components, co-simulation programs, helper scripts." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-checks" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-checks" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/code-checks" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/code-checks" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/code-checks" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/code-checks" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-checks" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Code checks - SimuCraft guides" property="og:title"/>
+<meta content="A project often has code next to its models: components, co-simulation programs, helper scripts." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/code-checks" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-verification">Verification</a></li>
+<li aria-current="page" lang="en">Code checks</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Code checks</h1>
+<p class="lead" lang="en">A project often has code next to its models: components, co-simulation programs, helper scripts.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/code-checks/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/code-checks/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/code-checks/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/code-checks/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#what-runs">What runs</a></li>
+<li class="toc-2"><a href="#turn-it-on">Turn it on</a></li>
+<li class="toc-2"><a href="#install-the-tools">Install the tools</a></li>
+<li class="toc-2"><a href="#approve-a-tool">Approve a tool</a></li>
+<li class="toc-2"><a href="#c-c-and-julia">C, C++ and Julia</a></li>
+<li class="toc-2"><a href="#run-the-checks">Run the checks</a></li>
+<li class="toc-2"><a href="#what-is-refused">What is refused</a></li>
+<li class="toc-2"><a href="#in-the-ide">In the IDE</a></li>
+<li class="toc-2"><a href="#run-in-ci">Run in CI</a></li>
+<li class="toc-2"><a href="#limits">Limits</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>A project often has code next to its models: components, co-simulation programs, helper scripts. Code checks run the usual tools on that code and put their findings in the same list as the <a href="../model-linter/" rel="nofollow ugc noopener noreferrer">model linter</a>. They are for people who want one command, locally or in CI, that says whether the model and its code are in order.</p>
+<p>Code checks are off until a project asks for them, and a tool runs only after a person approved it. Opening a project, linting a model and editing never run a tool. A cloned repository cannot start <code>clippy</code> or <code>mypy</code> by being opened.</p>
+<h2 id="what-runs">What runs</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Program</th>
+<th>What it reports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python:ruff</code></td>
+<td><code>ruff</code></td>
+<td>The lint rules of <code>ruff check</code>, and syntax errors</td>
+</tr>
+<tr>
+<td><code>python:ruff-format</code></td>
+<td><code>ruff</code></td>
+<td>One finding per file that <code>ruff format</code> would change</td>
+</tr>
+<tr>
+<td><code>python:mypy</code></td>
+<td><code>mypy</code></td>
+<td>Type errors</td>
+</tr>
+<tr>
+<td><code>python:pyright</code></td>
+<td><code>pyright</code></td>
+<td>Type diagnostics</td>
+</tr>
+<tr>
+<td><code>rust:clippy</code></td>
+<td><code>cargo</code></td>
+<td>The compiler warnings and the clippy lints of each crate</td>
+</tr>
+<tr>
+<td><code>rust:fmt</code></td>
+<td><code>rustfmt</code></td>
+<td>One finding per file that <code>rustfmt --check</code> would change</td>
+</tr>
+<tr>
+<td><code>c:clang-tidy</code></td>
+<td><code>clang-tidy</code></td>
+<td>The checks of the project's <code>.clang-tidy</code> and the compiler errors it finds</td>
+</tr>
+<tr>
+<td><code>c:cppcheck</code></td>
+<td><code>cppcheck</code></td>
+<td>Errors, warnings, style, performance and portability findings</td>
+</tr>
+<tr>
+<td><code>c:cc</code></td>
+<td><code>cc</code></td>
+<td>The warnings and errors of <code>cc -Wall -Wextra -fsyntax-only</code></td>
+</tr>
+<tr>
+<td><code>julia:jet</code></td>
+<td><code>julia</code></td>
+<td>The type-inference reports of JET for the package</td>
+</tr>
+<tr>
+<td><code>julia:aqua</code></td>
+<td><code>julia</code></td>
+<td>The Aqua checks of the package that fail</td>
+</tr>
+<tr>
+<td><code>julia:juliaformatter</code></td>
+<td><code>julia</code></td>
+<td>One finding per file that JuliaFormatter would change</td>
+</tr>
+</tbody>
+</table></div>
+<p>No tool is ever asked to fix anything: SimuCraft passes no <code>--fix</code> and no write flag, and a code finding never carries a fix. The tool table is fixed. <code>simucraft-lint.json</code> names entries of it and cannot add a command line of its own.</p>
+<h2 id="turn-it-on">Turn it on</h2>
+<p>Add a <code>code</code> section to <code>simucraft-lint.json</code>, in the folder that is the root of the project:</p>
+<pre tabindex="0"><code class="language-json">{"code": {"languages": {"python": ["ruff", "ruff-format", "mypy"], "rust": ["clippy", "fmt"]},
+          "include": ["components/**", "cosim/**"],
+          "exclude": ["**/generated/**"],
+          "timeout_s": 300}}
+</code></pre>
+<ul>
+<li><code>languages</code> maps a language (<code>python</code>, <code>rust</code>, <code>c</code>, <code>julia</code>) to the tools of the table above. Code checks are off without it. A name that this version does not know gives <code>SC904</code>.</li>
+<li><code>c</code> covers C and C++ files (<code>.c</code>, <code>.cc</code>, <code>.cpp</code>, <code>.cxx</code>); <code>julia</code> covers <code>.jl</code> files.</li>
+<li><code>include</code> and <code>exclude</code> are globs relative to the folder of <code>simucraft-lint.json</code> (default: everything). They cannot be absolute or contain <code>..</code>. A folder named <code>.git</code>, <code>target</code>, <code>node_modules</code>, <code>__pycache__</code>, <code>.venv</code>, <code>venv</code>, <code>env</code>, <code>build</code>, <code>dist</code>, <code>site-packages</code> or <code>.simucraft</code>, and any folder that holds a <code>pyvenv.cfg</code>, is never entered.</li>
+<li><code>timeout_s</code> is clamped to 1 to 600 seconds (default 300). A first <code>cargo clippy</code> of a large crate needs more than 120. The first run warms SimuCraft's own cache in the temporary folder; running the tool by hand does not warm it.</li>
+<li>At most 5000 files are checked. A source file that is a symbolic link is not checked and never followed; it is named in an <code>SC904</code> finding at info level, which does not fail the run.</li>
+<li>With <code>--code</code>, a project without <code>code.languages</code> in its <code>simucraft-lint.json</code> (or without that file, or a model read from stdin) is an <code>SC904</code> error and exit code 2, never a silent pass.</li>
+</ul>
+<h2 id="install-the-tools">Install the tools</h2>
+<p>The program is looked up in this order: the environment variable (<code>SIMUCRAFT_RUFF</code>, <code>SIMUCRAFT_MYPY</code>, <code>SIMUCRAFT_PYRIGHT</code>, <code>SIMUCRAFT_CARGO</code>, <code>SIMUCRAFT_RUSTFMT</code>), the <code>PATH</code>, and the usual install folders. It must be an absolute path outside the project. A program that the project brings (in its own <code>bin</code> folder, or through a relative <code>PATH</code> entry) is never used.</p>
+<p>For C and C++ the variables are <code>SIMUCRAFT_CLANG_TIDY</code>, <code>SIMUCRAFT_CPPCHECK</code> and <code>SIMUCRAFT_CC</code> (or the <code>cc_path</code> setting). The compiler is the one SimuCraft resolves for the rest of the IDE; a project never chooses it. For Julia the program is <code>SIMUCRAFT_JULIA</code>, and JET, Aqua and JuliaFormatter must already be in your global environment (<code>@v1.x</code> in your Julia depot): add them yourself with <code>julia -e 'using Pkg; Pkg.add(["JET", "Aqua", "JuliaFormatter"])'</code>. A missing package is <code>SC902</code>; the checks run offline and never install anything.</p>
+<p><code>simucraft env doctor</code> lists the code tools in its <code>tools</code> array, with the version, where each came from and how to get a missing one: a link to the install page, and for clippy and rustfmt the command <code>rustup component add clippy --toolchain stable</code> (or <code>rustfmt</code>). A tool that is not there is <code>SC902</code>, never a pass. When a program is found but its <code>--version</code> fails, the report says that the program was found at its path but <code>--version</code> failed.</p>
+<p>Minimum versions: mypy 1.11 (older ones have no <code>-O json</code>), a ruff whose <code>ruff format</code> accepts <code>--output-format json</code> (a recent release), and for clippy and rustfmt a rustup 1.28 or newer (older ones may install a toolchain on their own). Anything older is <code>SC902</code>; a version that cannot be read is accepted. On Windows a <code>.cmd</code> or <code>.bat</code> program is refused (<code>SC902</code>) because it would run through <code>cmd.exe</code>: point <code>SIMUCRAFT_PYRIGHT</code> at the node script or the <code>.exe</code>.</p>
+<h2 id="approve-a-tool">Approve a tool</h2>
+<pre tabindex="0"><code class="language-bash">simucraft checks list
+simucraft checks approve --code
+simucraft checks revoke --code
+</code></pre>
+<p><code>checks list --json</code> shows each tool with its state (<code>approved</code>, <code>not approved</code>, <code>missing</code>, <code>refused</code>) and its digest. <code>checks approve --code</code> shows what you approve in your own terminal and approves only when you type the random code shown there. A script, a CI job or an assistant that has no terminal cannot approve. Both commands take <code>--project FOLDER</code>, and <code>approve</code> and <code>revoke</code> take a tool (<code>rust:clippy</code>) to pick one.</p>
+<p>The approval is a SHA-256 digest over:</p>
+<ul>
+<li>the tool's name, the full path of its program, its <code>--version</code> output, its command line template and the timeout; for clippy and rustfmt also the toolchain that rustup selects from the project folder and the <code>RUSTUP_HOME</code>;</li>
+<li>every configuration file the tool reads, from the folders of the checked files up to the root of the file system: <code>ruff.toml</code>, <code>.ruff.toml</code>, <code>pyproject.toml</code> (when it has a table for the tool), <code>mypy.ini</code>, <code>.mypy.ini</code>, <code>setup.cfg</code>, <code>pyrightconfig.json</code>, <code>clippy.toml</code>, <code>rustfmt.toml</code>, <code>.cargo/config.toml</code>, <code>rust-toolchain.toml</code> and the like, and a file that <code>extend</code> or a mypy plugin points to inside the project;</li>
+<li>for clippy also what the compiler runs: each <code>Cargo.toml</code> and <code>Cargo.lock</code> (the <code>members</code> and <code>default-members</code> of a workspace are followed and checked too), the <code>CARGO_HOME</code> that cargo reads, and, when any crate has a build script or is a procedural macro (<code>proc-macro</code> or <code>crate-type = ["proc-macro"]</code> in <code>[lib]</code>), EVERY file of the whole project folder except the root <code>.git</code> (at most 5000 files and 64 MB, else it is refused; a root <code>target</code> folder is digested like any other, so move cargo's build output out of the project: set <code>CARGO_TARGET_DIR</code>, or <code>build.target-dir</code> in your own <code>~/.cargo/config.toml</code> (allowed there only, never in a project)). A symbolic link anywhere in that tree is refused; Plainly: when a crate has a build script or a procedural macro, or mypy has a plugin, ANY edit to the project (not only to code) asks for approval again, because approved code can read any file.</li>
+<li>for mypy, when a plugin is configured (it must be a file inside the project), every file of the whole project folder is digested, with the same limits and refusals.</li>
+<li>for C and C++, the <code>.clang-tidy</code> and the <code>compile_commands.json</code> of the project root, the compiler that SimuCraft resolved, and the flags that passed the allow-list, as they are handed to the tools;</li>
+<li>for Julia, the runner <code>jet_runner.jl</code>, the depots, the pinned load path, and the <code>Project.toml</code> and <code>Manifest.toml</code> of your global environment (they decide which JET, Aqua or JuliaFormatter loads). JET and Aqua LOAD the package, so for them EVERY file of the package folder except the root <code>.git</code> is digested too (<code>Project.toml</code>, <code>Manifest.toml</code>, <code>src/</code>, <code>ext/</code>, <code>deps/build.jl</code>, <code>Artifacts.toml</code>, <code>LocalPreferences.toml</code> and the rest; at most 5000 files and 64 MB, a symbolic link is refused). Plainly: for JET and Aqua, ANY edit of the package asks for approval again. JuliaFormatter runs none of the package: its digest has its <code>.JuliaFormatter.toml</code>, not the sources.</li>
+</ul>
+<p>A change to any of them asks again, so an approval always matches what runs. Source files are not part of the digest of ruff, mypy, pyright and rustfmt: they read the code, they do not run it. To make the digest, SimuCraft asks the program for its <code>--version</code> in a fresh empty folder with the same environment as the run; nothing of the project runs. For clippy and rustfmt the run is pinned to the recorded toolchain (<code>RUSTUP_TOOLCHAIN</code>, with <code>RUSTUP_AUTO_INSTALL=0</code>), so a <code>rust-toolchain.toml</code> cannot switch it after the approval, and a toolchain that is not installed is <code>SC902</code>: SimuCraft never installs one.</p>
+<h2 id="c-c-and-julia">C, C++ and Julia</h2>
+<p><strong>C and C++.</strong> If the tools need include paths and macros, put a <code>compile_commands.json</code> in the project root (copy it there: a link is refused). Its flags are read from an allow-list, and a flag that is not on it makes the three tools <code>SC904</code>:</p>
+<ul>
+<li>allowed: <code>-I</code>, <code>-isystem</code>, <code>-iquote</code> and <code>-include</code> with a path inside the project; <code>-D</code>, <code>-U</code>, <code>-std=</code>, <code>-W...</code> (not <code>-Wl,</code>, <code>-Wp,</code> or <code>-Wa,</code>), <code>-O</code>, <code>-g</code>, <code>-x c</code> or <code>-x c++</code>, <code>-m32</code>, <code>-m64</code>, <code>-march=</code>, <code>-mcpu=</code>, <code>-mtune=</code>, and a short list of <code>-f</code> flags (<code>-fPIC</code>, <code>-fno-exceptions</code>, <code>-fno-rtti</code>, <code>-fvisibility=hidden</code> and a few more);</li>
+<li>ignored, because nothing is built or written: <code>-c</code>, <code>-o</code>, <code>-MD</code>, <code>-MMD</code>, <code>-MP</code>, <code>-MF</code>, <code>-MT</code>, <code>-MQ</code>;</li>
+<li>refused: <code>-Xclang</code>, <code>-Xpreprocessor</code>, <code>-load</code>, <code>-fplugin</code>, <code>-fpass-plugin</code>, <code>--plugins</code>, <code>-specs</code>, <code>-B</code>, <code>--sysroot</code>, <code>-isysroot</code>, <code>-wrapper</code>, <code>@response</code> files, any path outside the project, and everything else that is not listed.</li>
+</ul>
+<p>The program of each entry must be the compiler SimuCraft resolved, or its C++ driver in the same folder; any other is refused. The tools do not read your database: they get one of ours, with the allowed flags and that compiler. On macOS a database made by CMake has <code>-isysroot</code>: delete it (the compiler finds its SDK itself). <code>.clang-tidy</code> is read from an allow-list of keys (<code>Checks</code>, <code>WarningsAsErrors</code>, <code>HeaderFilterRegex</code>, <code>CheckOptions</code>, <code>ExtraArgs</code> with allowed flags and a few more); plugins, <code>InheritParentConfig</code> and a <code>.clang-tidy</code> below the root are refused. cppcheck runs without addons, rule files or a library path. Nothing is ever fixed.</p>
+<p><strong>Julia.</strong> JET and Aqua LOAD your package: its top-level code, its <code>__init__</code> and its precompilation run, so approve only a package you have read. They run with <code>--startup-file=no --history-file=no</code>, offline (<code>JULIA_PKG_OFFLINE=true</code>), with a cache depot first in <code>JULIA_DEPOT_PATH</code> (the only depot Julia writes to) and your own depot after it (read only), and a pinned <code>JULIA_LOAD_PATH</code> (the package, your global environment, the standard library). <code>Pkg.instantiate</code> and <code>Pkg.build</code> never run, so <code>deps/build.jl</code> is never run: install the dependencies yourself first. <code>[sources]</code> with a URL, and paths outside the project in <code>[sources]</code>, <code>[workspace]</code> or <code>Manifest.toml</code>, are refused, and so is a <code>Project.toml</code> or <code>Manifest.toml</code> above the project. Aqua runs its checks in the same process, without <code>persistent_tasks</code>. JuliaFormatter loads no code of the project and writes nothing; its <code>.JuliaFormatter.toml</code> is read from an allow-list of formatting options.</p>
+<p><strong>More about C and C++.</strong> <code>-I</code> and <code>-isystem</code> outside the project (system include folders) are refused, and so is <code>-isysroot</code>: delete it from a database made on macOS, the compiler finds its SDK itself. A database whose <code>directory</code> is outside the project (an out-of-tree CMake build) is accepted when every file, <code>-I</code> and <code>-include</code> path lands inside the project; only the entries of the files that are checked are read. A precompiled header (<code>*.pch</code>, <code>*.gch</code> or a <code>*.gch</code> folder) anywhere in the project is refused. <code>.clang-tidy</code> must be plain YAML: duplicate keys, anchors, aliases and merge keys (<code>&lt;&lt;</code>) are refused, and clang-tidy is given a copy of the checked file from the cache, never the project's own. The tools run with <code>LC_ALL=C</code>, so their messages are in English. One compiler, the resolved one, handles every file. The files with the suffixes <code>.c</code>, <code>.cc</code>, <code>.cpp</code>, <code>.cxx</code>, <code>.c++</code> and <code>.C</code> are checked; a project that has only headers has nothing to check, and the C tools are idle.</p>
+<p><strong>More about Julia.</strong> The results of JET and Aqua are advisory against hostile code: the package runs in the same process that reports the result, so code that wants to can fake a clean result. Use them on code you trust. <code>JULIA_PKG_OFFLINE=true</code> stops Pkg from using the network, but not the package's own code, nor an artifact that is downloaded lazily: those can reach the network. Each tool and each digest has its own cache depot (<code>&lt;cache&gt;/julia-depot/&lt;tool&gt;/&lt;digest&gt;</code>); the JET and Aqua depots are emptied before every run, and the formatter never shares one with them. Your own depots come after it and stay read only, and the precompile caches they already hold stay readable, so the first run is usable. The first JET or Aqua run precompiles into a fresh depot and may need a longer <code>timeout_s</code> in the <code>code</code> section. <code>entryfile</code>, <code>path</code> and <code>manifest</code> in <code>Project.toml</code>, and <code>path</code> and <code>entryfile</code> in every manifest (<code>Manifest.toml</code>, <code>JuliaManifest.toml</code>, <code>Manifest-v1.13.toml</code> and the like), must point inside the project and not through a symbolic link; after loading, the runner checks that the package and every file it included lie inside the project. <code>JuliaProject.toml</code> and the versioned manifests win over <code>Project.toml</code> and <code>Manifest.toml</code>, as in Julia.</p>
+<h2 id="run-the-checks">Run the checks</h2>
+<pre tabindex="0"><code class="language-bash">simucraft lint model.json --code
+simucraft lint model.json --code --fail-on error --format text
+</code></pre>
+<p>Code findings come in the same <code>findings</code> list as the model's, with more fields:</p>
+<pre tabindex="0"><code class="language-json">{"rule": "clippy::needless_range_loop", "level": "warning", "message": "the loop variable `i` is only used to index `v`",
+ "block": null, "fix": null, "source": "code", "tool": "clippy", "lang": "rust", "file": "src/lib.rs", "line": 3, "col": 14}
+</code></pre>
+<p><code>file</code> is relative to the project and always a regular file inside it. A finding for any other file (a dependency's, a macro's) is left out. Output that cannot be read is <code>SC904</code>, never a pass. At most 5000 findings are kept.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Exit</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>A configuration, usage or file error, or with <code>--code</code> any <code>SC902</code>, <code>SC903</code> or <code>SC904</code>: the checks could not be made</td>
+</tr>
+<tr>
+<td>1</td>
+<td>A finding at or above <code>--fail-on</code></td>
+</tr>
+<tr>
+<td>0</td>
+<td>Otherwise</td>
+</tr>
+</tbody>
+</table></div>
+<p>A tool that is not approved is <code>SC901</code>, an error, and never runs. Under the default <code>--fail-on never</code> that is only a finding. In CI, use <code>--fail-on error</code> so that a job that approved nothing is not green. <code>SC901</code> to <code>SC904</code> cannot be turned off; see the <a href="../model-checks-reference/" rel="nofollow ugc noopener noreferrer">model checks reference</a>.</p>
+<h2 id="what-is-refused">What is refused</h2>
+<p>A project's configuration may not make a tool run something else or read something outside the project. These are refused with <code>SC904</code>, whether or not the tool is approved:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Refused</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cargo, clippy</td>
+<td>A cargo configuration (<code>.cargo/config.toml</code> and <code>$CARGO_HOME/config.toml</code>) is read from an allow-list: only <code>build.jobs</code>, <code>build.rustflags</code>, <code>target.&lt;triple&gt;.rustflags</code>, <code>term</code>, <code>net.offline</code>, <code>net.retry</code>, <code>http</code> and <code>cargo-new</code> pass, and everything else is refused (<code>include</code>, <code>[alias]</code>, <code>[env]</code>, <code>[source]</code> and <code>replace-with</code>, <code>[patch]</code>, <code>paths</code>, <code>credential-alias</code>, credential providers, <code>build.rustc*</code>, <code>runner</code> and <code>linker</code> of a <code>[target]</code>, ...); <code>rustflags</code> are read flag by flag from an allow-list (<code>-A</code>/<code>-W</code>/<code>-D</code>/<code>-F</code> with a lint name, <code>--cap-lints</code>, <code>--cfg</code>, <code>--check-cfg</code>, and <code>-C</code> with <code>opt-level</code>, <code>debuginfo</code>, <code>target-cpu</code>, <code>target-feature</code>, <code>overflow-checks</code>, <code>panic</code>, <code>debug-assertions</code>, <code>codegen-units</code> or <code>incremental=false</code>; <code>_</code> counts as <code>-</code>), and anything else, such as <code>--extern</code>, <code>-L</code>, <code>-l</code>, <code>--emit</code>, <code>-o</code>, <code>--out-dir</code>, <code>-Z</code>, a linker or an <code>@file</code>, is refused; <code>toolchain.path</code> in <code>rust-toolchain.toml</code>; <code>package.build</code> or a target <code>path</code> outside the crate; <code>path</code> dependencies outside the project, any <code>git</code> dependency, and <code>[patch]</code> or <code>[replace]</code> entries of either kind</td>
+</tr>
+<tr>
+<td>rustfmt</td>
+<td><code>--config-path</code> to a file outside the project</td>
+</tr>
+<tr>
+<td>mypy</td>
+<td><code>python_executable</code>; <code>plugins</code> that are not files inside the project; <code>junit_xml</code> and every <code>*_report</code> key (they write files)</td>
+</tr>
+<tr>
+<td>ruff</td>
+<td><code>extend</code> pointing outside the project; <code>output-file</code> (it writes a file)</td>
+</tr>
+<tr>
+<td>pyright</td>
+<td><code>pythonPath</code>, <code>venvPath</code> and <code>venv</code> (also in an execution environment), and <code>extends</code>. Pyright always gets an explicit <code>--project</code>: your <code>pyrightconfig.json</code> or <code>[tool.pyright]</code>, else an empty one of ours, and it starts in a folder of ours</td>
+</tr>
+<tr>
+<td>clang-tidy, cppcheck, cc</td>
+<td>Plugins and loaders (<code>-Xclang</code>, <code>-load</code>, <code>-fplugin</code>, <code>-fpass-plugin</code>, <code>--plugins</code>, <code>--addon</code>, <code>--rule-file</code>, <code>--library</code>), <code>-specs</code>, <code>-B</code>, <code>--sysroot</code>, <code>-isysroot</code>, <code>@response</code> files, <code>-include</code> or <code>-I</code> outside the project, any other compile flag that is not on the allow-list; a compiler that SimuCraft did not resolve; <code>.clang-tidy</code> keys outside the allow-list, <code>InheritParentConfig</code>, <code>ExtraArgs</code> with refused flags; a <code>.clang-tidy</code> or <code>compile_commands.json</code> below the root</td>
+</tr>
+<tr>
+<td>JET, Aqua, JuliaFormatter</td>
+<td><code>[sources]</code> with a URL or a path outside the project, paths outside the project in <code>[workspace]</code> or <code>Manifest.toml</code>, a <code>Project.toml</code> or <code>Manifest.toml</code> above the project, a symbolic link in the package folder; for JuliaFormatter a <code>.JuliaFormatter.toml</code> key that is not a formatting option; a Julia depot inside the project or a relative <code>JULIA_DEPOT_PATH</code></td>
+</tr>
+<tr>
+<td>all</td>
+<td>A configuration file above the project folder (the user's own <code>CARGO_HOME</code> configuration is the one exception, and it is checked like the rest); a file or a configuration that is a symbolic link; a build script that is a link, reached through one or outside the project, whatever <code>include</code> and <code>exclude</code> say; a relative <code>CARGO_HOME</code> or <code>RUSTUP_HOME</code>, or no <code>HOME</code>; a program inside the project</td>
+</tr>
+</tbody>
+</table></div>
+<p>The message names the file and the key. Remove the key, move the setting into the project, or keep the project self-contained. A user configuration that has an alias or a <code>rustc-wrapper</code> in <code>$CARGO_HOME/config.toml</code> is refused too: run the code checks with <code>CARGO_HOME</code> pointing at another folder whose <code>config.toml</code> has only the allowed settings.</p>
+<h2 id="in-the-ide">In the IDE</h2>
+<p>The IDE shows the same checks, with the same approval: nothing runs until you approve a tool, and an approved tool runs only when you ask. The model must be saved, because code checks are the checks of its project.</p>
+<p><strong>Turn a language on.</strong> Open <strong>Settings &gt; Model checks</strong> (or <strong>Set up checks</strong> in the header of the Problems panel), choose <strong>This project</strong> and open <strong>Code checks</strong>. A switch per language (Python, Rust, C / C++, Julia) writes <code>code.languages</code> in <code>simucraft-lint.json</code>; every other key of the file stays. Each tool of a language that is on has a row with its state in words:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Approved</td>
+<td>The tool runs when you run the code checks</td>
+<td><strong>Revoke</strong> takes the approval back</td>
+</tr>
+<tr>
+<td>Not approved</td>
+<td>You have not reviewed this tool for this project</td>
+<td><strong>Approve…</strong></td>
+</tr>
+<tr>
+<td>Changed since approval</td>
+<td>The tool, its version or a file it reads changed</td>
+<td><strong>Approve…</strong> shows what changed</td>
+</tr>
+<tr>
+<td>Tool missing</td>
+<td>The program was not found; the row says what to install</td>
+<td><strong>Install page</strong> opens the tool's official page</td>
+</tr>
+<tr>
+<td>Tool too old</td>
+<td>The version is older than the checks need</td>
+<td><strong>Install page</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>A missing tool is never shown as a pass. The hint is the one of the Environments tab: for a Rust component that is not installed, the row says so, and you install it there.</p>
+<p><strong>The approval dialog.</strong> <strong>Approve…</strong> opens a dialog before anything runs. It says that the tool runs with your permissions, names the program and its version, the time limit, what the tool executes, and the files the approval covers (configuration files, and for Rust the <code>Cargo.toml</code> and <code>Cargo.lock</code> files), each with the first 12 digits of its SHA-256 and a <strong>View</strong> button that shows the file read-only. A file of <code>CARGO_HOME</code> lies outside the project: it is listed with its hash and marked <strong>not shown</strong>. When a build script, a procedural macro, a mypy plugin, JET or Aqua can read any file of the project, it says <strong>The whole project</strong>, with the number of files, and an <strong>Open project folder</strong> button: a change to any file then asks again. The dialog is as tall as its content, up to the window, and the file list scrolls. <strong>Cancel</strong> has the focus, so Enter does not approve. <strong>Approve</strong> records exactly the digest shown; if a file changed after you looked, nothing is approved.</p>
+<p><strong>Run code checks.</strong> Choose <strong>Run: Run code checks</strong> in the Command Palette, or press <strong>Run code checks</strong> in the line above the list in Problems. The checks also run on <strong>Update Diagram</strong> when the project turned a language on. They never run on each edit and never when a model is opened. The run is a background job: the window stays usable, and <strong>Stop</strong> works from any tab while a run is going. Stop asks the job to end: it ends every tool it started and removes their temporary folders, and it forces the end after ten seconds; the findings of the earlier run stay. One run goes at a time: another request says <strong>Code checks are already running</strong>. The line above the list says <strong>Code checks last ran 12:04.</strong> (the time of the last run of this project; the date comes first when that was not today). When a run ends, the status bar counts the findings and, apart, the tools that did not run: <strong>Code checks done: 1 finding, 1 tool did not run</strong>.</p>
+<p><strong>Problems.</strong> A finding is one row: its level in words, its source in brackets (<code>clippy needless_range_loop</code>), the message, and the file with the line and column (<code>src/lib.rs:12:5</code>) below it. Click the row to open that file at that line and column, always in a code editor tab (also a <code>.csv</code>, <code>.png</code> or <code>.json</code> that a tool names); the column is counted in characters. A row with no file does nothing. A tool that is not approved is an error row (<code>SC901</code>: <em>code tool "python:ruff" is not approved, so it did not run</em>; the hover has the whole text) with an <strong>Approve…</strong> button that opens the dialog, also when a code editor tab is the one in use, and a missing tool (<code>SC902</code>) is an error row too. Code rows are not removed when the model is linted again (that never runs a tool); the next run replaces them.</p>
+<h2 id="run-in-ci">Run in CI</h2>
+<p>Use a <code>pull_request</code> workflow, not <code>pull_request_target</code>, and give it no secrets. A tool that is approved in CI runs the code of the pull request, so the approval must come from outside the pull request. <code>--allow-launches</code> names, for one run, the digests that a person reviewed. Nothing is stored, and the file must come from the base branch or from the CI configuration, never from the checkout under test (<code>SC807</code> warns when it lies inside the project). For a code check an allowlist file that lies inside the project, also through a link, is ignored altogether: the tool stays <code>SC901</code>.</p>
+<pre tabindex="0"><code class="language-yaml">name: code-checks
+on: pull_request            # never pull_request_target
+permissions:
+  contents: read
+jobs:
+  code-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: pr
+          persist-credentials: false   # the code of the pull request must not find the token
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      # install SimuCraft, ruff, mypy and a Rust toolchain with clippy here, at pinned versions
+      - run: simucraft lint pr/model.json --code --fail-on error --allow-launches "$GITHUB_WORKSPACE/base/ci/code-checks-allowed.json"
+</code></pre>
+<p>The allowlist is made once by a person, from <code>simucraft checks list --json</code> on the same layout, and reviewed like code:</p>
+<pre tabindex="0"><code class="language-json">{"format_version": 1, "entries": [{"kind": "code-check", "model": "/home/runner/work/repo/repo/pr", "key": "rust:clippy", "digest": "&lt;64 hex digits&gt;"}]}
+</code></pre>
+<p><code>model</code> is the real path of the folder that holds <code>simucraft-lint.json</code>, and the digest contains the program's path and version, so pin the versions of the tools in the job. When the pull request changes a covered file, the digest no longer matches, the tool is <code>SC901</code>, and <code>--fail-on error</code> fails the job until a person updates the allowlist on the base branch.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Approval is consent, not a sandbox. An approved tool runs with your rights. Clippy compiles the crate, so the build scripts and procedural macros of the project run (they are in the digest). The build scripts and macros of registry dependencies run too and are pinned only by <code>Cargo.lock</code>: that gap is accepted.</li>
+<li>clippy runs with <code>--locked --offline</code>, so fetch the dependencies first with <code>cargo fetch</code>, yourself. A check never downloads anything.</li>
+<li>A tool runs with an environment of its own: the usual variables such as <code>PATH</code>, <code>HOME</code> and the temporary folder, and the toolchain's home folders. <code>SIMUCRAFT_*</code> and every other variable are not passed. <code>CARGO_HOME</code> and <code>RUSTUP_HOME</code> are the absolute folders SimuCraft resolved. Its caches go to the temporary folder, never into the project. A tool that writes more than 64 MB of output is stopped (<code>SC904</code>).</li>
+<li>A tool that runs over <code>timeout_s</code> is stopped with its whole process group (<code>SC903</code>). On Windows a grandchild that detaches itself first can survive.</li>
+<li>The root <code>.git</code> folder is not covered by an approval. For a project delivered as an archive with its own <code>.git</code>, files under <code>.git/</code> are not digested: delete such a <code>.git</code>, or clone with git instead.</li>
+<li>Code checks run from the command line, from <strong>Run code checks</strong> in the IDE, and on Update Diagram when a project turns them on. They never run on open, on edit or on save.</li>
+<li>JET and Aqua run the code of the package, and so the code of its dependencies: they are pinned by <code>Manifest.toml</code>, but their sources are in your depot and not in the digest (the same accepted gap as the registry crates of clippy).</li>
+<li>The Julia checks run offline. A dependency that is missing from your depot gives <code>SC904</code>: instantiate the package yourself, then run the checks again. Precompilation caches go to a cache depot in the temporary folder, never into the project.</li>
+<li>clang-tidy, cppcheck and <code>cc</code> read the headers that the sources include, also those the compiler finds in its own system folders; they run nothing of them.</li>
+<li>The decisions are recorded in <code>docs/adr/0093-model-check-packs-check-catalogue-and-code-check-runner.md</code>.</li>
+</ul>
+</div>
+<nav aria-label="More guides in Verification" class="pager">
+<a class="button button-secondary" href="../write-a-model-check/" rel="prev">Previous: Write a model check</a><a class="button button-secondary" href="../model-checks-reference/" rel="next">Next: Model checks reference</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/code-checks/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/code-checks/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/code-checks/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/code-checks/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

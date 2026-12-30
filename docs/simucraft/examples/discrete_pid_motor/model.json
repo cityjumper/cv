@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "sim": { "stop_time": "16", "step": "1e-3", "solver": "ode4" },
+  "blocks": [
+    { "id": 1, "type": "Pulse Generator", "name": "Speed Reference", "pos": [40, 130],
+      "params": { "amplitude": "1", "period": "8", "width": "50", "delay": "0.5" } },
+    { "id": 2, "type": "Sum", "name": "Sum", "pos": [150, 137], "params": { "signs": "|+-" } },
+    { "id": 3, "type": "Discrete PID Controller", "name": "Discrete PID", "pos": [220, 125],
+      "params": { "P": "1.2", "I": "2.5", "D": "0.05", "N": "20", "limit_output": "true", "upper": "3", "lower": "-3", "sample_time": "0.05" } },
+    { "id": 4, "type": "Transfer Fcn", "name": "DC Motor", "pos": [360, 125],
+      "params": { "numerator": "[2]", "denominator": "[0.5 1.5 1]" } },
+    { "id": 5, "type": "Mux", "name": "Mux", "pos": [530, 105], "params": { "num_inputs": "2" } },
+    { "id": 6, "type": "Scope", "name": "Speed & Voltage", "pos": [600, 115],
+      "params": { "num_inputs": "2", "layout": "Stacked", "title": "Motor speed control" } }
+  ],
+  "lines": [
+    { "src": [1, 0], "dst": [2, 0] },
+    { "src": [2, 0], "dst": [3, 0], "name": "error" },
+    { "src": [3, 0], "dst": [4, 0], "name": "voltage", "log": true },
+    { "src": [4, 0], "dst": [5, 1], "name": "speed", "log": true },
+    { "src": [1, 0], "dst": [5, 0] },
+    { "src": [4, 0], "dst": [2, 1] },
+    { "src": [5, 0], "dst": [6, 0] },
+    { "src": [3, 0], "dst": [6, 1] }
+  ]
+}

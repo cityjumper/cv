@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>定点数据类型 - SimuCraft 指南</title>
+<meta content="定点（fixed-point）信号把每个值存储为一个整数加上一个固定的二进制小数点。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/fixed-point" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/fixed-point" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/fixed-point" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/fixed-point" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/fixed-point" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/fixed-point" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/fixed-point" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="定点数据类型 - SimuCraft 指南" property="og:title"/>
+<meta content="定点（fixed-point）信号把每个值存储为一个整数加上一个固定的二进制小数点。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/fixed-point" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-getting-started">入门</a></li>
+<li aria-current="page" lang="zh">定点数据类型</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">定点数据类型</h1>
+<p class="lead" lang="zh">定点（fixed-point）信号把每个值存储为一个整数加上一个固定的二进制小数点。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/fixed-point/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/fixed-point/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/fixed-point/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/fixed-point/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#类型fixdtsigned-word-length-fraction-length">类型：fixdt(signed, word length, fraction length)</a></li>
+<li class="toc-2"><a href="#在属性面板中设置类型">在属性面板中设置类型</a></li>
+<li class="toc-2"><a href="#舍入与溢出">舍入与溢出</a></li>
+<li class="toc-2"><a href="#类型如何传播">类型如何传播</a></li>
+<li class="toc-3"><a href="#错误及修复方法">错误及修复方法</a></li>
+<li class="toc-2"><a href="#支持的模块">支持的模块</a></li>
+<li class="toc-2"><a href="#查看类型">查看类型</a></li>
+<li class="toc-2"><a href="#范围记录与类型提议定点工具">范围记录与类型提议（定点工具）</a></li>
+<li class="toc-3"><a href="#在应用中使用该工具">在应用中使用该工具</a></li>
+<li class="toc-3"><a href="#该工具是内置扩展">该工具是内置扩展</a></li>
+<li class="toc-3"><a href="#锁定">锁定</a></li>
+<li class="toc-3"><a href="#命令行">命令行</a></li>
+<li class="toc-3"><a href="#mcp-工具">MCP 工具</a></li>
+<li class="toc-3"><a href="#提议如何计算">提议如何计算</a></li>
+<li class="toc-3"><a href="#状态">状态</a></li>
+<li class="toc-2"><a href="#生成-c">生成 C</a></li>
+<li class="toc-2"><a href="#双精度与定点并存">双精度与定点并存</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+<li class="toc-2"><a href="#另见">另见</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>定点</strong>（fixed-point）信号把每个值存储为一个整数加上一个固定的二进制小数点。SimuCraft 会逐位仿真它：每次乘法、加法和舍入都是精确的整数运算，因此运行中的数值就是硬件实际保存的数值。用它可以看到滤波器或控制器在你的硬件所具有的字长下会如何表现。</p>
+<p>定点是可选的。没有定点类型的模型与以前完全一样运行，而未选择加入定点的模块会拒绝定点输入，而不是悄悄把它转换成浮点数。</p>
+<h2 id="类型fixdtsigned-word-length-fraction-length">类型：fixdt(signed, word length, fraction length)</h2>
+<p>类型写作 <code>fixdt(signed, word length, fraction length)</code>：</p>
+<ul>
+<li><strong>signed</strong>：<code>1</code> 或 <code>0</code>（也接受 <code>true</code> 和 <code>false</code>）；</li>
+<li><strong>word length</strong>：位数，从 1 到 64；</li>
+<li><strong>fraction length</strong>：小数点之后的位数。它可以为负数，也可以大于字长，但需满足 <math display="inline"><mrow><mo stretchy="false">|</mo><mi>f</mi><mi>l</mi><mo stretchy="false">|</mo><mo>≤</mo><mn>256</mn></mrow></math>。</li>
+</ul>
+<p>存储的整数 <math display="inline"><mrow><mi>n</mi></mrow></math> 表示实数值 <math display="inline"><mrow><mi>n</mi><mo>·</mo><msup><mn>2</mn><mrow><mo>−</mo><mi>f</mi><mi>l</mi></mrow></msup></mrow></math>。因此 <code>fixdt(1,16,15)</code> 保存的值从 <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> 到 <math display="inline"><mrow><mn>1</mn><mo>−</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math>，步长为 <math display="inline"><mrow><msup><mn>2</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math>；<code>fixdt(0,8,4)</code> 保存的值从 <math display="inline"><mrow><mn>0</mn></mrow></math> 到 <math display="inline"><mrow><mn>15.9375</mn></mrow></math>，步长为 <math display="inline"><mrow><mn>0.0625</mn></mrow></math>。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>SimuCraft 的处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空格与大小写</td>
+<td><code>fixdt(1, 16, 15)</code>、<code>FIXDT(1,16,15)</code> 和 <code>fixdt(true,16,15)</code> 都可用。规范文本为 <code>fixdt(1,16,15)</code></td>
+</tr>
+<tr>
+<td>字长</td>
+<td>1 到 64。超出此范围的类型会被拒绝</td>
+</tr>
+<tr>
+<td>小数长度</td>
+<td><math display="inline"><mrow><mo>|</mo><mi>f</mi><mi>l</mi><mo>|</mo><mo>≤</mo><mn>256</mn></mrow></math></td>
+</tr>
+<tr>
+<td>缩放</td>
+<td>仅支持二进制小数点。当斜率和偏置构成纯二进制小数点（偏置为 0，斜率为 2 的幂）时会被读取；其他斜率或偏置会被拒绝</td>
+</tr>
+</tbody>
+</table></div>
+<p>类型文本通过模式匹配读取，从不求值，因此类型字符串无法运行代码。</p>
+<p>仅当斜率和偏置恰好等价于纯二进制小数点时才会被读取（ADR 0068 修订，#539）。<code>fixdt(1,16,2^-15,0)</code>（有符号、字长、斜率、偏置）和 <code>fixdt(1,16,1,-15,0)</code>（有符号、字长、小数斜率 F、指数 E、偏置；斜率为 <math display="inline"><mrow><mi>F</mi><mo>·</mo><msup><mn>2</mn><mi>E</mi></msup></mrow></math>）与 <code>fixdt(1,16,15)</code> 是同一类型，规范文本仍为 <code>fixdt(1,16,15)</code>。这要求偏置为 0，且斜率恰好是 2 的幂。可写作 <code>2^-15</code>，也可写作十进制数，按 double（双精度）读取，这是数值工具的常见默认值。其他任何斜率或偏置都是错误，并会指出最接近的二进制小数点类型：</p>
+<blockquote>
+<p>fixdt(1,16,0.3,0): slope/bias scaling is not supported (ADR 0068); nearest binary-point type fixdt(1,16,2)</p>
+</blockquote>
+<p>完整的斜率和偏置运算在 #678 中跟踪。</p>
+<h2 id="在属性面板中设置类型">在属性面板中设置类型</h2>
+<p>属性面板中的每个数据类型字段都是一个文本框，旁边有一个箭头。箭头会打开预设类型列表，你也可以直接输入类型。</p>
+<ul>
+<li><strong>输入时即时检查。</strong> 无效的文本会在文本框下方显示 <em>Not applied</em> 提示及原因。该提示浮在面板上方，因此不会使其他字段移动。</li>
+<li><strong>提交。</strong> 按 <strong>Enter</strong>，或在文本有效时将焦点移出文本框。类型会以规范形式保存，例如 <code>fixdt(1, 16, 12)</code> 会保存为 <code>fixdt(1,16,12)</code>。</li>
+<li><strong>还原。</strong> 按 <strong>Esc</strong>，或在文本无效时离开文本框。原来的值保持不变。</li>
+<li><strong>预设。</strong> 从箭头中选择预设会立即提交。</li>
+</ul>
+<p>同一字段也用于 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a> 上的 <em>Convert to</em>、下列模块的输出类型，以及每个有输出的模块在 Signal Attributes 下的 <em>Output data type</em>。</p>
+<h2 id="舍入与溢出">舍入与溢出</h2>
+<p>有两个设置决定定点结果如何存入其类型。</p>
+<p><strong>Rounding mode</strong>（默认为 Floor）。结果会舍入到输出类型的小数长度：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Floor</td>
+<td>朝向 <math display="inline"><mrow><mo>−</mo><mo>∞</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Ceiling</td>
+<td>朝向 <math display="inline"><mrow><mo>+</mo><mo>∞</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Zero</td>
+<td>朝向 0</td>
+</tr>
+<tr>
+<td>Nearest</td>
+<td>舍入到最近的值；遇到平局时向上（朝向 <math display="inline"><mrow><mo>+</mo><mo>∞</mo></mrow></math>）</td>
+</tr>
+<tr>
+<td>Convergent</td>
+<td>舍入到最近的值；遇到平局时取偶数值</td>
+</tr>
+<tr>
+<td>Round</td>
+<td>舍入到最近的值；遇到平局时远离 0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Saturate on overflow</strong>（默认开启）。结果超出其类型的范围时：</p>
+<ul>
+<li><strong>开启</strong>：截断为该类型的最大值或最小值；</li>
+<li><strong>关闭</strong>：按二进制补码回绕。比最大值大一步的值会回绕为最小值。</li>
+</ul>
+<p>舍入和溢出设置仅适用于定点结果。浮点信号会忽略它们。</p>
+<p>在 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a> 上，同样的两个设置显示为 <em>Rounding mode</em> 和 <em>Saturate on overflow</em>。从浮点转换为定点是开始一个定点信号的常用方法。</p>
+<p>将定点值转换为 <code>single</code> 时，直接从存储的整数只舍入一次，取最接近值（平局取偶）。对 <code>single</code> 来说过大的值会按 IEEE 754 变为 <code>inf</code> 或 <code>-inf</code>，且不会发出警告。</p>
+<h2 id="类型如何传播">类型如何传播</h2>
+<p>运行前，SimuCraft 会在对模型的一次遍历中确定每个信号的类型。它从信号源出发经过各个模块向下推算，并在反馈回路周围重复遍历，直到类型稳定。</p>
+<p>模块的每个输出都遵循以下三种规则之一：</p>
+<ul>
+<li><strong>inherit</strong>（继承）：该运算的全精度类型。例如，两个输入的 Sum 会取输入中最大的小数长度，并拥有足以容纳求和结果的整数位。Product 会将字长和小数长度相加。不做舍入，因此结果是精确的。</li>
+<li><strong>Same as input</strong>（与输入相同）：输入 1 的类型。</li>
+<li><strong>fixdt(...)</strong>：显式类型。结果会被舍入并截断（或回绕）到该类型中。</li>
+</ul>
+<p>需要超过 64 位的全精度类型是错误。该输出请使用显式类型。</p>
+<p><strong>检查结果。</strong> <code>check_model</code> 会报告每个信号解析后的类型，端口的画布提示也会显示相同的类型。当推算出的类型与模块实际产生的值不一致时，检查也会失败。</p>
+<h3 id="错误及修复方法">错误及修复方法</h3>
+<p><strong><code>&lt;block&gt; (&lt;type&gt;) does not support fixed-point input (fixdt(...) on input N)</code>。</strong> 该模块尚未选择加入定点，因此无法接受该输入。请在它前面放置一个转换为 double 的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a>，或改用下方列出的支持模块之一。尚不支持定点的模块包括 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete PID Controller</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete State-Space</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete SOS Filter</a>，以及路由模块 Mux、Demux、Selector 和 Manual Switch。</p>
+<p><strong><code>&lt;block&gt;: inputs mix fixdt(...) and double; insert a Data Type Conversion</code>。</strong> 模块的部分输入是定点，部分是 double。请添加 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a>，使每个数据输入的类型种类相同。可以将 double 输入转换为定点类型，也可以将定点输入转换为 double。</p>
+<p><strong><code>&lt;block&gt;: data inputs mix fixdt(...) and fixdt(...); insert a Data Type Conversion</code>。</strong> <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Switch</a> 的两个数据输入必须具有相同的定点类型。请将其中一个转换为另一个类型。</p>
+<h2 id="支持的模块">支持的模块</h2>
+<p>当模块的信号输入 1 为定点时，它以定点方式工作。若输入为 double，其定点设置会被忽略，模块照常运行。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>定点设置</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a></td>
+<td><em>Convert to</em>、<em>Rounding mode</em>、<em>Saturate on overflow</em></td>
+<td>从 double 转换为定点的入口；将 <em>Convert to</em> 设为 <code>double</code> 即可转换回来</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Sum</a></td>
+<td><em>Fixed-point output type</em>（默认 inherit）、<em>Rounding mode</em>、<em>Saturate on overflow</em></td>
+<td>输入会对齐到最大的小数长度，并精确相加</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Gain</a></td>
+<td><em>Gain data type</em>（默认 Best precision）、<em>Fixed-point output type</em>、<em>Rounding mode</em>、<em>Saturate on overflow</em></td>
+<td>逐元素，或 <code>Matrix (K*u)</code> / <code>Matrix (u*K)</code>：每个输出都是乘积的精确和，只舍入一次。使用 <em>inherit</em> 时，整数位按内维（取自 K）的 log2 增加</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Product</a></td>
+<td><em>Fixed-point output type</em>（默认 inherit）、<em>Rounding mode</em>、<em>Saturate on overflow</em></td>
+<td>逐元素的 <code>*</code> 和 <code>/</code>，或仅含 <code>*</code> 输入的 <code>Matrix (*)</code>。除法由精确商只舍入一次，除数为零时给出最大值（分子为负时给出最小值），回绕模式下也一样。除法和 Matrix 需要 <em>Same as input</em> 或显式类型：<em>inherit</em> 是错误</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Unit Delay</a></td>
+<td>无</td>
+<td>输出与输入的类型相同。初始条件会被转换为该类型</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Delay</a></td>
+<td>无</td>
+<td>输出与输入的类型相同，可为任意长度 N。初始条件会被转换为该类型一次，并填满全部 N 个位置。生成的代码在不超过 1024 个元素时使用宽度为 N 乘以信号宽度的移位寄存器，超过时使用带写指针的环形缓冲区</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete-Time Integrator</a></td>
+<td><em>Gain data type</em>（K*Ts，默认 Best precision）、<em>Accumulator (output) data type</em>（默认 Same as input）、<em>Rounding mode</em>、<em>Saturate on overflow</em></td>
+<td>inherit 是错误：累加器需要有限的位宽</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete Transfer Fcn</a></td>
+<td><em>Coefficient data type</em>（默认 Best precision）、<em>Output and state data type</em>（默认 Same as input）、<em>Rounding mode</em>、<em>Saturate on overflow</em></td>
+<td>系数会量化为同一种类型。所有状态共用输出类型</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">1-D Lookup Table</a></td>
+<td><em>Table data type</em>（默认 Best precision）、<em>Fixed-point output type</em>（默认 Same as table）、<em>Rounding mode</em>、<em>Saturate on overflow</em></td>
+<td>断点为输入步长 2 的幂次的等间距，首个断点位于输入网格上；其他网格均为错误，并给出最接近的有效间距。线性外推仅适用于双精度。插值是精确的，然后舍入一次</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">2-D Lookup Table</a></td>
+<td><em>Table data type</em>（默认 Best precision）、<em>Fixed-point output type</em>（默认 Same as table）、<em>Rounding mode</em>、<em>Saturate on overflow</em></td>
+<td>每个维度都在 <math display="inline"><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow></math> 输入步长的网格上（首个断点在输入网格上；其他网格会报错并指出维度）。索引和小数由移位得到，插值在整数中精确完成（先最后一轴），只舍入一次。Linear 外推仅适用于 double。超过 64 位的精确中间值会报错</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">n-D Lookup Table</a></td>
+<td><em>Table data type</em>（默认 Best precision）、<em>Fixed-point output type</em>（默认 Same as table）、<em>Rounding mode</em>、<em>Saturate on overflow</em></td>
+<td>每个维度都在 <math display="inline"><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow></math> 输入步长的网格上（首个断点在输入网格上；其他网格会报错并指出维度）。索引和小数由移位得到，插值在整数中精确完成（先最后一轴），只舍入一次。Linear 外推仅适用于 double。超过 64 位的精确中间值会报错</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Prelookup</a></td>
+<td>-</td>
+<td>Prelookup：无。给出索引 <code>fixdt(0,16,0)</code> 和精确小数 <code>fixdt(0,max(k,1),k)</code>。网格规则相同，仅支持 Clip</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Interpolation Using Prelookup</a></td>
+<td><em>Table data type</em>（默认 Best precision，16 位）、<em>Fixed-point output type</em>（默认 Same as table）、<em>Rounding mode</em>、<em>Saturate on overflow</em></td>
+<td>k 输入为整数（小数长度 0），f 输入可为任意定点类型；权重是精确的</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Saturation</a></td>
+<td>无</td>
+<td>输出与输入的类型相同。限幅值会以就近舍入的方式转换到该类型</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Relational Operator</a></td>
+<td>无</td>
+<td>两个输入都是定点（类型可以不同）或都是 double。比较是精确的。输出为布尔值</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Switch</a></td>
+<td>无</td>
+<td>数据输入必须共用同一类型。定点控制输入与阈值进行精确比较</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Gain data type</strong> 和 <strong>Coefficient data type</strong> 用于选择常数的类型。<em>Best precision</em> 指输入的字长，加上能容纳最大常数的最多小数位。<em>Same as input</em> 以及显式的 <code>fixdt(...)</code> 也可以使用。常数会以就近舍入的方式转换到其类型中。</p>
+<p><strong>接收器与端口。</strong> <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Scope</a> 和其他接收器记录定点信号的实际值。<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a> 和 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Outport</a> 原样传递信号，因此定点信号可以跨越子系统边界。</p>
+<h2 id="查看类型">查看类型</h2>
+<p>有两处可以查看模型的类型：</p>
+<ul>
+<li><strong>悬停在端口上。</strong> 提示的第一行是类型，例如 <code>Type: fixdt(1,16,12)</code>，第二行说明其含义：<em>signed, 16 bits, 12 fraction bits</em>。模型编译前，提示会显示该类型尚未编译。</li>
+<li><strong>端口标签。</strong> 在 Run and Debug &gt; Display 下开启 <em>Port data types &amp; signal sizes</em>。每个输出端口的类型（例如 <code>fixdt(1,16,12)</code>）会写在其连线下方，并附带其尺寸。该开关存储在模型中（模型 JSON 中的 <code>show_port_types</code>），在下次保存模型时写入，因此模型重新打开时会保持你设置的标签状态；单独切换它不算未保存的更改，所以不保存直接关闭则不会保留；缩放低于 90% 时标签会隐藏。</li>
+</ul>
+<p><img alt="定点 IIR 示例中连线下方的端口数据类型标签" decoding="async" height="210" loading="lazy" src="../../../../static/guides/fixed-point-port-labels.webp" width="840"/></p>
+<p><img alt="Run and Debug &gt; Display 下的 Port data types &amp; signal sizes 开关" decoding="async" height="300" loading="lazy" src="../../../../static/guides/fixed-point-display-switch.webp" width="560"/></p>
+<h2 id="范围记录与类型提议定点工具">范围记录与类型提议（定点工具）</h2>
+<p>手动选择类型需要知道每个信号的范围有多大。定点工具会替你测量。它以 double 运行模型，记录每个信号的范围，并针对每个范围提议能容纳它、且小数位最多的最窄 <code>fixdt</code>。然后你可以应用这些提议，或锁定想要保留的类型。完整示例见 <a href="../../#example-fixed_point_type_tool" rel="nofollow ugc noopener noreferrer">定点工具：根据测得范围选择类型</a>。</p>
+<h3 id="在应用中使用该工具">在应用中使用该工具</h3>
+<p>有两种方式打开该工具。打开 <strong>FIXED-POINT</strong>（定点）控制面板，然后按 <strong>Fixed-Point Tool</strong>（定点工具）；或使用活动栏中的 <strong>Fixed-Point Tool</strong> 入口，选择 <strong>Open Fixed-Point Tool</strong>（见<a href="#该工具是内置扩展" rel="nofollow ugc noopener noreferrer">该工具是内置扩展</a>）。两种方式都会把该工具作为此模型的一个标签页打开。在你按下 <strong>Propose</strong>（提议）之前，不会运行任何内容。</p>
+<p>设置位于表格上方：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>设置</th>
+<th>作用</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Word length</strong>（字长）</td>
+<td>每个提议类型的总位数（含符号位）。可选 8、16 或 32，或选择 <strong>Custom</strong>（自定义）以设为 2 到 64。</td>
+<td>16</td>
+</tr>
+<tr>
+<td><strong>Safety margin</strong>（安全裕量）</td>
+<td>在选择类型之前，加到测得范围两端的百分比。0 到 100。</td>
+<td>10 %</td>
+</tr>
+<tr>
+<td><strong>Extra integer bits</strong>（额外整数位）</td>
+<td>在裕量之上额外保留的整数位。每一位会少一位小数位。0 到 16。</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>Precision goal</strong>（精度目标）</td>
+<td>可选检查：<strong>None</strong>（无）、<strong>Fraction bits at least</strong>（小数位至少）或 <strong>Max abs error</strong>（最大绝对误差）。它只标记信号，从不改变提议的类型。</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Allow unsigned</strong>（允许无符号）</td>
+<td>从不低于零的信号会获得无符号类型，因此多出一位。</td>
+<td>开启</td>
+</tr>
+</tbody>
+</table></div>
+<p>表格中的每一行显示一个信号：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>列</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Signal</strong>（信号）</td>
+<td>模块输出，按模块名称显示（若模块有多个端口，还会显示端口）。</td>
+</tr>
+<tr>
+<td><strong>Range</strong>（范围）</td>
+<td>记录的最小值和最大值。常量显示其值。</td>
+</tr>
+<tr>
+<td><strong>Current</strong>（当前）</td>
+<td>模型中当前的类型。</td>
+</tr>
+<tr>
+<td><strong>Proposed</strong>（提议）</td>
+<td>工具将写入的类型。</td>
+</tr>
+<tr>
+<td><strong>Risk</strong>（风险）</td>
+<td><strong>None</strong>（无）、<strong>Low</strong>（低）或 <strong>High</strong>（高）。<strong>High</strong> 表示记录的范围不适合该类型（当前类型或已锁定类型）。<strong>Low</strong> 表示适合，但余量少于安全裕量。将鼠标悬停可查看以位计的余量。</td>
+</tr>
+<tr>
+<td><strong>Q. err</strong>（量化误差）</td>
+<td>存储值的最大舍入误差：向下取整时为一个步长，就近取整时为半个步长。</td>
+</tr>
+<tr>
+<td><strong>Status</strong>（状态）</td>
+<td>工具做了什么，或为何没有提议类型。见下方的状态。</td>
+</tr>
+<tr>
+<td><strong>Actions</strong>（操作）</td>
+<td><strong>Apply</strong>（应用）将提议类型写入此模块。<strong>Lock</strong>（锁定）或 <strong>Unlock</strong>（解锁）保留或释放该类型。</td>
+</tr>
+</tbody>
+</table></div>
+<p>表格上方，<strong>Apply all</strong>（全部应用）会写入每个与当前类型不同的提议类型，并作为一个撤销步骤。已锁定的信号会被跳过，按钮会说明将更改多少个。<strong>Unlock all</strong>（全部解锁）清除所有锁定。<strong>Ctrl+Z</strong> 可撤销一次 <strong>Apply</strong> 或 <strong>Apply all</strong>。</p>
+<p>当模型或某项设置自上次提议以来发生变化时，会出现一条横幅：*自此提议以来模型已更改：请重新提议。*提议只对生成它的模型有效。</p>
+<h3 id="该工具是内置扩展">该工具是内置扩展</h3>
+<p>Fixed-Point Tool 作为<strong>内置扩展</strong>（<code>simucraft.fixed-point-tool</code>）随 SimuCraft 一起提供。它默认开启，因此你不需要安装或允许任何东西。SimuCraft 在启动时会对照当前版本检查它的文件，并且不会请求权限，见<a href="../installing-extensions/#内置扩展" rel="nofollow ugc noopener noreferrer">内置扩展</a>。</p>
+<p><img alt="侧栏中的 Fixed-Point Tool 入口及其列出的模块" decoding="async" height="900" loading="lazy" src="../../../../static/guides/fixed-point-builtin-view.webp" width="1440"/></p>
+<ul>
+<li><strong>侧栏视图。</strong> 该扩展在活动栏中增加一个入口。它的视图有 <strong>Open Fixed-Point Tool</strong> 项，下面是 <strong>Fixed-point blocks (N)</strong>：已打开模型中每个带有 <code>fixdt(...)</code> 参数的模块各占一行，显示其类型；如果你锁定了它的类型（见<a href="#锁定" rel="nofollow ugc noopener noreferrer">锁定</a>），还会显示 <code>locked</code>。列表最多显示 200 行，并会随着你编辑模型而更新。</li>
+<li><strong>关闭它。</strong> 打开 Extensions 视图，选择 <strong>Fixed-Point Tool</strong>，按 <strong>Disable</strong>。该工具随即消失：控制设计面板中的 <strong>FIXED-POINT</strong> 部分不再绘制，代码生成标签页中的 Fixed-Point 按钮消失（该标签页的其余部分不会移动），已打开的 Fixed-Point 标签页会关闭。再次按 <strong>Enable</strong> 后，它们会为相同的模型重新打开。</li>
+<li><strong>不能卸载。</strong> 内置扩展是 SimuCraft 的一部分，因此详情页没有 <strong>Uninstall</strong> 按钮。请改为将其关闭。</li>
+<li><strong>安全模式。</strong> 在安全模式下所有扩展都关闭，因此该工具也关闭。</li>
+<li><strong>仿真不依赖它。</strong> 工具关闭时，或在安全模式下，带有 <code>fixdt</code> 类型的模型仍会逐位仿真，无论从应用、命令行还是 MCP 工具运行。消失的只是范围记录和类型提议工具。锁定保存在模型中，因此会保留。</li>
+</ul>
+<p><img alt="工具关闭时的控制设计面板：没有 FIXED-POINT 部分" decoding="async" height="900" loading="lazy" src="../../../../static/guides/fixed-point-builtin-off.webp" width="1440"/></p>
+<h3 id="锁定">锁定</h3>
+<p>锁定会使类型不受提议和 <strong>Apply all</strong> 影响。锁定信息作为顶层键存储在模型文件中：</p>
+<pre tabindex="0"><code class="language-json">"fixed_point": {"locked": ["4:0", "4/6:1"]}
+</code></pre>
+<p>每个条目是存储键 <code>"block id:port"</code>，端口从 0 开始计数。子系统中的 id 是路径，因此 <code>"4/6:1"</code> 表示子系统 4 中模块 6 的端口 1。对模块的任一端口加锁，会锁住该模块唯一的类型参数；解锁其任一端口会释放该模块的所有端口。当最后一个锁被移除时，该键也会被删除，因此没有锁的模型保持不变。</p>
+<h3 id="命令行">命令行</h3>
+<pre tabindex="0"><code class="language-text">simucraft fxtool propose MODEL [--wl 16] [--margin 10] [--extra-int-bits N]
+                               [--fraction-bits N | --max-abs-error E] [--signed]
+                               [--sweep FILE] [--log-in FILE]... [--log-out FILE]
+                               [--signals NAME[:PORT]...]
+simucraft fxtool apply MODEL    [the same options] [--no-verify]
+simucraft fxtool lock MODEL --signals NAME[:PORT]... [--unlock]
+</code></pre>
+<ul>
+<li><code>propose</code> 将提议以 JSON 写入标准输出，不做任何更改。<code>MODEL</code> 可以是 <code>-</code>，从标准输入读取模型；此时请给出 <code>--model-path</code> 指定其来源文件，以便启动许可与该文件绑定。</li>
+<li><code>apply</code> 将更改写入模型文件并报告，并包含 <code>verify</code> 计数（达到类型上限的样本数）。<code>--no-verify</code> 跳过第二次运行。给出 <code>--signals</code> 可仅应用部分信号。</li>
+<li><code>lock</code> 为 <code>--signals</code> 设置锁定标志。<code>--unlock</code> 将其移除。不运行任何内容。</li>
+<li><code>--sweep FILE</code> 是一个工作区覆盖项的 JSON 列表，每个条目运行一次。所有运行的范围会合并，因此对幅值的扫描会扩大范围。</li>
+<li><code>--log-out</code> 保存合并后的范围日志。<code>--log-in</code>（可重复）复用已保存的日志而不运行。</li>
+<li><code>--signals</code> 接受模块名称或路径，并可选附带从 1 开始计数的 <code>:port</code>。</li>
+</ul>
+<h3 id="mcp-工具">MCP 工具</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>作用</th>
+<th>是否写入模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>propose_fixed_point</code></td>
+<td>以 double 运行模型，并为每个信号提议类型。</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>apply_fixed_point</code></td>
+<td>写入类型，然后重新运行带类型的模型以统计溢出（除非 <code>verify</code> 为 false）。</td>
+<td>是，当有变化时</td>
+</tr>
+<tr>
+<td><code>lock_fixed_point</code></td>
+<td>锁定或解锁信号（<code>locked</code>：false 表示解锁）。</td>
+<td>是</td>
+</tr>
+</tbody>
+</table></div>
+<p>前两者接受模型的 <code>path</code>、<code>word_length</code>、<code>margin_percent</code>、<code>extra_int_bits</code>、<code>fraction_bits</code> 或 <code>max_abs_error</code>、<code>allow_unsigned</code>，以及 <code>runs</code>（工作区覆盖项）。<code>apply_fixed_point</code> 还接受 <code>signals</code>，或 <code>types</code>（从信号到类型的映射，不可与 <code>signals</code> 同时使用）。<code>log_file</code> 指定模型所在文件夹中已保存的范围日志，该文件夹之外的路径会被拒绝。<code>lock_fixed_point</code> 接受 <code>path</code> 和 <code>signals</code>。</p>
+<p><code>propose_fixed_point</code> 和 <code>apply_fixed_point</code> 会运行模型，因此它们与 <code>simulate</code> 需要相同的同意：客户端的 elicitation 会弹出询问，而启动程序或未受信任组件的模型在你批准前会被拒绝。<code>lock_fixed_point</code> 只编辑文件，不运行任何内容。</p>
+<h3 id="提议如何计算">提议如何计算</h3>
+<ol>
+<li><strong>double 运行。</strong> 模型会被复制，工具写入的每个定点类型都会被关闭：Data Type Conversion 的 <code>dtype</code> 变为 <code>double</code>，<code>out_dtype</code> 以及 <code>output_type</code> 或 <code>gain_type</code> 恢复为默认值。范围取自理想信号，因此在 <strong>Apply</strong> 之后再次提议会看到相同的范围。扫描中的每个条目各运行一次，日志会被合并。</li>
+<li><strong>裕量。</strong> 每个边界按其自身大小的裕量百分比向外移动。在 10 % 下，范围 <math display="inline"><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>2.85</mn><mo>,</mo><mn>2.85</mn><mo stretchy="false">]</mo></mrow></math> 会变为约 <math display="inline"><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>3.14</mn><mo>,</mo><mn>3.14</mn><mo stretchy="false">]</mo></mrow></math>。</li>
+<li><strong>符号。</strong> 当加宽后的下界为负时，类型为有符号。只有当 <strong>Allow unsigned</strong> 开启且加宽后的范围不为负时，才使用无符号类型。</li>
+<li><strong>小数长度。</strong> 工具取能容纳两个加宽后边界的最大小数长度，然后减去 <strong>Extra integer bits</strong>。公式见示例的数学背景部分。</li>
+<li><strong>精度目标。</strong> <em>Fraction bits at least</em> 或 <em>Max abs error</em> 目标要求最少的小数位数。小数位数少于此值的信号会获得状态 <em>Goal missed</em>（未达目标）。类型本身从不改变：范围优先。误差目标 <math display="inline"><mrow><mi>e</mi></mrow></math> 需要 <math display="inline"><mrow><mi>n</mi></mrow></math> 个小数位，其中 <math display="inline"><mrow><mi>n</mi></mrow></math> 是满足 <math display="inline"><mrow><msup><mn>2</mn><mrow><mo>−</mo><mi>n</mi></mrow></msup><mo>≤</mo><mi>e</mi></mrow></math> 的最小整数。使用就近舍入时，少一位即可。</li>
+<li><strong>边界为 0。</strong> 恰好位于 0 的边界不会限制小数长度，因为 0 可以在任何精度下精确表示。恰好为 <math display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">]</mo></mrow></math> 的范围会获得全部小数位。</li>
+<li><strong>过宽。</strong> 对字长而言范围过大不是错误。该行会被跳过，原因为 <em>Raise word length</em>（放不进该字长：请增大字长）。</li>
+<li><strong>步长。</strong> 工具还会报告该类型的步长是否不大于记录样本之间的最小变化。此信息仅供参考，从不改变类型。</li>
+</ol>
+<p>裕量是记录的范围在超出类型之前还能增长的位数。类型越紧，余量越小，<strong>Risk</strong> 列会对其作出标记。</p>
+<h3 id="状态">状态</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+<th>应如何处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Proposed</strong>（已提议）</td>
+<td>已选定类型。<strong>Apply</strong> 会写入它。</td>
+<td>应用它，或全部应用。先检查 Risk 列。</td>
+</tr>
+<tr>
+<td><strong>Locked</strong>（已锁定）</td>
+<td>锁定保持当前类型。该提议被忽略。</td>
+<td>解锁该信号，让工具重新设定其类型。</td>
+</tr>
+<tr>
+<td><strong>Follows input</strong>（跟随其输入）</td>
+<td>类型来自输入，如 Unit Delay、Saturation 和 Switch。</td>
+<td>在上游更改类型。</td>
+</tr>
+<tr>
+<td><strong>Double</strong>（double：请在上游添加“数据类型转换”模块，使此信号具有定点类型）</td>
+<td>输出为 double，因此没有可提议的类型。</td>
+<td>在上游插入 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a>，然后重新提议。</td>
+</tr>
+<tr>
+<td><strong>Skipped</strong>（已跳过）</td>
+<td>信号不是数值（总线、布尔、复数、图像），没有样本，位于模型引用（另一个文件）中，或不适合字长。</td>
+<td>阅读原因。若字长太小，请增大它。对于模型引用，请在该模型自己的文件中提议。</td>
+</tr>
+</tbody>
+</table></div>
+<p>只有 <strong>Proposed</strong> 行可以应用。<strong>Apply</strong> 与 <strong>Apply all</strong> 只写入模块的输出类型参数：若已是定点则为 <code>out_dtype</code>，否则为 Data Type Conversion 上的 <code>dtype</code>，再否则为 <code>output_type</code>。它们从不写入 <code>gain_type</code>，因此系数类型保持不变。请自行检查系数类型：系数必须能容纳其值，否则即使输出类型足够宽裕，结果也会出错。</p>
+<p>Apply 会针对模型重新检查每一行。若某模块的类型自提议以来已改变，Apply 会跳过该行，并将其列为 <em>自提议以来已更改的 {n} 个信号已跳过：请重新提议</em>（{n} 为被跳过的信号数）。</p>
+<h2 id="生成-c">生成 C</h2>
+<p><a href="../code-generation/" rel="nofollow ugc noopener noreferrer">生成代码</a>会把信号为定点的模型打印成 C，步进函数中没有浮点运算。它就是 VHDL 和 Verilog 生成器打印的整数内核，只是以 C 写出，其输出与仿真的存储整数逐位相同（测试会编译它，并比较每个模块、全部六种舍入以及饱和与回绕）。</p>
+<ul>
+<li><strong>类型。</strong> 状态、信号和系数表使用 <code>int8_t</code> 到 <code>uint64_t</code>，取能容纳字长的最小容器。不含 double 项的模型，步进中没有 <code>double</code>、没有浮点常量，也没有 <code>math.h</code> 调用：唯一的浮点量是时间 <code>t</code>。</li>
+<li><strong>位宽。</strong> 每个中间结果都有其精确范围所需的位宽，因此乘积不会悄悄溢出。宽于 64 位的中间量会以 G810 拒绝，消息会指出模块和位宽：请使用更窄的类型。</li>
+<li><strong>端口。</strong> 端口保存存储整数：<code>In.u</code> 和 <code>Out.y</code> 是 <code>int64_t</code> 数组；在结构体布局中，每个端口是一个容器类型的字段。头文件对每一列写明 <em>stored integer of fixdt(1,16,12); value = stored·2^-12</em>，驱动程序的 CSV 保存的就是这些整数。ufix64 端口需要结构体布局（G607）。端口的代码类型必须是信号自身的定点类型或 inherit，否则为 G607：在“Code interface”部分，Signal type 列显示该类型，其他代码类型以灰色显示并带有 G607 提示，模型中已有的被拒绝类型会标记为 G607。</li>
+<li><strong>混用。</strong> 与定点信号并存的 double 信号、状态或参数仍保持 <code>double</code>（见<a href="#双精度与定点并存" rel="nofollow ugc noopener noreferrer">双精度与定点并存</a>）。平面布局的端口在每个端口都是定点或布尔时为 <code>int64_t</code> 数组，否则为 <code>double</code> 数组。</li>
+<li><strong>其他语言。</strong> C++、Rust、Julia 和 Python 打印相同的整数核心（#591，ADR 0083）：相同的存储整数端口、相同的整数 CSV、相同的逐位一致结果。Rust 代码在 <code>-C overflow-checks=on</code> 下也是正确的。G810（超过 64 位的中间量）适用于所有语言。</li>
+</ul>
+<p>参见代码生成指南中的<a href="../code-generation/" rel="nofollow ugc noopener noreferrer">定点模型的整数 C</a>，以及示例<a href="../../#example-fixed_point_hdl_controller" rel="nofollow ugc noopener noreferrer">作为 VHDL 和 Verilog 的定点控制器</a>，其 <em>Controller</em> 同样可以生成 C。</p>
+<h2 id="双精度与定点并存">双精度与定点并存</h2>
+<p>控制设计通常有双精度被控对象和定点控制器。这样的模型会在每种软件语言中生成（#591）：double 信号保持 <code>double</code>，定点信号是与仿真逐位相同的存储整数，而 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Type Conversion</a> 即为两者之间的边界。在生成的代码中：</p>
+<ul>
+<li><strong>double 到定点</strong>与仿真中的转换相同：数值乘以 <math display="inline"><mrow><msup><mn>2</mn><mrow><mi>f</mi><mi>l</mi></mrow></msup></mrow></math>，按模块的 <em>Rounding mode</em> 取整，并饱和或回绕。超出范围的值会饱和（或回绕），无穷大在两种模式下都会饱和。</li>
+<li><strong>定点到 double</strong> 是存储整数乘以 <math display="inline"><mrow><msup><mn>2</mn><mrow><mo>−</mo><mi>f</mi><mi>l</mi></mrow></msup></mrow></math>。字长最多 53 位时精确；更宽的存储值会按最近值舍入为 double，与仿真一致。</li>
+<li><strong>NaN。</strong> 当 NaN 进入到定点的转换时，仿真会停止并报错（<em>cannot convert NaN</em>）。生成的代码无法停止，因此把 NaN 转换为 0。这是唯一已知的差异；能被仿真运行到底的模型，在转换处不会出现 NaN。</li>
+<li><strong><code>int32</code> 与 <code>boolean</code> 也可以转换。</strong> 它们是小数位长为 0 的整数：定点类型与 <code>int32</code> 或 <code>boolean</code> 之间的转换是同一套整数代码，在所有软件语言中都给出与仿真相同的存储整数（VHDL 和 Verilog 会生成 <code>boolean</code> 转换，并以 G605 拒绝 <code>int32</code> 信号）。定点到 <code>int32</code> 按模块的<em>舍入模式</em>舍入，并在 <code>int32</code> 范围处饱和（或回绕）；定点到 <code>boolean</code> 对任何非零存储整数为真；<code>int32</code> 或 <code>boolean</code> 到定点先舍入，再饱和或回绕。定点类型与 <code>single</code> 之间的转换会以 G812 拒绝，消息指出模块：请经由 double 转换。</li>
+</ul>
+<p>示例<a href="../../#example-fixed_point_speed_loop" rel="nofollow ugc noopener noreferrer">双精度被控对象、定点控制器</a>生成一个以 double 表示的连续直流电机，以及一个定点 PI 控制器。</p>
+<h2 id="限制">限制</h2>
+<ul>
+<li><strong>代码生成：软件语言、VHDL 和 Verilog。</strong> 所有信号都是定点（或布尔）的模型会生成为 C、C++、Rust、Julia 或 Python 的整数代码（见“生成 C”一节），或生成为 VHDL 或 Verilog。double 与定点信号混用的模型会在五种软件语言中生成；VHDL 和 Verilog 会拒绝其中的 double 部分（G605，并给出应使用的作用域）。定点类型与 <code>single</code> 之间的转换会以 G812 拒绝（请经由 double 转换），超过 64 位的中间量以 G810 拒绝，所有语言都会拒绝尚无定点降低的模块（G407）。代码列于 <a href="../code-generation-process/" rel="nofollow ugc noopener noreferrer">code generation process</a> 指南的第 7 节。</li>
+<li><strong>尚无 FMU 导出。</strong> 导出含定点信号的模型会停止，并显示 <em>FMU export does not support fixed-point signals</em>。</li>
+<li><strong>尚不支持线性化。</strong> 线性化含定点信号的模型会停止，并显示 <em>linearization does not support fixed-point signals</em>。</li>
+<li><strong>斜率和偏置仅限二进制小数点。</strong> 其他任何斜率或偏置都会被拒绝。完整支持在 #678 中跟踪。</li>
+<li><strong>没有矩阵除法，且生成的代码有限制。</strong> 带 <code>/</code> 的 Matrix Product 是错误。代码生成会拒绝超过两个定点输入的 Matrix Product（G503），VHDL 和 Verilog 会拒绝定点除法（G606）。</li>
+<li><strong>宽类型较慢。</strong> 精确结果需要超过 62 位的运算，会使用 Python 整数而非 int64 执行。这会影响字长接近 64 位的类型以及宽的中间结果。</li>
+<li><strong>上面未列出的模块</strong>会拒绝定点输入（参见上面的错误）。</li>
+</ul>
+<h2 id="另见">另见</h2>
+<ul>
+<li>示例 <a href="../../#example-fixed_point_type_tool" rel="nofollow ugc noopener noreferrer">定点工具：根据测得范围选择类型</a> 展示了工具如何提议、应用和检查类型。其模型是 <a href="../../#example-fixed_point_type_tool" rel="nofollow ugc noopener noreferrer">fixed_point_type_tool.json</a>。</li>
+<li>示例 <a href="../../#example-fixed_point_iir_filter" rel="nofollow ugc noopener noreferrer">Fixed-point IIR filter</a> 将 <code>fixdt(1,16,12)</code> 输入送入一个定点滤波器，并与浮点滤波器并列运行，记录两者的差值。其模型为 <a href="../../#example-fixed_point_iir_filter" rel="nofollow ugc noopener noreferrer">fixed_point_iir_filter.json</a>。</li>
+<li>ADR 0068，<em>Fixed-point type representation, propagation and arithmetic</em>，是类型、类型推算过程和模块规则的设计记录。</li>
+<li><a href="../signals-and-dimensions/" rel="nofollow ugc noopener noreferrer">信号与维度</a>和<a href="../units/" rel="nofollow ugc noopener noreferrer">单位</a>介绍了信号携带的其他属性。</li>
+</ul>
+</div>
+<nav aria-label="入门中的更多指南" class="pager">
+<a class="button button-secondary" href="../units/" rel="prev">上一篇：单位</a><a class="button button-secondary" href="../subsystems/" rel="next">下一篇：子系统</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/fixed-point/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/fixed-point/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/fixed-point/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/fixed-point/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

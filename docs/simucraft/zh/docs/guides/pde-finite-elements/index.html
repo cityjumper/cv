@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>偏微分方程与有限元 - SimuCraft 指南</title>
+<meta content="Partial Differential Equations 库按区域求解场：平板中的温度、支架中的应力、梁的振动模态、电缆中的电场、电磁铁中的磁场，或者你自己编写的任何方程。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/pde-finite-elements" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/pde-finite-elements" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/pde-finite-elements" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/pde-finite-elements" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/pde-finite-elements" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/pde-finite-elements" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/pde-finite-elements" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="偏微分方程与有限元 - SimuCraft 指南" property="og:title"/>
+<meta content="Partial Differential Equations 库按区域求解场：平板中的温度、支架中的应力、梁的振动模态、电缆中的电场、电磁铁中的磁场，或者你自己编写的任何方程。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/pde-finite-elements" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-modelling">建模</a></li>
+<li aria-current="page" lang="zh">偏微分方程与有限元</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">偏微分方程与有限元</h1>
+<p class="lead" lang="zh">Partial Differential Equations 库按区域求解场：平板中的温度、支架中的应力、梁的振动模态、电缆中的电场、电磁铁中的磁场，或者你自己编写的任何方程。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/pde-finite-elements/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/pde-finite-elements/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/pde-finite-elements/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/pde-finite-elements/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#几何">几何</a></li>
+<li class="toc-2"><a href="#网格">网格</a></li>
+<li class="toc-2"><a href="#材料载荷与边界条件">材料、载荷与边界条件</a></li>
+<li class="toc-2"><a href="#分析与时间">分析与时间</a></li>
+<li class="toc-2"><a href="#输出">输出</a></li>
+<li class="toc-2"><a href="#结果页面">结果页面</a></li>
+<li class="toc-2"><a href="#在-python-中使用">在 Python 中使用</a></li>
+<li class="toc-2"><a href="#示例">示例</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>Partial Differential Equations</strong> 库按区域求解场：平板中的温度、支架中的应力、梁的振动模态、电缆中的电场、电磁铁中的磁场，或者你自己编写的任何方程。每个模块都会自动对其几何进行网格划分，用有限元法求解，并输出你所需的数值。这些输出就是普通信号。载荷、源项和边界值可以来自模块的输入，因此一个偏微分方程可以只是控制回路中的一个模块。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>求解</th>
+<th>分析类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Heat Transfer</a></td>
+<td><math display="inline"><mrow><mi>ρ</mi><msub><mi>c</mi><mi>p</mi></msub><mover><mi>T</mi><mo>˙</mo></mover><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>k</mi><mo>∇</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mi>Q</mi></mrow></math></td>
+<td>瞬态、稳态</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Structural Mechanics</a></td>
+<td>线弹性：变形、应变、应力</td>
+<td>静力、模态、瞬态</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Electrostatics</a></td>
+<td><math display="inline"><mrow><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>ε</mi><mo>∇</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mi>ρ</mi></mrow></math></td>
+<td>静态</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Magnetostatics</a></td>
+<td><math display="inline"><mrow><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>μ</mi></mrow></mfrac></mstyle><mo>∇</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mi>J</mi></mrow></math>（二维）</td>
+<td>静态</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">General PDE</a></td>
+<td><math display="inline"><mrow><mi>m</mi><mover><mi>u</mi><mo>¨</mo></mover><mo>+</mo><mi>d</mi><mover><mi>u</mi><mo>˙</mo></mover><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>c</mi><mo>∇</mo><mi>u</mi><mo stretchy="false">)</mo><mo>+</mo><mi>a</mi><mi>u</mi><mo>=</mo><mi>f</mi></mrow></math></td>
+<td>稳态、含时、特征值</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="几何">几何</h2>
+<p><strong>Geometry</strong> 字段保存形状，单位为米。二维模型位于 x-y 平面内，并具有 <strong>Thickness</strong>（对于平面应力下的平板，或长物体的深度），因此热流、力和电荷等总量都是按该厚度给出的。三维模型使用 x、y 和 z，z 轴朝上。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>二维</th>
+<th>三维</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rectangle(x, y, w, h)</code>（左下角、尺寸）</td>
+<td><code>Box(x, y, z, lx, ly, lz)</code></td>
+</tr>
+<tr>
+<td><code>Circle(x, y, r)</code>、<code>Ellipse(x, y, a, b)</code></td>
+<td><code>Cylinder(x, y, z, r, h, axis="z")</code>（底面中心）</td>
+</tr>
+<tr>
+<td><code>Polygon([(x, y), ...], holes=[...])</code></td>
+<td><code>Sphere(x, y, z, r)</code></td>
+</tr>
+<tr>
+<td><code>STL("outline.stl")</code>：平面 STL 会变成带孔的二维区域</td>
+<td><code>Extrude(shape2d, z0, z1)</code>、<code>STL("part.stl", scale=0.001)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>可以用 <code>+</code> 或 <code>|</code> 合并形状（并集），用 <code>-</code> 做差集，用 <code>&amp;</code> 做交集。你还可以用 <code>MeshFile("part.msh")</code> 读取现成的网格：Gmsh 2.2 和 4.1 的 ASCII 格式、SimuCraft JSON，或者安装了 <a href="https://github.com/nschloe/meshio" rel="nofollow ugc noopener noreferrer">meshio</a> 后它能读取的任何格式。路径相对于模型所在的文件夹，工作区变量可以在任何地方使用（<code>Rectangle(0, 0, L, W)</code>）。位于模型项目内的 STL 或网格文件会被直接读取。项目之外的文件会像数据模块的其他文件一样先询问你，而未保存的模型会拒绝读取它（参见 <a href="../data-import-export/#文件位置" rel="nofollow ugc noopener noreferrer">文件位置</a>）。</p>
+<p><strong>命名区域。</strong> 形状上的 <code>name="hole"</code> 会为其边界（用于边界条件）和内部（用于材料和源项）命名。位于另一形状内部的命名形状，例如空气中的导线或线圈中的铁芯，会成为材料界面，二维网格会精确地贴合该界面。整个组合可以用 <code>(a - b).named("core")</code> 命名。每个模型还带有区域 <code>all</code>，以及包围盒的各侧 <code>left</code>、<code>right</code>、<code>bottom</code> 和 <code>top</code>（三维时还有 <code>front</code> 和 <code>back</code>，其中 <code>bottom</code> 和 <code>top</code> 沿 z 方向）。Gmsh 的物理组会保留其名称。<strong>Named regions</strong> 字段可以为任何几何添加名称（包括 STL 和网格文件）：</p>
+<pre tabindex="0"><code>chip: where z &lt; 1e-6 and abs(x - 0.032) &lt; 0.012
+</code></pre>
+<p>区域可以就地写成 <code>where &lt;condition&gt;</code>（在每个边界面或单元的中心处求值；<code>near(x, 0.1)</code> 表示在一个很小的容差范围内）。区域可以用 <code>left, right</code>（两者都包含）或 <code>all - chip</code>（除芯片外的全部）组合。</p>
+<h2 id="网格">网格</h2>
+<p>网格在运行前生成并缓存，因此只有在几何或网格设置改变时才会重新生成。<strong>Update Diagram</strong>（Ctrl+D）会在检查结果中报告网格的规模。</p>
+<ul>
+<li><strong>Mesh size</strong> 以米为单位设置单元尺寸（0 表示零件尺寸的 1/20）。<strong>Element order</strong>：<em>quadratic</em>（二次单元，默认）在应力和梯度计算上精度高得多；<em>linear</em>（线性单元）对于大型三维零件更快。</li>
+<li>在二维中，矩形使用结构化网格，其他形状使用非结构化网格，其节点精确位于轮廓、角点和界面上。圆形周围始终至少有 40 个单元。<strong>Refine near</strong> 会沿命名形状使单元更细（例如 <code>hole: 0.001</code>）；此后单元尺寸会从这些形状处平滑地增大。</li>
+<li>在三维中，长方体使用结构化网格。其他形状则从四面体网格中切割出来，其边界节点会被移动到表面上。与网格对齐的平面是精确的，弯曲表面则在网格尺寸范围内被贴合。薄壁在其厚度方向上至少应有两个单元。若需要精确的三维网格，请在 Gmsh 中划分零件网格，并用 <code>MeshFile</code> 读取。</li>
+</ul>
+<h2 id="材料载荷与边界条件">材料、载荷与边界条件</h2>
+<p><strong>Materials</strong>（源项、系数）和<strong>边界条件</strong>每行写一条，先写区域。若多行材料的区域重叠，后面的行会覆盖前面的行：</p>
+<pre tabindex="0"><code>all: k=200 rho=2700 cp=900          # aluminium
+heater: power=u1                    # the controller's output, in W
+left: temperature 100
+right: convection h=25 T=20
+outer: radiation emissivity=0.8 T=20
+</code></pre>
+<p>取值可以是数字，也可以是工作区变量、时间 <code>t</code>、位置 <code>x, y, z</code>、模块输入 <code>u1, u2 ...</code>（在 <strong>Inputs</strong> 中设置）以及解本身（<code>T</code>、<code>V</code>、<code>A</code> 或 <code>u</code>）的表达式。含有解的表达式会使问题成为非线性的，例如辐射，或 <code>k=200*(1 + 0.001*T)</code>；此时通过定点迭代求解。仅随输入或时间缩放的载荷，每一步的计算成本几乎为零，因为其装配后的向量会被复用。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>材料</th>
+<th>边界条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heat Transfer</td>
+<td><code>k</code>、<code>rho</code>、<code>cp</code>、<code>Q</code>（W/m³）、<code>power</code>（区域上的总功率，W）、<code>h_face</code>/<code>T_face</code>（二维平板从两个表面散热）</td>
+<td><code>temperature T</code>、<code>flux q</code>（流入的 W/m²）、<code>power P</code>（W）、<code>convection h=… T=…</code>、<code>radiation emissivity=… T=…</code>、<code>insulated</code>（默认）</td>
+</tr>
+<tr>
+<td>Structural Mechanics</td>
+<td><code>E</code>、<code>nu</code>、<code>rho</code>、<code>gravity=9.81</code>、<code>fx fy fz</code>（N/m³）</td>
+<td><code>fixed</code>、<code>displacement x=… y=… z=…</code>（其中任一项）、<code>force x=… y=…</code>（总 N）、<code>traction x=… y=…</code>（N/m²）、<code>pressure p</code></td>
+</tr>
+<tr>
+<td>Electrostatics</td>
+<td><code>eps_r</code>、<code>rho</code>（C/m³）</td>
+<td><code>voltage V</code>、<code>ground</code>、<code>charge sigma</code>（C/m²）</td>
+</tr>
+<tr>
+<td>Magnetostatics</td>
+<td><code>mu_r</code>、<code>J</code>（A/m²）、<code>current</code>（总 A）</td>
+<td><code>potential A</code>（默认情况下轮廓上 A = 0）</td>
+</tr>
+<tr>
+<td>General PDE</td>
+<td><code>c</code>、<code>a</code>、<code>f</code>、<code>d</code>、<code>m</code></td>
+<td><code>dirichlet r</code>、<code>neumann g=… q=…</code>（<math display="inline"><mrow><mi mathvariant="bold">n</mi><mo>·</mo><mi>c</mi><mo>∇</mo><mi>u</mi><mo>+</mo><mi>q</mi><mi>u</mi><mo>=</mo><mi>g</mi></mrow></math>）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="分析与时间">分析与时间</h2>
+<ul>
+<li><strong>Static</strong> 和 <strong>steady</strong> 分析在运行前求解一次，前提是模块没有输入。有输入时，每当某个输入改变时都会重新求解，每个<strong>Time step</strong>最多一次。输出会立即跟随输入，与准静态零件的情形相同。</li>
+<li><strong>Transient</strong> 和 <strong>time-dependent</strong> 分析按<strong>Time step</strong>推进：一阶问题（热）使用后向欧拉法，二阶问题（结构、波动）使用 Newmark 平均加速度法。两者对任意步长都是稳定的。输入在每一步采样，并在该步内保持不变，因此模块不会与控制器形成代数环。</li>
+<li><strong>Modal</strong>（Structural Mechanics）和 <strong>eigenvalue</strong>（General PDE）分析给出固有频率和振型：<code>freq(1)</code>、<code>freqs</code>（全部频率组成的向量）、<code>eig(k)</code>。</li>
+</ul>
+<p>结构阻尼是瑞利阻尼，<math display="inline"><mrow><mi>C</mi><mo>=</mo><mi>α</mi><mi>M</mi><mo>+</mo><mi>β</mi><mi>K</mi></mrow></math>：α 对低阶模态起阻尼作用，β 对高阶模态起阻尼作用。</p>
+<h2 id="输出">输出</h2>
+<p><strong>Outputs</strong> 中的每一行是一个输出端口。每一行都可以用 <code>name = expression</code> 加标签：</p>
+<pre tabindex="0"><code>sensor = T(0.18, 0.05)        # a field at a point (x, y[, z])
+max(vonmises)                 # also min, mean, integral
+Kt = max(sxx)/sigma_0         # any arithmetic, with workspace variables
+heatrate(all - chip)          # W out through a boundary
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>场</th>
+<th>量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heat Transfer</td>
+<td><code>T</code>、<code>gradTx…</code>、<code>qx qy qz</code>、<code>q</code>（热流密度）</td>
+<td><code>heatrate(region)</code>：通过该区域流出的热量（W）</td>
+</tr>
+<tr>
+<td>Structural Mechanics</td>
+<td><code>ux uy uz</code>、<code>disp</code>、<code>sxx syy szz sxy syz sxz</code>、<code>exx…</code>、<code>vonmises</code>、<code>s1 s2 s3</code></td>
+<td><code>reaction_x(region)</code>、<code>reaction_y</code>、<code>reaction_z</code>（N）、<code>energy()</code>、<code>freq(k)</code>、<code>freqs</code></td>
+</tr>
+<tr>
+<td>Electrostatics</td>
+<td><code>V</code>、<code>Ex Ey Ez</code>、<code>E</code>、<code>Dx…</code></td>
+<td><code>charge(region)</code>（C）、<code>energy()</code>（J）</td>
+</tr>
+<tr>
+<td>Magnetostatics</td>
+<td><code>A</code>、<code>Bx By</code>、<code>B</code>、<code>Hx Hy</code>、<code>H</code></td>
+<td><code>energy()</code>（J/m）</td>
+</tr>
+<tr>
+<td>General PDE</td>
+<td><code>u</code>、<code>dudx…</code>、<code>gradu</code></td>
+<td><code>flux(region)</code>：<math display="inline"><mrow><mo>∫</mo><mi mathvariant="bold">n</mi><mo>·</mo><mi>c</mi><mo>∇</mo><mi>u</mi></mrow></math>、<code>eig(k)</code>、<code>eigs</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>对于具有固定值的边界，其上的通量、反力和电荷是由方程的残差计算的，其精度与求解器精度相当（例如，电极上的电荷为 <math display="inline"><mrow><mo>∫</mo><mi mathvariant="bold">D</mi><mo>·</mo><mi mathvariant="bold">n</mi></mrow></math>）。<strong>Field image output</strong> 再增加一个输出端口：为 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Image Viewer</a> 提供场的图像，在瞬态运行时会做动画。三维场以穿过零件中部的截面显示。</p>
+<h2 id="结果页面">结果页面</h2>
+<p>每次运行都会生成一个可交互的结果页面。在模块的属性中点击 <strong>▶ Show results</strong>（或 <strong>Open in browser</strong>）即可打开。页面以任意场着色显示网格，可选任意时间步或任意模态。结构以变形后的形状绘制，带有比例滑块，模态会做动画。你还可以显示网格、沿 x、y 或 z 剖开三维零件，并通过悬停读取数值。该页面是一个可离线使用、可分享的独立 HTML 文件。</p>
+<h2 id="在-python-中使用">在 Python 中使用</h2>
+<p>求解器是 <code>simucraft.fem</code> 包，你可以在自己的脚本以及 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Python Fcn</a> 模块中使用它：</p>
+<pre tabindex="0"><code class="language-python">from simucraft import fem
+
+g = fem.Rectangle(0, 0, 0.2, 0.1) - fem.Circle(0.1, 0.05, 0.02, name="hole")
+mesh = fem.generate_mesh(g, h=0.005, refine={"hole": 0.001})
+s = fem.Elasticity(mesh, E=70e9, nu=0.33, thickness=0.005)
+s.fixed("left")
+s.traction("right", 10e6, 0)
+u = s.solve()
+print(s.fields(u)["vonmises"].max())
+mesh.save_msh("plate.msh")       # Gmsh, with the named regions as physical groups
+</code></pre>
+<h2 id="示例">示例</h2>
+<ul>
+<li><a href="../../../../examples/pde_thermostat_plate/" rel="nofollow ugc noopener noreferrer">带恒温器的加热平板</a>：闭环中的瞬态热传导。</li>
+<li><a href="../../../../examples/pde_plate_with_hole/" rel="nofollow ugc noopener noreferrer">带孔平板</a>：应力集中（Kt ≈ 3）。</li>
+<li><a href="../../../../examples/pde_cantilever_modes/" rel="nofollow ugc noopener noreferrer">悬臂梁固有频率</a>：将模态分析与梁理论进行比较。</li>
+<li><a href="../../../../examples/pde_beam_vibration/" rel="nofollow ugc noopener noreferrer">被锤击的梁</a>：带阻尼的直接时间积分。</li>
+<li><a href="../../../../examples/pde_coax_capacitance/" rel="nofollow ugc noopener noreferrer">同轴电缆电容</a>：两种电介质，精确公式。</li>
+<li><a href="../../../../examples/pde_electromagnet/" rel="nofollow ugc noopener noreferrer">电磁铁</a>：由电流信号驱动的带气隙铁芯。</li>
+<li><a href="../../../../examples/pde_shaft_torsion/" rel="nofollow ugc noopener noreferrer">轴的扭转</a>：自定义偏微分方程（Prandtl 应力函数）。</li>
+<li><a href="../../../../examples/pde_heatsink_stl/" rel="nofollow ugc noopener noreferrer">来自 STL 文件的散热器</a>：三维导热与对流。</li>
+<li><a href="../../../../examples/pde_bracket_mesh/" rel="nofollow ugc noopener noreferrer">来自 Gmsh 网格的支架</a>：网格文件中的命名区域，载荷逐步加载。</li>
+</ul>
+<h2 id="限制">限制</h2>
+<p>这些模块涵盖线弹性（小位移、各向同性材料）和标量场（热、势、自定义方程）。三维磁静力学、接触、塑性以及耦合的偏微分方程组不在支持范围内；对于这些问题，<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> 模块可以连接专用的有限元工具。约 100 000 个节点以内的网格可在数秒内求解；三维结构化网格划分器将零件在每个方向上的单元数限制为 80 个。</p>
+</div>
+<nav aria-label="建模中的更多指南" class="pager">
+<a class="button button-secondary" href="../physical-3d-and-cad/" rel="prev">上一篇：3D 物理场景与 CAD 往返</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/pde-finite-elements/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/pde-finite-elements/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/pde-finite-elements/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/pde-finite-elements/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

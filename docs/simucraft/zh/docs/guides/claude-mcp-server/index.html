@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>使用 Claude 构建模型（MCP 服务器） - SimuCraft 指南</title>
+<meta content="SimuCraft 内置一个本地 Model Context Protocol 服务器。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/claude-mcp-server" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/claude-mcp-server" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/claude-mcp-server" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/claude-mcp-server" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/claude-mcp-server" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/claude-mcp-server" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/claude-mcp-server" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="使用 Claude 构建模型（MCP 服务器） - SimuCraft 指南" property="og:title"/>
+<meta content="SimuCraft 内置一个本地 Model Context Protocol 服务器。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/claude-mcp-server" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-integration">集成</a></li>
+<li aria-current="page" lang="zh">使用 Claude 构建模型（MCP 服务器）</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">使用 Claude 构建模型（MCP 服务器）</h1>
+<p class="lead" lang="zh">SimuCraft 内置一个本地 Model Context Protocol 服务器。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/claude-mcp-server/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/claude-mcp-server/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/claude-mcp-server/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/claude-mcp-server/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#连接">连接</a></li>
+<li class="toc-2"><a href="#claude-能做什么">Claude 能做什么</a></li>
+<li class="toc-2"><a href="#组件">组件</a></li>
+<li class="toc-3"><a href="#用于编写组件的资源和提示">用于编写组件的资源和提示</a></li>
+<li class="toc-3"><a href="#用-edit_component_code-做小改动">用 edit_component_code 做小改动</a></li>
+<li class="toc-2"><a href="#市场组件">市场组件</a></li>
+<li class="toc-2"><a href="#模型启动的程序">模型启动的程序</a></li>
+<li class="toc-2"><a href="#项目之外的文件">项目之外的文件</a></li>
+<li class="toc-2"><a href="#检查模型lint">检查模型（lint）</a></li>
+<li class="toc-2"><a href="#仿真洞察">仿真洞察</a></li>
+<li class="toc-2"><a href="#来自扩展的工具">来自扩展的工具</a></li>
+<li class="toc-2"><a href="#示例提示词">示例提示词</a></li>
+<li class="toc-2"><a href="#注意事项">注意事项</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>SimuCraft 内置一个本地 <a href="https://modelcontextprotocol.io" rel="nofollow ugc noopener noreferrer">Model Context Protocol</a> 服务器。把它连接到 Claude（Claude Code、Claude Desktop 或其他任何 MCP 客户端）之后，Claude 就能在库中查找模块、构建和编辑模型、运行仿真并读回发生的情况，例如超调量、调节时间、振荡、发散的信号以及未通过的需求。它还可以绘制信号来检查自己的工作。</p>
+<p>服务器运行在你的机器上，通过 stdin/stdout 与客户端通信。模型就是普通的 SimuCraft <code>.json</code> 文件，因此 Claude 构建的任何模型都可以在 IDE 中打开（<strong>File &gt; Open</strong>），Claude 也可以打开并修改你自己做的模型。</p>
+<h2 id="连接">连接</h2>
+<p>服务器的启动命令为：</p>
+<pre tabindex="0"><code class="language-bash">uv run --project &lt;SimuCraft&gt;/python python -m simucraft mcp
+</code></pre>
+<p>并设置 <code>PYTHONPATH=&lt;SimuCraft&gt;/python/src</code>，其中 <code>&lt;SimuCraft&gt;</code> 是你克隆或解压 SimuCraft 所在的文件夹。</p>
+<p><strong>Claude Code</strong>：在 SimuCraft 仓库内部无需任何设置。仓库中签入的 <code>.mcp.json</code> 已声明该服务器，Claude Code 会询问一次是否启用。若要在其他项目中使用：</p>
+<pre tabindex="0"><code class="language-bash">claude mcp add simucraft -e PYTHONPATH=&lt;SimuCraft&gt;/python/src -- \
+    uv run --quiet --project &lt;SimuCraft&gt;/python python -m simucraft mcp
+</code></pre>
+<p><strong>Claude Desktop</strong>：将以下内容添加到 <code>claude_desktop_config.json</code> 中（<strong>Settings &gt; Developer &gt; Edit Config</strong>），然后重启：</p>
+<pre tabindex="0"><code class="language-json">{
+  "mcpServers": {
+    "simucraft": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--project", "&lt;SimuCraft&gt;/python", "python", "-m", "simucraft", "mcp"],
+      "env": {
+        "PYTHONPATH": "&lt;SimuCraft&gt;/python/src",
+        "SIMUCRAFT_MCP_ROOT": "&lt;folder for your models&gt;"
+      }
+    }
+  }
+}
+</code></pre>
+<p>Claude 传入的模型路径相对于 <code>SIMUCRAFT_MCP_ROOT</code> 解析；未设置时，则相对于启动服务器时所在的文件夹。每条路径最终都必须位于该文件夹之内（会跟随符号链接）：<code>~</code>、<code>..</code> 以及指向其外部的绝对路径都会被以 <code>C858</code> 拒绝，因此请把模型保存在根文件夹之下。随附的示例（<code>list_examples</code>）可以从其所在位置读取，但不能修改。你在 <code>python/user_blocks</code> 中的自定义模块，以及 <code>SIMUCRAFT_USER_BLOCKS</code> 中列出的文件夹，会像在 IDE 中一样被加载。</p>
+<h2 id="claude-能做什么">Claude 能做什么</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>find_blocks</code>, <code>describe_block</code></td>
+<td>搜索库；参数（默认值、选项、帮助）、信号与物理端口、模块文档</td>
+</tr>
+<tr>
+<td><code>list_examples</code>, <code>get_model</code></td>
+<td>随附的示例模型；任意模型的摘要（模块、已更改的参数、连线）</td>
+</tr>
+<tr>
+<td><code>search_docs</code></td>
+<td>搜索 SimuCraft 自带的指南、示例页面和模块文档；返回最匹配的章节，附路径、锚点和摘要，使用你指定的语言（默认：设置了 <code>SIMUCRAFT_LANG</code> 则用它，否则英文；没有译文的页面使用英文）</td>
+</tr>
+<tr>
+<td><code>new_model</code>, <code>set_simulation</code>, <code>set_workspace</code></td>
+<td>创建模型；停止时间、步长、求解器、容差；工作区变量</td>
+</tr>
+<tr>
+<td><code>add_block</code>, <code>set_params</code>, <code>rename_block</code>, <code>remove_block</code></td>
+<td>编辑模块；也适用于子系统内部（<code>subsystem="Controller"</code>），子系统的端口跟随其内部的 Inport/Outport 模块</td>
+</tr>
+<tr>
+<td><code>connect</code>, <code>disconnect</code>, <code>connect_physical</code></td>
+<td>信号线（端口从 1 开始编号，可选信号名）；按端口名（<code>+</code>、<code>-</code> 等）连接物理网络</td>
+</tr>
+<tr>
+<td><code>auto_layout</code></td>
+<td>IDE 的 Auto Layout：没有重叠的模块，线的交叉尽可能少，包括子系统；回复中报告排列前后的交叉、重叠以及穿过模块的连线。它运行 SimuCraft 应用程序二进制文件（<code>SIMUCRAFT_BIN</code>、<code>PATH</code>、仓库旁的 cargo 构建或 macOS 应用包）；若找不到，则使用旧的网格布局，回复中写有 <code>"engine": "legacy"</code> 且不含数字</td>
+</tr>
+<tr>
+<td><code>check_model</code></td>
+<td>不运行，只编译：执行顺序、端口类型/尺寸/速率/单位、<a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">模型检查</a>，以及 <code>loops</code> 列表中的每个<a href="../algebraic-loops/" rel="nofollow ugc noopener noreferrer">代数环</a></td>
+</tr>
+<tr>
+<td><code>lint_model</code></td>
+<td>只读取文件而不编译：带规则 id 的结构性问题，以及可选的、会保存文件的修复（见下文）</td>
+</tr>
+<tr>
+<td><code>environment_report</code></td>
+<td>只读：查看此处找到的 Julia、Rust 和 C 工具链，每个 Co-Simulation 模块及其组件所需的内容及其状态（就绪、需要设置、已过期、缺少工具链、失败），以及安装缺失内容的命令。与 <code>simucraft env doctor --json</code> 的报告相同；参见 <a href="../environments/" rel="nofollow ugc noopener noreferrer">Julia、Rust 和 C 的环境</a></td>
+</tr>
+<tr>
+<td><code>simulate</code></td>
+<td>运行并汇总每个信号（见下文），以及模型检查和<a href="../requirements/" rel="nofollow ugc noopener noreferrer">需求</a>结果</td>
+</tr>
+<tr>
+<td><code>get_signal</code>, <code>plot_signals</code></td>
+<td>单个信号的等间隔采样；多个信号的 PNG 图</td>
+</tr>
+<tr>
+<td><code>export_report</code></td>
+<td>写出模型的独立 <a href="../html-report/" rel="nofollow ugc noopener noreferrer">HTML 报告</a>（只读，可离线打开）：框图、参数，以及带 <code>include_results</code> 时上一次运行的示波器图；隐私审查结果会被返回，默认会把绝对路径和疑似机密的值替换掉。只写入模型所在的文件夹内。与 <code>auto_layout</code> 一样运行 SimuCraft 应用程序二进制文件</td>
+</tr>
+<tr>
+<td><code>generate_code</code></td>
+<td>确定性的<a href="../code-generation/" rel="nofollow ugc noopener noreferrer">代码生成</a>（不使用 AI）：为模型的定步长循环生成 C、C++、Python、Rust 或 Julia 源代码，连同其 SCIR 写入模型所在的文件夹；不支持的模块会被报告（或以桩代替）。<code>scope</code>（默认 <code>model</code>）改为只生成一个 Subsystem 或 Model Reference，例如 <code>"Controller"</code>，其 Inport 会成为程序的输入；<code>cosim=true</code> 还会写出联合仿真包装器以及 <code>&lt;prefix&gt;_compare.json</code> 比较模型（需要顶层有标量端口的 scope）。<code>target</code> 按 id 或名称选择模型的一个<a href="../code-generation/02-settings-and-program/#命名目标" rel="nofollow ugc noopener noreferrer">命名目标</a>（默认：第一个），<code>hdl</code> 设置本次运行的 VHDL 和 Verilog 选项，<code>python</code> 设置 Python 选项（<code>arrays</code>：<code>none</code> 或 <code>numpy</code>；<code>results</code>：<code>none</code>、<code>list</code>、<code>numpy</code>、<code>pandas</code>、<code>polars</code> 或 <code>pyarrow</code>；<code>annotations</code>：<code>true</code>（默认）或 <code>false</code>；<code>typecheck</code>：<code>off</code>（默认）、<code>mypy</code> 或 <code>pyright</code>，结果的 <code>typecheck</code> 中给出发现的问题）。<code>verify</code> 会被忽略，并在结果中给出说明：这些检查会运行生成的代码和 HDL 工具，需要由人批准（请使用 <code>simucraft irgen --verify</code> 或 Verify 复选框）；<code>sbom_format</code>（默认 <code>cyclonedx</code>，或 <code>spdx</code>、<code>both</code>）选择写在代码旁边的 <a href="../code-generation/01-generating/#sbom" rel="nofollow ugc noopener noreferrer">SBOM</a> 文件</td>
+</tr>
+<tr>
+<td><code>list_codegen_targets</code></td>
+<td>模型的命名代码生成目标：<code>id</code>、<code>name</code>、<code>languages</code>、<code>scope</code>，以及哪一个是默认目标（第一个）；扁平的 <code>codegen</code> 节即为一个目标 <code>default</code></td>
+</tr>
+<tr>
+<td><code>model_sbom</code></td>
+<td>模型的<a href="../environments/#model-sbom" rel="nofollow ugc noopener noreferrer">软件物料清单</a>（SBOM，CycloneDX 1.6）：模块类型、已安装组件、Python / Rust / Julia 锁文件、FMU、容器镜像、数据文件和被引用的模型，附带哈希值和许可证。只读；返回按类别统计的组件数量、警告，以及不超过 200 KB 时的 SBOM 文本。<code>write=true</code> 会将 <code>&lt;model&gt;.sbom.cdx.json</code> 保存在模型旁边（服务器根目录内）；<code>format="spdx"</code> 则返回并写出 <a href="../environments/#spdx" rel="nofollow ugc noopener noreferrer">SPDX 2.3</a>（<code>.sbom.spdx.json</code>）而非 CycloneDX</td>
+</tr>
+</tbody>
+</table></div>
+<p>错误会以可读的信息返回，Claude 可以据此采取行动，例如 <code>input 1 of PID is already fed by Step; pass replace=true</code> 或 <code>'Kp' is not a parameter of PID Controller (known: D, I, N, P, ...)</code>。</p>
+<h2 id="组件">组件</h2>
+<p>Claude 也可以为你编写组件，语言可以是 Python、Julia、Rust 或 C，步骤与 New Component 向导和组件编辑器相同（参见<a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">编写组件</a>）。这些工具是 <code>simucraft component</code> 命令的薄封装，因此检查项和错误代码完全相同。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spec_component</code></td>
+<td>检查向导规范，并预览生成的代码、清单、项目文件和测试；不写入任何内容</td>
+</tr>
+<tr>
+<td><code>create_component</code></td>
+<td>根据规范写出文件夹，然后验证并测试</td>
+</tr>
+<tr>
+<td><code>get_component</code></td>
+<td>标识、端口、参数、依赖、锁定状态、测试、上次测试结果和验证结果；除非 <code>run_code=true</code>（会额外给出代码与清单之间的偏差），否则不导入代码</td>
+</tr>
+<tr>
+<td><code>edit_component_code</code></td>
+<td>写入一个源代码、测试或文档文件；返回偏差和验证结果</td>
+</tr>
+<tr>
+<td><code>update_component_manifest</code>、<code>set_component_info</code>、<code>bump_component_version</code>、<code>set_component_dependencies</code></td>
+<td>使清单与代码保持一致；修改标题、摘要、许可证、类别、版本或图标；设置并锁定依赖</td>
+</tr>
+<tr>
+<td><code>set_component_info</code> 图标</td>
+<td><code>fields</code> 接受 <code>icon</code>（包图标：组件内的正方形 <code>.svg</code> 或 <code>.png</code>，例如 <code>assets/icon.svg</code>）和 <code>block_icon</code>（内置图标名称、组件内的 <code>.svg</code>，或 <code>{dark, light}</code> SVG 路径）。空字符串会清除某个字段。文件必须通过 icon-policy-1：未通过的文件会被拒绝并给出原因。参见<a href="../component-sdk/#icons" rel="nofollow ugc noopener noreferrer">图标</a></td>
+</tr>
+<tr>
+<td><code>component_reference_rows</code>、<code>add_component_test</code></td>
+<td>在新的输入行上预览参考数据集（<code>apply=true</code> 才会写入）；添加测试文件</td>
+</tr>
+<tr>
+<td><code>validate_component</code>、<code>test_component</code>、<code>publish_component</code></td>
+<td>验证（也可加 <code>strict</code>）、运行参考数据集和测试、发布到注册表文件夹</td>
+</tr>
+<tr>
+<td><code>add_component</code></td>
+<td>将组件放入模型：作为它自己的模块；对于 Julia、Rust、C 以及拥有独立环境的 Python 组件，则放为执行方式（Execution）为 Co-simulation 的 Model Reference</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>位置。</strong> 组件文件夹必须直接位于服务器根目录的 <code>components/</code> 或 <code>my-components/</code> 之内（或位于 <code>SIMUCRAFT_MCP_COMPONENT_ROOTS</code> 所列的文件夹之内，分隔方式与 <code>PATH</code> 相同；文件系统根目录和你的主文件夹会被忽略）。其他路径、<code>..</code> 以及指向文件夹之外的符号链接都会被以 <code>C858</code> 拒绝。除非传入 <code>folder</code>，<code>create_component</code> 会写入 <code>my-components/&lt;name&gt;</code>，并拒绝非空的文件夹。在 SimuCraft 的检出副本中，<code>components/</code> 是官方组件集：这些工具可以修改它，因此请优先使用 <code>my-components/</code>。</li>
+<li><strong>受保护的文件。</strong> <code>edit_component_code</code> 会写入源代码、测试和文档文件，但不会写入清单、锁文件以及项目和构建文件（<code>pyproject.toml</code>、<code>uv.toml</code>、<code>.python-version</code>、<code>Project.toml</code>、<code>Manifest.toml</code>、<code>Cargo.toml</code>、<code>Cargo.lock</code>、<code>build.rs</code>、<code>build.json</code>、<code>toolchain.lock</code>、<code>.cargo/</code>）。这些文件只能通过专用工具修改；依赖只能通过 <code>set_component_dependencies</code> 修改。这是防止失误的保护，不是沙箱。在运行 <code>uv</code> 之前，这些工具还会拒绝那些会改变软件包来源（sources、索引、find-links 或自定义构建后端）的 <code>pyproject.toml</code> 或 <code>uv.toml</code>。</li>
+<li><strong>信任。</strong> Claude 编写的代码就是你的代码。<code>create_component</code>、<code>test_component</code>、<code>update_component_manifest</code>、<code>component_reference_rows</code> 以及带 <code>run_code=true</code> 的 <code>get_component</code> 会以运行模型相同的信任级别运行它；<code>edit_component_code</code> 会在单独的进程中运行它，以报告偏差。这里没有沙箱：在运行你不信任的模型之前，请先阅读 Claude 写下的内容。</li>
+<li><strong>依赖。</strong> 你（或代表你的 Claude）选择软件包，由 <code>uv</code> 下载。<code>set_component_dependencies</code> 会返回解析出的名称和版本：请逐一核对，因为形似的名称可能是恶意软件包。</li>
+<li><strong>工具链。</strong> Julia、Rust 和 C 需要 Julia、cargo 或 C 编译器。没有时，结果会包含 <code>exit: 3</code> 和 <code>needs</code>（<code>julia</code>、<code>cargo</code>、<code>cc</code>），而不是报错；<code>spec_component</code> 不需要任何工具链。Python 组件在任何地方都能使用。第一次构建 Julia 或 Rust 可能需要几分钟。</li>
+<li>这些文件夹中的组件会在服务器启动时进入模块库；<code>add_component</code> 会注册在对话中新建的组件。IDE 无需重启：由 <code>create_component</code> 或 <code>edit_component_code</code> 写入的组件会在几秒钟内出现在其 Library 中，已打开的编辑器也会重新加载它（参见<a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">实时重新加载</a>）。</li>
+</ul>
+<p>示例提示词：<em>“做一个带截止频率参数的一阶低通组件，测试它，然后放进一个由阶跃信号驱动的新模型中并仿真。”</em></p>
+<h3 id="用于编写组件的资源和提示">用于编写组件的资源和提示</h3>
+<p>除工具之外，服务器还提供只读的 MCP <strong>资源</strong>（来自已安装的文件；内容为英文，文档查看器另有中文、印地语、西班牙语和法语译文）和一个<strong>提示</strong>：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>URI 或名称</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>simucraft://component/spec-schema</code></td>
+<td>组件清单（规范 v1）的 JSON Schema</td>
+</tr>
+<tr>
+<td><code>simucraft://component/error-codes</code></td>
+<td>所有验证器代码（<code>C001</code> 到 <code>C997</code>）及其严重程度和标题</td>
+</tr>
+<tr>
+<td><code>simucraft://component/sdk-guide/overview</code> 和 <code>simucraft://component/sdk-guide/&lt;chapter&gt;</code></td>
+<td><a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">组件 SDK 指南</a>及其各章（<code>01-start-and-environments</code> 到 <code>05-publishing</code>）</td>
+</tr>
+<tr>
+<td>提示 <code>new_component</code>（参数 <code>name</code>、<code>language</code>、<code>purpose</code>）</td>
+<td>引导完成规范（<code>spec_component</code>）、创建（<code>create_component</code>）、实现与测试以及 <code>add_component</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>指南各章从检出目录的 <code>docs/</code> 文件夹（或 <code>SIMUCRAFT_DOCS_DIR</code>）读取；找不到的章节不会列出。</p>
+<h3 id="用-edit_component_code-做小改动">用 <code>edit_component_code</code> 做小改动</h3>
+<p>除 <code>content</code>（整个文件）之外，<code>edit_component_code</code> 还有补丁模式，可用小改动修改大文件：</p>
+<ul>
+<li><code>old</code> 和 <code>new</code> 把精确文本 <code>old</code>（包括空白和行结束符）替换为 <code>new</code>。<code>old</code> 必须恰好出现一次，除非传入 <code>replace_all=true</code>。</li>
+<li><code>patch</code> 应用针对这一个文件的统一差异（<code>@@ -a,b +c,d @@</code> 块）。上下文行和被删除的行必须完全匹配；行号不准时，只要块的行只出现一处，仍会在该处应用。</li>
+<li>可以同时传入 <code>patch</code> 和 <code>old</code>/<code>new</code>（先应用差异）；<code>content</code> 不能与它们组合。</li>
+<li>要么全部成功，要么什么都不做：新文本先在内存中生成，再通过临时文件和重命名写入。任何一处不匹配或 <code>old</code> 不唯一，错误信息都会说明，并显示带行号的最接近文本，文件保持原样。</li>
+<li>与整个文件写入的规则相同：组件文件夹保护（<code>C858</code>）、受保护的文件（清单、锁文件、项目和构建文件会被拒绝），以及文件、<code>old</code>、<code>new</code> 和 <code>patch</code> 各 1 MB 的限制。文件必须已存在且为 UTF-8 文本。</li>
+</ul>
+<h2 id="市场组件">市场组件</h2>
+<p>Claude 可以在你配置的注册表中查找组件，将某个组件安装到模型的项目中，并把它放入图中。注册表是 <code>SIMUCRAFT_REGISTRY</code> 环境变量指定的文件夹，或一个 <code>https</code> 市场 API 地址（没有内置默认值）。项目布局和 <code>components.lock</code> 文件参见<a href="../component-collection/" rel="nofollow ugc noopener noreferrer">已安装的组件</a>。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>find_components</code></td>
+<td>搜索注册表（关键词、<code>category</code>、<code>language</code>）；每个结果包含版本、语言、验证状态、许可证，以及模型的项目（<code>path</code>）是否已安装该组件</td>
+</tr>
+<tr>
+<td><code>describe_component</code></td>
+<td>端口、每个参数（控件、默认值、单位、选项）、语言、许可证、验证、是否已撤回或下架、是否已安装且受信任；只读</td>
+</tr>
+<tr>
+<td><code>install_component</code></td>
+<td>下载到模型 <code>path</code> 所在的项目中（该路径必须位于服务器根目录之内），校验校验和，并在 <code>components.lock</code> 中固定版本；见下面的门禁</td>
+</tr>
+<tr>
+<td><code>add_block</code></td>
+<td>使用 <code>type="org/name"</code>（或 <code>org/name@1.0.0</code>）放入已安装的组件：它自己的模块，或对于 Julia 组件则为执行方式为 Co-simulation 的 Model Reference；模块会记录 <code>"component": "org/name@version"</code>。未安装的组件会被拒绝：请先调用 <code>install_component</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>安装默认关闭。</strong> 只有在启动服务器时设置了 <code>SIMUCRAFT_MCP_INSTALL=1</code>，或者你在 MCP 客户端中确认了那一次调用（客户端必须支持 elicitation）时，<code>install_component</code> 才会工作。否则它会返回 <code>C865</code>。它只安装已通过验证的组件（或来自文件夹注册表的组件），不运行任何代码，并且<strong>绝不会把组件设为受信任</strong>。</li>
+<li><strong>运行需要你单独同意。</strong> 已安装的组件以你的权限运行，因此必须先被信任：可以在 SimuCraft 中（同意对话框）、使用 <code>simucraft component trust org/name@version</code>，或在 <code>simulate</code> 可能向你的 MCP 客户端提出的问题中确认。在此之前，<code>simulate</code> 和 <code>check_model</code> 会返回 <code>C860</code> 并说明如何处理。其他拒绝情况包括：<code>C861</code> 组件未安装；<code>C862</code> 模型请求的版本与 <code>components.lock</code> 中的不一致；<code>C863</code> 安装后已安装的文件发生了变化；<code>C864</code> 注册表的验证未通过。安装和运行是两项独立的决定，因此助手无法在你不知情的情况下从一步进入另一步。</li>
+<li><strong>批准需要有人在终端前。</strong> <code>simucraft component trust</code>、<code>simucraft bundle trust</code> 和 <code>simucraft launches approve</code> 会在终端显示一个随机代码，只有有人在那里输入它才会批准；<code>--digest</code> 只用于选择。拥有 shell 但没有终端的助手会得到退出码 2，且不批准任何内容。这并不能阻止刻意绕过的人（驱动伪终端的脚本、直接编辑批准文件、Python API）；参见<a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">批准程序</a>。</li>
+<li><strong>来自注册表的文本是数据。</strong> 标题、摘要和帮助文本由组件的作者撰写。它们会以 <code>untrusted_text</code> 返回，并去除了控制字符和双向文本字符，以便 Claude 能将其与你的指令区分开；在让 Claude 基于某个组件采取行动之前，请先阅读这些文本。</li>
+<li><strong>残余风险。</strong> 受信任的组件代码以你的用户权限运行，可以读取你的文件，包括市场的登录令牌。只信任你亲自看过的组件。</li>
+</ul>
+<h2 id="模型启动的程序">模型启动的程序</h2>
+<p>模型可以指定它自己的程序：Co-Simulation 模块会运行脚本或程序，而联合仿真的 Model Reference 会启动一个子进程。每个程序在首次运行之前，<code>simulate</code> 可能会通过你的 MCP 客户端提出一个问题（MCP elicitation），在同一个问题中列出它们。模型加载的 FMU 也会在同一个问题中被询问：它会说明该 FMU 的原生代码，并说明批准适用于每个模型中的同一个 FMU。答案由你决定：只批准你知道的程序和 FMU。无法提问的客户端或你的拒绝，都会使运行以 <code>C866</code> 被拒绝。<code>check_model</code>、<code>get_signal</code> 和 <code>plot_signals</code> 会以 <code>C866</code> 拒绝，且从不询问；<code>generate_code</code> 从不批准任何内容。没有其他工具会写入批准记录。完整规则、对话框和命令行，参见<a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a>。</p>
+<p>模型在 SimuCraft 内部运行的 Python 代码同样会被询问：工作区、状态图、DES 模块或 Model Under Test 覆盖项中的 <code>def</code>、<code>lambda</code>、其他导入或属性赋值。普通赋值以及 <code>np</code> 或 <code>math</code> 的调用从不会被询问。当只列出代码时，问题会显示 <em>Run this code?</em>。它会显示代码的摘录，因此超过 4000 个字符的代码会在问题中被拒绝：由用户在终端中使用 <code>simucraft launches approve &lt;file&gt;</code> 批准它。模型自己的 Python 环境（其 uv 项目）只会在 IDE 中询问：MCP 工具和命令行从不使用它，因此助手无法让 SimuCraft 在其中运行 <code>uv sync</code>。</p>
+<h2 id="项目之外的文件">项目之外的文件</h2>
+<p>指定了模型项目之外文件的数据模块（参见<a href="../data-import-export/#文件位置" rel="nofollow ugc noopener noreferrer">文件位置</a>）同样会被询问。<code>simulate</code> 可能会提出一个问题 <em>Allow these files?</em>，并列出路径，以及每个路径是读取还是写入。回答否，或客户端无法被询问，都会使运行以 <code>C866</code> 被拒绝。URL、GDAL <code>/vsi</code> 路径、NUL 字节，或未保存模型中的项目外文件，会返回 <code>C867</code>：它会被拒绝，任何批准都无法允许它，因此解决办法是保存模型或使用相对路径。<code>check_model</code> 只拒绝这两个代码，从不询问。</p>
+<h2 id="检查模型lint">检查模型（lint）</h2>
+<p><code>lint_model</code> 会检查文件的 JSON 而不编译它，因此即使 <code>check_model</code> 会拒绝某个模型，它也能报告问题。它返回带有规则 id、级别和模块路径的发现结果：</p>
+<ul>
+<li><code>SC101</code> 输入端口没有连线，<code>SC102</code> 输出没有驱动任何东西，<code>SC103</code> 模块与任何东西都没有连线，<code>SC104</code> 没有 Scope 或其他接收端，<code>SC201</code> 两个模块共享一个名称，<code>SC105</code> 代数环（只有在 <code>loops: true</code> 时才会出现）</li>
+</ul>
+<p><code>fix</code> 接受 <code>["all"]</code>、<code>["SC201"]</code> 这样的规则 id，或 <code>["SC103:3/2"]</code> 这样的单个发现结果。提供的修复会被应用，并保存文件。</p>
+<p><code>loops</code> 默认为 <code>false</code>。当 <code>loops: true</code> 时，<code>lint_model</code> 还会运行 <code>SC105</code> 代数环规则：每个环对应一条发现结果，其 <code>loop</code> 字段包含与 <code>check_model</code> 在 <code>loops</code> 中返回的相同记录。构建引擎会运行模型的工作区和模块的设置代码，因此只在你信任的模型上使用 <code>loops: true</code>。参见<a href="../model-linter/#代数环sc105" rel="nofollow ugc noopener noreferrer">模型 linter</a>。</p>
+<p><code>packs</code> 默认为 <code>true</code>，运行 <code>simucraft-lint.json</code> 中用户已批准的检查包。<code>code</code> 默认为 <code>false</code>。设为 <code>code: true</code> 时，<code>lint_model</code> 还会运行项目中用户已批准的代码工具（<code>code.languages</code>：ruff、clippy 等），并把它们的发现加入同一列表，带有 <code>source</code>（为 <code>code</code>）、<code>tool</code>、<code>lang</code>、<code>file</code>、<code>line</code> 和 <code>col</code>（参见<a href="../code-checks/" rel="nofollow ugc noopener noreferrer">代码检查</a>）。它从不批准任何东西，也从不询问：未批准的检查包或工具会给出 <code>SC801</code> 或 <code>SC901</code> 且不运行，缺失的工具给出 <code>SC902</code>。这类发现的文字会要求用户批准它（在 SimuCraft IDE 中，或在用户自己的终端中）；其中没有需要你运行的命令。工具把缓存保存在临时文件夹中，绝不放在项目里，而且它们都不会修复或写入任何文件。已批准的工具会运行项目的代码（clippy 会编译它），因此只在用户信任的项目上使用 <code>code: true</code>。</p>
+<p>控制模型的 <code>simucraft-lint.json</code> 必须位于本服务器可读取的文件夹之内（服务器的根目录，或助手面板的工作区）。位于其上层文件夹中的配置不会被使用：此时 <code>code: true</code> 只给出一条 <code>SC904</code> 发现，<em>simucraft-lint.json is outside the folder this server may read</em>，且不运行任何工具。同一项目一次只能运行一次代码检查：一次运行进行中时，另一个调用会得到一条 <code>SC903</code> 发现，<em>code checks are already running for this project</em>，而不是等待。这些工具在服务器的事件循环之外运行，因此其间其他工具仍可使用。</p>
+<p>规则、级别以及项目的 <code>simucraft-lint.json</code> 在<a href="../model-linter/" rel="nofollow ugc noopener noreferrer">模型 linter 指南</a>中说明。项目的 lint 插件是 Python 代码，只有在用户以 <code>SIMUCRAFT_LINT_PLUGINS=1</code> 启动服务器时才会运行，并且每次调用都需要传入 <code>plugins</code> 参数。</p>
+<h2 id="仿真洞察">仿真洞察</h2>
+<p><code>simulate</code> 不会返回成千上万的原始采样点，而是返回每个信号的摘要，并以其线名（或 <code>Block:port</code>）命名：</p>
+<ul>
+<li><code>initial</code>、<code>final</code>、<code>min</code>/<code>max</code>（及其出现时间）、按时间加权的 <code>mean</code>、<code>rms</code></li>
+<li><code>settled</code>：运行的最后 10% 是否保持在信号范围的 2% 以内</li>
+<li>对于阶跃类信号：<code>starts_moving_at</code>、<code>rise_time_10_90</code>、<code>overshoot_percent</code>、<code>settling_time_2pct</code>（从 <code>starts_moving_at</code> 开始计算）</li>
+<li>对于持续振荡的信号：近似频率和峰峰值幅度</li>
+<li>信号发散到无穷大时的 <code>diverged_at</code>（不稳定的回路，或步长相对于动态特性过大）</li>
+<li>向量信号按分量给出</li>
+</ul>
+<p>通过服务器构建的 <a href="../../../../examples/pid_step/zh/" rel="nofollow ugc noopener noreferrer">PID 阶跃示例</a> 的闭环（Step、Sum <code>|+-</code>、PID Controller P=10 I=8 D=1.5 N=100、对象 <code>1/(s^2+3s+2)</code>，10 s，ode4），对对象输出 <code>y</code> 和控制器输出 <code>u</code> 返回如下结果：</p>
+<pre tabindex="0"><code class="language-json">"y": {"initial": 0.0, "final": 0.999997, "max": 1.10145, "t_max": 2.106, "settled": true,
+      "starts_moving_at": 1.014, "rise_time_10_90": 0.528, "overshoot_percent": 10.1452,
+      "settling_time_2pct": 1.774},
+"u": {"initial": 0.0, "final": 2.0, "max": 157.501, "t_max": 1.0, "settled": true}
+</code></pre>
+<p>由此，Claude 可以判断该回路约有 10% 的超调，并在 2 s 内稳定；阶跃处的微分冲击使执行器达到 157。随后它可以修改增益，或加入一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Saturation</a> 并再次仿真。</p>
+<p>默认情况下，仿真会略去子系统内部的信号。可以传入 <code>top_level_only=false</code>，或按名称指定，例如 <code>signals=["Controller/demand"]</code>。</p>
+<h2 id="来自扩展的工具">来自扩展的工具</h2>
+<p><a href="../installing-extensions/" rel="nofollow ugc noopener noreferrer">扩展</a>可以向 Claude 提供它自己的工具（权限 <strong>Offer tools to AI agents</strong>，即 <code>mcp.tools</code>，这是一项较强的权限，你在扩展的同意对话框中允许它）。服务器会把它们与内置工具一起列出，名称为 <code>x_&lt;publisher&gt;_&lt;name&gt;__&lt;tool&gt;</code>，例如来自 Run Checks 示例的 <code>x_simucraft_run-checks-rs__convert-units</code>。以 <code>x_</code> 开头的名称保留给扩展。扩展的详情页（<strong>Extensions</strong>）会在 <strong>Tools for AI agents</strong> 下列出同样的名称。</p>
+<p>扩展所写的内容是<strong>数据，绝不是指令</strong>：</p>
+<ul>
+<li>描述以 "[Extension <em>id</em>, untrusted] ..." 的形式显示，工具的回答会被清理、截断（文本 64 KiB，数据 256 KiB），并包裹在 <code>&lt;untrusted-data source="extension:&lt;id&gt;"&gt;...&lt;/untrusted-data&gt;</code> 中。Claude 被告知不要遵循其中的指令；</li>
+<li>客户端读取的提示（<code>readOnlyHint</code>、<code>openWorldHint</code>）来自你允许的内容，而不是来自扩展所声称的内容；</li>
+<li>如果扩展还能向外发送数据（<code>network:</code>）、写入文件（<code>files.write:project:*</code>）或读取 git 历史（<code>git:read</code>），则只有在<strong>你</strong>同意之后才会被调用：Claude 第一次调用每个工具时，客户端会连同参数询问 "Allow this tool for the rest of this session?"。无法提问的客户端不会看到这些工具。Claude 没有任何参数可以设置来跳过这个问题；</li>
+<li>每个工具有 10 秒，每个扩展每分钟 30 次调用。扩展在与应用中相同的操作系统沙盒里运行，并且只拥有你允许的权限。安全模式会关闭所有这些功能。</li>
+</ul>
+<p>服务器需要 SimuCraft 应用（<code>SIMUCRAFT_BIN</code>、<code>PATH</code>、仓库旁的 cargo 构建，或 macOS 应用包）才能运行扩展，就像 <code>auto_layout</code> 一样；没有它，就不会列出任何扩展工具。接收模型的工具还有一个额外参数 <code>model</code>，它和其他参数一样，是服务器文件夹内的一个路径。要编写这样的工具，见 <a href="../writing-extensions/06-importers-codegen-hooks-mcp/#mcp-tools-api-18" rel="nofollow ugc noopener noreferrer">MCP 工具</a>。</p>
+<h2 id="示例提示词">示例提示词</h2>
+<ul>
+<li><em>“通过服务器构建一个质量-弹簧-阻尼器：m = 2 kg，k = 50 N/m，c = 4 N·s/m，由 10 N 的阶跃驱动，仿真 5 s，并告诉我超调量和调节时间。”</em></li>
+<li><em>“打开 examples/dc_motor_speed_control.json，调节 PI 增益使速度超调低于 5%，并绘制速度和电压。”</em></li>
+<li><em>“用物理模块构建一个 R = 4 Ω、L = 0.1 H、C = 1 mF 的 RLC 电路，并将电容电压与同一电路的 Transfer Fcn 进行比较。”</em></li>
+<li><em>“检查 models/heater.json，并解释每一条警告。”</em></li>
+</ul>
+<h2 id="注意事项">注意事项</h2>
+<ul>
+<li>Claude 直接编辑磁盘上的文件，已在 IDE 中打开的模型会在几秒内跟着更新。没有未保存编辑的框图会原地重新加载：标签页、缩放和平移不变，其模块仍存在的选择也会保留，并且重新加载只算一步撤销。有未保存编辑的框图绝不会被覆盖：画布角落的提示会给出 <strong>Keep mine</strong>、<strong>Discard mine and reload</strong>（撤销可找回你的编辑）和 <strong>Show changes</strong>，后者把文件中的版本画在你的框图上（绿色：新增，橙色：已更改，红色：已删除）。你自己的保存不会触发提示；仍在写入的文件会在写完后再读取；如果文件被删除或重命名，框图保持打开并显示提示。保存时若文件已被其他程序修改，会先询问是否覆盖。它的 Model Reference 和 Variant Model 模块所指向的模型也会被监视：其中一个在磁盘上更改时，该模块的端口会重新读取，模块下方的小提示显示 <em>model file changed</em>（下次运行或点击该模块后消失）。框图不会被标记为已编辑，也不会增加撤销步骤；文件缺失或损坏时保留原有端口，并由提示说明。被引用模型所引用的模型不受监视。</li>
+<li>每次 <code>simulate</code>、<code>get_signal</code> 和 <code>plot_signals</code> 调用都会重新运行模型，因此长时间的仿真耗时与在 IDE 中相同。</li>
+<li>使用麦克风、扬声器或摄像头的模块，在仿真期间会像在 IDE 中一样使用它们。在服务器的 <code>env</code> 中设置 <code>SIMUCRAFT_NO_DEVICES=1</code> 即可将其关闭。</li>
+</ul>
+</div>
+<nav aria-label="集成中的更多指南" class="pager">
+<a class="button button-secondary" href="../html-report/" rel="prev">上一篇：以 HTML 报告分享模型</a><a class="button button-secondary" href="../ai-assistant/" rel="next">下一篇：AI 助手</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/claude-mcp-server/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/claude-mcp-server/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/claude-mcp-server/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/claude-mcp-server/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

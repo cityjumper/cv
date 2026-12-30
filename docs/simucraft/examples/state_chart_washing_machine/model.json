@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "2400",
+    "step": "1",
+    "solver": "ode4"
+  },
+  "workspace": "# Washing machine programme\nload_kg = 6\nrinse_time = 240   # s\nspin_time = 300    # s\n",
+  "description": "A washing machine as a state chart: the programme (Fill, Wash, Rinse, Spin) is a subchart; opening the door pauses it, and a history junction resumes the step it was in. Chart functions compute the fill and wash times from the load.",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Door opens",
+      "pos": [
+        30,
+        60
+      ],
+      "params": {
+        "step_time": "700",
+        "initial_value": "0",
+        "final_value": "1"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Step",
+      "name": "Door closes",
+      "pos": [
+        30,
+        150
+      ],
+      "params": {
+        "step_time": "820",
+        "initial_value": "0",
+        "final_value": "1"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Sum",
+      "name": "Door",
+      "pos": [
+        150,
+        90
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Constant",
+      "name": "Load",
+      "pos": [
+        150,
+        200
+      ],
+      "params": {
+        "value": "load_kg"
+      }
+    },
+    {
+      "id": 5,
+      "type": "State Chart",
+      "name": "Controller",
+      "pos": [
+        300,
+        100
+      ],
+      "params": {
+        "inputs": "door, load",
+        "outputs": "valve, motor, pump, done",
+        "locals": "paused = 0",
+        "sample_time": "1",
+        "state_output": "true",
+        "chart": "{\"decomposition\": \"exclusive\", \"states\": [{\"id\": 1, \"name\": \"Idle\", \"x\": 40, \"y\": 60, \"w\": 150, \"h\": 80, \"parent\": 0, \"initial\": true, \"entry\": \"valve = 0\\nmotor = 0\\npump = 0\"}, {\"id\": 2, \"name\": \"Running\", \"x\": 300, \"y\": 60, \"w\": 180, \"h\": 100, \"parent\": 0, \"subchart\": true, \"exit\": \"valve = 0\\nmotor = 0\\npump = 0\"}, {\"id\": 3, \"name\": \"Fill\", \"x\": 40, \"y\": 60, \"w\": 150, \"h\": 70, \"parent\": 2, \"initial\": true, \"entry\": \"valve = 1\"}, {\"id\": 4, \"name\": \"Wash\", \"x\": 260, \"y\": 60, \"w\": 150, \"h\": 70, \"parent\": 2, \"entry\": \"valve = 0\\nmotor = 1\"}, {\"id\": 5, \"name\": \"Rinse\", \"x\": 260, \"y\": 200, \"w\": 150, \"h\": 70, \"parent\": 2, \"entry\": \"motor = 0\\npump = 1\"}, {\"id\": 6, \"name\": \"Spin\", \"x\": 40, \"y\": 200, \"w\": 150, \"h\": 70, \"parent\": 2, \"entry\": \"pump = 0\\nmotor = 2\"}, {\"id\": 7, \"name\": \"Paused\", \"x\": 300, \"y\": 260, \"w\": 180, \"h\": 80, \"parent\": 0, \"entry\": \"paused += 1\"}, {\"id\": 8, \"name\": \"Done\", \"x\": 600, \"y\": 60, \"w\": 150, \"h\": 80, \"parent\": 0, \"entry\": \"done = 1\"}], \"junctions\": [{\"id\": 9, \"kind\": \"history\", \"parent\": 2, \"x\": 450, \"y\": 300}], \"functions\": [{\"id\": 10, \"name\": \"fill_time\", \"args\": \"kg\", \"returns\": \"s\", \"body\": \"s = 60 + 15 * kg\", \"parent\": 0, \"x\": 40, \"y\": 400, \"w\": 200, \"h\": 70}, {\"id\": 11, \"name\": \"wash_time\", \"args\": \"kg\", \"returns\": \"s\", \"body\": \"s = 300 + 40 * kg\", \"parent\": 0, \"x\": 280, \"y\": 400, \"w\": 200, \"h\": 70}], \"transitions\": [{\"id\": 12, \"src\": 1, \"dst\": 2, \"condition\": \"after(5, sec)\", \"action\": \"\", \"priority\": 1}, {\"id\": 13, \"src\": 3, \"dst\": 4, \"condition\": \"after(fill_time(load), sec)\", \"action\": \"\", \"priority\": 1}, {\"id\": 14, \"src\": 4, \"dst\": 5, \"condition\": \"after(wash_time(load), sec)\", \"action\": \"\", \"priority\": 1}, {\"id\": 15, \"src\": 5, \"dst\": 6, \"condition\": \"after(rinse_time, sec)\", \"action\": \"\", \"priority\": 1}, {\"id\": 16, \"src\": 6, \"dst\": 8, \"condition\": \"after(spin_time, sec)\", \"action\": \"\", \"priority\": 1}, {\"id\": 17, \"src\": 2, \"dst\": 7, \"condition\": \"door > 0.5\", \"action\": \"\", \"priority\": 1}, {\"id\": 18, \"src\": 7, \"dst\": 9, \"condition\": \"door < 0.5\", \"action\": \"\", \"priority\": 1}]}"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Scope",
+      "name": "Actuators",
+      "pos": [
+        560,
+        60
+      ],
+      "params": {
+        "num_inputs": "5",
+        "title": "Valve, motor (1 wash, 2 spin), pump, door and active step"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Terminator",
+      "name": "Done",
+      "pos": [
+        560,
+        220
+      ],
+      "params": {}
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        1
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "door",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ],
+      "name": "valve",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        1
+      ],
+      "dst": [
+        6,
+        1
+      ],
+      "name": "motor",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        2
+      ],
+      "dst": [
+        6,
+        2
+      ],
+      "name": "pump",
+      "log": true
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        6,
+        3
+      ]
+    },
+    {
+      "src": [
+        5,
+        4
+      ],
+      "dst": [
+        6,
+        4
+      ],
+      "name": "step",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        3
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "done",
+      "log": true
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>EDP y elementos finitos - guías de SimuCraft</title>
+<meta content="La biblioteca Partial Differential Equations resuelve campos por partes: temperaturas en una placa, tensiones en un soporte, modos de vibración de una viga, el campo eléctrico de un cable, el campo magnético de un elect…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/pde-finite-elements" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/pde-finite-elements" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/pde-finite-elements" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/pde-finite-elements" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/pde-finite-elements" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/pde-finite-elements" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/pde-finite-elements" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="EDP y elementos finitos - guías de SimuCraft" property="og:title"/>
+<meta content="La biblioteca Partial Differential Equations resuelve campos por partes: temperaturas en una placa, tensiones en un soporte, modos de vibración de una viga, el campo eléctrico de un cable, el campo magnético de un elect…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/pde-finite-elements" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-modelling">Modelado</a></li>
+<li aria-current="page" lang="es">EDP y elementos finitos</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">EDP y elementos finitos</h1>
+<p class="lead" lang="es">La biblioteca Partial Differential Equations resuelve campos por partes: temperaturas en una placa, tensiones en un soporte, modos de vibración de una viga, el campo eléctrico de un cable, el campo magnético de un elect…</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/pde-finite-elements/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/pde-finite-elements/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/pde-finite-elements/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/pde-finite-elements/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#geometría">Geometría</a></li>
+<li class="toc-2"><a href="#mallas">Mallas</a></li>
+<li class="toc-2"><a href="#materiales-cargas-y-condiciones-de-contorno">Materiales, cargas y condiciones de contorno</a></li>
+<li class="toc-2"><a href="#análisis-y-tiempo">Análisis y tiempo</a></li>
+<li class="toc-2"><a href="#salidas">Salidas</a></li>
+<li class="toc-2"><a href="#la-página-de-resultados">La página de resultados</a></li>
+<li class="toc-2"><a href="#desde-python">Desde Python</a></li>
+<li class="toc-2"><a href="#ejemplos">Ejemplos</a></li>
+<li class="toc-2"><a href="#límites">Límites</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>La biblioteca <strong>Partial Differential Equations</strong> resuelve campos por partes: temperaturas en una placa, tensiones en un soporte, modos de vibración de una viga, el campo eléctrico de un cable, el campo magnético de un electroimán o cualquier ecuación que escriba usted mismo. Cada bloque genera la malla de su geometría automáticamente, resuelve con el método de los elementos finitos y entrega los números que pida. Esas salidas son señales ordinarias. Las cargas, fuentes y valores de contorno pueden venir de las entradas del bloque, así que una EDP puede ser un solo bloque dentro de un lazo de control.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Resuelve</th>
+<th>Análisis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Heat Transfer</a></td>
+<td><math display="inline"><mrow><mi>ρ</mi><msub><mi>c</mi><mi>p</mi></msub><mover><mi>T</mi><mo>˙</mo></mover><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>k</mi><mo>∇</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mi>Q</mi></mrow></math></td>
+<td>transitorio, estacionario</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Structural Mechanics</a></td>
+<td>elasticidad lineal: deformación, deformación unitaria, tensión</td>
+<td>estático, modal, transitorio</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Electrostatics</a></td>
+<td><math display="inline"><mrow><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>ε</mi><mo>∇</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mi>ρ</mi></mrow></math></td>
+<td>estático</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Magnetostatics</a></td>
+<td><math display="inline"><mrow><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>μ</mi></mrow></mfrac></mstyle><mo>∇</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mi>J</mi></mrow></math> (2D)</td>
+<td>estático</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">General PDE</a></td>
+<td><math display="inline"><mrow><mi>m</mi><mover><mi>u</mi><mo>¨</mo></mover><mo>+</mo><mi>d</mi><mover><mi>u</mi><mo>˙</mo></mover><mo>−</mo><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>c</mi><mo>∇</mo><mi>u</mi><mo stretchy="false">)</mo><mo>+</mo><mi>a</mi><mi>u</mi><mo>=</mo><mi>f</mi></mrow></math></td>
+<td>estacionario, dependiente del tiempo, valores propios</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="geometría">Geometría</h2>
+<p>El campo <strong>Geometry</strong> contiene las formas, en metros. Los modelos 2D se sitúan en el plano x-y y tienen un <strong>Thickness</strong> (para una placa en tensión plana, o la profundidad de un cuerpo largo), de modo que totales como el flujo de calor, la fuerza y la carga se dan para esa profundidad. Los modelos 3D usan x, y y z, con z hacia arriba.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>2D</th>
+<th>3D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rectangle(x, y, w, h)</code> (esquina inferior izquierda, tamaño)</td>
+<td><code>Box(x, y, z, lx, ly, lz)</code></td>
+</tr>
+<tr>
+<td><code>Circle(x, y, r)</code>, <code>Ellipse(x, y, a, b)</code></td>
+<td><code>Cylinder(x, y, z, r, h, axis="z")</code> (centro de la base)</td>
+</tr>
+<tr>
+<td><code>Polygon([(x, y), ...], holes=[...])</code></td>
+<td><code>Sphere(x, y, z, r)</code></td>
+</tr>
+<tr>
+<td><code>STL("outline.stl")</code>: un STL plano se convierte en una región 2D con sus huecos</td>
+<td><code>Extrude(shape2d, z0, z1)</code>, <code>STL("part.stl", scale=0.001)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Combine las formas con <code>+</code> o <code>|</code> (unión), <code>-</code> (diferencia) e <code>&amp;</code> (intersección). También puede leer una malla ya preparada con <code>MeshFile("part.msh")</code>: Gmsh 2.2 y 4.1 en ASCII, JSON de SimuCraft, o cualquier formato que <a href="https://github.com/nschloe/meshio" rel="nofollow ugc noopener noreferrer">meshio</a> lea cuando esté instalado. Las rutas son relativas a la carpeta del modelo, y las variables del espacio de trabajo pueden usarse en cualquier parte (<code>Rectangle(0, 0, L, W)</code>). Un archivo STL o de malla dentro del proyecto del modelo se lee libremente. Un archivo fuera de él pide permiso primero, como cualquier otro archivo de un bloque de datos, y un modelo sin guardar lo rechaza (véase <a href="../data-import-export/#ubicación-del-archivo" rel="nofollow ugc noopener noreferrer">Ubicación del archivo</a>).</p>
+<p><strong>Regiones con nombre.</strong> <code>name="hole"</code> en una forma da nombre a su contorno (para las condiciones de contorno) y a su interior (para materiales y fuentes). Una forma con nombre dentro de otra, como un hilo en el aire o un núcleo en una bobina, se convierte en una interfaz de material que la malla 2D sigue exactamente. Una combinación completa puede nombrarse con <code>(a - b).named("core")</code>. Todo modelo también tiene las regiones <code>all</code> y los lados de la caja envolvente <code>left</code>, <code>right</code>, <code>bottom</code> y <code>top</code> (en 3D también <code>front</code> y <code>back</code>, con <code>bottom</code> y <code>top</code> a lo largo de z). Los grupos físicos de Gmsh conservan sus nombres. El campo <strong>Named regions</strong> añade nombres a cualquier geometría (también a archivos STL y de malla):</p>
+<pre tabindex="0"><code>chip: where z &lt; 1e-6 and abs(x - 0.032) &lt; 0.012
+</code></pre>
+<p>Una región puede escribirse en su lugar como <code>where &lt;condition&gt;</code> (se evalúa en el centro de cada faceta o elemento de contorno; <code>near(x, 0.1)</code> significa dentro de una pequeña tolerancia). Las regiones se combinan como <code>left, right</code> (ambas) o <code>all - chip</code> (todo menos el chip).</p>
+<h2 id="mallas">Mallas</h2>
+<p>La malla se genera antes de la ejecución y se guarda en caché, por lo que solo se vuelve a construir cuando cambian la geometría o la configuración de la malla. <strong>Update Diagram</strong> (Ctrl+D) informa de su tamaño en las comprobaciones.</p>
+<ul>
+<li><strong>Mesh size</strong> fija el tamaño de los elementos en metros (0 significa 1/20 de la pieza). <strong>Element order</strong>: los elementos <em>quadratic</em> (el valor por defecto) son mucho más precisos para tensiones y gradientes; los <em>linear</em> son más rápidos para piezas 3D grandes.</li>
+<li>En 2D, los rectángulos obtienen una malla estructurada y las demás formas una no estructurada cuyos nodos quedan exactamente sobre los contornos, esquinas e interfaces. Los círculos siempre reciben al menos 40 elementos alrededor. <strong>Refine near</strong> hace los elementos más finos a lo largo de las formas con nombre (<code>hole: 0.001</code>); el tamaño crece entonces de forma suave al alejarse de ellas.</li>
+<li>En 3D, las cajas obtienen una malla estructurada. Las demás formas se recortan de una rejilla de tetraedros cuyos nodos de contorno se desplazan sobre la superficie. Las caras planas alineadas con la rejilla son exactas, y las caras curvas se siguen con un error dentro del tamaño de malla. Dé a las paredes delgadas al menos dos elementos a través de su espesor. Para una malla 3D exacta, genere la malla de la pieza en Gmsh y léala con <code>MeshFile</code>.</li>
+</ul>
+<h2 id="materiales-cargas-y-condiciones-de-contorno">Materiales, cargas y condiciones de contorno</h2>
+<p>Los <strong>Materials</strong> (fuentes, coeficientes) y las <strong>boundary conditions</strong> se escriben uno por línea, primero la región. Las líneas de material posteriores sustituyen a las anteriores donde sus regiones se solapan:</p>
+<pre tabindex="0"><code>all: k=200 rho=2700 cp=900          # aluminium
+heater: power=u1                    # the controller's output, in W
+left: temperature 100
+right: convection h=25 T=20
+outer: radiation emissivity=0.8 T=20
+</code></pre>
+<p>Los valores son números o expresiones de variables del espacio de trabajo, el tiempo <code>t</code>, la posición <code>x, y, z</code>, las entradas del bloque <code>u1, u2 ...</code> (defina <strong>Inputs</strong>) y la propia solución (<code>T</code>, <code>V</code>, <code>A</code> o <code>u</code>). Una expresión de la solución hace el problema no lineal, por ejemplo la radiación o <code>k=200*(1 + 0.001*T)</code>; entonces se resuelve mediante iteraciones de punto fijo. Una carga que solo escala con una entrada o con el tiempo cuesta casi nada por paso, porque su vector ensamblado se reutiliza.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Materiales</th>
+<th>Condiciones de contorno</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heat Transfer</td>
+<td><code>k</code>, <code>rho</code>, <code>cp</code>, <code>Q</code> (W/m³), <code>power</code> (W sobre la región), <code>h_face</code>/<code>T_face</code> (placas 2D que pierden calor por ambas caras)</td>
+<td><code>temperature T</code>, <code>flux q</code> (W/m² entrantes), <code>power P</code> (W), <code>convection h=… T=…</code>, <code>radiation emissivity=… T=…</code>, <code>insulated</code> (por defecto)</td>
+</tr>
+<tr>
+<td>Structural Mechanics</td>
+<td><code>E</code>, <code>nu</code>, <code>rho</code>, <code>gravity=9.81</code>, <code>fx fy fz</code> (N/m³)</td>
+<td><code>fixed</code>, <code>displacement x=… y=… z=…</code> (cualquiera de ellos), <code>force x=… y=…</code> (N totales), <code>traction x=… y=…</code> (N/m²), <code>pressure p</code></td>
+</tr>
+<tr>
+<td>Electrostatics</td>
+<td><code>eps_r</code>, <code>rho</code> (C/m³)</td>
+<td><code>voltage V</code>, <code>ground</code>, <code>charge sigma</code> (C/m²)</td>
+</tr>
+<tr>
+<td>Magnetostatics</td>
+<td><code>mu_r</code>, <code>J</code> (A/m²), <code>current</code> (A totales)</td>
+<td><code>potential A</code> (A = 0 en el contorno por defecto)</td>
+</tr>
+<tr>
+<td>General PDE</td>
+<td><code>c</code>, <code>a</code>, <code>f</code>, <code>d</code>, <code>m</code></td>
+<td><code>dirichlet r</code>, <code>neumann g=… q=…</code> (<math display="inline"><mrow><mi mathvariant="bold">n</mi><mo>·</mo><mi>c</mi><mo>∇</mo><mi>u</mi><mo>+</mo><mi>q</mi><mi>u</mi><mo>=</mo><mi>g</mi></mrow></math>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="análisis-y-tiempo">Análisis y tiempo</h2>
+<ul>
+<li>Los análisis <strong>Static</strong> y <strong>steady</strong> se resuelven una vez, antes de la ejecución, cuando el bloque no tiene entradas. Con entradas, se vuelven a resolver cada vez que cambia una entrada, como máximo una vez por <strong>Time step</strong>. Las salidas siguen a las entradas de inmediato, como ocurre con una pieza casi estática.</li>
+<li>Los análisis <strong>Transient</strong> y <strong>time-dependent</strong> avanzan con el <strong>Time step</strong>: Euler implícito para problemas de primer orden (calor), y el método de aceleración media de Newmark para los de segundo orden (estructuras, ondas). Ambos son estables para cualquier paso. Las entradas se muestrean en cada paso y se mantienen durante él, así que el bloque no forma un lazo algebraico con un controlador.</li>
+<li>Los análisis <strong>Modal</strong> (Structural Mechanics) y <strong>eigenvalue</strong> (General PDE) dan frecuencias naturales y formas modales: <code>freq(1)</code>, <code>freqs</code> (todas ellas como vector), <code>eig(k)</code>.</li>
+</ul>
+<p>El amortiguamiento estructural es amortiguamiento de Rayleigh, <math display="inline"><mrow><mi>C</mi><mo>=</mo><mi>α</mi><mi>M</mi><mo>+</mo><mi>β</mi><mi>K</mi></mrow></math>: α amortigua los modos bajos y β los altos.</p>
+<h2 id="salidas">Salidas</h2>
+<p>Cada línea de <strong>Outputs</strong> es un puerto de salida. Una línea puede etiquetarse con <code>name = expression</code>:</p>
+<pre tabindex="0"><code>sensor = T(0.18, 0.05)        # a field at a point (x, y[, z])
+max(vonmises)                 # also min, mean, integral
+Kt = max(sxx)/sigma_0         # any arithmetic, with workspace variables
+heatrate(all - chip)          # W out through a boundary
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Campos</th>
+<th>Magnitudes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heat Transfer</td>
+<td><code>T</code>, <code>gradTx…</code>, <code>qx qy qz</code>, <code>q</code> (flujo de calor)</td>
+<td><code>heatrate(region)</code>: calor que sale por la región (W)</td>
+</tr>
+<tr>
+<td>Structural Mechanics</td>
+<td><code>ux uy uz</code>, <code>disp</code>, <code>sxx syy szz sxy syz sxz</code>, <code>exx…</code>, <code>vonmises</code>, <code>s1 s2 s3</code></td>
+<td><code>reaction_x(region)</code>, <code>reaction_y</code>, <code>reaction_z</code> (N), <code>energy()</code>, <code>freq(k)</code>, <code>freqs</code></td>
+</tr>
+<tr>
+<td>Electrostatics</td>
+<td><code>V</code>, <code>Ex Ey Ez</code>, <code>E</code>, <code>Dx…</code></td>
+<td><code>charge(region)</code> (C), <code>energy()</code> (J)</td>
+</tr>
+<tr>
+<td>Magnetostatics</td>
+<td><code>A</code>, <code>Bx By</code>, <code>B</code>, <code>Hx Hy</code>, <code>H</code></td>
+<td><code>energy()</code> (J/m)</td>
+</tr>
+<tr>
+<td>General PDE</td>
+<td><code>u</code>, <code>dudx…</code>, <code>gradu</code></td>
+<td><code>flux(region)</code>: <math display="inline"><mrow><mo>∫</mo><mi mathvariant="bold">n</mi><mo>·</mo><mi>c</mi><mo>∇</mo><mi>u</mi></mrow></math>, <code>eig(k)</code>, <code>eigs</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Los flujos, reacciones y cargas a través de un contorno con valor fijo se calculan a partir del residuo de las ecuaciones, que es exacto hasta la precisión del solucionador (por ejemplo, la carga de un electrodo es <math display="inline"><mrow><mo>∫</mo><mi mathvariant="bold">D</mi><mo>·</mo><mi mathvariant="bold">n</mi></mrow></math>). <strong>Field image output</strong> añade un puerto de salida más: una imagen de un campo para un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Image Viewer</a>, animada durante las ejecuciones transitorias. Un campo 3D se muestra como un corte por el centro de la pieza.</p>
+<h2 id="la-página-de-resultados">La página de resultados</h2>
+<p>Cada ejecución escribe una página de resultados interactiva. Ábrala con <strong>▶ Show results</strong> en las propiedades del bloque (o con <strong>Open in browser</strong>). La página muestra la malla coloreada por cualquier campo, en cualquier paso de tiempo o para cualquier modo. Las estructuras se dibujan deformadas, con un control deslizante de escala, y los modos se animan. También puede mostrar la malla, abrir piezas 3D por la mitad a lo largo de x, y o z, y pasar el cursor para leer valores. La página es un único archivo HTML que funciona sin conexión y puede compartirse.</p>
+<h2 id="desde-python">Desde Python</h2>
+<p>El solucionador es el paquete <code>simucraft.fem</code>, que puede usar en sus propios scripts y en el bloque <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Python Fcn</a>:</p>
+<pre tabindex="0"><code class="language-python">from simucraft import fem
+
+g = fem.Rectangle(0, 0, 0.2, 0.1) - fem.Circle(0.1, 0.05, 0.02, name="hole")
+mesh = fem.generate_mesh(g, h=0.005, refine={"hole": 0.001})
+s = fem.Elasticity(mesh, E=70e9, nu=0.33, thickness=0.005)
+s.fixed("left")
+s.traction("right", 10e6, 0)
+u = s.solve()
+print(s.fields(u)["vonmises"].max())
+mesh.save_msh("plate.msh")       # Gmsh, with the named regions as physical groups
+</code></pre>
+<h2 id="ejemplos">Ejemplos</h2>
+<ul>
+<li><a href="../../../../examples/pde_thermostat_plate/" rel="nofollow ugc noopener noreferrer">Placa calentada con un termostato</a>: calor transitorio en lazo cerrado.</li>
+<li><a href="../../../../examples/pde_plate_with_hole/" rel="nofollow ugc noopener noreferrer">Placa con un agujero</a>: concentración de tensiones (Kt ≈ 3).</li>
+<li><a href="../../../../examples/pde_cantilever_modes/" rel="nofollow ugc noopener noreferrer">Frecuencias naturales de una viga en voladizo</a>: análisis modal frente a la teoría de vigas.</li>
+<li><a href="../../../../examples/pde_beam_vibration/" rel="nofollow ugc noopener noreferrer">Viga golpeada con un martillo</a>: integración temporal directa con amortiguamiento.</li>
+<li><a href="../../../../examples/pde_coax_capacitance/" rel="nofollow ugc noopener noreferrer">Capacitancia de un cable coaxial</a>: dos dieléctricos, fórmula exacta.</li>
+<li><a href="../../../../examples/pde_electromagnet/" rel="nofollow ugc noopener noreferrer">Electroimán</a>: un núcleo de hierro con entrehierro accionado por una señal de corriente.</li>
+<li><a href="../../../../examples/pde_shaft_torsion/" rel="nofollow ugc noopener noreferrer">Torsión de un eje</a>: una EDP personalizada (función de tensiones de Prandtl).</li>
+<li><a href="../../../../examples/pde_heatsink_stl/" rel="nofollow ugc noopener noreferrer">Disipador de calor desde un archivo STL</a>: conducción y convección en 3D.</li>
+<li><a href="../../../../examples/pde_bracket_mesh/" rel="nofollow ugc noopener noreferrer">Soporte desde una malla de Gmsh</a>: regiones con nombre desde un archivo de malla, una rampa de carga.</li>
+</ul>
+<h2 id="límites">Límites</h2>
+<p>Estos bloques cubren la elasticidad lineal (pequeños desplazamientos, materiales isótropos) y los campos escalares (calor, potenciales, ecuaciones personalizadas). La magnetostática 3D, el contacto, la plasticidad y los sistemas acoplados de EDP no están cubiertos; un bloque <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> puede conectar una herramienta de elementos finitos dedicada para esos casos. Las mallas de hasta unos 100 000 nodos se resuelven en segundos; el generador de mallas en rejilla 3D limita una pieza a 80 elementos a lo largo.</p>
+</div>
+<nav aria-label="Más guías en Modelado" class="pager">
+<a class="button button-secondary" href="../physical-3d-and-cad/" rel="prev">Anterior: Escenas físicas 3D y el ciclo de ida y vuelta con CAD</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/pde-finite-elements/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/pde-finite-elements/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/pde-finite-elements/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/pde-finite-elements/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

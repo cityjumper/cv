@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Fundamentos y protocolos - Co-simulación - guías de SimuCraft</title>
+<meta content="Cuando comienza la simulación, el bloque construye el componente si hace falta (C y Rust), lo inicia en la carpeta del modelo y le envía init." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/co-simulation/01-basics-and-protocols" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/01-basics-and-protocols" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation/01-basics-and-protocols" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/co-simulation/01-basics-and-protocols" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/co-simulation/01-basics-and-protocols" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/co-simulation/01-basics-and-protocols" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/01-basics-and-protocols" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Fundamentos y protocolos - Co-simulación - guías de SimuCraft" property="og:title"/>
+<meta content="Cuando comienza la simulación, el bloque construye el componente si hace falta (C y Rust), lo inicia en la carpeta del modelo y le envía init." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/co-simulation/01-basics-and-protocols" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">Ejemplos</a>
+
+<a href="../../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../../">Documentación</a>
+<a href="../../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../../">Documentación</a></li>
+<li><a href="../../../#group-integration">Integración</a></li>
+<li><a href="../">Co-simulación</a></li>
+<li aria-current="page" lang="es">Fundamentos y protocolos</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Fundamentos y protocolos</h1>
+<p class="lead" lang="es">Cuando comienza la simulación, el bloque construye el componente si hace falta (C y Rust), lo inicia en la carpeta del modelo y le envía init.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/co-simulation/01-basics-and-protocols/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../../zh/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../../hi/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../../fr/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="Capítulos" class="guide-chapters">
+<h2 class="guide-side-h">Capítulos</h2>
+<ol>
+<li><a href="../">Co-simulación</a></li>
+<li><span aria-current="page" lang="es">Fundamentos y protocolos</span></li>
+<li><a href="../02-writing-components/">Escribir componentes</a></li>
+<li><a href="../03-approving-and-testing/">Aprobación y pruebas</a></li>
+<li><a href="../04-fmu-and-ssp/">FMU y SSP</a></li>
+</ol>
+</nav>
+<details class="guide-toc" open="">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#cómo-funciona">Cómo funciona</a></li>
+<li class="toc-2"><a href="#añadir-un-componente-a-un-modelo">Añadir un componente a un modelo</a></li>
+<li class="toc-2"><a href="#puertos-vectoriales-y-matriciales">Puertos vectoriales y matriciales</a></li>
+<li class="toc-2"><a href="#temporización-el-paso-de-comunicación-y-el-retardo-de-un-paso">Temporización: el paso de comunicación y el retardo de un paso</a></li>
+<li class="toc-2"><a href="#el-protocolo">El protocolo</a></li>
+<li class="toc-2"><a href="#protocolos-text-binary-fmi-20-fmi-30-y-dcp">Protocolos: Text, Binary, FMI 2.0, FMI 3.0 y DCP</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<h2 id="cómo-funciona">Cómo funciona</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Maestro</th>
+<th>Componente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué es</td>
+<td>el motor de simulación de SimuCraft</td>
+<td>su programa, un proceso por bloque Co-Simulation</td>
+</tr>
+<tr>
+<td>Es dueño de</td>
+<td>el tiempo, el solucionador, todos los demás bloques</td>
+<td>su propio estado</td>
+</tr>
+<tr>
+<td>Se comunica a través de</td>
+<td>la entrada estándar del componente</td>
+<td>su salida estándar</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cuando comienza la simulación, el bloque construye el componente si hace falta (C y Rust), lo inicia en la carpeta del modelo y le envía <code>init</code>. Después, en cada <strong>punto de comunicación</strong> <code>t0, t0 + h, t0 + 2h, …</code>, envía las entradas del bloque con <code>step</code> y lee de vuelta las salidas. Al final envía <code>quit</code>. Cada mensaje es una línea de texto, así que un componente solo necesita leer y escribir líneas.</p>
+<p>Varios bloques Co-Simulation ejecutan varios procesos. Nunca se comunican directamente entre sí: sus señales pasan por las líneas del modelo, como las de cualquier otro bloque.</p>
+<h2 id="añadir-un-componente-a-un-modelo">Añadir un componente a un modelo</h2>
+<ol>
+<li>Arrastre un bloque <strong>Co-Simulation</strong> (Ports &amp; Subsystems) al modelo.</li>
+<li>Elija su <strong>Language</strong> (Python, Julia, C, Rust, o Executable para cualquier otro programa) y su <strong>Source file</strong>, relativo al archivo del modelo, por ejemplo <code>cosim/plant.c</code>. Si el archivo todavía no existe, <strong>Create from template</strong> en Properties escribe un componente que funciona (una ganancia y un retardo de primer orden) para empezar.</li>
+<li>Ajuste <strong>Inputs</strong> y <strong>Outputs</strong> al número de valores de entrada y de salida del componente. (Un puerto que lleva un vector o una matriz cuenta aquí como un solo puerto: véase <a href="#puertos-vectoriales-y-matriciales" rel="nofollow ugc noopener noreferrer">Puertos vectoriales y matriciales</a>.)</li>
+<li>Escriba sus <strong>Parameters</strong>, uno <code>name = value</code> por línea. Los valores pueden usar variables del espacio de trabajo (<code>gain = Kp * 2</code>); se envían al componente cuando comienza la simulación.</li>
+<li>Elija el <strong>Communication step</strong>: con qué frecuencia se intercambian valores (véase Temporización más abajo).</li>
+<li>Ejecute. La primera ejecución de un componente C o Rust lo compila; las siguientes reutilizan el programa hasta que cambia el código fuente. La primera ejecución de cada programa le pide que lo apruebe (véase <a href="../03-approving-and-testing/#aprobar-los-programas-que-inicia-un-modelo" rel="nofollow ugc noopener noreferrer">Aprobar los programas que inicia un modelo</a>).</li>
+</ol>
+<p>Properties muestra en <strong>Runs with</strong> lo que ejecutará el bloque en esta máquina: el compilador o el entorno de ejecución, su ruta y su versión exacta, o por qué no puede ejecutarse.</p>
+<p>Un componente escrito con el SDK de componentes de Julia, Rust o C se ejecuta de la misma forma, a través de un bloque <strong>Model Reference</strong> con <em>Execution</em> = Co-simulation y cuyo modelo es la carpeta del componente. Véanse <a href="../../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">Escribir componentes en Julia</a>, <a href="../../rust-component-sdk/" rel="nofollow ugc noopener noreferrer">Escribir componentes en Rust</a> y <a href="../../c-component-sdk/" rel="nofollow ugc noopener noreferrer">Escribir componentes en C</a>.</p>
+<h2 id="puertos-vectoriales-y-matriciales">Puertos vectoriales y matriciales</h2>
+<p>Por defecto, cada puerto es un escalar. Para enviar un vector o una matriz por un solo puerto, indique la forma en <strong>Input shapes</strong> (<code>in_dims</code>) y <strong>Output shapes</strong> (<code>out_dims</code>) en Properties, una entrada por puerto, separadas por <code>;</code>: <code>1</code> o nada es un escalar, <code>3</code> o <code>[3]</code> un vector de 3, <code>[2 3]</code> (o <code>2x3</code>) una matriz de 2 filas y 3 columnas. Los puertos sin entrada siguen siendo escalares, así que un modelo sin estas entradas no cambia. Cada dirección admite como máximo 4096 elementos.</p>
+<ul>
+<li>El bloque envía todos los elementos de todas las entradas en <strong>una sola lista plana, fila por fila</strong> (una entrada de forma <code>[2 3]</code> son 6 números: la fila 1, luego la fila 2), y reforma la lista plana que responde el componente con las formas de las salidas.</li>
+<li>El componente cuenta <strong>elementos</strong>, no puertos. Con <code>in_dims</code> = <code>[3]; [2 2]</code> y <code>out_dims</code> = <code>[2 2]; 1</code>, su respuesta <code>ready</code> es <code>ready 7 5</code>. Inputs y Outputs del bloque siguen siendo el número de puertos (2 y 2 aquí).</li>
+<li>El bloque comprueba las formas. Una señal cuya forma no es la de <code>in_dims</code> es un error que nombra el bloque, y también lo es un componente cuyos recuentos de elementos no coinciden con las formas (para un componente <code>comp.py</code> que informa de 7 entradas y 6 salidas: <em>Component: in_dims / out_dims give 7 input and 5 output element(s) (every element of every array counts) but comp.py has 7 / 6: set the shapes (or Inputs and Outputs) to match</em>). Una respuesta con otro número de valores que el anunciado detiene la ejecución.</li>
+<li>Una FMU o un componente ejecutado mediante el puente FMI 3.0 expone cada elemento como una variable escalar: el elemento <code>i</code> (contado desde 1, fila por fila) del puerto <code>k</code> es <code>uk[i]</code> para una entrada y <code>yk[i]</code> para una salida; por ejemplo, <code>u2[1]</code> a <code>u2[4]</code> para una entrada matricial 2 x 2 en el puerto 2. Un puerto escalar sigue siendo <code>uk</code> o <code>yk</code>. Una FMU que usted carga conserva sus propios nombres de variable: sus variables, en el orden de la descripción del modelo, son los elementos, y las formas solo los agrupan.</li>
+<li>El protocolo no cambia: la sección 12 de <code>PROTOCOL.md</code> contiene las reglas para componentes.</li>
+</ul>
+<h2 id="temporización-el-paso-de-comunicación-y-el-retardo-de-un-paso">Temporización: el paso de comunicación y el retardo de un paso</h2>
+<p>El bloque intercambia valores solo en los puntos de comunicación. Entre ellos, todo se mantiene:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Intercambio en</th>
+<th>Entradas enviadas</th>
+<th>Salidas recibidas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t0</code></td>
+<td>ceros (aún no se ha calculado nada), o las entradas de <code>t0</code> para una FMU (véase más abajo)</td>
+<td>las salidas iniciales del componente (no avanza)</td>
+</tr>
+<tr>
+<td><code>t0 + h</code></td>
+<td>las entradas en <code>t0</code>, mantenidas en <code>[t0, t0 + h]</code></td>
+<td>las salidas en <code>t0 + h</code></td>
+</tr>
+<tr>
+<td><code>t0 + 2h</code></td>
+<td>las entradas en <code>t0 + h</code>, mantenidas en <code>[t0 + h, t0 + 2h]</code></td>
+<td>las salidas en <code>t0 + 2h</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Por tanto, <strong>las salidas de un componente se retrasan un paso de comunicación respecto a sus entradas</strong>, salvo en una FMU en <code>t0</code>.</p>
+<p><strong>Una FMU en <code>t0</code>.</strong> Una FMU puede calcular sus salidas iniciales a partir de sus entradas. Cuando su <code>ModelStructure</code> (FMI 3.0) o sus <code>InitialUnknowns</code> (FMI 2.0) indican que una salida depende de una entrada, SimuCraft fija las entradas del bloque en <code>t0</code> antes de que termine la inicialización de la FMU, de modo que sus salidas en <code>t0</code> usan las entradas de <code>t0</code>, como en fmpy. Una FMU que no enumera sus dependencias se supone que depende de todas sus entradas. Cada intercambio posterior sigue la tabla. Si el bloque está en un lazo de realimentación, las entradas de <code>t0</code> crearían un lazo algebraico, así que la FMU conserva para ese bloque la temporización anterior: sus salidas en <code>t0</code> provienen de los valores iniciales de sus entradas, sus entradas le llegan desde el primer paso, y la comprobación del modelo lo indica.</p>
+<p>El retardo tiene tres consecuencias:</p>
+<ul>
+<li>Después de <code>t0</code>, un bloque Co-Simulation no tiene transmisión directa: puede cerrar un lazo de realimentación sin lazo algebraico.</li>
+<li>Un lazo que pasa por <math display="inline"><mrow><mi>n</mi></mrow></math> bloques de co-simulación gana <math display="inline"><mrow><mi>n</mi><mspace></mspace><mi>h</mi></mrow></math> de retardo. En la frecuencia de cruce <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> del lazo, eso cuesta aproximadamente <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mspace></mspace><mi>n</mi><mspace></mspace><mi>h</mi></mrow></math> radianes de margen de fase. Con <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow></math> ms, cuatro bloques y <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>=</mo><mn>10</mn></mrow></math> rad/s, son 0.04 rad (2°); con <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>50</mn></mrow></math> ms serían más de 100° y el lazo oscilaría.</li>
+<li>Elija <math display="inline"><mrow><mi>h</mi></mrow></math> al menos entre 10 y 20 veces menor que la constante de tiempo más rápida que el intercambio debe seguir. Un componente cuya dinámica propia es más rápida que <math display="inline"><mrow><mi>h</mi></mrow></math> la integra internamente con subpasos más pequeños (el motor del ejemplo usa diez subpasos RK4 por intercambio).</li>
+</ul>
+<h2 id="el-protocolo">El protocolo</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>El maestro envía</th>
+<th>El componente responde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init &lt;t0&gt; &lt;h&gt; &lt;n&gt; &lt;name_1&gt; &lt;value_1&gt; … &lt;name_n&gt; &lt;value_n&gt;</code></td>
+<td><code>ready &lt;n_in&gt; &lt;n_out&gt; [description]</code></td>
+</tr>
+<tr>
+<td><code>step &lt;t&gt; &lt;u_1&gt; … &lt;u_n_in&gt;</code></td>
+<td><code>y &lt;y_1&gt; … &lt;y_n_out&gt;</code></td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td>(sale con estado 0, sin respuesta)</td>
+</tr>
+<tr>
+<td>cualquier solicitud</td>
+<td><code>error &lt;message&gt;</code>: la simulación se detiene y muestra el mensaje</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los números se escriben como <code>1</code>, <code>-0.25</code>, <code>1.5e-3</code>, <code>inf</code> o <code>nan</code>. Los nombres de los parámetros son una sola palabra. La descripción (el resto de la línea <code>ready</code>) se muestra al usuario, por ejemplo <code>Rust, rustc 1.84.0</code>.</p>
+<p>Las reglas que debe cumplir un componente:</p>
+<ol>
+<li>Una línea de respuesta por solicitud, en orden, y vaciada (flushed) de inmediato.</li>
+<li>Nada más en la salida estándar: los registros y la salida de depuración van a la salida de error estándar.</li>
+<li><code>ready</code> indica el número real de entradas y salidas (elementos, cuando un puerto es un vector o una matriz); deben coincidir con el bloque.</li>
+<li>Cada valor de entrada y de salida es un número; el puerto 1 del bloque es el primer valor, y los elementos de un puerto vectorial o matricial siguen el orden por filas.</li>
+<li><code>init</code> configura el estado, con un valor por defecto para cada parámetro.</li>
+<li><code>step t</code> avanza desde el tiempo del paso anterior hasta <code>t</code> con las entradas mantenidas, y después da las salidas en <code>t</code>. El primer paso es en <code>t0</code> con <code>dt = 0</code>: dé las salidas iniciales sin avanzar.</li>
+<li>Salga con estado 0 al recibir <code>quit</code> o cuando la entrada estándar termine; responda <code>error &lt;message&gt;</code> en lugar de fallar.</li>
+<li>No dependa del reloj de pared ni de la sincronización en tiempo real.</li>
+</ol>
+<h2 id="protocolos-text-binary-fmi-20-fmi-30-y-dcp">Protocolos: Text, Binary, FMI 2.0, FMI 3.0 y DCP</h2>
+<p>El <strong>Protocol</strong> del bloque determina cómo llegan los valores al componente. Los cuatro dan los mismos resultados, hasta el último bit:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Protocolo</th>
+<th>El componente es</th>
+<th>Los valores viajan como</th>
+<th>Elíjalo para</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Text</strong></td>
+<td>un programa construido con un auxiliar de SimuCraft, en cualquier lenguaje</td>
+<td>líneas de texto (arriba)</td>
+<td>los componentes más sencillos, fáciles de probar a mano</td>
+</tr>
+<tr>
+<td><strong>Binary</strong></td>
+<td>el mismo programa, sin cambios</td>
+<td>números de coma flotante IEEE 754 de 64 bits</td>
+<td>un poco menos de trabajo por intercambio; cargas útiles NaN</td>
+</tr>
+<tr>
+<td><strong>FMI 2.0</strong></td>
+<td>una FMU de co-simulación de FMI 2.0</td>
+<td>llamadas a funciones dentro del proceso de simulación</td>
+<td>las muchas FMU y SSP que siguen siendo FMI 2.0, con variables Real, Integer y Boolean</td>
+</tr>
+<tr>
+<td><strong>FMI 3.0</strong></td>
+<td>una FMU de co-simulación (Functional Mock-up Unit)</td>
+<td>llamadas a funciones dentro del proceso de simulación</td>
+<td>modelos exportados desde otras herramientas (Modelica, herramientas de diagramas de bloques, …), con variables Float64, Int32 y Boolean</td>
+</tr>
+<tr>
+<td><strong>DCP</strong></td>
+<td>un esclavo DCP 1.0, en esta máquina o en otra</td>
+<td>datagramas UDP</td>
+<td>un dispositivo o un ordenador separado, un esclavo DCP existente</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Con Text no se pierde precisión.</strong> Cada número se escribe como la cadena decimal más corta que se lee de vuelta como el mismo valor de 64 bits (Rust <code>{:?}</code>, Julia <code>string</code>, Python <code>repr</code>, C <code>%.17g</code>), así que el texto transporta los dobles exactamente; las pruebas envían miles de valores aleatorios, subnormales, ±0, ±inf y los extremos a través de cada lenguaje y los comparan bit a bit. Un componente propio DEBE hacer lo mismo (nunca <code>%g</code> ni <code>%f</code>).</p>
+<p><strong>Binary.</strong> Con <em>Binary</em>, SimuCraft envía <code>binary</code> después de <code>ready</code>; el auxiliar responde <code>ok binary</code> y ambos lados pasan a tramas de dobles en little-endian: <code>S</code>, <code>t</code> y las entradas; luego <code>Y</code> y las salidas (<code>Q</code> para salir, <code>E</code> y un mensaje para un error). Todos los auxiliares lo admiten, así que el mismo código fuente funciona con ambos; un programa que no responde <code>ok binary</code> detiene la simulación con un mensaje claro. El formato de las tramas está en la sección 5 de <code>PROTOCOL.md</code>.</p>
+<p><strong>FMI 3.0.</strong> Ponga <em>Source file</em> en un archivo <code>.fmu</code> o en una carpeta de FMU descomprimida (con <code>modelDescription.xml</code>). La FMU debe admitir co-simulación. Sus entradas, salidas y parámetros escalares pueden ser <code>Float64</code>, <code>Int32</code> o <code>Boolean</code>: un puerto <code>Int32</code> o <code>Boolean</code> sigue las mismas reglas que los puertos Integer y Boolean de FMI 2.0 descritos más abajo. Otros tipos (Float32, Int8 a UInt64, Enumeration, String, Binary, Clock) y las variables de tipo array se rechazan como entradas y salidas; los parámetros de esos tipos se omiten. Los <em>Parameters</em> del bloque establecen los parámetros de la FMU por nombre (un parámetro <code>Int32</code> debe ser un entero dentro del rango de int32). Una FMU que incluye un binario para esta máquina (<code>binaries/x86_64-darwin/</code>, <code>aarch64-darwin</code>, <code>x86_64-linux</code>, <code>x86_64-windows</code>, …) se carga tal cual; una que solo incluye <code>sources/</code> se compila con el compilador de C, con las cabeceras oficiales de FMI 3.0, en <code>.simucraft/build/fmu/</code>. La FMU se ejecuta dentro del proceso de simulación. Sus entradas de <code>t0</code> se fijan antes de que termine su inicialización cuando sus salidas dependen de ellas (véase <a href="#temporización-el-paso-de-comunicación-y-el-retardo-de-un-paso" rel="nofollow ugc noopener noreferrer">Temporización</a>). El código fuente de un componente envuelto por el puente mantiene la temporización de la tabla, con un primer intercambio que solo lee salidas. <strong>Un componente en cualquier lenguaje también funciona como FMU</strong>: indique su archivo fuente (<code>.py</code>, <code>.jl</code>, <code>.c</code>, <code>.rs</code>) con Protocol = FMI 3.0, y el puente FMI 3.0 de SimuCraft (una pequeña FMU escrita en C) lo inicia, en local o en un contenedor, y se comunica con él en modo binario, una trama por cada <code>fmi3DoStep(t_last, t − t_last)</code>.</p>
+<p><strong>FMI 2.0.</strong> Ponga <em>Source file</em> en un archivo <code>.fmu</code> o en una carpeta de FMU descomprimida, y <em>Protocol</em> en FMI 2.0 (una FMU se ejecuta con cualquiera de las dos etiquetas FMI: SimuCraft lee <code>fmiVersion</code> y usa la interfaz correspondiente). La FMU debe ser de co-simulación; una FMU solo de intercambio de modelos se rechaza. Las variables Real son puertos Float64. Las variables <strong>Integer</strong> y <strong>Enumeration</strong> son puertos <code>int32</code> y las variables <strong>Boolean</strong> son puertos <code>boolean</code>, y el bloque conserva esos tipos en sus salidas. Una entrada a un puerto <code>int32</code> se redondea hacia menos infinito (floor) y se satura en los límites de int32; una entrada <code>boolean</code> es verdadera cuando no es cero; una entrada NaN a cualquiera de los dos es un error. Las variables String se rechazan. El binario se busca en <code>binaries/darwin64/</code> (macOS), <code>linux64/</code> o <code>win64/</code> (<code>*32</code> en una máquina de 32 bits), y después en el nombre de carpeta de FMI 3.0 (<code>aarch64-darwin/</code>); una FMU con solo <code>sources/</code> se compila con el compilador de C, en C99 y con las cabeceras oficiales de FMI 2.0. Un binario de otra arquitectura no se carga, y el error lo indica. Un código fuente de componente (<code>.py</code>, <code>.jl</code>, <code>.c</code>, <code>.rs</code>) siempre se ejecuta a través del puente FMI 3.0, así que FMI 2.0 con código fuente de componente es un error. Como en FMI 3.0, las entradas de <code>t0</code> se fijan antes de que termine la inicialización cuando <code>InitialUnknowns</code> indica que una salida depende de una entrada (véase <a href="#temporización-el-paso-de-comunicación-y-el-retardo-de-un-paso" rel="nofollow ugc noopener noreferrer">Temporización</a>). Cargar una FMU ejecuta su código nativo en el proceso de simulación con sus permisos, así que cargue solo FMU en las que confíe. SimuCraft le pregunta antes de la primera carga de cada FMU, y nada de la FMU se descomprime, compila ni carga hasta que apruebe sus bytes exactos (véase <a href="../03-approving-and-testing/#aprobar-los-programas-que-inicia-un-modelo" rel="nofollow ugc noopener noreferrer">Aprobar los programas que inicia un modelo</a> y ADR 0042).</p>
+<p><strong>DCP.</strong> DCP (Distributed Co-simulation Protocol, Modelica Association) ejecuta un esclavo sobre UDP en modo no en tiempo real. <strong>Cada auxiliar de SimuCraft también es un esclavo DCP</strong>: el mismo componente de Python, Julia, C o Rust funciona con Protocol = DCP, sin cambios. Hay dos formas:</p>
+<ul>
+<li><em>Desde un código fuente</em>: deje <em>DCP address</em> vacío. SimuCraft construye el componente, le pide su descripción de esclavo, lo inicia en un puerto libre (en local, o en un contenedor con el puerto publicado en 127.0.0.1) y lo controla: registro, configuración, inicialización, ejecución, luego <code>DAT_input_output</code> y <code>STC_do_step</code> en cada paso de comunicación, y finalmente se detiene. En C, <code>simucraft_dcp.h</code> también permite que un esclavo asigne nombres a sus variables y dé valores por defecto a sus parámetros.</li>
+<li><em>Ya en ejecución</em>: ponga <em>DCP address</em> en <code>host:port</code> y <em>DCP description</em> en el archivo de descripción del esclavo (<code>.xml</code>). SimuCraft solo se comunica con él; puede ejecutarse en otra máquina o en un contenedor, escrito con cualquier biblioteca DCP. Un esclavo construido con un auxiliar de SimuCraft escucha en <code>SIMUCRAFT_DCP_PORT</code> e imprime su descripción con <code>SIMUCRAFT_DCP_DESCRIBE=1</code>.</li>
+</ul>
+<p>Solo se admiten variables Float64 y UDP sobre IPv4. La resolución temporal se elige de modo que un paso sea exactamente el paso de comunicación. Las variables de entorno de un esclavo DCP están en la sección 6 de <code>PROTOCOL.md</code>.</p>
+<p>Los cuatro ejemplos de <a href="../../../../../examples/cosim_protocols/es/" rel="nofollow ugc noopener noreferrer">cosim_protocols</a> son el mismo lazo de velocidad de motor, uno por protocolo, con las mismas ecuaciones del motor (<code>motor_model.h</code>) detrás de un auxiliar stdio, una FMU y un esclavo DCP.</p>
+<hr/>
+<p><a href="../" rel="nofollow ugc noopener noreferrer">Resumen</a> · <a href="../02-writing-components/" rel="nofollow ugc noopener noreferrer">Siguiente: Escribir componentes -&gt;</a></p>
+</div>
+<nav aria-label="Capítulos" class="pager">
+<a class="button button-secondary" href="../" rel="prev">Anterior: Co-simulación</a><a class="button button-secondary" href="../02-writing-components/" rel="next">Siguiente: Escribir componentes</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/co-simulation/01-basics-and-protocols/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../../zh/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../../hi/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../../fr/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>集装箱码头：泊位、岸桥与潮汐 - SimuCraft 示例</title>
+<meta content="A container terminal over 30 days. Ships arrive about every 11 hours with 500–3000 containers to move. They wait at anchorage for one of 3 berths, sail in through the channel only at high tide, and are worked by 2 or 3 quay cranes, more for bigger ships, from a pool of 7 shared by all berths. They then sail out, again on the tide. This is the example for several resources and custom logic: berths and cranes are two Resource Pools, and the crane assignment is written as a SimPy Process:" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="集装箱码头：泊位、岸桥与潮汐 - SimuCraft 示例" property="og:title"/>
+<meta content="A container terminal over 30 days. Ships arrive about every 11 hours with 500–3000 containers to move. They wait at anchorage for one of 3 berths, sail in through the channel only at high tide, and are worked by 2 or 3 quay cranes, more for bigger ships, from a pool of 7 shared by all berths. They then sail out, again on the tide. This is the example for several resources and custom logic: berths and cranes are two Resource Pools, and the crane assignment is written as a SimPy Process:" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-discrete-event-simulation">离散事件仿真</a></li>
+<li aria-current="page" lang="en">Container terminal: berths, cranes and tides</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">集装箱码头：泊位、岸桥与潮汐</h1>
+<div class="lead" lang="zh"><p>一个集装箱码头 30 天的运营。船舶大约每 11 小时到达一艘，每艘有 500–3000 个集装箱要装卸。它们在<strong>锚地</strong>等待 3 个泊位之一，<strong>只有在
+高潮时</strong>才能经航道进港，并由 2 或 3 台岸边<strong>起重机</strong>（岸桥）作业（大船用得更多），这些岸桥来自所有泊位共享的 7 台。作业完毕后再次乘潮
+出港。这是<strong>多种资源</strong>和<strong>自定义逻辑</strong>的示例：泊位和岸桥是两个 Resource Pool，岸桥分配写成一个
+<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">SimPy Process</a>：</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-discrete-event-simulation">离散事件仿真</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Discrete Event</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div><div><dt>标签</dt><dd class="chips" lang="en"><span class="chip">discrete-event</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="des_port_terminal.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=des_port_terminal">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/des_port_terminal.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/des_port_terminal-diagram-dark.webp"/> <img alt="模型的模块图：Container terminal: berths, cranes and tides" decoding="async" fetchpriority="high" height="440" loading="eager" src="../../../static/gallery/des_port_terminal-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/des_port_terminal-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/des_port_terminal-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<pre tabindex="0"><code class="language-python">n = 2 if e.containers &lt; 1500 else 3
+yield from seize('Cranes', n)
+yield timeout(e.containers / (n * crane_rate))
+release('Cranes')
+e.color = '#a5d6a7'
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Ships arrive</em></td>
+<td>指数分布间隔，均值 <code>mean_gap</code> = 11 h；<code>containers</code> = 500–3000（也是船舶的标签）</td>
+</tr>
+<tr>
+<td><em>Anchorage</em>（Seize <em>Berths</em>）</td>
+<td>船舶等待泊位（<code>berths</code> = 3）</td>
+</tr>
+<tr>
+<td><em>Tide</em>（Pulse Generator）→ <em>Channel in</em> / <em>Channel out</em>（Gates）</td>
+<td>每 12.42 h 中有 60 % 为高潮（半日潮）</td>
+</tr>
+<tr>
+<td><em>Pilotage in</em> / <em>out</em>（Delay）</td>
+<td>航道中 0.8–1.5 h，沿航道绘制</td>
+</tr>
+<tr>
+<td><em>Unload and load</em>（SimPy Process）</td>
+<td><code>cranes</code> = 7 台中的 2 或 3 台，<code>crane_rate</code> = 每台·小时 30 次作业</td>
+</tr>
+<tr>
+<td><em>Leave berth</em>（Release）</td>
+<td>船舶离开后泊位释放</td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学背景</h2>
+<p>泊位从船舶获得它起一直被占用，直到船舶离港，包括等潮时间，因此泊位服务时间为
+<math display="inline"><mrow><mi>S</mi><mo>=</mo><msub><mi>W</mi><mrow><mtext>潮,进</mtext></mrow></msub><mo>+</mo><mtext>引航</mtext><mo>+</mo><mfrac><mrow><mi>C</mi></mrow><mrow><mi>n</mi><mspace></mspace><mi>r</mi></mrow></mfrac><mo>+</mo><msub><mi>W</mi><mrow><mtext>潮,出</mtext></mrow></msub></mrow></math>。平均 <math display="inline"><mrow><mi>C</mi><mo>≈</mo><mn>1750</mn></mrow></math> 个集装箱、<math display="inline"><mrow><mi>n</mi><mspace></mspace><mi>r</mi><mo>≈</mo><mn>75</mn></mrow></math> 次/小时，
+约 23 h 用于装卸，其余为等潮和引航。泊位利用率为 <math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mi>λ</mi><mi>E</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo><mo>/</mo><mn>3</mn></mrow></math>，其中 <math display="inline"><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>11</mn></mrow></math> 每小时。岸桥构成第二种资源，在大船同时
+到港时会限制吞吐量。这就是码头运营中经典的泊位与岸桥分配问题（Bierwirth &amp; Meisel）。在港时间主要由锚地排队决定，当 <math display="inline"><mrow><mi>ρ</mi><mo>→</mo><mn>1</mn></mrow></math> 时会
+急剧增长。</p>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">动手试试</h2>
+<ol>
+<li>运行并播放动画（平面图；点击 <strong>3D</strong> 可看到船舶显示为长方体）。几艘船同时到达时会在锚地聚集，等待航道闸门在高潮时变绿，岸桥图标移动到
+泊位上的船舶旁边。</li>
+<li>当月结果：到达 <strong>63</strong> 艘，完成作业 <strong>60</strong> 艘，平均在港 <strong>43 h</strong>。船舶在锚地平均等待 <strong>15 h</strong>（同时最多 6 艘）。泊位有 <strong>75 %</strong> 的时间
+繁忙，岸桥为 <strong>68 %</strong>。</li>
+<li>哪项投资更有效？增加第四个泊位（<code>berths = 4</code>）使在港时间降至 <strong>40.5 h</strong>，而增加两台岸桥（<code>cranes = 9</code>）则降至 <strong>31.5 h</strong>。船舶占用
+泊位部分是由于岸桥不足，所以这里岸桥是更好的投资。</li>
+<li>修改潮汐的 <em>Pulse width</em>（航道开放的时间比例），观察锚地的变化。</li>
+</ol>
+<p><strong>测试：</strong> <code>examples/tests/test_des_examples.py</code>（检验船舶只在高潮时通过航道）。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">仿真运行的结果</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/des_port_terminal-plot-dark.webp"/> <img alt="Container terminal: berths, cranes and tides仿真运行的信号图" decoding="async" height="756" loading="lazy" src="../../../static/gallery/des_port_terminal-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.18 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">at anchorage</th><td>1</td><td>0</td><td>6</td></tr>
+<tr><th scope="row">cranes busy</th><td>6</td><td>0</td><td>7</td></tr>
+<tr><th scope="row">tide</th><td>0</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">参考资料</h2>
+<ul>
+<li>C. Bierwirth, F. Meisel, "A follow-up survey of berth allocation and quay crane scheduling problems in container
+terminals", <em>European Journal of Operational Research</em> 244(3), 2015</li>
+<li>UNCTAD, <em>Review of Maritime Transport</em>（年度），港口绩效指标</li>
+<li><a href="https://en.wikipedia.org/wiki/Tide" rel="nofollow ugc noopener noreferrer">潮汐（维基百科）</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Display</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Animation</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Delay</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Gate</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Generator</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Terminator</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Pulse Generator</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Release</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Resource Pool</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Seize</a></li><li><a class="chip" href="../../../zh/docs/#blocks">SimPy Process</a></li> </ul>
+</section>
+<nav aria-label="离散事件仿真中的更多示例" class="pager">
+<a class="button button-secondary" href="../../des_bus_depot/zh/" rel="prev">上一个：Electric bus depot: charging strategies</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

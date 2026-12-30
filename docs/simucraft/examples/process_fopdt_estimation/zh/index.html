@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>使用 GEKKO 进行 FOPDT 参数估计 - SimuCraft 示例</title>
+<meta content="A plant with a gain of 2, a time constant of 3 s and a dead time of 1 s, measured with noise and a square-wave input. Nobody tells the model the gain or the time constant. The FOPDT Estimator block takes the logged input and output, knows the dead time, and fits $K$ and $\tau$ once, at 30 s, with GEKKO's dynamic estimation. The displays show the fitted values and how well the model reproduces the data." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="使用 GEKKO 进行 FOPDT 参数估计 - SimuCraft 示例" property="og:title"/>
+<meta content="A plant with a gain of 2, a time constant of 3 s and a dead time of 1 s, measured with noise and a square-wave input. Nobody tells the model the gain or the time constant. The FOPDT Estimator block takes the logged input and output, knows the dead time, and fits $K$ and $\tau$ once, at 30 s, with GEKKO's dynamic estimation. The displays show the fitted values and how well the model reproduces the data." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-control-design">控制设计</a></li>
+<li aria-current="page" lang="en">FOPDT parameter estimation with GEKKO</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">使用 GEKKO 进行 FOPDT 参数估计</h1>
+<div class="lead" lang="zh"><p>一个增益为 2、时间常数为 3 s、纯滞后时间为 1 s 的被控对象，在带噪声的测量下以方波作为输入。没有人告诉模型增益或时间常数。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT Estimator</a>（FOPDT 估计器）模块接收记录下来的输入和输出，已知纯滞后时间，并借助 GEKKO 的动态估计在 30 s 时一次性拟合 <math display="inline"><mrow><mi>K</mi></mrow></math> 和 <math display="inline"><mrow><mi>τ</mi></mrow></math>。显示器给出拟合值，以及模型复现数据的程度。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-control-design">控制设计</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Math Operations</span><span class="chip">Process Control</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="process_fopdt_estimation.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=process_fopdt_estimation">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/process_fopdt_estimation.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/process_fopdt_estimation-diagram-dark.webp"/> <img alt="模型的模块图：FOPDT parameter estimation with GEKKO" decoding="async" fetchpriority="high" height="676" loading="eager" src="../../../static/gallery/process_fopdt_estimation-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/process_fopdt_estimation-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/process_fopdt_estimation-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">模型</h2>
+<ul>
+<li><strong>输入：</strong> "Input Pattern" 是一个幅值为 1、周期为 16 s、占空比 50 %、延迟 2 s、采样时间为 0.5 s 的 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Pulse Generator</a>（脉冲发生器）。</li>
+<li><strong>被控对象：</strong> "Plant" 是一个传递函数 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a> <math display="inline"><mrow><mn>2</mn><mo>/</mo><mo stretchy="false">(</mo><mn>3</mn><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>，后接 1 s 的 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Transport Delay</a>（传输延迟）。</li>
+<li><strong>传感器：</strong> "Sensor Noise" 是一个方差为 0.0004（标准差 0.02）的 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Random Number</a>（随机数），在 "Measurement" 中叠加到被控对象的输出上。</li>
+<li><strong>估计器：</strong> "Estimator" 是一个 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT Estimator</a>，已知纯滞后时间为 1 s，初始猜测值为 <math display="inline"><mrow><msub><mi>K</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math> 和 <math display="inline"><mrow><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math> s，边界为 <math display="inline"><mrow><mo>−</mo><mn>100</mn><mo>≤</mo><mi>K</mi><mo>≤</mo><mn>100</mn></mrow></math> 和 <math display="inline"><mrow><mn>0.01</mn><mo>≤</mo><mi>τ</mi><mo>≤</mo><mn>100</mn></mrow></math> s，配置点节点数为默认的 2，拟合时间为 30 s。</li>
+<li><strong>显示：</strong> "K_hat"、"tau_hat" 和 "RMSE" 显示三个输出；"Data" 绘制输入和测得的输出。</li>
+</ul>
+<p>拟合在本机运行。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT Estimator</a> 使用 GEKKO 自带的求解器程序在本机运行（<code>GEKKO(remote=False)</code>）。数据写入临时文件夹，拟合结束后删除，不会通过网络发送。在 Apple Silicon Mac 上，求解器是 Intel 程序，需要 Rosetta 2（<code>softwareupdate --install-rosetta</code>）；如果没有安装，模块会给出提示。</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学基础</h2>
+<p>输入取为相对于第一个采样点的偏差 <math display="inline"><mrow><mover><mi>u</mi><mo stretchy="false">~</mo></mover><mo>=</mo><mi>u</mi><mo>−</mo><msub><mi>u</mi><mn>0</mn></msub></mrow></math>，因此记录开始时被控对象应处于静止状态。模型为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>τ</mi><mspace></mspace><mover><mi>x</mi><mo>˙</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>K</mi><mspace></mspace><mover><mi>u</mi><mo stretchy="false">~</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>b</mi></mrow></math></div>
+<p>其中 <math display="inline"><mrow><mi>θ</mi></mrow></math> 是已知的纯滞后时间，<math display="inline"><mrow><mi>b</mi></mrow></math> 是同样被拟合的输出偏移量，这样第一个测量采样点的噪声不会使 <math display="inline"><mrow><mi>K</mi></mrow></math> 产生偏差。记录的输入被平移 <math display="inline"><mrow><mi>θ</mi></mrow></math>，而不是在模型中加入延迟环节。GEKKO 在各自的边界内选择 <math display="inline"><mrow><mi>K</mi></mrow></math> 和 <math display="inline"><mrow><mi>τ</mi></mrow></math>，使 <math display="inline"><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover></mrow></math> 与数据之间的平方误差之和最小。模块将残差报告为均方根误差</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><msub><mo>∑</mo><mrow><mi>k</mi></mrow></msub><mo stretchy="false">(</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></math></div>
+<p>当测量噪声的标准差为 <math display="inline"><mrow><mi>σ</mi></mrow></math> 时，RMSE 接近 <math display="inline"><mrow><mi>σ</mi></mrow></math>。这里 <math display="inline"><mrow><mi>σ</mi><mo>=</mo><mn>0.02</mn></mrow></math>，RMSE 为 0.0171，因此模型对被控对象的描述已在噪声水平之内。</p>
+<p>输入必须能够激励被控对象。恒定输入无法提供关于 <math display="inline"><mrow><mi>τ</mi></mrow></math> 的信息，数据中应至少包含一次输入阶跃以及它的大部分响应。周期为 16 s 的方波在 30 s 的窗口内同时给出了上升和下降。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>来自模型仿真的结果（拟合在 30 s 时进行一次）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>数值</th>
+<th>真实值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拟合增益 <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover></mrow></math></td>
+<td>2.0041</td>
+<td>2（误差 +0.2 %）</td>
+</tr>
+<tr>
+<td>拟合时间常数 <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover></mrow></math></td>
+<td>2.9986 s</td>
+<td>3 s（误差 -0.05 %）</td>
+</tr>
+<tr>
+<td>拟合的 RMSE</td>
+<td>0.01713</td>
+<td>噪声标准差 0.02</td>
+</tr>
+<tr>
+<td>30 s 之前的输出</td>
+<td>$K_0 = 1$，<math display="inline"><mrow><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math> s，RMSE 0</td>
+<td>初始猜测值</td>
+</tr>
+</tbody>
+</table></div>
+<p>拟合值在运行的其余时间内保持不变。<code>examples/tests/test_process_fopdt_estimation.py</code> 中的测试会检验这些值。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/process_fopdt_estimation-plot-dark.webp"/> <img alt="FOPDT parameter estimation with GEKKO仿真运行的信号图" decoding="async" height="528" loading="lazy" src="../../../static/gallery/process_fopdt_estimation-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.25 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">u</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">y</th><td>1.651</td><td>-0.02184</td><td>1.874</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">动手试试</h2>
+<ol>
+<li>运行模型。三个显示器在 30 s 之前显示 RMSE 为 0 和初始猜测值，之后显示拟合值。</li>
+<li>将 <strong>Known dead time</strong> 设为 0 s（错误值）。拟合得到 <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>2.635</mn></mrow></math> 和 <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>5.069</mn></mrow></math> s，时间常数偏大 69 %，RMSE 升至 0.150，约为噪声的七倍。改设为 2 s：<math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>1.502</mn></mrow></math>，<math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>1.458</mn></mrow></math> s，RMSE 0.150。RMSE 偏大是纯滞后时间设错的第一个迹象。</li>
+<li>将 <strong>Fit time</strong> 设为 15 s。拟合只使用前 15 s 的数据，得到 <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>2.0169</mn></mrow></math> 和 <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>3.0037</mn></mrow></math> s。设为 20 s 时：<math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>2.0171</mn></mrow></math> 和 <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>3.0154</mn></mrow></math> s。在 15 s 到 30 s 之间，拟合的 <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover></mrow></math> 变化 0.6 %，<math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover></mrow></math> 变化 0.2 %。</li>
+<li>将 "Sensor Noise" 的 <strong>Variance</strong> 设为 0。拟合几乎精确：<math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>1.9938</mn></mrow></math>，<math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>2.9837</mn></mrow></math> s，RMSE 0.00153。没有噪声时 RMSE 很小但不为零（被控对象是连续的，而模型是其采样版本），拟合结果在 <math display="inline"><mrow><mi>K</mi></mrow></math> 上偏差 0.3 %，在 <math display="inline"><mrow><mi>τ</mi></mrow></math> 上偏差 0.5 %。</li>
+<li>将 "Estimator" 的 <strong>Collocation nodes</strong> 设为 3。有噪声时的拟合结果为 <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>2.0178</mn></mrow></math>，<math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>3.0317</mn></mrow></math> s，RMSE 0.01710，比默认的 2 个节点略微偏离真实值。两者都在真实值的 2 % 以内；更多节点并不会使拟合持续变好。</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">参考资料</h2>
+<ul>
+<li>Beal, Hill, Martin and Hedengren, <a href="https://doi.org/10.3390/pr6080106" rel="nofollow ugc noopener noreferrer">GEKKO Optimization Suite</a>, Processes 6(8) (2018)：此处使用的动态估计模式</li>
+<li>Seborg, Edgar, Mellichamp and Doyle, <em>Process Dynamics and Control</em>, 4th ed. (Wiley, 2016)：一阶加纯滞后模型及其由阶跃试验进行的辨识</li>
+<li>Ljung, <em>System Identification: Theory for the User</em>, 2nd ed. (Prentice Hall, 1999)</li>
+<li><a href="https://en.wikipedia.org/wiki/System_identification" rel="nofollow ugc noopener noreferrer">系统辨识（维基百科）</a></li>
+<li><a href="https://gekko.readthedocs.io/" rel="nofollow ugc noopener noreferrer">GEKKO 文档</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Display</a></li><li><a class="chip" href="../../../zh/docs/#blocks">FOPDT Estimator</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Pulse Generator</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Random Number</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Transfer Fcn</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Transport Delay</a></li> </ul>
+</section>
+<nav aria-label="控制设计中的更多示例" class="pager">
+<a class="button button-secondary" href="../../estimate_parameters/zh/" rel="prev">上一个：Parameter estimation from measured data</a><a class="button button-secondary" href="../../optimize_step_response/zh/" rel="next">下一个：Response optimisation</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

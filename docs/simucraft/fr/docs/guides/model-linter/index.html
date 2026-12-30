@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Linter de modèles - guides SimuCraft</title>
+<meta content="Le linter de modèles vérifie le JSON d'un modèle à la recherche de problèmes structurels : une entrée que personne n'alimente, un bloc relié à rien, deux blocs portant le même nom." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/model-linter" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/model-linter" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/model-linter" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/model-linter" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/model-linter" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/model-linter" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/model-linter" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Linter de modèles - guides SimuCraft" property="og:title"/>
+<meta content="Le linter de modèles vérifie le JSON d'un modèle à la recherche de problèmes structurels : une entrée que personne n'alimente, un bloc relié à rien, deux blocs portant le même nom." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/model-linter" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Exemples</a>
+
+<a href="../../../languages/">Langages</a>
+<a aria-current="true" href="../../">Documentation</a>
+<a href="../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentation</a></li>
+<li><a href="../../#group-verification">Vérification</a></li>
+<li aria-current="page" lang="fr">Linter de modèles</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Linter de modèles</h1>
+<p class="lead" lang="fr">Le linter de modèles vérifie le JSON d'un modèle à la recherche de problèmes structurels : une entrée que personne n'alimente, un bloc relié à rien, deux blocs portant le même nom.</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/model-linter/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/model-linter/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/model-linter/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/model-linter/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#les-règles">Les règles</a></li>
+<li class="toc-2"><a href="#boucles-algébriques-sc105">Boucles algébriques (SC105)</a></li>
+<li class="toc-2"><a href="#corriger-les-problèmes">Corriger les problèmes</a></li>
+<li class="toc-2"><a href="#lancer-le-linter">Lancer le linter</a></li>
+<li class="toc-3"><a href="#dans-lide">Dans l'IDE</a></li>
+<li class="toc-3"><a href="#en-ligne-de-commande">En ligne de commande</a></li>
+<li class="toc-2"><a href="#configuration--simucraft-lintjson">Configuration : simucraft-lint.json</a></li>
+<li class="toc-2"><a href="#plugins">Plugins</a></li>
+<li class="toc-3"><a href="#les-plugins-restent-désactivés-tant-que-vous-ne-les-activez-pas">Les plugins restent désactivés tant que vous ne les activez pas</a></li>
+<li class="toc-2"><a href="#packs-de-vérifications-et-confiance">Packs de vérifications et confiance</a></li>
+<li class="toc-3"><a href="#un-pack-et-son-manifeste">Un pack et son manifeste</a></li>
+<li class="toc-3"><a href="#approuver-un-pack">Approuver un pack</a></li>
+<li class="toc-3"><a href="#où-les-packs-sexécutent">Où les packs s'exécutent</a></li>
+<li class="toc-3"><a href="#codes-de-sortie-et-ci">Codes de sortie et CI</a></li>
+<li class="toc-2"><a href="#partager-des-packs-de-vérifications">Partager des packs de vérifications</a></li>
+<li class="toc-2"><a href="#réglages-des-vérifications-du-modèle">Réglages des vérifications du modèle</a></li>
+<li class="toc-3"><a href="#this-project-et-my-defaults">This project et My defaults</a></li>
+<li class="toc-3"><a href="#les-sections">Les sections</a></li>
+<li class="toc-3"><a href="#filtre-groupes-et-ordre">Filtre, groupes et ordre</a></li>
+<li class="toc-3"><a href="#approuver-un-pack-dans-lide">Approuver un pack dans l'IDE</a></li>
+<li class="toc-2"><a href="#limites">Limites</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>Le linter de modèles vérifie le JSON d'un modèle à la recherche de problèmes structurels : une entrée que personne n'alimente, un bloc relié à rien, deux blocs portant le même nom. Il ne compile ni ne simule le modèle. Cela signifie qu'il fonctionne encore sur un modèle que le moteur rejetterait, et qu'il s'exécute en une fraction de seconde.</p>
+<p>Les problèmes apparaissent dans le panneau <strong>Problems</strong> de l'IDE, depuis la ligne de commande (<code>simucraft lint</code>) et depuis Claude via le <a href="../claude-mcp-server/" rel="nofollow ugc noopener noreferrer">serveur MCP</a> (<code>lint_model</code>). Les mêmes règles, niveaux et corrections s'appliquent dans les trois cas.</p>
+<p>Utilisez le linter pour les questions rapides : « ai-je laissé un port ouvert ? », « quel bloc n'est pas utilisé ? ». Utilisez <a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">temps d'échantillonnage et vérifications</a> pour les questions auxquelles seule une compilation peut répondre, comme les tailles de ports, les types de données et les fréquences d'échantillonnage.</p>
+<h2 id="les-règles">Les règles</h2>
+<p>Chaque constat possède un identifiant de règle (<code>SC101</code>), un nom en kebab-case (<code>unconnected-input</code>) et un niveau : <code>error</code>, <code>warning</code> ou <code>info</code>. Les erreurs apparaissent en premier dans le panneau Problems. La <a href="../model-checks-reference/" rel="nofollow ugc noopener noreferrer">référence des vérifications de modèle</a> énumère ces règles avec les vérifications effectuées par le compilateur (identifiants <code>MC</code>), les avertissements à l'exécution et les autres codes, avec un exemple et une correction pour chacun.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Nom</th>
+<th>Niveau par défaut</th>
+<th>Signification</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SC001</code></td>
+<td>malformed-model</td>
+<td>error</td>
+<td>Une partie du JSON du modèle ne peut pas être lue. Cette partie est ignorée et signalée.</td>
+<td>aucune</td>
+</tr>
+<tr>
+<td><code>SC101</code></td>
+<td>unconnected-input</td>
+<td>error</td>
+<td>Un port d'entrée d'un bloc n'a pas de ligne.</td>
+<td>aucune</td>
+</tr>
+<tr>
+<td><code>SC102</code></td>
+<td>unconnected-output</td>
+<td>warning</td>
+<td>Un bloc a des sorties, mais aucune ne pilote quoi que ce soit. Les puits ne sont pas vérifiés.</td>
+<td>aucune</td>
+</tr>
+<tr>
+<td><code>SC103</code></td>
+<td>isolated-block</td>
+<td>warning</td>
+<td>Un bloc avec des ports n'a aucune ligne. Les blocs <code>Inport</code> et <code>Outport</code> ne sont jamais signalés ni supprimés, car supprimer l'un d'eux changerait le nombre de ports de son sous-système.</td>
+<td>supprimer le bloc</td>
+</tr>
+<tr>
+<td><code>SC104</code></td>
+<td>no-observer</td>
+<td>info</td>
+<td>Le niveau supérieur ne contient aucun bloc de la catégorie Sinks (comme Scope), donc rien n'est enregistré.</td>
+<td>aucune</td>
+</tr>
+<tr>
+<td><code>SC106</code></td>
+<td>missing-port</td>
+<td>error</td>
+<td>Une ligne part d'un port ou arrive à un port que le bloc n'a pas, comme l'entrée 2 d'un Scope à une seule entrée. Le nombre de ports est celui obtenu après l'évaluation des paramètres du bloc ; les ports physiques ne sont pas vérifiés. Le moteur refuse aussi un tel modèle.</td>
+<td>supprimer la ligne</td>
+</tr>
+<tr>
+<td><code>SC201</code></td>
+<td>duplicate-name</td>
+<td>error</td>
+<td>Deux blocs d'un même système partagent un nom.</td>
+<td>renommer le second en <code>name_2</code></td>
+</tr>
+<tr>
+<td><code>SC105</code></td>
+<td>algebraic-loop</td>
+<td>error (info pour une boucle FMU qui n'existe qu'au démarrage)</td>
+<td>Une boucle à action directe que le moteur ne peut pas ordonner. Désactivée sauf si vous exécutez <code>--loops</code> ou demandez à <code>lint_model</code> <code>loops: true</code>.</td>
+<td>aucune : voir les suggestions dans l'enregistrement de la boucle</td>
+</tr>
+<tr>
+<td><code>SC301</code></td>
+<td>literal-parameter</td>
+<td>info, désactivé par défaut</td>
+<td>Un paramètre contient un nombre brut, comme <code>2.5</code>, au lieu d'une variable de l'espace de travail.</td>
+<td>aucune</td>
+</tr>
+<tr>
+<td><code>SC401</code></td>
+<td>cosim-unpinned-image</td>
+<td>info</td>
+<td>Un bloc Co-Simulation s'exécute dans un conteneur dont l'image (celle indiquée ou celle par défaut du langage) n'a pas de condensat <code>@sha256:</code>. Voir <a href="../containers/" rel="nofollow ugc noopener noreferrer">conteneurs</a>.</td>
+<td>aucune : utilisez Pin image dans Properties ou <code>simucraft cosim pin</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>SC102</code> et <code>SC103</code> ignorent les blocs qui relient leurs ports par nom : les blocs à événements discrets et la catégorie Physical.
+Leurs ports ne sont pas de simples lignes de signal, donc ces règles signaleraient de faux problèmes pour eux.
+Voir <a href="../discrete-event-simulation/" rel="nofollow ugc noopener noreferrer">simulation à événements discrets</a> et <a href="../physical-modeling/" rel="nofollow ugc noopener noreferrer">modélisation physique</a>.</p>
+<p><code>SC301</code> est désactivée par défaut. Elle est utile lorsque vous voulez que chaque gain et chaque limite proviennent de l'espace de travail. Activez-la dans le fichier de configuration (voir ci-dessous).</p>
+<h2 id="boucles-algébriques-sc105">Boucles algébriques (SC105)</h2>
+<p><code>SC105</code> signale chaque <a href="../algebraic-loops/" rel="nofollow ugc noopener noreferrer">boucle algébrique</a> : une boucle de rétroaction sans retard, que le moteur ne peut pas mettre en ordre. Chaque boucle est un constat. Son message nomme les blocs de la boucle, comme <code>algebraic loop detected: Ctrl/Sum -&gt; Ctrl/Gain -&gt; Ctrl/Sum</code>, et son enregistrement <code>loop</code> contient les blocs, les lignes de fermeture et les suggestions pour la briser. Une boucle qui n'existe qu'à l'instant de départ (une FMU qui abandonne son action directe initiale) est un constat <code>info</code> et n'arrête pas l'exécution.</p>
+<p><code>SC105</code> est <strong>sur demande</strong>. Trouver les boucles nécessite le graphe compilé, et construire le moteur exécute le code d'initialisation de l'espace de travail et de l'ensemble de blocs du modèle. Le linter ne le fait pas par défaut, donc ouvrir ou analyser un modèle non fiable reste sûr :</p>
+<ul>
+<li>En ligne de commande : <code>simucraft lint model.json --loops</code>.</li>
+<li>Depuis Claude : <code>lint_model</code> avec <code>loops: true</code>.</li>
+<li>Dans l'IDE, les boucles sont listées avec <strong>Find Algebraic Loops</strong>, qui ne fait pas partie de ce linter. Voir le <a href="../algebraic-loops/#using-the-loop-finder" rel="nofollow ugc noopener noreferrer">guide des boucles algébriques</a>.</li>
+</ul>
+<p>Les constats désignent leur bloc par son chemin, comme <code>5/2</code> pour le bloc 2 à l'intérieur du sous-système d'identifiant 5. Les messages indiquent aussi le nom et le type du bloc.</p>
+<h2 id="corriger-les-problèmes">Corriger les problèmes</h2>
+<p>Une correction est une modification automatique du modèle. Seuls certains constats en proposent une : <code>SC103</code> supprime un bloc et <code>SC201</code> renomme un doublon. Les corrections ne sont jamais enregistrées. Le linter les recalcule à partir du modèle à chaque fois, donc une correction ne s'applique jamais à un modèle qui a déjà changé.</p>
+<ul>
+<li><strong>Dans l'IDE</strong> : cliquez sur <strong>Fix</strong> sur une ligne du panneau Problems. La ligne affiche le titre de la correction sous la forme <code>Fix: &lt;title&gt;</code> sous le message. La correction modifie le diagramme dans l'éditeur. Enregistrez le fichier comme d'habitude pour la conserver.</li>
+<li><strong>En ligne de commande</strong> : <code>simucraft lint model.json --fix all</code> affiche le modèle corrigé et les corrections appliquées. Les cibles sont <code>all</code>, une règle (<code>SC201</code>) ou un constat (<code>SC103:3/2</code>), séparées par des virgules.</li>
+<li><strong>Depuis Claude</strong> : <code>lint_model</code> avec <code>fix: ["all"]</code> applique les corrections et enregistre le fichier.</li>
+</ul>
+<p>Les corrections sont appliquées une à une. Après chacune, les règles sont de nouveau exécutées, donc un renommage qui supprime un doublon ne renomme pas un bloc deux fois.</p>
+<h2 id="lancer-le-linter">Lancer le linter</h2>
+<h3 id="dans-lide">Dans l'IDE</h3>
+<p>Le linter s'exécute à chaque compilation d'un diagramme, et ses constats sont listés avec les vérifications de compilation dans le panneau <strong>Problems</strong>. L'onglet affiche le nombre de problèmes sous la forme <code>PROBLEMS (N)</code>. Chaque ligne affiche le niveau (<code>error</code>, <code>warning</code> ou <code>info</code>), l'identifiant de règle (<code>SC103</code>), puis le message, comme <code>Gain9 (Gain) is not connected to anything</code>.</p>
+<ul>
+<li>Cliquez sur une ligne pour aller à son bloc.</li>
+<li>Cliquez sur l'identifiant de règle d'un constat, comme <code>SC103</code>, pour ouvrir ce guide.</li>
+<li>Un message de plus de 300 caractères est coupé et se termine par <code>…</code>. Survolez la ligne pour lire le message complet.</li>
+<li>Un constat avec une correction affiche <strong>Fix</strong> à droite et <code>Fix: &lt;title&gt;</code> sous le message. Voir <a href="#corriger-les-problèmes" rel="nofollow ugc noopener noreferrer">corriger les problèmes</a>.</li>
+<li>Une exécution du linter en échec est une seule ligne, <code>Lint could not run: &lt;last line of the error&gt;</code>. Survolez-la pour lire l'erreur complète.</li>
+<li>Un pack de vérifications non approuvé affiche une ligne <code>SC801</code> avec <strong>Approve…</strong> à droite. Elle ouvre la boîte de dialogue d'approbation décrite dans <a href="#réglages-des-vérifications-du-modèle" rel="nofollow ugc noopener noreferrer">réglages des vérifications du modèle</a>.</li>
+<li><strong>Set up checks</strong> dans l'en-tête du panneau, à côté de Clear et Close, ouvre Settings &gt; Model checks. Lorsque toutes les vérifications sont désactivées et que rien d'autre n'est signalé, le panneau affiche <code>No checks are on. Turn some on in Model checks.</code></li>
+</ul>
+<p>La barre d'état affiche les compteurs sous la forme <code>Errors: N  Warnings: N</code>.</p>
+<h3 id="en-ligne-de-commande">En ligne de commande</h3>
+<pre tabindex="0"><code class="language-bash">simucraft lint model.json
+simucraft lint model.json --fix all
+simucraft lint - &lt; model.json
+</code></pre>
+<p>Ajoutez <code>--loops</code> pour inclure <code>SC105</code>. Cela construit le moteur, comme décrit plus haut.</p>
+<p>Sans <code>--fix</code>, la commande affiche <code>{"findings": [...]}</code>. Avec <code>--fix</code>, elle affiche <code>{"model", "applied", "findings"}</code>.
+Chaque constat possède <code>rule</code>, <code>level</code>, <code>message</code>, <code>block</code> (la clé de chemin, ou <code>null</code> pour tout le modèle) et <code>fix</code> (le titre de la correction, ou <code>null</code>).</p>
+<p>Voici la sortie pour un modèle à trois blocs : une Constant reliée à un Gain, un second Gain nommé <code>Constant1</code> qui n'a aucune ligne, et pas de Scope. La Constant s'appelle aussi <code>Constant1</code>. La première commande liste les constats, la seconde applique toutes les corrections.</p>
+<pre tabindex="0"><code class="language-json">{"findings": [{"rule": "SC201", "level": "error", "message": "name 'Constant1' is used by more than one block here", "block": "2", "fix": "Rename to Constant1_2"}, {"rule": "SC102", "level": "warning", "message": "Constant1 (Gain): its output drives nothing", "block": "2", "fix": null}, {"rule": "SC103", "level": "warning", "message": "Gain9 (Gain) is not connected to anything", "block": "9", "fix": "Remove block Gain9"}, {"rule": "SC104", "level": "info", "message": "the model has no sink block, so no signal is shown or recorded", "block": null, "fix": null}]}
+</code></pre>
+<p>L'exécution <code>--fix all</code> a appliqué <code>SC201</code> (renommer en <code>Constant1_2</code>) et <code>SC103</code> (supprimer <code>Gain9</code>). Elle a indiqué ce qui restait : <code>SC102</code> sur le Gain renommé, et <code>SC104</code>, car il n'y a toujours pas de puits.</p>
+<h2 id="configuration--simucraft-lintjson">Configuration : <code>simucraft-lint.json</code></h2>
+<p>Les niveaux des règles et les plugins se règlent dans un fichier nommé <code>simucraft-lint.json</code>. Le linter utilise le plus proche : il cherche dans le dossier du modèle, puis dans chaque dossier parent, et s'arrête au premier dossier qui contient <code>.git</code> ou à votre dossier personnel. L'IDE lit le fichier de la même façon, en partant du dossier du modèle ouvert. La recherche vers le haut ne s'applique qu'aux niveaux des règles. Les plugins sont plus stricts : avec les plugins activés, la ligne de commande et l'IDE n'acceptent une configuration que dans le dossier du fichier de modèle lui-même, jamais dans un dossier parent. Les liens symboliques ne sont pas suivis lors de la recherche de la configuration. Voir <a href="#les-plugins-restent-désactivés-tant-que-vous-ne-les-activez-pas" rel="nofollow ugc noopener noreferrer">Les plugins restent désactivés tant que vous ne les activez pas</a>.</p>
+<pre tabindex="0"><code class="language-json">{"rules": {"SC104": "off", "duplicate-name": "warning"}, "plugins": ["lint_rules/*.py"]}
+</code></pre>
+<ul>
+<li><code>rules</code> associe un identifiant ou un nom de règle à <code>off</code>, <code>info</code>, <code>warning</code> ou <code>error</code>. Utilisez <code>off</code> pour faire taire une règle, ou un niveau supérieur pour la rendre plus stricte. Activez <code>SC301</code> avec <code>"literal-parameter": "info"</code>.</li>
+<li><code>plugins</code> est une liste de motifs glob relatifs au fichier de configuration. Voir <a href="#plugins" rel="nofollow ugc noopener noreferrer">plugins</a> ci-dessous.</li>
+<li><code>packs</code> liste les dossiers de packs de vérifications, et <code>options</code> règle les options de leurs règles. Voir <a href="#packs-de-vérifications-et-confiance" rel="nofollow ugc noopener noreferrer">packs de vérifications et confiance</a>.</li>
+</ul>
+<p>Une configuration qui ne s'analyse pas, ou qui utilise un niveau inexistant, est une erreur. Elle n'est pas ignorée, afin qu'une faute de frappe ne désactive pas silencieusement une règle.</p>
+<h2 id="plugins">Plugins</h2>
+<p>Vous pouvez ajouter vos propres règles en Python. Un plugin est un fichier <code>.py</code> qui utilise le décorateur <code>@rule</code>. La fonction de règle reçoit le modèle et renvoie une liste d'objets <code>Finding</code>.</p>
+<p>L'exemple ci-dessous est le plugin de test de <code>python/tests/test_lint.py</code>. Il émet un avertissement pour chaque bloc Gain :</p>
+<pre tabindex="0"><code class="language-python">from simucraft.lint import Finding, rule
+
+@rule("XX001", "no-gain", "warning", "Gain blocks are banned here.")
+def no_gain(m):
+    return [Finding("XX001", "a Gain", k) for k, b, _ in m.blocks() if b["type"] == "Gain"]
+</code></pre>
+<p>Pour l'essayer :</p>
+<ol>
+<li>Créez un dossier <code>lint_rules</code> à côté du modèle, et enregistrez le code ci-dessus sous <code>lint_rules/no_gain.py</code>.</li>
+<li>Créez <code>simucraft-lint.json</code> dans le même dossier que le modèle, avec <code>{"plugins": ["lint_rules/*.py"]}</code>.</li>
+<li>Lancez le linter avec les plugins activés : <code>simucraft lint model.json --plugins</code>. Dans l'IDE, enregistrez le modèle, puis cochez <strong>File &gt; Run Python lint rules from this folder</strong> et confirmez.</li>
+<li>Les blocs Gain apparaissent maintenant comme des avertissements <code>[XX001]</code>. Réglez <code>"no-gain": "off"</code> sous <code>rules</code> pour désactiver de nouveau la règle.</li>
+</ol>
+<p><code>m.blocks()</code> produit <code>(path key, block dict, system dict)</code> pour chaque bloc, y compris ceux à l'intérieur des sous-systèmes. Les arguments de <code>@rule</code> sont l'identifiant, le nom, le niveau par défaut et un résumé d'une ligne. Une règle peut être utilisée dans <code>rules</code> par son identifiant ou par son nom.</p>
+<h3 id="les-plugins-restent-désactivés-tant-que-vous-ne-les-activez-pas">Les plugins restent désactivés tant que vous ne les activez pas</h3>
+<p>Un plugin est du code Python, et il s'exécute avec tous les privilèges. Un modèle que vous téléchargez peut venir avec un fichier de configuration qui nomme des plugins, donc le linter n'importe jamais un plugin de lui-même.</p>
+<ul>
+<li>La ligne de commande n'exécute les plugins qu'avec <code>--plugins</code>. Elle ne lit un <code>simucraft-lint.json</code> que dans le dossier du fichier de modèle, et refuse celui qui se trouve dans un dossier parent. Avec le modèle sur stdin, aucune configuration n'est trouvée à moins que <code>--model-path FILE</code> ne désigne le fichier du modèle. Le modèle arrive toujours par stdin ; le chemin ne sert qu'à localiser la configuration. L'IDE transmet ainsi le chemin du fichier ouvert. Lancer <code>--plugins</code> revient à exécuter le code Python du projet, donc utilisez-le uniquement sur des projets de confiance. Les modifications des plugins sont rechargées à l'exécution suivante.</li>
+<li>L'IDE ne les exécute que pour un dossier que vous avez approuvé. La confiance est conservée par dossier, et elle appartient au dossier du modèle enregistré qui est ouvert. Cochez <strong>File &gt; Run Python lint rules from this folder</strong> pour l'accorder. Le menu affiche l'avertissement « Executes the Python code in this folder. Enable only for folders you trust. ». L'activation demande d'abord une confirmation dans une boîte de dialogue intitulée « Run this folder's Python lint rules? ». La boîte de dialogue nomme le dossier, et vous confirmez avec <strong>Enable</strong> ou sortez avec <strong>Cancel</strong>. Décochez la case pour retirer la confiance accordée au dossier ; cela ne demande pas de confirmation. La case est désactivée pour un modèle qui n'a pas encore été enregistré dans un fichier, et son infobulle indique « Save the file first to trust its folder ».</li>
+<li>L'IDE n'accorde pas sa confiance aux dossiers trop larges : votre dossier personnel, le dossier temporaire, la racine du système de fichiers ou Downloads. Pour ceux-ci, la case reste désactivée, et le menu affiche « This folder is too broad to trust; move the model into its own project folder ». Déplacez le modèle dans son propre dossier de projet pour utiliser les plugins.</li>
+<li>Claude ne les exécute que lorsque le serveur a été lancé avec <code>SIMUCRAFT_LINT_PLUGINS=1</code> et que l'appel transmet <code>plugins=true</code>. Sans la variable d'environnement, la requête est refusée.</li>
+</ul>
+<p>Un motif glob de plugin doit être relatif et rester à l'intérieur du dossier du fichier de configuration. Les chemins absolus, les segments <code>..</code> et les liens symboliques menant hors du dossier sont des erreurs, pas des fichiers ignorés. Une configuration située hors de la racine du serveur est refusée lorsque les plugins sont activés.</p>
+<p>Les décisions de conception, y compris la raison pour laquelle les plugins sont sur demande, sont consignées dans <code>docs/adr/0005-model-linter-rules-and-plugins.md</code>.</p>
+<h2 id="packs-de-vérifications-et-confiance">Packs de vérifications et confiance</h2>
+<p>Un pack de vérifications est un dossier de vos propres règles que vous conservez avec un projet et partagez avec votre équipe. Contrairement à un plugin, un pack est approuvé par son contenu : si un seul octet change, SimuCraft demande de nouveau. Ouvrir ou analyser un projet n'exécute jamais un pack de lui-même. Pour écrire un pack, voir <a href="../write-a-model-check/" rel="nofollow ugc noopener noreferrer">Écrire une vérification de modèle</a>.</p>
+<h3 id="un-pack-et-son-manifeste">Un pack et son manifeste</h3>
+<p>Ajoutez le dossier à <code>packs</code> dans <code>simucraft-lint.json</code>. Les niveaux de règles restent de simples chaînes dans <code>rules</code>. Les options d'une règle vont dans le tableau séparé <code>options</code> :</p>
+<pre tabindex="0"><code class="language-json">{"rules": {"EX001": "error", "house-style/block-name-pattern": "warning"},
+ "options": {"EX001": {"pattern": "^[A-Z][A-Za-z0-9]*$"}},
+ "packs": ["checks/house-style"]}
+</code></pre>
+<p>Un dossier de pack contient <code>simucraft-pack.json</code> et les fichiers Python de ses règles :</p>
+<pre tabindex="0"><code class="language-json">{"format": "simucraft.check-pack/1", "name": "house-style", "version": "1.0.0", "prefix": "EX",
+ "title": "House style", "description": "Naming rules of our team.",
+ "rules": [{"id": "EX001", "name": "block-name-pattern", "level": "warning",
+            "file": "rules/naming.py", "summary": "Block names match a pattern.",
+            "options": {"pattern": "^[A-Z]"}}]}
+</code></pre>
+<pre tabindex="0"><code class="language-python">import re
+from simucraft.lint import Finding, rule
+
+@rule("EX001", "block-name-pattern", "warning", "Block names match a pattern.")
+def block_name_pattern(m):
+    pat = re.compile(m.options.get("pattern", "^[A-Z]"))
+    return [Finding("EX001", f"{b['name']} does not match {pat.pattern}", k)
+            for k, b, _ in m.blocks() if not pat.match(b["name"])]
+</code></pre>
+<ul>
+<li>Le <code>name</code> fait de 1 à 64 lettres minuscules, chiffres et <code>-</code>. Le <code>prefix</code> fait de 2 à 6 lettres majuscules, et chaque identifiant de règle est le préfixe suivi de 3 ou 4 chiffres. <code>SC</code>, <code>MC</code> et <code>RT</code> appartiennent à SimuCraft, et deux packs d'un même projet ne peuvent pas partager un préfixe.</li>
+<li>Une règle s'utilise dans <code>rules</code> et <code>options</code> par son identifiant (<code>EX001</code>), par <code>&lt;pack&gt;/&lt;rule name&gt;</code> (<code>house-style/block-name-pattern</code>) ou par son nom lorsqu'aucune autre règle ne le porte. Il n'existe pas de clé pour un pack entier : pour désactiver un pack, retirez-le de <code>packs</code>.</li>
+<li><code>options</code> contient les valeurs par défaut d'une règle. La règle les lit dans <code>m.options</code>, et le projet les remplace dans le tableau <code>options</code> de <code>simucraft-lint.json</code>. Une option que la règle ne déclare pas donne <code>SC804</code>.</li>
+<li>Un pack ne contient que des fichiers <code>.py</code>, <code>.json</code>, <code>.md</code> et <code>.txt</code>, au plus 2000 fichiers et 16 Mo, et aucun lien symbolique. Les fichiers compilés (<code>__pycache__</code>, <code>*.pyc</code>, <code>*.so</code>, <code>*.pyd</code>) donnent <code>SC802</code> : supprimez-les.</li>
+<li>Un pack ne peut importer que ses propres fichiers et la bibliothèque standard de Python. <code>simucraft.lint</code> à l'intérieur d'un pack fournit <code>rule</code>, <code>Finding</code> et <code>LintModel</code>, et rien d'autre. Un constat d'un pack ne porte jamais de correction.</li>
+<li>Les clés que cette version ne connaît pas sont ignorées, donc une version plus ancienne de SimuCraft lit un fichier plus récent.</li>
+<li>Une clé de règle peut être <code>&lt;pack&gt;/&lt;rule name&gt;</code>, l'identifiant de la règle ou le nom seul. La première d'entre elles, dans cet ordre, qui figure dans <code>rules</code> ou <code>options</code> l'emporte. Un nom seul partagé par deux règles, une clé qui ne correspond à aucune règle et une vérification qui ne peut pas être configurée (<code>SC801</code> à <code>SC807</code>) donnent <code>SC806</code>, un avertissement, au lieu d'être ignorés silencieusement.</li>
+<li>Les fichiers nommés <code>.DS_Store</code>, <code>Thumbs.db</code> et <code>desktop.ini</code> sont ignorés : ils ne sont ni hachés ni copiés.</li>
+</ul>
+<h3 id="approuver-un-pack">Approuver un pack</h3>
+<p>Dans l'IDE, appuyez sur <strong>Approve…</strong> sur le pack dans Settings &gt; Model checks (ou sur sa ligne <code>SC801</code> dans Problems). La boîte de dialogue montre ce que vous approuvez avant que quoi que ce soit ne s'exécute. Dans un terminal, utilisez les commandes ci-dessous.</p>
+<pre tabindex="0"><code class="language-bash">simucraft checks list
+simucraft checks approve house-style
+simucraft checks revoke house-style
+</code></pre>
+<p><code>checks list --json</code> est ce que lit un programme. Les trois acceptent <code>--project FOLDER</code> (par défaut : le dossier courant).</p>
+<p><code>checks approve</code> affiche le code du pack dans votre terminal et ne l'approuve que lorsque vous saisissez le code aléatoire affiché. Un script, une tâche CI ou un assistant sans terminal ne peut pas approuver, et rien n'est écrit. L'approbation est le condensat du pack, un SHA-256 sur chaque nom de fichier et chaque octet du pack, donc un fichier modifié, ajouté ou supprimé redemande l'approbation. Elle est conservée pour ce dossier de projet sur cette machine ; le même pack dans un autre projet redemande l'approbation.</p>
+<p>Un pack que vous n'avez pas approuvé donne <code>SC801</code> (une erreur) et ne s'exécute pas. Un pack fourni dans le dossier d'exemples de SimuCraft, avec un condensat que SimuCraft répertorie, ne demande pas d'approbation.</p>
+<p>L'approbation vous protège du code que vous n'avez pas choisi d'exécuter, pas d'un programme qui tourne déjà avec vos droits. Un programme ayant un accès shell sous votre compte peut lancer <code>simucraft checks approve</code> comme le fait l'IDE, et l'approbation de l'IDE ne peut pas en être distinguée. C'est une limite connue, identique à celle de l'approbation des programmes d'un modèle. Le serveur MCP ne dispose d'aucun outil pour approuver un pack.</p>
+<h3 id="où-les-packs-sexécutent">Où les packs s'exécutent</h3>
+<ul>
+<li><strong>À l'ouverture et à chaque modification</strong> dans l'IDE, la CLI et l'outil MCP <code>lint_model</code>, seuls les packs approuvés s'exécutent. Tout autre pack donne <code>SC801</code>, et rien ne demande confirmation.</li>
+<li>Un pack s'exécute dans son propre processus Python (<code>python -I -S -B</code>), sur une copie des fichiers vérifiés dans un dossier temporaire privé. Ce qui s'exécute est ce qui a été approuvé, même si un fichier change pendant l'exécution. Il s'exécute avec un budget de temps de 10 secondes, démarrage de l'interpréteur compris ; un dépassement l'arrête et donne <code>SC805</code>. SimuCraft ajoute lui-même <code>rule</code> et <code>source</code> (<code>pack:&lt;name&gt;</code>) à chaque constat.</li>
+<li>L'approbation est un consentement, pas un bac à sable : un pack approuvé s'exécute avec vos droits, comme vous. N'approuvez que du code que vous avez lu.</li>
+<li><code>lint_model</code> a <code>packs</code> (par défaut true). Il n'approuve jamais un pack et ne vous demande jamais rien. <code>simucraft lint --no-packs</code> ignore les packs.</li>
+<li>Les vérifications de pack <code>SC801</code> à <code>SC805</code> ne peuvent pas être désactivées dans <code>simucraft-lint.json</code>. Elles sont expliquées dans la <a href="../model-checks-reference/" rel="nofollow ugc noopener noreferrer">référence des vérifications de modèle</a>.</li>
+</ul>
+<h3 id="codes-de-sortie-et-ci">Codes de sortie et CI</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Sortie</th>
+<th>Quand</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>Une erreur de configuration, d'usage ou de fichier, y compris un <code>simucraft-lint.json</code> qui ne s'analyse pas (c'était 1 auparavant)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Un constat au niveau de <code>--fail-on</code> ou au-dessus</td>
+</tr>
+<tr>
+<td>0</td>
+<td>Sinon</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--fail-on</code> vaut <code>error</code>, <code>warning</code> ou <code>never</code>. La valeur par défaut est <code>never</code>, donc l'appel de l'IDE ne change pas et <code>SC801</code> seul ne le fait pas échouer. <code>--format text</code> affiche une ligne par constat au lieu de JSON.</p>
+<p>Une tâche CI utilise <code>simucraft lint model.json --fail-on error</code>. Un pack non approuvé est l'erreur <code>SC801</code>, donc la CI n'est jamais verte parce qu'un pack ne s'est pas exécuté. Pour exécuter un pack en CI, indiquez le condensat qu'une personne a relu pour cette seule exécution, avec un fichier d'entrées copiées depuis <code>checks list --json</code> (<code>model</code>, <code>key</code>, <code>digest</code>) :</p>
+<pre tabindex="0"><code class="language-bash">simucraft lint model.json --fail-on error --allow-launches allowed-packs.json
+</code></pre>
+<pre tabindex="0"><code class="language-json">{"format_version": 1, "entries": [{"kind": "check-pack", "model": "/work/repo", "key": "house-style", "digest": "&lt;64 hex digits&gt;"}]}
+</code></pre>
+<p>Le fichier n'est lu que pour cette exécution, et rien n'est conservé. Utilisez un flux <code>pull_request</code>, et non <code>pull_request_target</code>, sans secrets. Prenez la liste d'autorisation depuis la branche de base ou depuis la configuration CI, jamais depuis le dépôt extrait qui est testé, afin qu'une pull request ne puisse pas approuver son propre code. SimuCraft émet l'avertissement <code>SC807</code> lorsque le fichier se trouve dans le projet.</p>
+<p>Pour lancer ruff, mypy, pyright, clippy ou rustfmt sur le code d'un projet avec <code>--code</code>, voir <a href="../code-checks/" rel="nofollow ugc noopener noreferrer">vérifications de code</a>. Les outils de code sont approuvés séparément, et ils donnent <code>SC901</code> à <code>SC904</code>.</p>
+<p>Les décisions sont consignées dans <code>docs/adr/0093-model-check-packs-check-catalogue-and-code-check-runner.md</code>.</p>
+<h2 id="partager-des-packs-de-vérifications">Partager des packs de vérifications</h2>
+<p>Un pack est un dossier, vous pouvez donc le partager sous forme de dossier, de fichier <code>.zip</code> ou de dépôt git. L'import et l'export sont des commandes destinées à une personne dans un terminal. Le serveur MCP n'a pas d'outil pour eux.</p>
+<pre tabindex="0"><code class="language-bash">simucraft checks import ../shared/house-style
+simucraft checks import house-style.zip
+simucraft checks import https://example.org/team/house-style.git
+simucraft checks export house-style --to house-style.zip
+simucraft checks export --config enabled-checks.json
+</code></pre>
+<p><code>checks import SOURCE</code> écrit le pack dans <code>checks/&lt;name&gt;/</code> du projet et ajoute <code>checks/&lt;name&gt;</code> à <code>packs</code> dans <code>simucraft-lint.json</code>. Il crée le fichier s'il manque, et conserve chaque clé qu'il ne connaît pas. <code>--project FOLDER</code> désigne le projet (par défaut : le dossier courant), et <code>--name</code> choisit un autre nom de dossier sous <code>checks/</code>. Le <code>name</code> du manifeste fait de 1 à 64 lettres minuscules, chiffres et <code>-</code>, et le dossier <code>checks/&lt;name&gt;/</code> ne doit pas encore exister : un import n'écrase jamais. Le dossier du projet doit exister. Lorsque <code>simucraft-lint.json</code> est trouvé au-dessus, la commande affiche <code>using &lt;file&gt; (found above the project)</code> et utilise ce fichier. Le fichier est réécrit en JSON simple avec une indentation de 2 espaces et chaque clé conservée ; il ne peut pas contenir de commentaires, et un fichier avec commentaires est refusé.</p>
+<p><strong>Un import n'approuve jamais.</strong> Il affiche le condensat des fichiers tels qu'ils ont été écrits, et non celui de la source, et vous demande de lire le pack puis d'exécuter <code>simucraft checks approve &lt;name&gt;</code> dans votre propre terminal. Jusque-là, le pack donne <code>SC801</code> et ne s'exécute pas.</p>
+<p>Ce qu'un import refuse, sans rien écrire :</p>
+<ul>
+<li>Une source qui enfreint les règles des packs : d'autres types de fichiers que <code>.py</code>, <code>.json</code>, <code>.md</code> et <code>.txt</code>, des fichiers compilés, des liens symboliques, plus de 2000 fichiers ou 16 Mo. Les fichiers comme <code>.DS_Store</code> sont ignorés.</li>
+<li>Dans un <code>.zip</code> : un chemin absolu, <code>..</code>, une barre oblique inverse, un lien, une entrée chiffrée, une méthode de compression autre que stored et deflate, deux noms identiques après repliement de la casse et normalisation Unicode, plus de 4000 entrées, un fichier de plus de 4 Mo, un chemin de plus de 240 caractères ou plus profond que 12 dossiers, et des noms que Windows ne peut pas accepter (<code>: &lt; &gt; " | ? *</code>, noms de périphériques comme <code>con</code> ou <code>nul</code>, un point ou un espace final). Les tailles sont comptées pendant la lecture de l'archive, donc une taille que l'archive déclare faussement ne sert à rien. Un dossier unique qui enveloppe le pack, comme le produisent les outils d'archivage et le « Download ZIP » de GitHub, est accepté et retiré d'abord ; les fichiers README et LICENSE qui l'accompagnent sont abandonnés, et tout autre fichier à côté est refusé (« zip the folder's contents »).</li>
+<li>Dans une URL git : autre chose que <code>https</code>, un nom d'utilisateur ou un mot de passe dans l'URL, et un dépôt de plus de 64 Mo ou un clonage qui prend plus de 2 minutes. Le clonage s'exécute sans sous-modules, sans hooks, sans filtres de gros fichiers, sans redirections, sans identifiants (son dossier personnel est vide, donc pas de <code>.netrc</code>) et sans votre propre configuration git, et un lien symbolique du dépôt n'est pas suivi. <code>.git</code>, <code>.gitignore</code>, <code>.gitattributes</code>, <code>.gitmodules</code> et <code>.github</code> sont exclus. Lorsque git échoue, les dernières lignes de son message sont affichées (identifiants retirés des URL) avec une indication pour un dépôt déplacé, absent ou privé, une erreur TLS, ou git non installé (installez git, ou téléchargez le dépôt sous forme de <code>.zip</code>).</li>
+</ul>
+<p><code>checks export PACK --to TARGET</code> écrit le pack dans un nouveau fichier <code>.zip</code> (une cible qui se termine par <code>.zip</code>) ou un nouveau dossier, et n'écrase jamais. Le condensat d'un pack exporté est celui que vous obtenez en le réimportant. <code>checks export --config FILE</code> écrit un <code>simucraft-lint.json</code> ne contenant que les packs activés (au moins une règle non <code>off</code>) et leurs règles. Chaque règle de ces packs est écrite sous la forme <code>&lt;pack&gt;/&lt;rule&gt;</code> avec son niveau, y compris une règle <code>off</code>, afin qu'elle reste désactivée ; les options l'accompagnent. Ajoutez un nom de pack pour ne prendre que celui-ci (un nom inconnu est une erreur). Il ne copie pas les packs.</p>
+<p>En CI, importez et approuvez dans une étape contrôlée par une personne, ou validez le pack dans le dépôt et listez son condensat dans la liste d'autorisation décrite plus haut. Ne laissez pas la tâche qui vérifie une pull request importer et approuver le pack que cette pull request apporte.</p>
+<h2 id="réglages-des-vérifications-du-modèle">Réglages des vérifications du modèle</h2>
+<p><strong>Settings &gt; Model checks</strong> est la page unique qui détermine ce qui s'exécute lorsqu'un modèle est analysé. Ouvrez-la avec <strong>Set up checks</strong> dans l'en-tête du panneau Problems, ou recherchez « checks » dans les réglages.</p>
+<h3 id="this-project-et-my-defaults">This project et My defaults</h3>
+<ul>
+<li><strong>This project</strong> modifie <code>simucraft-lint.json</code> : le plus proche au-dessus du modèle ouvert, ou un nouveau à côté du modèle s'il n'y en a pas. La page affiche le nom du fichier (ou sa place par rapport au modèle) ; survolez pour voir le chemin complet. Les clés que la page ne connaît pas restent dans le fichier avec leurs valeurs, et chaque niveau est écrit sous forme de chaîne. L'enregistrement réécrit tout le fichier avec ses clés triées, donc un fichier dont vous avez ordonné les clés à la main est retrié. Un fichier qui est un lien symbolique n'est jamais écrit. Cet onglet est désactivé, la raison étant indiquée en toutes lettres, tant qu'aucun modèle enregistré n'est ouvert. Si le fichier n'est pas du JSON valide, ou si un niveau n'est pas l'un de <code>off</code>, <code>info</code>, <code>warning</code> et <code>error</code> (en minuscules), la page le signale et ne modifie rien.</li>
+<li><strong>My defaults</strong> conserve des niveaux pour vous seul, pour chaque projet qui ne règle pas la vérification lui-même. Il fonctionne sans projet. Il ne conserve que des niveaux, jamais de code : un pack de vérifications s'approuve par projet. Une valeur par défaut peut désactiver une règle ou changer son niveau, mais seulement pour les règles <code>SC1xx</code> à <code>SC7xx</code> ; les vérifications toujours actives et les identifiants de packs y sont ignorés. Pour activer une règle désactivée sauf si un projet le demande, utilisez This project.</li>
+</ul>
+<p>Une ligne de This project indique d'où vient son niveau : <code>default</code>, <code>from your defaults</code> ou <code>overridden here</code>. Le fichier du projet peut nommer une règle par son identifiant ou par son nom ; la page lit les deux, et l'identifiant prime lorsque les deux sont donnés.</p>
+<h3 id="les-sections">Les sections</h3>
+<ul>
+<li><strong>Built-in checks.</strong> Les règles du linter, une ligne par règle, avec une seule commande pour le niveau : une liste de niveau qui comporte <code>off</code> parmi ses niveaux. Il n'y a pas de case On séparée. Le niveau et l'état sont des mots (<code>On, overridden here</code>, <code>Off, from your defaults</code>), jamais la seule couleur. Choisissez <strong>Use default</strong> dans la liste de niveau pour retirer la clé. <strong>Turn all on</strong> rétablit le niveau que chaque règle avait.</li>
+<li><strong>Check packs.</strong> Une ligne par pack avec son état en mots : <code>Approved</code>, <code>Not approved</code> (dans la couleur d'avertissement), <code>Changed since approval</code> ou <code>Shipped with SimuCraft</code>. Ouvrez une ligne pour voir ses règles, et <strong>Details</strong> pour les 12 premiers chiffres du condensat, le dossier et <strong>Export…</strong>. <strong>Approve…</strong> n'apparaît que pour un pack non approuvé ou modifié. Les règles d'un pack non approuvé ne peuvent pas être modifiées, et la ligne indique <code>Not approved</code>. <strong>Remove</strong> demande d'abord confirmation et le retire de <code>packs</code> ; vos fichiers restent sur le disque. <strong>Import…</strong> accepte un dossier, un fichier .zip ou une URL git https, et n'approuve jamais ce qu'il importe. Un niveau que vous réglez pour une règle de pack s'écrit <code>&lt;pack&gt;/&lt;rule id&gt;</code>.</li>
+<li><strong>Extension rules.</strong> Les règles que déclarent les extensions de code (<code>&lt;extension&gt;/&lt;rule&gt;</code>). Leur niveau dans <code>simucraft-lint.json</code> (<code>"acme.x/no-foo": "off"</code>) ou dans My defaults s'applique à leurs constats dans Problems : une règle désactivée disparaît du panneau, et un autre niveau remplace celui signalé par l'extension. Le fichier du projet l'emporte sur My defaults.</li>
+<li><strong>Code checks.</strong> Les outils de code du projet (<a href="../code-checks/" rel="nofollow ugc noopener noreferrer">Vérifications de code</a>) : un interrupteur par langage (Python, Rust, C / C++, Julia) qui écrit <code>code.languages</code> dans <code>simucraft-lint.json</code>, et, sous un langage activé, une ligne par outil (son nom et sa version, puis son état en mots et le chemin du programme) : <code>Approved</code>, <code>Not approved</code>, <code>Changed since approval</code>, <code>Tool missing</code> (avec l'indication d'installation et un bouton <strong>Install page</strong>) ou <code>Tool too old</code>. <strong>Approve…</strong> ouvre la boîte de dialogue d'approbation des packs, avec l'outil, sa version, sa limite de temps et les fichiers de configuration qu'il lit (chacun avec <strong>View</strong>), et affiche <code>The whole project</code> lorsqu'une modification de n'importe quel fichier redemande l'approbation. <strong>Revoke</strong> retire une approbation. La section ne concerne que This project : un outil s'approuve par projet. <strong>Run code checks</strong> exécute en arrière-plan les outils approuvés, avec un bouton <strong>Stop</strong> qui fonctionne depuis n'importe quel onglet. Ils ne s'exécutent jamais à la modification. Un langage désactivé puis réactivé retrouve ses outils antérieurs ; désactiver le dernier retire l'objet <code>code</code> vide du fichier.</li>
+<li><strong>Always on.</strong> Les vérifications propres à SimuCraft (<code>MC</code> à la compilation, <code>RT</code> pendant l'exécution d'un modèle, les codes de confiance et les vérifications de pack <code>SC8xx</code>). Elles sont listées pour que vous puissiez les trouver, et aucun fichier ne les désactive. La <a href="../model-checks-reference/" rel="nofollow ugc noopener noreferrer">référence des vérifications de modèle</a> décrit chacune d'elles.</li>
+</ul>
+<h3 id="filtre-groupes-et-ordre">Filtre, groupes et ordre</h3>
+<p>Les onglets de portée et la zone de filtre restent en place pendant que la liste en dessous défile. Le filtre correspond aux identifiants, aux noms et aux niveaux (<code>SC10</code>, <code>gain</code>, <code>error</code>, <code>off</code>). Lorsque rien ne correspond, les groupes vides sont masqués et la page affiche <code>No checks match "&lt;text&gt;"</code> une fois, sous le filtre ; <strong>Clear</strong>, à côté du filtre, le vide. Le texte est conservé lorsque vous passez de This project à My defaults. Chaque en-tête de groupe affiche son compte (<code>3 of 9</code> pendant le filtrage), ainsi que <strong>Turn all on</strong> et <strong>Turn all off</strong> pour les lignes affichées. Les lignes sont triées par identifiant, puis par nom, et toutes ont la même hauteur. Rien ne bouge quand le pointeur se déplace.</p>
+<h3 id="approuver-un-pack-dans-lide">Approuver un pack dans l'IDE</h3>
+<p>Un pack est du code Python : il s'exécute en tant que vous et peut lire et écrire tout fichier auquel vous avez accès. <strong>Approve…</strong> ouvre une boîte de dialogue avant que quoi que ce soit ne s'exécute :</p>
+<ul>
+<li>Le titre est <code>Approve check pack "name"</code>, ou <code>Check pack "name" changed since you approved it</code>. Lorsque vous en approuvez plusieurs à la suite, <code>2 of 10</code> s'affiche à droite, et la ligne indiquant que refuser un pack n'arrête pas les autres ne s'affiche qu'à ce moment-là.</li>
+<li><strong>Rules (N)</strong> liste les 20 premières règles, avec <strong>Show all</strong> pour en voir davantage. <strong>Files (N)</strong> liste chaque fichier avec les 12 premiers chiffres hexadécimaux de son SHA-256 et un bouton <strong>View</strong>. <strong>View</strong> affiche le texte du fichier dans la boîte de dialogue, en lecture seule, dans une police à chasse fixe, et <strong>Back to the lists</strong> revient en arrière. Il n'affiche qu'un fichier ordinaire situé dans le dossier du pack (jamais un lien), au plus les 600 premières lignes, et seulement tant que le fichier est bien celui que couvre le condensat ; les caractères de contrôle et bidirectionnels sont retirés. <strong>Open folder</strong> affiche le dossier du pack dans votre gestionnaire de fichiers. Lisez le code avant d'approuver. Les noms et chemins longs sont coupés au milieu ; survolez-les pour les lire en entier. Les listes défilent, et les boutons restent en bas ; la boîte de dialogue garde sa taille d'un pack à l'autre.</li>
+<li>Lorsque le pack a changé depuis votre approbation, la boîte de dialogue liste les fichiers modifiés, ajoutés et supprimés, avec les libellés dans une colonne à part. Un nom auquel on a retiré des caractères pour l'afficher est marqué <code>(name altered)</code>, afin que deux noms qui se ressemblent ne soient jamais pris pour un seul.</li>
+<li><strong>Cancel</strong> a le focus, donc appuyer sur Entrée n'approuve pas. Échap annule.</li>
+<li><strong>Approve</strong> enregistre exactement le condensat affiché par la boîte de dialogue. Si un fichier a changé après que vous l'avez regardé, l'approbation est refusée et rien n'est approuvé.</li>
+</ul>
+<p>La boîte de dialogue d'une vérification de code a les mêmes boutons et règles, et affiche l'outil à la place des règles (voir <a href="../code-checks/#in-the-ide" rel="nofollow ugc noopener noreferrer">Vérifications de code</a>). Un message et une ligne sous le filtre indiquent ce qui s'est passé après Approve, Revoke, Remove, Import et Export, et un échec est aussi signalé en toutes lettres.</p>
+<h2 id="limites">Limites</h2>
+<ul>
+<li>Le linter lit le JSON. Il ne connaît pas les valeurs des variables de l'espace de travail, donc il ne peut pas dire si la taille ou le type d'un port est correct. Utilisez <code>check_model</code> ou la compilation pour cela.</li>
+<li><code>SC102</code> et <code>SC103</code> ne couvrent pas les blocs à événements discrets et physiques (voir plus haut).</li>
+<li><code>SC105</code> n'est pas exécuté sauf si vous le demandez. Il faut que le modèle puisse être construit : avec <code>--loops</code> ou <code>loops: true</code>, un modèle qui ne se construit pas échoue avec l'erreur de construction. <code>check_model</code> signale la même erreur.</li>
+<li>Un plugin n'est pas isolé dans un bac à sable. Activer les plugins fait confiance au code du projet.</li>
+<li>Un modèle trop profondément imbriqué est signalé avec <code>SC001</code> plutôt que parcouru jusqu'au bout.</li>
+</ul>
+</div>
+<nav aria-label="Autres guides dans Vérification" class="pager">
+<a class="button button-secondary" href="../architecture/" rel="prev">Précédent : Architecture : composants, interfaces, allocation et matériel</a><a class="button button-secondary" href="../write-a-model-check/" rel="next">Suivant : Écrire une vérification de modèle</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/model-linter/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/model-linter/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/model-linter/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/model-linter/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Señales y dimensiones - guías de SimuCraft</title>
+<meta content="SimuCraft hace sus cálculos con señales mediante numpy." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/signals-and-dimensions" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/signals-and-dimensions" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/signals-and-dimensions" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/signals-and-dimensions" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/signals-and-dimensions" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/signals-and-dimensions" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/signals-and-dimensions" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Señales y dimensiones - guías de SimuCraft" property="og:title"/>
+<meta content="SimuCraft hace sus cálculos con señales mediante numpy." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/signals-and-dimensions" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-getting-started">Primeros pasos</a></li>
+<li aria-current="page" lang="es">Señales y dimensiones</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Señales y dimensiones</h1>
+<p class="lead" lang="es">SimuCraft hace sus cálculos con señales mediante numpy.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/signals-and-dimensions/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/signals-and-dimensions/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/signals-and-dimensions/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/signals-and-dimensions/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#escribir-matrices">Escribir matrices</a></li>
+<li class="toc-2"><a href="#cómo-se-propagan-las-dimensiones">Cómo se propagan las dimensiones</a></li>
+<li class="toc-2"><a href="#frames">Frames</a></li>
+<li class="toc-2"><a href="#en-sus-propios-bloques">En sus propios bloques</a></li>
+<li class="toc-2"><a href="#soporte-de-arrays-por-bloque">Soporte de arrays por bloque</a></li>
+<li class="toc-3"><a href="#aerospace">aerospace</a></li>
+<li class="toc-3"><a href="#audio">audio</a></li>
+<li class="toc-3"><a href="#buses">buses</a></li>
+<li class="toc-3"><a href="#continuous">continuous</a></li>
+<li class="toc-3"><a href="#control">control</a></li>
+<li class="toc-3"><a href="#conversions">conversions</a></li>
+<li class="toc-3"><a href="#cosim">cosim</a></li>
+<li class="toc-3"><a href="#data_io">data_io</a></li>
+<li class="toc-3"><a href="#des">des</a></li>
+<li class="toc-3"><a href="#discontinuities">discontinuities</a></li>
+<li class="toc-3"><a href="#discrete">discrete</a></li>
+<li class="toc-3"><a href="#dynamics">dynamics</a></li>
+<li class="toc-3"><a href="#etl">etl</a></li>
+<li class="toc-3"><a href="#gis">gis</a></li>
+<li class="toc-3"><a href="#gis_lrs">gis_lrs</a></li>
+<li class="toc-3"><a href="#gis_map">gis_map</a></li>
+<li class="toc-3"><a href="#gis_network">gis_network</a></li>
+<li class="toc-3"><a href="#gis_overlay">gis_overlay</a></li>
+<li class="toc-3"><a href="#image">image</a></li>
+<li class="toc-3"><a href="#lookup_nd">lookup_nd</a></li>
+<li class="toc-3"><a href="#materials">materials</a></li>
+<li class="toc-3"><a href="#math_ops">math_ops</a></li>
+<li class="toc-3"><a href="#medical">medical</a></li>
+<li class="toc-3"><a href="#multibody">multibody</a></li>
+<li class="toc-3"><a href="#multirate">multirate</a></li>
+<li class="toc-3"><a href="#pde">pde</a></li>
+<li class="toc-3"><a href="#physical">physical</a></li>
+<li class="toc-3"><a href="#ports">ports</a></li>
+<li class="toc-3"><a href="#power_systems">power_systems</a></li>
+<li class="toc-3"><a href="#process_control">process_control</a></li>
+<li class="toc-3"><a href="#quantum">quantum</a></li>
+<li class="toc-3"><a href="#raster">raster</a></li>
+<li class="toc-3"><a href="#rf">rf</a></li>
+<li class="toc-3"><a href="#robotics">robotics</a></li>
+<li class="toc-3"><a href="#routing">routing</a></li>
+<li class="toc-3"><a href="#signal_processing">signal_processing</a></li>
+<li class="toc-3"><a href="#sinks">sinks</a></li>
+<li class="toc-3"><a href="#sources">sources</a></li>
+<li class="toc-3"><a href="#statechart">statechart</a></li>
+<li class="toc-3"><a href="#streaming">streaming</a></li>
+<li class="toc-3"><a href="#terrain">terrain</a></li>
+<li class="toc-3"><a href="#timing">timing</a></li>
+<li class="toc-3"><a href="#verification">verification</a></li>
+<li class="toc-3"><a href="#vision">vision</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>SimuCraft hace sus cálculos con señales mediante <strong>numpy</strong>. Una señal es una de estas:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Valor</th>
+<th>Ejemplo</th>
+<th>Se muestra en el cable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>escalar</td>
+<td><code>2.5</code>, <code>True</code></td>
+<td><code>double</code>, <code>boolean</code></td>
+</tr>
+<tr>
+<td>vector 1-D</td>
+<td>salida de un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Mux</a> o de un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">State-Space</a></td>
+<td><code>double [3]</code></td>
+</tr>
+<tr>
+<td>matriz (array N-D)</td>
+<td><code>[1 2]</code> en un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Constant</a></td>
+<td><code>double [1x2]</code></td>
+</tr>
+<tr>
+<td>bus</td>
+<td>salida de un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Bus Creator</a></td>
+<td>línea hueca</td>
+</tr>
+<tr>
+<td>imagen</td>
+<td>array float32 de los bloques de imagen</td>
+<td><code>image float32 [HxW]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Active <strong>Run and Debug → Display → Data types &amp; sizes</strong> para ver las dimensiones en cada cable.</p>
+<h2 id="escribir-matrices">Escribir matrices</h2>
+<p>Los parámetros se evalúan como Python con notación de corchetes para matrices. En un Constant (y en Step, los valores por
+defecto de Inport y las condiciones iniciales de Unit Delay e Integrator) una lista plana es una <strong>matriz fila</strong>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Usted escribe</th>
+<th>Forma</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[1 2]</code> o <code>[1, 2]</code></td>
+<td>1x2</td>
+</tr>
+<tr>
+<td><code>[1; 2]</code></td>
+<td>2x1</td>
+</tr>
+<tr>
+<td><code>[1 2; 3 4]</code></td>
+<td>2x2</td>
+</tr>
+<tr>
+<td><code>np.eye(3)</code>, <code>zeros((2, 3))</code>, <code>ones(4)</code></td>
+<td>3x3, 2x3, 1x4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Marque <strong>Interpret vectors as 1-D</strong> en el Constant para obtener un vector simple de <math display="inline"><mrow><mi>n</mi></mrow></math> elementos en lugar de <math display="inline"><mrow><mn>1</mn><mo>×</mo><mi>n</mi></mrow></math>.
+<code>np</code>, <code>zeros</code>, <code>ones</code>, <code>eye</code> y <code>array</code> están disponibles en cualquier expresión de parámetro.</p>
+<p><strong>Tablas de los bloques de búsqueda.</strong> El 2-D Lookup Table, el n-D Lookup Table y el Interpolation Using Prelookup muestran una vista previa de su tabla bajo <em>Table values</em> (un mapa de calor, o curvas con <strong>Preview: Curves</strong>) y un botón <strong>Edit Table…</strong>. La ventana edita los puntos de corte y los valores como cuadrícula, lee una tabla pegada, un archivo CSV o una hoja de Excel (primera fila: puntos de corte de columnas, primera columna: puntos de corte de filas, celda superior izquierda ignorada), y <strong>Apply</strong> los escribe de nuevo en una de las formas literales anteriores (<code>[1 2; 3 4]</code>, o listas anidadas con comas para una fila o para tres o más dimensiones) en un solo paso de deshacer. Una tabla que es una variable o una expresión se muestra en solo lectura.</p>
+<h2 id="cómo-se-propagan-las-dimensiones">Cómo se propagan las dimensiones</h2>
+<p>Los bloques elemento a elemento siguen el broadcasting de numpy:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo><mo>·</mo><mn>2</mn><mo>+</mo><mo>[</mo><mtable><mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mo>]</mo><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>5</mn></mtd><mtd><mn>8</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<ul>
+<li><strong>Sum, Bias, Gain (elemento a elemento), Product (elemento a elemento), Abs, Sign, Trigonometric, Math Function,
+Saturation, Dead Zone, Quantizer</strong>: la misma forma que las entradas (tras el broadcasting). Un escalar se combina
+con cualquier cosa, una <math display="inline"><mrow><mn>1</mn><mo>×</mo><mn>2</mn></mrow></math> con un vector de <math display="inline"><mrow><mn>2</mn></mrow></math>, etc. Las formas incompatibles son un error que nombra el
+bloque y ambas entradas, p. ej. <code>Sum1: inputs 1 (2, 3) and 2 (3, 2) do not broadcast</code>.</li>
+<li><strong>Gain</strong> con <em>Multiplication</em> = <code>Matrix (K*u)</code> o <code>Matrix (u*K)</code>: un producto matricial, p. ej.
+<math display="inline"><mrow><mi>K</mi><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo></mrow></math> por una entrada <math display="inline"><mrow><mn>2</mn><mo>×</mo><mn>1</mn></mrow></math>. Una ganancia que no encaja con la entrada es un error antes de la ejecución que nombra el parámetro, p. ej. <code>Gain1: parameter K (2, 2) does not fit input (3,)</code>.</li>
+<li><strong>Product</strong> con <em>Multiplication</em> = <code>Matrix (*)</code>: productos matriciales encadenados, donde <code>/</code> multiplica por la inversa.</li>
+<li><strong>Relational / Logical Operator</strong>: elemento a elemento, dando arrays booleanos. <strong>Switch</strong> con una entrada de
+control de tipo array elige elemento a elemento.</li>
+<li><strong>Mux</strong> aplana cada entrada (por filas) en un único vector 1-D. <strong>Demux</strong> y <strong>Selector</strong> indexan esos elementos.</li>
+<li><strong>Integrator</strong>: el número de estados sigue a la <strong>condición inicial</strong>. Use <code>[0 0]</code> para una entrada <math display="inline"><mrow><mn>1</mn><mo>×</mo><mn>2</mn></mrow></math>
+o <code>zeros((2, 2))</code> para una <math display="inline"><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow></math>. Una condición inicial escalar con una entrada array es un error que indica
+qué forma usar.</li>
+<li><strong>Transfer Fcn, PID, State-Space</strong> siguen teniendo una sola entrada como antes (State-Space toma su entrada como vector).</li>
+<li>Los <strong>Scopes</strong> dibujan una traza por elemento (por filas) y registran cada elemento.</li>
+</ul>
+<p>Antes de la ejecución, SimuCraft calcula la forma de cada señal que puede deducir de las fuentes (Constant, Sine Wave, dimensiones de Inport, etc.), también alrededor de los lazos de realimentación, e informa de una discrepancia segura como un error que nombra el bloque. Una forma que no puede conocerse (por ejemplo, un Inport sin dimensiones, o un bloque que no está auditado) nunca es un error y no detiene las comprobaciones posteriores a ella. Al inicio de la ejecución las formas se comparan con los primeros valores realmente calculados; prevalece la forma calculada, y una diferencia se lista como advertencia.</p>
+<p>El <strong>Width or shape</strong> (ancho o forma) de un Inport u Outport es un ancho, como <code>6</code> (el número de elementos), o una forma, como <code>[2 3]</code>. Una forma se comprueba exactamente, así que una señal de <math display="inline"><mrow><mn>3</mn><mo>×</mo><mn>2</mn></mrow></math> no pasa <code>[2 3]</code>.</p>
+<p><strong>Ejemplos completos:</strong> <a href="../../../../examples/numpy_sine_waves/es/" rel="nofollow ugc noopener noreferrer">Señales vectoriales y matriciales</a> y <a href="../../#example-multichannel_statespace" rel="nofollow ugc noopener noreferrer">Regulación en espacio de estados multicanal</a> (una referencia 3x1, un filtro FIR por canal y una planta en espacio de estados con realimentación matricial de estados).</p>
+<h2 id="frames">Frames</h2>
+<p>Una <strong>trama</strong> (<em>frame</em>) es un bloque de muestras consecutivas que viaja como una sola señal: un vector <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mo stretchy="false">)</mo></mrow></math> para un canal o una matriz <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mi>C</mi><mo stretchy="false">)</mo></mrow></math> para <math display="inline"><mrow><mi>C</mi></mrow></math> canales. Las muestras recorren el primer eje y los canales son las columnas, que es también la convención de los bloques de audio. Una trama lleva además su <strong>tasa de muestreo</strong> <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub></mrow></math>, que se conserva en las operaciones: un Gain aplicado a una trama da una trama con el mismo <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub></mrow></math>. Un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Buffer</a> crea tramas a partir de un flujo de muestras y un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Unbuffer</a> vuelve a crear el flujo; los bloques de trama (<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Function</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">FFT</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">IFFT</a>) trabajan a lo largo de las muestras de cada canal. Las operaciones aritméticas entre tramas toman la primera <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub></mrow></math> no nula de los operandos, en cualquier orden, y dos tramas con tasas distintas dan un error (<code>frames with different sample rates: 1000 Hz and 500 Hz</code>); una suma, una media o un máximo de una trama es un número simple. El troceado conserva <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub></mrow></math>, así que diezmar una trama troceándola en una Python Fcn da una trama a la tasa antigua: construya una nueva <code>Frame(samples, fs)</code> con la nueva tasa. Una trama <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mo stretchy="false">)</mo></mrow></math> y una fila <math display="inline"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></math> son cosas distintas: la fila de un Constant <code>[1 2 3]</code> es una muestra de tres canales.</p>
+<p>Un valor complejo (un espectro) se transporta como <strong>dos señales reales</strong>, la parte real y la imaginaria, o el módulo y la fase, porque los osciloscopios, los archivos y el código generado son reales. El bloque FFT tiene dos salidas para ello y una <em>Imaginary input</em> opcional; el bloque IFFT recibe el par. Véase <a href="../signal-processing/" rel="nofollow ugc noopener noreferrer">procesamiento de señales</a>.</p>
+<h2 id="en-sus-propios-bloques">En sus propios bloques</h2>
+<p><code>output()</code> recibe las entradas como floats/bools de Python o arrays de numpy y puede devolver cualquiera de ellos.
+Las listas se convierten en arrays 1-D y los escalares de numpy en floats, así que los bloques antiguos que devuelven
+listas siguen funcionando. Use operaciones de numpy para que funcionen arrays de cualquier forma:</p>
+<pre tabindex="0"><code class="language-python">import numpy as np
+
+@block
+class SoftClip(Block):
+    params = [Param.number("limit", 1.0, "Limit")]
+
+    def output(self, t, x, u):
+        return [self.p["limit"] * np.tanh(np.asarray(u[0]) / self.p["limit"])]
+</code></pre>
+<p>El bloque <strong>Python Fcn</strong> también tiene <code>np</code> disponible, p. ej. <code>np.trace(u[0])</code>.</p>
+<h2 id="soporte-de-arrays-por-bloque">Soporte de arrays por bloque</h2>
+<p>Cada bloque integrado declara qué hace con la forma de sus señales: solo escalares, elemento a elemento (broadcasting de numpy), la misma forma que la entrada, operaciones matriciales o una regla propia del bloque. La tabla siguiente se genera a partir de las clases de bloque (<code>shape_rule</code>, <code>shape_params</code>, <code>shape_note</code>); una nota registra además en qué casos un bloque rechaza o maneja mal los arrays hoy.</p>
+<h3 id="aerospace">aerospace</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Airfoil Polar</td>
+<td>elementwise</td>
+<td></td>
+<td>The inputs (angle of attack, Reynolds) broadcast; every output has the broadcast shape</td>
+</tr>
+<tr>
+<td>Airspeed Conversions</td>
+<td>elementwise</td>
+<td></td>
+<td>numpy throughout; the three inputs broadcast, every output has the broadcast shape</td>
+</tr>
+<tr>
+<td>ISA Atmosphere</td>
+<td>elementwise</td>
+<td></td>
+<td>numpy throughout; every output has the input's shape</td>
+</tr>
+<tr>
+<td>Lift and Drag</td>
+<td>elementwise</td>
+<td></td>
+<td>numpy throughout; the four inputs broadcast, both outputs have the broadcast shape</td>
+</tr>
+<tr>
+<td>Rocket Flight</td>
+<td>scalar</td>
+<td></td>
+<td>No inputs; six scalar outputs</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="audio">audio</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audio Filter</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in and out (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>Audio Oscillator</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>Compressor</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in and out (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>Distortion</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in and out (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>Echo</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in and out (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>From Audio File</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>Level Meter</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in and out (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>Microphone</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>Noise Gate</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in and out (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>Pitch Detector</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in and out (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>Reverb</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in and out (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>Speakers</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in (an audio object), no outputs</td>
+</tr>
+<tr>
+<td>Spectrogram</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in and out (an audio object of samples x channels), not a plain array</td>
+</tr>
+<tr>
+<td>To Audio File</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in (an audio object), no outputs</td>
+</tr>
+<tr>
+<td>Waveform</td>
+<td>custom</td>
+<td></td>
+<td>Audio frames in and out (an audio object of samples x channels), not a plain array</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="buses">buses</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bus Creator</td>
+<td>custom</td>
+<td></td>
+<td>The output is a bus (a dict), not an array; each element keeps its own shape</td>
+</tr>
+<tr>
+<td>Bus Selector</td>
+<td>custom</td>
+<td></td>
+<td>Takes a bus, outputs the selected elements with their own shapes</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="continuous">continuous</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Auto-Tuned PID Controller</td>
+<td>same</td>
+<td></td>
+<td>Per-element on array input (scalar gains and limits; each element clamps on its own); generated code keeps ...</td>
+</tr>
+<tr>
+<td>Derivative</td>
+<td>scalar</td>
+<td></td>
+<td>One state for the whole block (n_states() is 1), not one per channel: an array input is not supported (#709)</td>
+</tr>
+<tr>
+<td>Integrator</td>
+<td>same</td>
+<td>initial_condition</td>
+<td>Static shape is the input's. One state per element: the initial condition must have the input's shape (a ...</td>
+</tr>
+<tr>
+<td>Lead-Lag</td>
+<td>same</td>
+<td></td>
+<td>Runs once per element of an array input (numpy broadcasting through the states); the t=0 compile probe ...</td>
+</tr>
+<tr>
+<td>PID Controller</td>
+<td>same</td>
+<td></td>
+<td>Per-element on array input (scalar gains and limits; each element clamps on its own); generated code keeps ...</td>
+</tr>
+<tr>
+<td>Second-Order System</td>
+<td>same</td>
+<td></td>
+<td>Runs once per element of an array input (numpy broadcasting through the states); the t=0 compile probe ...</td>
+</tr>
+<tr>
+<td>State-Space</td>
+<td>custom</td>
+<td></td>
+<td>The input is the vector u (any shape, flattened) and the output is the vector y with one element per row of ...</td>
+</tr>
+<tr>
+<td>Transfer Fcn</td>
+<td>same</td>
+<td></td>
+<td>Runs once per element of an array input (numpy broadcasting through the states); the t=0 compile probe ...</td>
+</tr>
+<tr>
+<td>Transport Delay</td>
+<td>same</td>
+<td>initial_output</td>
+<td>Static shape is the input's. The output is the initial output until the delay has passed, so the initial ...</td>
+</tr>
+<tr>
+<td>Two-Link Arm</td>
+<td>scalar</td>
+<td></td>
+<td>Scalar torques in, scalar angles out; array input is not audited</td>
+</tr>
+<tr>
+<td>Zero-Pole</td>
+<td>same</td>
+<td></td>
+<td>Runs once per element of an array input (numpy broadcasting through the states); the t=0 compile probe ...</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="control">control</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kalman Filter</td>
+<td>custom</td>
+<td></td>
+<td>The measurement and input vectors must match the model (sizes are checked); outputs are estimate and ...</td>
+</tr>
+<tr>
+<td>LQR Controller</td>
+<td>custom</td>
+<td></td>
+<td>The state input must be a vector of exactly the model's order (any other size is an error); the output is the ...</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="conversions">conversions</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data Type Conversion</td>
+<td>elementwise</td>
+<td></td>
+<td>Applied to every element</td>
+</tr>
+<tr>
+<td>Unit Conversion</td>
+<td>elementwise</td>
+<td></td>
+<td>Applied to every element</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="cosim">cosim</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Co-Simulation</td>
+<td>custom</td>
+<td></td>
+<td>Ports are scalars unless in_dims / out_dims give a shape per port; arrays travel flat, row-major</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="data_io">data_io</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>From Database</td>
+<td>scalar</td>
+<td></td>
+<td>One scalar signal per column</td>
+</tr>
+<tr>
+<td>From Spreadsheet</td>
+<td>scalar</td>
+<td></td>
+<td>One scalar signal per column</td>
+</tr>
+<tr>
+<td>To Database</td>
+<td>scalar</td>
+<td></td>
+<td>One scalar signal per column; an array input is not audited</td>
+</tr>
+<tr>
+<td>To Spreadsheet</td>
+<td>scalar</td>
+<td></td>
+<td>One scalar signal per column; an array input is not audited</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="des">des</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entity Animation</td>
+<td>scalar</td>
+<td></td>
+<td>No signal ports</td>
+</tr>
+<tr>
+<td>Entity Batch</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Entity Delay</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Entity Gate</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Entity Generator</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Entity Output Switch</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Entity Queue</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Entity Server</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Entity Terminator</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Entity Unbatch</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Release</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Resource Pool</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Seize</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>Set Attribute</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+<tr>
+<td>SimPy Process</td>
+<td>scalar</td>
+<td></td>
+<td>Entities are objects, not array signals; control inputs (rate, capacity, gate) are scalars and take element 0 ...</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="discontinuities">discontinuities</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coulomb &amp; Viscous Friction</td>
+<td>elementwise</td>
+<td></td>
+<td>The coefficients are scalars</td>
+</tr>
+<tr>
+<td>Dead Zone</td>
+<td>elementwise</td>
+<td></td>
+<td>The dead zone limits are scalars</td>
+</tr>
+<tr>
+<td>Quantizer</td>
+<td>elementwise</td>
+<td></td>
+<td>The interval is a scalar</td>
+</tr>
+<tr>
+<td>Rate Limiter</td>
+<td>elementwise</td>
+<td>rising, falling</td>
+<td>Per element of an array input; the rates may be arrays that broadcast with the input</td>
+</tr>
+<tr>
+<td>Relay</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input, each element with its own on/off state; the points and values are scalars</td>
+</tr>
+<tr>
+<td>Saturation</td>
+<td>elementwise</td>
+<td></td>
+<td>The limits are scalars</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="discrete">discrete</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Biquad Filter</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input; generated code keeps the states of each element</td>
+</tr>
+<tr>
+<td>Delay</td>
+<td>same</td>
+<td>initial</td>
+<td>As Unit Delay: static shape is the input's and the initial condition (used for the first N samples) must ...</td>
+</tr>
+<tr>
+<td>Discrete FIR Filter</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input; generated code keeps the states of each element</td>
+</tr>
+<tr>
+<td>Discrete PID Controller</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input (scalar gains and limits; each element saturates on its own); generated code ...</td>
+</tr>
+<tr>
+<td>Discrete SOS Filter</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input; generated code filters each element with its own states</td>
+</tr>
+<tr>
+<td>Discrete State-Space</td>
+<td>custom</td>
+<td></td>
+<td>The input is the vector u (flattened) and the output is a list of one value per row of C (a scalar when there ...</td>
+</tr>
+<tr>
+<td>Discrete Transfer Fcn</td>
+<td>same</td>
+<td></td>
+<td>Runs once per element of an array input (the states broadcast); the t=0 probe reports a scalar; generated ...</td>
+</tr>
+<tr>
+<td>Discrete-Time Integrator</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input (scalar gain and initial condition); the t=0 probe reports a scalar; generated ...</td>
+</tr>
+<tr>
+<td>Downsample</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input; generated code keeps the states of each element</td>
+</tr>
+<tr>
+<td>Moving Average</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input; generated code keeps the states of each element</td>
+</tr>
+<tr>
+<td>Unit Delay</td>
+<td>same</td>
+<td>initial</td>
+<td>Static shape is the input's; the initial condition must have that shape. It is output first, so the t=0 ...</td>
+</tr>
+<tr>
+<td>Zero-Order Hold</td>
+<td>same</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="dynamics">dynamics</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Symbolic System</td>
+<td>custom</td>
+<td></td>
+<td>Input and output vector lengths are set by the model's equations</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="etl">etl</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aggregate</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Data Quality</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Deduplicate</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Derived Column</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Filter Rows</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Join</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Query Table</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Read Table</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Select Columns</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Signals To Table</td>
+<td>scalar</td>
+<td></td>
+<td>One scalar signal per column in; an array input is not audited</td>
+</tr>
+<tr>
+<td>Sort</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Table To Signals</td>
+<td>scalar</td>
+<td></td>
+<td>One scalar signal per column</td>
+</tr>
+<tr>
+<td>Union</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Write Table</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a DataFrame), not array signals</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="gis">gis</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buffer</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Clip</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Dissolve</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Geofence</td>
+<td>custom</td>
+<td></td>
+<td>Stream ports (record batches), not array signals</td>
+</tr>
+<tr>
+<td>Geometry Properties</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Points From Columns</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Read Features</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Replace Geometry</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Reproject</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Spatial Join</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Write Features</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="gis_lrs">gis_lrs</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Locate Along Route</td>
+<td>custom</td>
+<td></td>
+<td>Table or stream ports, not array signals</td>
+</tr>
+<tr>
+<td>Points Along Line</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Route Events</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Route Position</td>
+<td>custom</td>
+<td></td>
+<td>Input 1 is a vector of n measures; the output is the vector [x1, y1, ..., xn, yn] of length 2n</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="gis_map">gis_map</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Map</td>
+<td>custom</td>
+<td></td>
+<td>Sink with no outputs: takes tables, streams and position signals (x, y pairs), not array signals</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="gis_network">gis_network</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service Area</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+<tr>
+<td>Shortest Path</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="gis_overlay">gis_overlay</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overlay</td>
+<td>custom</td>
+<td></td>
+<td>Table ports (a GeoDataFrame), not array signals</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="image">image</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add Noise</td>
+<td>custom</td>
+<td></td>
+<td>Image in and out: an HxW or HxWx3 array; 0-D and 1-D inputs raise errors in several of these blocks (unpack ...</td>
+</tr>
+<tr>
+<td>Blob Centroid</td>
+<td>custom</td>
+<td></td>
+<td>Image in, scalar centroid coordinates out</td>
+</tr>
+<tr>
+<td>Brightness &amp; Contrast</td>
+<td>custom</td>
+<td></td>
+<td>Image in and out: an HxW or HxWx3 array; 0-D and 1-D inputs raise errors in several of these blocks (unpack ...</td>
+</tr>
+<tr>
+<td>Color to Grayscale</td>
+<td>custom</td>
+<td></td>
+<td>Image in and out: an HxW or HxWx3 array; 0-D and 1-D inputs raise errors in several of these blocks (unpack ...</td>
+</tr>
+<tr>
+<td>Draw Marker</td>
+<td>custom</td>
+<td></td>
+<td>Image in and out: an HxW or HxWx3 array; 0-D and 1-D inputs raise errors in several of these blocks (unpack ...</td>
+</tr>
+<tr>
+<td>Edge Detection</td>
+<td>custom</td>
+<td></td>
+<td>Image in and out: an HxW or HxWx3 array; 0-D and 1-D inputs raise errors in several of these blocks (unpack ...</td>
+</tr>
+<tr>
+<td>Gaussian Blur</td>
+<td>custom</td>
+<td></td>
+<td>Image in and out: an HxW or HxWx3 array; 0-D and 1-D inputs raise errors in several of these blocks (unpack ...</td>
+</tr>
+<tr>
+<td>Histogram Equalization</td>
+<td>custom</td>
+<td></td>
+<td>Image in and out: an HxW or HxWx3 array; 0-D and 1-D inputs raise errors in several of these blocks (unpack ...</td>
+</tr>
+<tr>
+<td>Image From File</td>
+<td>custom</td>
+<td></td>
+<td>Image: an HxW or HxWx3 array (an image object), not a numeric signal</td>
+</tr>
+<tr>
+<td>Image Statistics</td>
+<td>custom</td>
+<td></td>
+<td>Image in, a 4-element vector out</td>
+</tr>
+<tr>
+<td>Image Viewer</td>
+<td>custom</td>
+<td></td>
+<td>Image in, no outputs</td>
+</tr>
+<tr>
+<td>Median Filter</td>
+<td>custom</td>
+<td></td>
+<td>Image in and out: an HxW or HxWx3 array; 0-D and 1-D inputs raise errors in several of these blocks (unpack ...</td>
+</tr>
+<tr>
+<td>Morphology</td>
+<td>custom</td>
+<td></td>
+<td>Image in and out: an HxW or HxWx3 array; 0-D and 1-D inputs raise errors in several of these blocks (unpack ...</td>
+</tr>
+<tr>
+<td>Moving Object</td>
+<td>custom</td>
+<td></td>
+<td>Image: an HxW or HxWx3 array (an image object), not a numeric signal</td>
+</tr>
+<tr>
+<td>Test Pattern</td>
+<td>custom</td>
+<td></td>
+<td>Image: an HxW or HxWx3 array (an image object), not a numeric signal</td>
+</tr>
+<tr>
+<td>Threshold</td>
+<td>custom</td>
+<td></td>
+<td>Image in and out: an HxW or HxWx3 array; 0-D and 1-D inputs raise errors in several of these blocks (unpack ...</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="lookup_nd">lookup_nd</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2-D Lookup Table</td>
+<td>elementwise</td>
+<td></td>
+<td>Breakpoints and table are tables, not array signals; the two inputs broadcast</td>
+</tr>
+<tr>
+<td>Interpolation Using Prelookup</td>
+<td>elementwise</td>
+<td></td>
+<td>The table is a table, not an array signal; the inputs broadcast</td>
+</tr>
+<tr>
+<td>Prelookup</td>
+<td>elementwise</td>
+<td></td>
+<td>Breakpoints are a vector table, not an array signal</td>
+</tr>
+<tr>
+<td>n-D Lookup Table</td>
+<td>elementwise</td>
+<td></td>
+<td>Breakpoints and table are tables, not array signals; the inputs broadcast</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="materials">materials</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crystal Structure</td>
+<td>custom</td>
+<td></td>
+<td>Scalar lattice inputs, an atoms object out</td>
+</tr>
+<tr>
+<td>EMT Energy</td>
+<td>custom</td>
+<td></td>
+<td>Atoms object in, scalar energies and an atoms object out</td>
+</tr>
+<tr>
+<td>Equation of State</td>
+<td>custom</td>
+<td></td>
+<td>Atoms object in, scalar results out</td>
+</tr>
+<tr>
+<td>Molecular Dynamics</td>
+<td>custom</td>
+<td></td>
+<td>Atoms object in, scalar thermodynamic results out</td>
+</tr>
+<tr>
+<td>Structure Properties</td>
+<td>custom</td>
+<td></td>
+<td>Atoms object in, scalar properties out</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="math_ops">math_ops</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1-D Lookup Table</td>
+<td>elementwise</td>
+<td></td>
+<td>Breakpoints and table are 1-D tables, not array signals</td>
+</tr>
+<tr>
+<td>Abs</td>
+<td>elementwise</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Bias</td>
+<td>elementwise</td>
+<td>bias</td>
+<td></td>
+</tr>
+<tr>
+<td>Gain</td>
+<td>matrix</td>
+<td>K</td>
+<td>K<em>u / u</em>K are matrix products (1-D left operand is a row, right operand a column); the default mode is ...</td>
+</tr>
+<tr>
+<td>Logical Operator</td>
+<td>elementwise</td>
+<td></td>
+<td>Boolean array output; the inputs are broadcast together</td>
+</tr>
+<tr>
+<td>Math Function</td>
+<td>elementwise</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>MinMax</td>
+<td>custom</td>
+<td></td>
+<td>Reduces every element of every input to ONE scalar (min or max over the flattened signals); not element-wise</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>matrix</td>
+<td></td>
+<td>Matrix (*) multiplies in order with numpy matmul rules, '/' by the inverse; the default mode is element-wise. ...</td>
+</tr>
+<tr>
+<td>Python Fcn</td>
+<td>custom</td>
+<td></td>
+<td>u[i] are whole arrays and the result has whatever shape the expression returns; code generation needs scalars ...</td>
+</tr>
+<tr>
+<td>Relational Operator</td>
+<td>elementwise</td>
+<td></td>
+<td>Boolean array output</td>
+</tr>
+<tr>
+<td>Sign</td>
+<td>elementwise</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Sum</td>
+<td>elementwise</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Trigonometric Function</td>
+<td>elementwise</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="medical">medical</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intensity Window</td>
+<td>custom</td>
+<td></td>
+<td>A 2-D image or 3-D volume array in and out; 0-D and 1-D inputs are errors</td>
+</tr>
+<tr>
+<td>Medical Phantom</td>
+<td>custom</td>
+<td></td>
+<td>A 2-D image or 3-D volume array and its spacing</td>
+</tr>
+<tr>
+<td>Medical Volume From File</td>
+<td>custom</td>
+<td></td>
+<td>A 2-D image or 3-D volume array and its spacing</td>
+</tr>
+<tr>
+<td>ROI Statistics</td>
+<td>custom</td>
+<td></td>
+<td>A 2-D image or 3-D volume array in and out; 0-D and 1-D inputs are errors</td>
+</tr>
+<tr>
+<td>Rigid Registration</td>
+<td>custom</td>
+<td></td>
+<td>A 2-D image or 3-D volume array in and out; 0-D and 1-D inputs are errors</td>
+</tr>
+<tr>
+<td>Volume Filter</td>
+<td>custom</td>
+<td></td>
+<td>A 2-D image or 3-D volume array in and out; 0-D and 1-D inputs are errors</td>
+</tr>
+<tr>
+<td>Volume Slice</td>
+<td>custom</td>
+<td></td>
+<td>A 2-D image or 3-D volume array in and out; 0-D and 1-D inputs are errors</td>
+</tr>
+<tr>
+<td>Volume Threshold</td>
+<td>custom</td>
+<td></td>
+<td>A 2-D image or 3-D volume array in and out; 0-D and 1-D inputs are errors</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="multibody">multibody</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prismatic Joint</td>
+<td>scalar</td>
+<td></td>
+<td>Scalar joint actuation and sensing; the mechanism has no array signals</td>
+</tr>
+<tr>
+<td>Revolute Joint</td>
+<td>scalar</td>
+<td></td>
+<td>Scalar joint actuation and sensing; the mechanism has no array signals</td>
+</tr>
+<tr>
+<td>Rigid Transform</td>
+<td>scalar</td>
+<td></td>
+<td>No signal ports (frames are drawn in the mechanism, not wired)</td>
+</tr>
+<tr>
+<td>Solid</td>
+<td>scalar</td>
+<td></td>
+<td>No signal ports (frames are drawn in the mechanism, not wired)</td>
+</tr>
+<tr>
+<td>URDF Robot</td>
+<td>custom</td>
+<td></td>
+<td>Joint-value vectors and 4x4 poses; no element-wise semantics</td>
+</tr>
+<tr>
+<td>World Frame</td>
+<td>scalar</td>
+<td></td>
+<td>No signal ports (frames are drawn in the mechanism, not wired)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="multirate">multirate</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Shape rule</th>
+<th>Array parameters</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decimate</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input; each element has its own filter state. The output has the shape of the input</td>
+</tr>
+<tr>
+<td>Resample</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input; each element has its own filter state. The output has the shape of the input</td>
+</tr>
+<tr>
+<td>Upsample</td>
+<td>same</td>
+<td></td>
+<td>Per element of an array input; the output has the shape of the input, L times as many samples per second</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="pde">pde</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="physical">physical</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="ports">ports</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="power_systems">power_systems</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="process_control">process_control</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="quantum">quantum</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="raster">raster</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="rf">rf</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="robotics">robotics</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="routing">routing</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="signal_processing">signal_processing</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="sinks">sinks</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="sources">sources</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="statechart">statechart</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="streaming">streaming</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="terrain">terrain</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="timing">timing</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="verification">verification</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+<h3 id="vision">vision</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead></thead>
+<tbody></tbody>
+</table></div>
+</div>
+<nav aria-label="Más guías en Primeros pasos" class="pager">
+<a class="button button-secondary" href="../workspace/" rel="prev">Anterior: Espacio de trabajo del modelo y variables</a><a class="button button-secondary" href="../units/" rel="next">Siguiente: Unidades</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/signals-and-dimensions/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/signals-and-dimensions/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/signals-and-dimensions/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/signals-and-dimensions/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

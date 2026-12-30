@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>信号处理 - SimuCraft 指南</title>
+<meta content="处理帧的 Signal Processing（信号处理）模块，让模型能像频谱分析仪一样观察信号：把采样收集成一帧，用窗函数对它做渐变加权，取其傅里叶变换，修改频谱后再变换回去。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/signal-processing" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/signal-processing" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/signal-processing" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/signal-processing" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/signal-processing" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/signal-processing" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/signal-processing" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="信号处理 - SimuCraft 指南" property="og:title"/>
+<meta content="处理帧的 Signal Processing（信号处理）模块，让模型能像频谱分析仪一样观察信号：把采样收集成一帧，用窗函数对它做渐变加权，取其傅里叶变换，修改频谱后再变换回去。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/signal-processing" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-domains">应用领域</a></li>
+<li aria-current="page" lang="zh">信号处理</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">信号处理</h1>
+<p class="lead" lang="zh">处理帧的 Signal Processing（信号处理）模块，让模型能像频谱分析仪一样观察信号：把采样收集成一帧，用窗函数对它做渐变加权，取其傅里叶变换，修改频谱后再变换回去。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/signal-processing/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/signal-processing/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/signal-processing/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/signal-processing/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#帧">帧</a></li>
+<li class="toc-2"><a href="#窗">窗</a></li>
+<li class="toc-2"><a href="#fft-与-ifft">FFT 与 IFFT</a></li>
+<li class="toc-2"><a href="#功率谱密度与相关">功率谱密度与相关</a></li>
+<li class="toc-2"><a href="#滤波器设计">滤波器设计</a></li>
+<li class="toc-2"><a href="#多速率">多速率</a></li>
+<li class="toc-2"><a href="#代码生成">代码生成</a></li>
+<li class="toc-2"><a href="#示例">示例</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>处理<strong>帧</strong>的 <strong>Signal Processing</strong>（信号处理）模块，让模型能像频谱分析仪一样观察信号：把采样收集成一帧，用窗函数对它做渐变加权，取其傅里叶变换，修改频谱后再变换回去。本指南介绍帧模块。音频模块（<a href="../../../../docs/guides/audio-processing/" rel="nofollow ugc noopener noreferrer">音频处理</a>）使用的也是同样的帧。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Buffer</a></td>
+<td>输入采样，输出长度为 <math display="inline"><mrow><mi>N</mi></mrow></math> 个采样、带重叠的帧</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Unbuffer</a></td>
+<td>输入帧，输出采样</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Function</a></td>
+<td>用 Hann、Hamming、Blackman、Kaiser、flat-top 或矩形窗乘以每一帧</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">FFT</a></td>
+<td>对每一帧做离散傅里叶变换，单边或双边，可带频率输出</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">IFFT</a></td>
+<td>逆变换，输出实数或复数</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Power Spectral Density</a></td>
+<td>Welch 或周期图估计，给出每赫兹功率及其频率向量</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Convolution</a></td>
+<td>用卷积核对每个通道的帧做滤波</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Cross-correlation</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Autocorrelation</a></td>
+<td>每个延迟处的相似性：用于查找延迟与周期</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">RMS</a></td>
+<td>每帧或滑动计算的均方根</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Peak Finder</a></td>
+<td>最好的 <math display="inline"><mrow><mi>K</mi></mrow></math> 个局部最大值，含数值、索引和计数</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Envelope Detector</a></td>
+<td>每帧的 Hilbert 包络，或峰值保持跟随器</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Upsample</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Decimate</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resample</a></td>
+<td>将采样率改变为 <math display="inline"><mrow><mi>L</mi></mrow></math>、<math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>M</mi></mrow></math> 或 <math display="inline"><mrow><mi>p</mi><mo>/</mo><mi>q</mi></mrow></math>，内置抗混叠滤波器</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Filter Design</a></td>
+<td>按指标（类型、响应、阶数、截止频率）设计的 IIR 滤波器，以二阶节运行，并带响应预览</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="帧">帧</h2>
+<p>帧对于单个通道是向量 <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mo stretchy="false">)</mo></mrow></math>，对于 <math display="inline"><mrow><mi>C</mi></mrow></math> 个通道是矩阵 <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mi>C</mi><mo stretchy="false">)</mo></mrow></math>：采样沿第一个轴排列，通道为各列（参见<a href="../signals-and-dimensions/" rel="nofollow ugc noopener noreferrer">信号与维度</a>）。帧会携带其采样率 <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub></mrow></math>，无论是经过运算，还是经过保留采样的模块（Window Function、IFFT），因此需要采样率的模块（FFT 的频率输出）会从其输入读取：<em>Sample rate</em> = <code>inherit</code>。若没有采样率，则改为输入以 Hz 为单位的数值；两者都没有时，模块会停止并给出说明原因的错误。</p>
+<p><strong>Frame Buffer</strong> 把以 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> 到达的采样流转换为帧。每帧 <math display="inline"><mrow><mi>N</mi></mrow></math> 个采样、<em>Overlap</em> 为 <math display="inline"><mrow><mi>L</mi></mrow></math> 个采样时，每隔 <math display="inline"><mrow><mi>h</mi><mo>=</mo><mi>N</mi><mo>−</mo><mi>L</mi></mrow></math> 个采样就完成一帧，因此帧率为 <math display="inline"><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>h</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math>，模块之后的线路处的采样时间为 <math display="inline"><mrow><msubsup><mi>T</mi><mi>s</mi><mi>′</mi></msubsup><mo>=</mo><mi>h</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></math>。<math display="inline"><mrow><mi>C</mi></mrow></math> 个元素的向量输入会得到 <math display="inline"><mrow><mi>C</mi></mrow></math> 个通道的帧。第一帧在 <math display="inline"><mrow><mi>h</mi></mrow></math> 个采样之后输出，并在其前 <math display="inline"><mrow><mi>L</mi></mrow></math> 个采样中以 <em>Initial condition</em> 填充；在此之前，输出是一帧初始条件。例如，一个以 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.01</mn></mrow></math> s 运行的 Ramp 接入 <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>8</mn></mrow></math>、重叠为 4 的 Frame Buffer，再接一个 Window Function，则 buffer 之后的线路显示 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.04</mn></mrow></math> s：<em>Sample time colors</em> 的显示和编译信息都会说明这一点。多速率模块如何检查，参见<a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">采样时间</a>。</p>
+<p><strong>Frame Unbuffer</strong> 则反向操作，以你给定的采样时间运行，即帧周期除以 <math display="inline"><mrow><mi>N</mi></mrow></math>（帧的 <math display="inline"><mrow><mn>1</mn><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></math>）；两者不一致时会发出警告。先接 Frame Buffer 再接 Frame Unbuffer，会把信号延迟 <math display="inline"><mrow><mi>N</mi></mrow></math> 个采样（即一帧的长度），开头是初始条件。Unbuffer 需要不重叠的帧（缓冲中不设 <em>Overlap</em>），并且在新帧提前到达时发出警告。</p>
+<h2 id="窗">窗</h2>
+<p>FFT 假定帧会无限重复。若帧内包含整数个周期的正弦波，这一假定成立，其频谱就是一条干净的谱线。其他正弦波在帧的首尾衔接处会出现跳变，其能量会<strong>泄漏</strong>到附近的频点中。窗函数会使帧的两端逐渐变为零以消除跳变，代价是主瓣变宽、幅值降低。</p>
+<p>取幅值为 1、频率为 130 Hz 的正弦波，采样率 <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math> kHz，帧长 <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>64</mn></mrow></math>：频点间隔为 <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mi>N</mi><mo>=</mo><mn>15.625</mn></mrow></math> Hz，130 Hz 落在频点 8（125 Hz）与频点 9（140.6 Hz）之间。对 0.3 s 运行中最后一帧做单边 FFT，缩放系数为 <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>N</mi></mrow></math>：</p>
+<p>| 窗 | 峰值（频点 8） | 按 <math display="inline"><mrow><mn>2</mn><mspace></mspace><mo stretchy="false">|</mo><mi>X</mi><mo stretchy="false">|</mo><mo>/</mo><mtext>coherent gain</mtext></mrow></math> 读取的幅值 | 距峰值十个频点的频点 18，相对峰值 |
+| --- | --- | --- | --- |
+| 矩形 | 0.4129 | 0.826 | -26.2 dB |
+| Hann | 0.2339 | 0.936 | -69.9 dB |</p>
+<p>Hann 窗读出的幅值误差在 7% 以内，矩形窗则为 17%；在十个频点之外，其泄漏低 44 dB。代价在主瓣：Hann 的等效噪声带宽为 1.5 个频点。各窗的相干增益和噪声带宽列在 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Function</a> 页面的窗表中。对于反复分析的帧，请使用<strong>周期</strong>窗（默认）；<strong>对称</strong>窗用于 FIR 滤波器设计。正好 125 Hz（64 个采样内 8 个周期）的正弦波，在矩形窗下其全部能量都进入频点 8；使用 Hann 窗时，相邻两个频点各占该谱线值的一半，其余为零。</p>
+<h2 id="fft-与-ifft">FFT 与 IFFT</h2>
+<p><strong>FFT</strong> 沿每一帧的采样方向逐帧计算（对 <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mi>C</mi><mo stretchy="false">)</mo></mrow></math> 帧，则逐通道分别计算）。它与 <code>numpy.fft</code> 在舍入误差范围内一致，因此模型与 Python 脚本的结果相符。</p>
+<ul>
+<li><strong>复数值即两路实信号。</strong> 该模块有一个输入，即实部；<em>Imaginary input</em> 会增加第二个端口，用于输入复数信号。输出可按你的选择为实部和虚部，或模和相位（单位为弧度）。<em>Frequency output</em> 会增加第三个输出，给出每个频点的频率（Hz）。</li>
+<li><strong>单边或双边。</strong> 实信号的频谱是对称的，因此单边频谱保留从 0 到 <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mn>2</mn></mrow></math> 的频点（共 <math display="inline"><mrow><mi>⌊</mi><mi>N</mi><mo>/</mo><mn>2</mn><mi>⌋</mi><mo>+</mo><mn>1</mn></mrow></math> 个）。双边频谱保留全部 <math display="inline"><mrow><mi>N</mi></mrow></math> 个，顺序与 numpy 相同：从 0 到略低于 <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mn>2</mn></mrow></math>，然后是负频率。</li>
+<li><strong>缩放</strong>可选无、<math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>N</mi></mrow></math> 或正交（<math display="inline"><mrow><mn>1</mn><mo>/</mo><msqrt><mi>N</mi></msqrt></mrow></math>），<strong>FFT length</strong> 为数值时会对帧补零或截断。</li>
+<li><strong>频谱帧携带时域信号的采样率</strong>，因此其后的 IFFT 可将其交给输出。</li>
+</ul>
+<p><strong>IFFT</strong> 与之互为逆过程。选择能抵消 FFT 缩放的方式（默认的 <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>N</mi></mrow></math> 不抵消任何缩放）；对于奇数长度信号的单边频谱，请给出 <em>Output length</em>。先 FFT 再 IFFT 会把帧还原到舍入误差范围内：对于上面的 130 Hz 正弦波，经过缓冲、变换、逆变换和反缓冲后，与原始缓冲信号相比，最大差值为 <math display="inline"><mrow><mn>4.4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math>。</p>
+<p>两者之间修改频谱（如掩模、按频段增益）正是这一对模块的用途；只要保持共轭对称（或单边），输出就保持为实数。</p>
+<h2 id="功率谱密度与相关">功率谱密度与相关</h2>
+<p>FFT 的幅值取决于帧长和窗函数。<strong>功率谱密度</strong>（PSD）则不依赖于它们：它是每赫兹的功率，单位为 <math display="inline"><mrow><msup><mtext>V</mtext><mn>2</mn></msup><mo>/</mo><mtext>Hz</mtext></mrow></math>，因此两个频率之间曲线下的面积就是该频带内的功率。<strong>Power Spectral Density</strong> 模块采用<strong>Welch 方法</strong>（将帧切分为重叠段，对每段去趋势、加窗并变换，再对周期图取平均：估计更平滑，分辨率为 <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mtext>segment</mtext></mrow></math>），或对整帧计算一个<strong>周期图</strong>。它有两个输出，Pxx 和每个频点的频率，并与 <code>scipy.signal.welch</code> 及 <code>periodogram</code> 一致。取幅值为 1、频率 125 Hz 的正弦波，<math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math> kHz，帧长 256 个采样，Welch 段长 64 个采样（Hann 窗）：共有 33 个频点，间隔 15.625 Hz，峰值位于 125 Hz，为 <math display="inline"><mrow><mn>0.02133</mn><mtext> </mtext><msup><mtext>V</mtext><mn>2</mn></msup><mo>/</mo><mtext>Hz</mtext></mrow></math>（<math display="inline"><mrow><mo>−</mo><mn>16.71</mn></mrow></math> dB/Hz），且 <math display="inline"><mrow><mo>∑</mo><msub><mi>P</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mspace></mspace><mi>Δ</mi><mi>f</mi><mo>=</mo><mn>0.5</mn><mtext> </mtext><msup><mtext>V</mtext><mn>2</mn></msup></mrow></math>，即幅值为 1 的正弦波的功率（其 RMS 为 <math display="inline"><mrow><mn>0.7071</mn></mrow></math>，来自 <strong>RMS</strong> 模块）。单边谱将负频率折叠到正频率上，因此求和即为总功率，无需记住乘以二。</p>
+<p><strong>Autocorrelation</strong> 将帧与其自身按每个延迟移位进行比较。对同一正弦波（每周期 8 个采样），使用 <em>Coefficient</em> 缩放时，延迟 0 处为 1，延迟 4（半个周期）处为 <math display="inline"><mrow><mo>−</mo><mn>0.9844</mn></mrow></math>，延迟 8（整周期）处为 <math display="inline"><mrow><mn>0.9688</mn></mrow></math>：周期信号在延迟 0 之后的第一个峰值处显示其周期。<strong>Cross-correlation</strong> 比较两帧：若第二个正弦波延迟 3 个采样，则延迟 <math display="inline"><mrow><mo>−</mo><mn>3</mn></mrow></math> 处的值为 <math display="inline"><mrow><mn>0.9844</mn></mrow></math>，而延迟 0 处为 <math display="inline"><mrow><mo>−</mo><mn>0.7071</mn></mrow></math>，因此峰值给出延迟。周期信号每个周期都会重复出现峰值（此处延迟 5 处也有），因此当延迟可能超过一个周期时，请使用噪声或脉冲。<em>Lag output</em> 给出每个采样的滞后（以采样数计）；除以 <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub></mrow></math> 即得秒。模式与 numpy 和 scipy 相同：<em>full</em>（<math display="inline"><mrow><mi>N</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></mrow></math> 个滞后）、<em>same</em>（<math display="inline"><mrow><mi>N</mi></mrow></math>）和 <em>valid</em>（仅两者完全重叠之处），按通道计算。</p>
+<p><strong>Convolution</strong> 模块用一个卷积核对帧做滤波，例如 4 个采样的滑动平均（Constant 为 <code>np.ones((4, 1)) / 4</code>：一列；行 <code>[a b c]</code> 是三个通道的一个采样，不是卷积核）。在 <em>Valid</em> 模式下，256 个采样的帧得到 253 个采样，其中最大值为对 125 Hz 正弦波的 <math display="inline"><mrow><mn>0.6036</mn></mrow></math>，即滤波器增益 <math display="inline"><mrow><mn>0.653</mn></mrow></math> 乘以 <math display="inline"><mrow><mi>cos</mi><mo stretchy="false">(</mo><mi>π</mi><mo>/</mo><mn>8</mn><mo stretchy="false">)</mo></mrow></math>，这是采样点落在周期中位置的因子。</p>
+<p><strong>Peak Finder</strong> 以固定大小的输出给出每帧的前 <math display="inline"><mrow><mi>K</mi></mrow></math> 个最佳峰值：数值（未使用的位置为 NaN）、索引（未使用的位置为 -1）以及计数。<em>Max peaks</em> 为 3、<em>Min height</em> 为 0.9 时，它找到正弦波在索引 2、10 和 18 处的峰值，间隔 8 个采样。<strong>Envelope Detector</strong> 跟随振荡的外包络：Hilbert 模式是每帧解析信号的模（对该正弦波为 1 到 <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math>，因为帧内是整数个周期），峰值保持模式则是逐采样工作的跟随器，带有 <em>Attack time</em> 和 <em>Release time</em>（起音时间为 0.5 ms、释放时间为 20 ms 时，正弦波上的纹波在 0.9167 到 0.9887 之间）。RMS 和峰值保持跟随器也可作用于采样流（<em>Running</em> 和 <em>Peak hold</em>），使用各自的 <em>Sample time</em>；其他模式采用输入的速率。</p>
+<h2 id="滤波器设计">滤波器设计</h2>
+<p><strong>Filter Design</strong> 模块把指标变成滤波器：选择 <em>Family</em>（Butterworth、Chebyshev I 或 II、椭圆、Bessel）、<em>Response</em>（低通、高通、带通、带阻）、<em>Order</em> 和以 Hz 为单位的截止频率，模块用 <code>scipy.signal</code> 设计滤波器，并以二阶节运行（每个极点对一节，布局与 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete SOS Filter</a> 相同，并共用它的代码生成）。<em>Sample rate</em> 为 <strong>inherit</strong> 时按模块 <em>Sample time</em> 的 <math display="inline"><mrow><mn>1</mn><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math> 设计。截止频率达到或高于采样率的一半会报错并说明原因。</p>
+<p>选中该模块后，属性面板会绘出所设计响应的幅度（dB）和相位。采样时间 1 ms 的 100 Hz 四阶 Butterworth 低通为 2 节，100 Hz 处增益为 <math display="inline"><mrow><mo>−</mo><mn>3.03</mn><mspace></mspace><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">B</mi></mrow></mrow></math>，300 Hz 处为 <math display="inline"><mrow><mo>−</mo><mn>50.1</mn><mspace></mspace><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">B</mi></mrow></mrow></math>；幅值为 1 的 300 Hz 正弦输出峰值为 0.0030。<strong>Add as Discrete SOS Filter block</strong> 会在该模块下方添加一个系数相同的普通 Discrete SOS Filter（Filter Design 模块保留不变）。<a href="../control-design/" rel="nofollow ugc noopener noreferrer">滤波器设计器</a>工具还可设计 FIR 滤波器和按最小阶数设计，并把它们插入模型。</p>
+<h2 id="多速率">多速率</h2>
+<p><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Upsample</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Decimate</a> 和 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resample</a> 改变信号的采样率。它们<strong>基于采样</strong>（标量、向量或矩阵，逐元素处理，与 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Downsample</a> 相同），不是帧模块：输入为帧时会报错并指向 Frame Unbuffer。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>输出采样时间</th>
+<th>模块的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upsample，因子 <math display="inline"><mrow><mi>L</mi></mrow></math></td>
+<td><math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>L</mi></mrow></math></td>
+<td>插零或保持：<em>Zeros</em> 为 <math display="inline"><mrow><mi>y</mi><mo stretchy="false">[</mo><mi>n</mi><mi>L</mi><mo stretchy="false">]</mo><mo>=</mo><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo></mrow></math>，其余为 0</td>
+</tr>
+<tr>
+<td>Decimate，因子 <math display="inline"><mrow><mi>M</mi></mrow></math></td>
+<td><math display="inline"><mrow><mi>M</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></math></td>
+<td><code>lfilter(h, 1, x)[::M]</code>，<math display="inline"><mrow><mi>h</mi></mrow></math> 为汉明 FIR <code>firwin(order + 1, 1 / M)</code> 或你自己的系数</td>
+</tr>
+<tr>
+<td>Resample，<math display="inline"><mrow><mi>p</mi><mo>/</mo><mi>q</mi></mrow></math></td>
+<td><math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mspace></mspace><mi>q</mi><mo>/</mo><mi>p</mi></mrow></math></td>
+<td><code>upfirdn(h, x, p, q)</code>，<math display="inline"><mrow><mi>h</mi></mrow></math> 为 <code>resample_poly</code> 的凯泽滤波器</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>采样时间</strong>始终是<strong>输入</strong>的周期。多速率模块内部以输入与输出中较快的速率运行（Upsample 为 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>L</mi></mrow></math>，Resample 为 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>p</mi></mrow></math>，Decimate 为 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math>），并通过计数步数来判断何时取输入、何时产生输出；编译信息和<em>采样时间着色</em>显示的是<strong>输出</strong>速率，因此其后的模块以此检查：<math display="inline"><mrow><mi>M</mi><mo>=</mo><mn>4</mn></mrow></math> 的 Decimate 之后的 Unit Delay 应使用 <math display="inline"><mrow><mn>4</mn><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></math>，使用 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> 则会得到通常的速率警告。模型的固定步长必须能整除内部周期（<math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math> ms 且 Resample 为 3/2 时，步长为 1/3 ms）。</p>
+<p>滤波器是<strong>因果的，且不补偿延迟</strong>：输出滞后输入一个群延迟，Decimate 默认为 <math display="inline"><mrow><mtext>order</mtext><mo>/</mo><mn>2</mn></mrow></math> 个输入采样，Resample 为 <math display="inline"><mrow><mn>10</mn><mo>max</mo><mo stretchy="false">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false">)</mo><mo>/</mo><mi>p</mi></mrow></math>（<code>resample_poly</code> 会平移结果以消除该延迟；运行中的模块无法做到）。滤波器以多相求和运行，因此 Decimate 只计算它保留的每 <math display="inline"><mrow><mi>M</mi></mrow></math> 个中的那一个输出。</p>
+<p>混叠正是需要滤波器的原因。在 1 kHz 采样、幅度为 1 的 200 Hz 正弦，按 <math display="inline"><mrow><mi>M</mi><mo>=</mo><mn>4</mn></mrow></math> 降采样（新速率 250 Hz，故 200 Hz 高于新的奈奎斯特频率 125 Hz），经 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Downsample</a> 后成为 50 Hz 的混叠，峰值为 0.9511；经默认滤波器（阶数 30）的 Decimate 后峰值为 0.0028。10 Hz 正弦通过 Decimate 时峰值为 1.0011（滤波器的通带纹波），通过 Downsample 时为 0.9980。100 Hz 正弦经 Resample 3/2 后，在输出网格上的峰值为 0.9942。（均为 0.4 s 仿真最后 0.2 s 的峰值。）Decimate 滤波器的直流增益恰为 1，因此滤波器填满后恒定输入会原样输出；Resample 的直流增益约为 1（多相滤波器带来小幅纹波）。</p>
+<h2 id="代码生成">代码生成</h2>
+<p><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Buffer</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Unbuffer</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Function</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">FFT</a> 和 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">IFFT</a> 可在 C、C++、Rust、Python 和 Julia 中生成，因此 Frame Buffer、Window Function、FFT、IFFT 和 Frame Unbuffer 这样的链路可在生成的程序中运行，并在测试中与引擎比较。帧是按行排列的扁平数组，通道为列。变换是借助余弦和正弦表的直接求和，每帧（在完成该帧的采样处）运行一次，因此与引擎在舍入误差内一致，而非逐位相同；缓冲、窗和反缓冲则与其来源的舍入一致。超过 16384 点或超过 <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>28</mn></mrow></msup></mrow></math> 次乘积（点数、频点数和通道数）的变换、乘积超过 <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>28</mn></mrow></msup></mrow></math>（输入行数、输出行数和通道数）的卷积或相关、超过 <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>20</mn></mrow></msup></mrow></math> 个元素的帧、滑动 RMS 窗口或滤波器，以及没有采样率的频率输出，都会以 G522 拒绝。这些模块不生成 HDL（HDL 目标会被拒绝），也不接受定点信号。<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Convolution</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Cross-correlation</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Autocorrelation</a> 和 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">RMS</a> 也可生成：对完整结果做直接求和，模式（Same 从完整结果的第 <math display="inline"><mrow><mo stretchy="false">(</mo><mi>M</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math> 行开始，所以奇数长度的帧与偶数长度的卷积核也一致）、缩放和延迟输出与引擎相同，每帧运行一次；单通道的卷积核用于每个通道，求和与引擎在舍入误差内一致。滑动 RMS 是平方值的滑动平均。<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Upsample</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Decimate</a> 和 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resample</a> 按模块的内部采样时间运行（Decimate 为输入周期，Upsample 为其除以 <math display="inline"><mrow><mi>L</mi></mrow></math>，Resample 为其除以 <math display="inline"><mrow><mi>p</mi></mrow></math>），因此其输出在每一步都与引擎相同，并在输出时刻之间保持；Decimate 和 Resample 的滤波器求和顺序与引擎不同，故在舍入误差内一致。功率谱密度、峰值查找和包络检测器以 G521 拒绝（参见<a href="../code-generation-process/" rel="nofollow ugc noopener noreferrer">代码生成限制</a>）。</p>
+<h2 id="示例">示例</h2>
+<ul>
+<li><a href="../../#example-spectrum_round_trip" rel="nofollow ugc noopener noreferrer">频谱往返</a>：Frame Buffer、Window Function、FFT、频率掩码、IFFT 和 Frame Unbuffer；在矩形窗、无重叠且音位于精确频点的条件下，保留的音以舍入误差精度恢复，去除的音和噪声消失。该示例完整生成。</li>
+<li><a href="../../#example-filter_design_multirate" rel="nofollow ugc noopener noreferrer">抽取前的抗混叠滤波</a>：Filter Design 与 Decimate 对比普通 Downsample，抑制量与 SNR 由 Power Spectral Density 模块测得（这些模块尚未支持代码生成，G521）。</li>
+</ul>
+<h2 id="限制">限制</h2>
+<ul>
+<li>代码生成尚未支持功率谱密度、峰值查找和包络检测器，它会以 G521 拒绝这些模块（参见<a href="../code-generation-process/" rel="nofollow ugc noopener noreferrer">代码生成限制</a>）。</li>
+<li>行 <math display="inline"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></math>（Constant <code>[a b c]</code>）是一个含 <math display="inline"><mrow><mi>N</mi></mrow></math> 个通道的采样，而非帧；Window Function、FFT 和 IFFT 会对此发出警告，Frame Buffer 则将其视为 <math display="inline"><mrow><mi>N</mi></mrow></math> 个通道（超过 16 时发出警告）。</li>
+<li>Window Function、FFT 和 IFFT 会按输入数组的身份缓存输出：自定义模块若原地修改其输出数组，就会得到过期的结果。</li>
+<li>帧与其他信号一样：在每一步都记录大帧会使示波器和 Data Inspector 变得沉重，因此只记录所需内容。</li>
+</ul>
+</div>
+<nav aria-label="应用领域中的更多指南" class="pager">
+<a class="button button-secondary" href="../../../../docs/guides/audio-processing/" rel="prev">上一篇：Audio processing</a><a class="button button-secondary" href="../image-processing/" rel="next">下一篇：图像处理</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/signal-processing/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/signal-processing/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/signal-processing/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/signal-processing/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

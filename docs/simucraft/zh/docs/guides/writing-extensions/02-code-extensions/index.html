@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>编写代码扩展 - 编写扩展 - SimuCraft 指南</title>
+<meta content="代码扩展是 extensionspec: '2' 的 WebAssembly 组件。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/02-code-extensions" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/02-code-extensions" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/02-code-extensions" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions/02-code-extensions" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-extensions/02-code-extensions" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/02-code-extensions" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/02-code-extensions" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="编写代码扩展 - 编写扩展 - SimuCraft 指南" property="og:title"/>
+<meta content="代码扩展是 extensionspec: '2' 的 WebAssembly 组件。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/02-code-extensions" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">示例</a>
+
+<a href="../../../../languages/">语言</a>
+<a aria-current="true" href="../../../">文档</a>
+<a href="../../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../../">文档</a></li>
+<li><a href="../../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li><a href="../">编写扩展</a></li>
+<li aria-current="page" lang="zh">编写代码扩展</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">编写代码扩展</h1>
+<p class="lead" lang="zh">代码扩展是 extensionspec: '2' 的 WebAssembly 组件。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/writing-extensions/02-code-extensions/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../../hi/docs/guides/writing-extensions/02-code-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../../es/docs/guides/writing-extensions/02-code-extensions/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../../fr/docs/guides/writing-extensions/02-code-extensions/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="章节" class="guide-chapters">
+<h2 class="guide-side-h">章节</h2>
+<ol>
+<li><a href="../">编写扩展</a></li>
+<li><a href="../01-manifest-and-contributions/">清单与贡献项</a></li>
+<li><span aria-current="page" lang="zh">编写代码扩展</span></li>
+<li><a href="../03-views-model-api-network/">视图、模型 API 与网络</a></li>
+<li><a href="../04-testing-and-checking/">测试与检查</a></li>
+<li><a href="../05-sample-and-reference/">示例与参考</a></li>
+<li><a href="../06-importers-codegen-hooks-mcp/">导入器、代码生成、钩子与 MCP 工具</a></li>
+</ol>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#代码扩展">代码扩展</a></li>
+<li class="toc-3"><a href="#用哪种语言">用哪种语言？</a></li>
+<li class="toc-3"><a href="#最小清单">最小清单</a></li>
+<li class="toc-3"><a href="#激活事件">激活事件</a></li>
+<li class="toc-3"><a href="#命令">命令</a></li>
+<li class="toc-3"><a href="#上下文菜单">上下文菜单</a></li>
+<li class="toc-3"><a href="#权限">权限</a></li>
+<li class="toc-3"><a href="#git-历史与复制">Git 历史与复制</a></li>
+<li class="toc-3"><a href="#组件">组件</a></li>
+<li class="toc-3"><a href="#json-rpc-方法api-10">JSON-RPC 方法（API 1.0）</a></li>
+<li class="toc-3"><a href="#git-与图像及复制方法">Git 与图像及复制方法</a></li>
+<li class="toc-3"><a href="#文件选择器图像剪贴板和-git-图定位api-13">文件选择器、图像剪贴板和 Git 图定位（API 1.3）</a></li>
+<li class="toc-3"><a href="#两个提交gitdiffnames-与-settingschangedapi-14">两个提交、git/diffNames 与 settings/changed（API 1.4）</a></li>
+<li class="toc-3"><a href="#限制">限制</a></li>
+<li class="toc-3"><a href="#检查它">检查它</a></li>
+<li class="toc-2"><a href="#用-rust-编写代码扩展">用 Rust 编写代码扩展</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<h2 id="代码扩展">代码扩展</h2>
+<p>代码扩展是 <code>extension_spec: '2'</code> 的 WebAssembly 组件。它在自己的沙盒进程中运行，因此崩溃或永不结束的循环只会停止该扩展，而不会停止 SimuCraft。
+该组件依据 <code>python/src/simucraft/extension/schema/wit/extension.wit</code> 中的 WIT 世界 <code>simucraft:extension@1.0.0</code> 构建。校验器建议使用
+<code>wit-bindgen</code> 和 <code>cargo build --target wasm32-wasip2</code>。</p>
+<p>本页描述已构建的扩展 API 1.0。<code>ext new --lang rust</code> 会写入一个起始项目，见<a href="#用-rust-编写代码扩展" rel="nofollow ugc noopener noreferrer">用 Rust 编写代码扩展</a>。其余 API 各有独立章节：
+<a href="../03-views-model-api-network/#视图" rel="nofollow ugc noopener noreferrer">视图</a>（面板和侧边栏视图）、<a href="../03-views-model-api-network/#模型-api" rel="nofollow ugc noopener noreferrer">模型 API</a>（读取和编辑已打开的模型）、<a href="../03-views-model-api-network/#lint-规则" rel="nofollow ugc noopener noreferrer">Lint 规则</a>、<a href="../03-views-model-api-network/#网络" rel="nofollow ugc noopener noreferrer">网络</a>、
+<a href="../04-testing-and-checking/#测试" rel="nofollow ugc noopener noreferrer">测试</a>以及<a href="../04-testing-and-checking/#扩展开发宿主" rel="nofollow ugc noopener noreferrer">扩展开发宿主</a>。
+API 1.3 新增了文件选择器、图像剪贴板和在 Git 图中定位，见下文“文件选择器、图像剪贴板和 Git 图定位（API 1.3）”。
+API 1.4 新增在 Git 图中选择两个提交、<code>git/diffNames</code> 和 <code>settings/changed</code> 通知，见下文“两个提交、<code>git/diffNames</code> 与 <code>settings/changed</code>（API 1.4）”。</p>
+<h3 id="用哪种语言">用哪种语言？</h3>
+<p>代码扩展目前用 <strong>Rust</strong> 编写。Python 目前还不实用。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Rust</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>状态</td>
+<td>可用：<code>ext new --lang rust</code> 以及 <a href="../../rust-extensions/" rel="nofollow ugc noopener noreferrer">Image Compare 示例</a></td>
+<td>不可用：<code>ext new --lang python</code> 会被拒绝</td>
+</tr>
+<tr>
+<td><code>.wasm</code> 的大小</td>
+<td>295,462 字节（Image Compare 示例）</td>
+<td>18,419,347 字节（17.57 MiB），一个最小组件</td>
+</tr>
+<tr>
+<td>大小上限</td>
+<td>16 MiB（<code>MAX_WASM</code>）</td>
+<td>16 MiB（<code>MAX_WASM</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rust 代码可以使用标准库，以及能为 <code>wasm32-wasip2</code> 构建的 crate。</p>
+<p>Python 路线是 <a href="https://github.com/bytecodealliance/componentize-py" rel="nofollow ugc noopener noreferrer">componentize-py</a>，它把 CPython 打包进一个 WebAssembly 组件。我们于 2026 年 12 月使用 componentize-py 0.25.1 和 Python 3.14.2 进行了测量。被测的 guest 是一个最小组件：一个 <code>handle</code> 函数，用 <code>json</code> 解析 JSON-RPC 消息，并通过 <code>host.send</code> 回复。</p>
+<ul>
+<li>
+<p><strong>大小。</strong> 该组件为 18,419,347 字节（17.57 MiB）。SimuCraft 最多编译 16 MiB。<code>simucraft ext test</code> 会以此消息拒绝该文件：</p>
+<blockquote>
+<p>the extension is 17 MiB, more than the 16 MiB SimuCraft compiles</p>
+</blockquote>
+</li>
+<li>
+<p><strong>导入。</strong> 默认构建还包含 WASI 套接字接口的名称（<code>wasi:sockets/tcp</code>、<code>udp</code>、<code>ip-name-lookup</code> 等）。对文件的扫描发现了它们。宿主不会链接这些接口，但它没有检查导入，因为它先因大小而拒绝。因此这一点来自扫描，<strong>未经宿主验证</strong>。</p>
+</li>
+<li>
+<p><strong>脚手架。</strong> <code>simucraft ext new --lang python</code> 会以此消息拒绝：</p>
+<blockquote>
+<p>--lang python: only rust code extensions exist so far (Python ones are planned)</p>
+</blockquote>
+</li>
+</ul>
+<p>今天用 Python 能做的事：</p>
+<ul>
+<li><strong>声明式扩展</strong>无需代码。主题、设置、快捷键、模板、片段、指南和模块包都在本指南中，见<a href="../01-manifest-and-contributions/#贡献类型" rel="nofollow ugc noopener noreferrer">贡献类型</a>。</li>
+<li><strong>Python 组件和模块</strong>不是扩展。它们是你用 Python 编写、借助<a href="../../component-sdk/" rel="nofollow ugc noopener noreferrer">组件 SDK</a>实现的自有模块，其代码与模型享有相同的信任级别，而不在扩展沙盒中运行。</li>
+<li><strong>代码扩展</strong>用 Rust 编写，见<a href="#用-rust-编写代码扩展" rel="nofollow ugc noopener noreferrer">用 Rust 编写代码扩展</a>。</li>
+</ul>
+<p>Python 代码扩展的进展在 issue #510 中跟踪。</p>
+<h3 id="最小清单">最小清单</h3>
+<pre tabindex="0"><code class="language-yaml">extension_spec: '2'
+id: acme.hello
+version: 0.1.0
+engines:
+  simucraft: '&gt;=0.1'
+title: Hello
+main: main.wasm
+activationEvents:
+  - onCommand:acme.hello.greet
+permissions:
+  - files.read:project
+contributes:
+  commands:
+    - id: acme.hello.greet
+      title: Say hello
+      category: Hello
+  keybindings:
+    - command: acme.hello.greet
+      key: Mod+Alt+H
+</code></pre>
+<h3 id="激活事件">激活事件</h3>
+<p><code>activationEvents</code> 指定 SimuCraft 何时启动该扩展。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>何时启动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onStartup</code></td>
+<td>一旦处于激活状态即启动：已开启、已获授权，且 SimuCraft 不在安全模式中</td>
+</tr>
+<tr>
+<td><code>onCommand:&lt;id&gt;</code></td>
+<td>当你从命令面板、快捷键或状态栏项运行其中一个命令时</td>
+</tr>
+<tr>
+<td><code>onView:&lt;id&gt;</code></td>
+<td>该视图首次显示时：其侧边栏图标被打开，或其面板标签被选中</td>
+</tr>
+<tr>
+<td><code>onLint</code></td>
+<td>编译模型时，以便运行 lint 规则。见 <a href="../03-views-model-api-network/#lint-规则" rel="nofollow ugc noopener noreferrer">Lint 规则</a></td>
+</tr>
+<tr>
+<td><code>onModelOpen</code></td>
+<td>打开模型文件时。每个 SimuCraft 会话只启动一次扩展，而不是每个模型都启动</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>onCommand:&lt;id&gt;</code> 必须指定 <code>contributes.commands</code> 中的一个命令（X308）。<code>onView:&lt;id&gt;</code> 必须指定 <code>contributes.views</code> 中的一个视图（X311）。其他事件同为 X308。</p>
+<p>扩展运行后，如果它有权读取模型（见<a href="../03-views-model-api-network/#模型-api" rel="nofollow ugc noopener noreferrer">模型 API</a>），还会收到<strong>模型通知</strong>：模型打开时为 <code>model/didOpen</code>，保存时为 <code>model/didSave</code>，模型变化时为 <code>model/didChange</code>。这些通知不会启动扩展。</p>
+<h3 id="命令">命令</h3>
+<p><code>contributes.commands</code> 列出命令面板提供的命令。每个命令包含：</p>
+<ul>
+<li><code>id</code>，以扩展 id 加一个点开头，例如 <code>acme.hello.greet</code>（X309）；</li>
+<li><code>title</code>，1 到 80 个字符（必需）；</li>
+<li><code>category</code>，最多 40 个字符（可选）。</li>
+</ul>
+<p>命令可以用 <code>keybindings</code> 绑定到某个键。一个扩展最多可以列出 100 个命令。</p>
+<h3 id="上下文菜单">上下文菜单</h3>
+<p><code>contributes.menus</code> 向四个上下文菜单添加项目。每个项目运行扩展自己的一个命令，并列在菜单键之下，该键说明它出现的位置：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>键</th>
+<th>位置</th>
+<th>所需权限</th>
+<th>命令获得的 <code>arguments[0]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files/context</code></td>
+<td>文件视图，针对一个文件或两个已标记的文件</td>
+<td><code>files.read:project</code>（X320）</td>
+<td><code>{kind: "files", paths}</code>：1 到 50 个项目路径</td>
+</tr>
+<tr>
+<td><code>scm/context</code></td>
+<td>源代码管理，针对已更改的文件</td>
+<td><code>git:read</code>（X319）</td>
+<td><code>{kind: "scm", files}</code>：1 到 50 个条目，每个为 <code>{path, status, staged}</code></td>
+</tr>
+<tr>
+<td><code>gitGraph/commit</code></td>
+<td>Git 图，针对一个提交</td>
+<td><code>git:read</code>（X319）</td>
+<td><code>{kind: "commits", hashes}</code>：一个或两个完整的提交 id。用户选中两个提交时（API 1.4）会收到两个，顺序为选中的先后</td>
+</tr>
+<tr>
+<td><code>gitGraph/file</code></td>
+<td>Git 图，针对某个提交中的一个文件</td>
+<td><code>git:read</code>（X319）</td>
+<td><code>{kind: "commitFile", commit, parents, path, oldPath, status}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>status</code> 是 git 为该更改打印的首个字母（<code>M</code>、<code>A</code>、<code>D</code> ……）。除非文件被重命名，否则 <code>oldPath</code> 为 <code>null</code>。
+这些参数在 IDE 和测试框架中相同。</p>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:project
+  - files.write:project:screenshots/*.png
+contributes:
+  commands:
+    - id: acme.hello.compare
+      title: Compare images
+  menus:
+    files/context:
+      - command: acme.hello.compare
+        when:
+          selection: pair          # single、pair 或 any（默认）
+          extensions: [.png]       # 可选：每个选中的文件都必须以其中之一结尾
+</code></pre>
+<p>每个项目都有一个 <code>command</code>（扩展的一个命令，X318）和可选的 <code>when</code>：</p>
+<ul>
+<li><code>selection</code>：<code>single</code>（一个文件或一个提交）、<code>pair</code>（两个）或 <code>any</code>（一个或两个）。默认为 <code>any</code>。<code>pair</code> 选择仅存在于文件视图中，那里可以标记两个文件。</li>
+<li><code>extensions</code>：最多 20 个文件结尾，小写，带点，例如 <code>.png</code>。只有当每个选中的文件都以其中之一结尾时才显示该项目。省略则匹配每个文件。</li>
+</ul>
+<p>一个菜单最多 5 个项目。只有当扩展处于活动状态、菜单的权限已授予（没有权限的菜单保持隐藏），并且选择符合 <code>when</code> 时，项目才会显示。项目列在以扩展命名的子菜单中（其标题，没有标题则用其 id，截为 60 个字符），位于内置项目之后，因此不会被误认为内置项目。每个标签为命令的标题，截为 40 个字符。</p>
+<p>路径相对于项目文件夹。源代码管理和 Git 图打印的是相对于仓库顶层的路径，SimuCraft 会对其进行转换。项目之外的文件没有任何项目。Git 图的项目作用于指针下的那一个提交或文件。</p>
+<p>菜单项目像其他命令一样运行其命令，因此该命令必须列在 <code>onCommand:&lt;id&gt;</code> 中才能启动扩展。运行会给出一个手势令牌（见<a href="#git-历史与复制" rel="nofollow ugc noopener noreferrer">Git 历史与复制</a>和<a href="#git-与图像及复制方法" rel="nofollow ugc noopener noreferrer">方法</a>）。</p>
+<p>验证器检查菜单：X318 表示扩展未声明的命令，X319 表示 <code>scm/context</code> 和 <code>gitGraph/*</code> 没有 <code>git:read</code>，X320 表示 <code>files/context</code> 没有 <code>files.read:project</code>，X321 表示同一菜单中一个命令被列出两次。架构会拒绝超过 5 个项目，以及不是小写 <code>.ext</code>（1 到 10 个字母或数字）的 <code>extensions</code> 条目。</p>
+<h3 id="权限">权限</h3>
+<p>权限规定扩展可以访问哪些内容。扩展运行前，你需要在对话框中授予权限，见
+<a href="../../installing-extensions/#允许代码扩展" rel="nofollow ugc noopener noreferrer">允许代码扩展</a>。在对话框中，<strong>较强的</strong>权限会被标出。API 1.0 有以下权限：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>权限</th>
+<th>允许扩展</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files.read:project</code></td>
+<td>通过 <code>workspace/readFile</code> 读取已打开项目文件夹中的文件</td>
+</tr>
+<tr>
+<td><code>files.write:project</code></td>
+<td>在项目文件夹中创建和修改文件，并在沙盒中的 <code>/project</code> 看到它们。这是一项<strong>较强的</strong>权限：这些文件可能包含 SimuCraft 会运行的组件和脚本</td>
+</tr>
+<tr>
+<td><code>files.write:project:&lt;glob&gt;</code></td>
+<td>创建或替换项目中路径与 <code>&lt;glob&gt;</code> 匹配的文件，使用 <code>workspace/copyFile</code>。可以列出多个 glob。这是一项<strong>较强的</strong>权限。每次复制都会先由你确认。见<a href="#git-历史与复制" rel="nofollow ugc noopener noreferrer">Git 历史与复制</a></td>
+</tr>
+<tr>
+<td><code>git:read</code></td>
+<td>读取项目文件夹的 git 历史：<code>git/log</code>、<code>git/readBlob</code>，以及图像方法的 git 来源。这是一项<strong>较强的</strong>权限。见<a href="#git-历史与复制" rel="nofollow ugc noopener noreferrer">Git 历史与复制</a></td>
+</tr>
+<tr>
+<td><code>files.read:model</code></td>
+<td>读取已打开的模型（<code>model/get</code>、提供给 lint 规则的模型、模型通知），以及通过 <code>workspace/readFile</code> 读取其所在文件夹中的文件。未保存的模型没有路径</td>
+</tr>
+<tr>
+<td><code>model.edit</code></td>
+<td>包括 <code>files.read:model</code> 的全部功能，并可通过 <code>model/applyEdit</code> 修改已打开的模型。这是一项<strong>较强的</strong>权限：模块参数是表达式，在仿真模型时会运行</td>
+</tr>
+<tr>
+<td><code>files.read:picked</code></td>
+<td>让你在对话框中选择文件（<code>window/pickFiles</code>），并且只读取你选择的文件，作为图像方法的来源。自 API 1.3 起可用</td>
+</tr>
+<tr>
+<td><code>files.write:picked</code></td>
+<td>写入你在“保存”对话框中选择的一个文件，仅在扩展的导出运行期间有效（<code>files/writePicked</code>）。它不会得到路径。自 API 1.5 起可用</td>
+</tr>
+<tr>
+<td><code>simulation.hooks</code></td>
+<td>在每次运行前查看模型，并可用一条消息停止运行（仍可运行），并在每次运行后读取结果，以添加自己的信号和一份报告。它不能更改模型或结果。自 API 1.7 起可用。见<a href="../06-importers-codegen-hooks-mcp/#simulation-hooks-api-17" rel="nofollow ugc noopener noreferrer">仿真钩子</a></td>
+</tr>
+<tr>
+<td><code>mcp.tools</code></td>
+<td>把 <code>contributes.mcpTools</code> 中的工具提供给连接到 SimuCraft（MCP）的 AI 代理。代理自行决定何时调用它们，并会读取它们的回答。这是一项<strong>较强的</strong>权限。自 API 1.8 起可用。见<a href="../06-importers-codegen-hooks-mcp/#mcp-tools-api-18" rel="nofollow ugc noopener noreferrer">MCP 工具</a></td>
+</tr>
+<tr>
+<td><code>clipboard.write:image</code></td>
+<td>把两张图片的差异图放到剪贴板（<code>clipboard/writeDiffImage</code>），替换你复制的内容。自 API 1.3 起可用。扩展无法在剪贴板上放置其他内容</td>
+</tr>
+<tr>
+<td><code>network:&lt;host-glob&gt;</code></td>
+<td>对 glob 指定的主机通过 HTTPS 调用 <code>http-fetch</code>。这是一项<strong>较强的</strong>权限。见<a href="../03-views-model-api-network/#网络" rel="nofollow ugc noopener noreferrer">网络</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>写入 <code>/project</code> 需要 <code>files.write:project</code>。通过 <code>workspace/readFile</code> 读取时，需要所指定文件夹的读取权限。lint 规则（<code>contributes.lintRules</code>）需要 <code>files.read:model</code> 或 <code>model.edit</code>（X313）。</p>
+<p>以下权限在词汇表中，但在 API 1.0 中会以 X305 拒绝：<code>files.write:model</code>、<code>process.launch</code>、<code>clipboard.read</code> 和 <code>clipboard.write</code>。不在词汇表中的权限为 X303。<code>network:</code> 的 glob 必须是主机名或 <code>*.</code> 通配符，例如 <code>network:api.example.com</code> 或 <code>network:*.example.com</code>（X304）。</p>
+<h3 id="git-历史与复制">Git 历史与复制</h3>
+<p>API 1.0 新增了两项权限，分别用于读取 git 历史，以及将文件复制到项目中。</p>
+<p><strong><code>git:read</code></strong> 是<strong>较强的</strong>权限。它允许扩展读取所有分支和储藏（stash）上的每一次提交、文件的旧版本，以及所有作者的姓名和电子邮件地址。同意对话框会显示以下界面文字（保持英文）：</p>
+<blockquote>
+<p>Read this project's git history: every commit on all branches and stashes, old versions of files (also deleted ones, which can contain secrets), and the names and email addresses of all authors.</p>
+</blockquote>
+<p>被删除的文件和旧版本也包括在内，因此从文件中删除的机密仍然可以被读取。git 读取从不写入仓库。它们不运行任何钩子、外部程序，也不做签名检查。</p>
+<p><strong><code>files.write:project:&lt;glob&gt;</code></strong> 是<strong>较强的</strong>权限，扩展可以列出多个。它允许 <code>workspace/copyFile</code> 创建或替换项目路径与该 glob 匹配的文件：</p>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:project                  # 也需要：workspace/copyFile 会读取 `from`
+  - files.write:project:screenshots/*.png
+</code></pre>
+<p>同意对话框以等宽字体显示该模式，位于句子 "Create or replace project files that match:" 之后。对话框随后显示（保持英文）："SimuCraft asks you before each change. Folders starting with a dot, .git and .solidcraft files are never changed."。仅有授权本身不会写入任何文件。每次复制都会先询问你（见<a href="#git-与图像及复制方法" rel="nofollow ugc noopener noreferrer">方法</a>）。</p>
+<p>glob 由验证器（X317）检查，SimuCraft 也会再次检查，并将无效的 glob 以 "not available" 拒绝：</p>
+<ul>
+<li>只有 <code>*</code> 和 <code>?</code> 是通配符。<code>*</code> 从不跨越 <code>/</code>。没有 <code>**</code>，也没有字符类。</li>
+<li>只允许 ASCII 字母、数字、<code>_ . + @ , = ~ -</code>、空格和 <code>/</code>。最多 160 个字符。</li>
+<li>第一个文件夹是字面名称，且至少有一个文件夹。<code>screenshots/*.png</code> 是允许的；<code>*.png</code> 和 <code>*/a.png</code> 不允许，因此没有任何模式能到达项目根目录。</li>
+<li>任何段都不能以点开头，或以点或空格结尾。没有任何内容匹配 <code>*.solidcraft</code>。</li>
+<li>匹配按路径段逐段进行。字母在 macOS 和 Windows 上不区分大小写，在 Linux 上则精确匹配。</li>
+</ul>
+<p>无论 glob 怎么写，有些路径都从不会被写入或复制：任何以点开头的名称（<code>.git</code>、<code>.github</code>、<code>.env</code>）、<code>.solidcraft</code> 设计、Windows 设备名（<code>CON</code>、<code>NUL</code>、<code>COM1</code> ……）、以点或空格结尾的名称，以及含有 <code>:</code> 的名称。途经的符号链接同样会被拒绝。</p>
+<h3 id="组件">组件</h3>
+<p><code>main</code> 是文件夹内一个 <code>.wasm</code> 文件的相对路径（X306）。该文件必须是 WebAssembly <strong>组件</strong>。普通的核心模块会被拒绝（X307）。
+包中恰好含有一个 <code>.wasm</code> 文件，SimuCraft 最多编译 16 MiB 的文件。</p>
+<p>组件导入 <code>host</code> 并导出 <code>guest</code>：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>host.send(msg)</code></td>
+<td>向 SimuCraft 发送一条 JSON-RPC 通知、请求或响应。最大 1 MiB，单次调用最多发送 1000 次</td>
+</tr>
+<tr>
+<td><code>host.call(msg)</code></td>
+<td>发送一个请求并返回应答。最多等待 2 s，<code>git/*</code> 和 <code>image/metrics</code> 为 15 s，<code>workspace/copyFile</code> 为 90 s</td>
+</tr>
+<tr>
+<td><code>host.http-fetch(request)</code></td>
+<td>以 JSON 发送一个 HTTP 请求，并以 JSON 返回应答。需要 <code>network:</code> 权限。见<a href="../03-views-model-api-network/#网络" rel="nofollow ugc noopener noreferrer">网络</a></td>
+</tr>
+<tr>
+<td><code>guest.handle(msg)</code></td>
+<td>由 SimuCraft 为扩展的每条 JSON-RPC 消息调用</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果 <code>handle</code> 返回时扩展尚未应答某个请求，SimuCraft 会以 <code>null</code> 应答。</p>
+<h3 id="json-rpc-方法api-10">JSON-RPC 方法（API 1.0）</h3>
+<p>消息为 JSON-RPC 2.0。以下方法在 API 1.0 中可用：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>方向</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialize</code></td>
+<td>SimuCraft 到扩展</td>
+<td>扩展加载时发送一次</td>
+</tr>
+<tr>
+<td><code>command/execute</code></td>
+<td>SimuCraft 到扩展</td>
+<td>运行它的一个命令。<code>arguments</code> 为空列表，菜单项目则为 <code>[selection]</code>（见<a href="#上下文菜单" rel="nofollow ugc noopener noreferrer">上下文菜单</a>）</td>
+</tr>
+<tr>
+<td><code>view/resolve</code></td>
+<td>SimuCraft 到扩展</td>
+<td>请求其某个视图的树，<code>{view}</code>。应答 <code>{root}</code>，或 <code>null</code>。见<a href="../03-views-model-api-network/#视图" rel="nofollow ugc noopener noreferrer">视图</a></td>
+</tr>
+<tr>
+<td><code>view/event</code></td>
+<td>SimuCraft 到扩展</td>
+<td>其某个视图中的用户操作（<code>select</code>、<code>toggle</code>、<code>change</code>、<code>click</code>、<code>submit</code>）。应答 <code>null</code></td>
+</tr>
+<tr>
+<td><code>lint/run</code></td>
+<td>SimuCraft 到扩展</td>
+<td>对模型运行其 lint 规则。见 <a href="../03-views-model-api-network/#lint-规则" rel="nofollow ugc noopener noreferrer">Lint 规则</a></td>
+</tr>
+<tr>
+<td><code>model/didOpen</code>、<code>model/didSave</code>、<code>model/didChange</code></td>
+<td>SimuCraft 到扩展</td>
+<td>模型通知，见<a href="#激活事件" rel="nofollow ugc noopener noreferrer">激活事件</a></td>
+</tr>
+<tr>
+<td><code>window/showMessage</code></td>
+<td>扩展到 SimuCraft</td>
+<td>显示一条提示。<code>{message}</code>：超过 500 个字符的文本会被截断。每分钟最多 5 条</td>
+</tr>
+<tr>
+<td><code>output/append</code></td>
+<td>扩展到 SimuCraft</td>
+<td>将 <code>{text}</code> 添加到其 Output 频道。超过 64 KiB 的文本会被截断</td>
+</tr>
+<tr>
+<td><code>statusBar/set</code></td>
+<td>扩展到 SimuCraft</td>
+<td>显示一个状态栏项：<code>{id, text, tooltip, command}</code>。每个扩展最多 3 项。<code>text</code> 为空则移除该项。<code>command</code> 必须是它自己的命令</td>
+</tr>
+<tr>
+<td><code>settings/changed</code></td>
+<td>SimuCraft 到扩展</td>
+<td>通知：用户更改了它自己的一些设置，<code>{keys, settings}</code>（API 1.4），见 <a href="#两个提交gitdiffnames-与-settingschangedapi-14" rel="nofollow ugc noopener noreferrer">两个提交、<code>git/diffNames</code> 与 <code>settings/changed</code>（API 1.4）</a></td>
+</tr>
+<tr>
+<td><code>settings/get</code></td>
+<td>扩展到 SimuCraft</td>
+<td>读取 <code>{key}</code>，即它自己的一项设置（以其 id 开头的键）。其他键：-32001</td>
+</tr>
+<tr>
+<td><code>workspace/readFile</code></td>
+<td>扩展到 SimuCraft</td>
+<td>读取 <code>{root, path}</code>，<code>root</code> 为 <code>project</code> 或 <code>model</code>。文件必须是最大 4 MiB 的 UTF-8 文本</td>
+</tr>
+<tr>
+<td><code>git/log</code></td>
+<td>扩展到 SimuCraft</td>
+<td>列出提交，可选择仅列出涉及某路径的提交。需要 <code>git:read</code>。见 <a href="#git-与图像及复制方法" rel="nofollow ugc noopener noreferrer">Git 与图像及复制方法</a></td>
+</tr>
+<tr>
+<td><code>git/readBlob</code></td>
+<td>扩展到 SimuCraft</td>
+<td>以 base64 返回某修订版本中的文件。需要 <code>git:read</code></td>
+</tr>
+<tr>
+<td><code>git/diffNames</code></td>
+<td>扩展到 SimuCraft</td>
+<td>列出两个提交之间不同的文件。需要 <code>git:read</code>（API 1.4）</td>
+</tr>
+<tr>
+<td><code>image/metrics</code></td>
+<td>扩展到 SimuCraft</td>
+<td>比较两张图片并返回数值。需要每个来源的权限</td>
+</tr>
+<tr>
+<td><code>window/openImageCompare</code></td>
+<td>扩展到 SimuCraft</td>
+<td>为两张或三张图片（expected、actual，以及可选的 previous）打开一个比较标签页，由 SimuCraft 绘制。需要用户手势以及每个来源的权限</td>
+</tr>
+<tr>
+<td><code>workspace/copyFile</code></td>
+<td>扩展到 SimuCraft</td>
+<td>在用户同意后，将一个项目文件复制到匹配的路径。需要用户手势、<code>files.read:project</code> 以及 <code>files.write:project:&lt;glob&gt;</code> 授权</td>
+</tr>
+<tr>
+<td><code>window/pickFiles</code></td>
+<td>扩展到 SimuCraft</td>
+<td>打开文件对话框，选择 1 到 4 个文件，返回每个文件的句柄、名称和大小，不返回路径。需要 <code>files.read:picked</code> 和用户手势（API 1.3）</td>
+</tr>
+<tr>
+<td><code>window/revealInGitGraph</code></td>
+<td>扩展到 SimuCraft</td>
+<td>显示 Git 图，选中一个提交并标出一个文件。需要 <code>git:read</code> 和用户手势（API 1.3）</td>
+</tr>
+<tr>
+<td><code>clipboard/writeDiffImage</code></td>
+<td>扩展到 SimuCraft</td>
+<td>把两张图片的差异图放到剪贴板。需要 <code>clipboard.write:image</code>、每个来源的权限和用户手势（API 1.3）</td>
+</tr>
+<tr>
+<td><code>model/get</code></td>
+<td>扩展到 SimuCraft</td>
+<td>返回已打开的模型。需要 <code>files.read:model</code> 或 <code>model.edit</code>。见<a href="../03-views-model-api-network/#模型-api" rel="nofollow ugc noopener noreferrer">模型 API</a></td>
+</tr>
+<tr>
+<td><code>model/applyEdit</code></td>
+<td>扩展到 SimuCraft</td>
+<td>修改已打开的模型，作为一个撤销步骤。需要 <code>model.edit</code>。见<a href="../03-views-model-api-network/#模型-api" rel="nofollow ugc noopener noreferrer">模型 API</a></td>
+</tr>
+<tr>
+<td><code>view/update</code></td>
+<td>扩展到 SimuCraft</td>
+<td>通知，附带其某个视图的新树，<code>{view, root}</code>。见<a href="../03-views-model-api-network/#视图" rel="nofollow ugc noopener noreferrer">视图</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>错误使用 JSON-RPC 错误码：</p>
+<ul>
+<li>-32001 <strong>PermissionDenied</strong>：授权不允许该方法，或其指定的来源或路径。授权不允许的方法应答 -32001，而非 -32601。</li>
+<li>-32002 <strong>NotFound</strong>：例如没有打开模型，或某个修订版本中的文件不存在。</li>
+<li>-32601 <strong>MethodNotFound</strong>：仅用于不存在的方法。</li>
+<li>-32602 <strong>InvalidParams</strong>，-32603 <strong>Internal</strong>（也用于速率限制以及同时运行的调用过多）。</li>
+<li>-32005 <strong>ModelChanged</strong>：自扩展读取模型以来模型已变化，见<a href="../03-views-model-api-network/#模型-api" rel="nofollow ugc noopener noreferrer">模型 API</a>。</li>
+<li>-32007 <strong>NoGesture</strong>：该调用不是跟随用户操作而发出的。只有 <code>window/openImageCompare</code> 和 <code>workspace/copyFile</code> 需要用户操作。API 1.3 的三个方法也需要用户操作。</li>
+<li>-32008 <strong>Cancelled</strong>：用户对 <code>workspace/copyFile</code> 的问题回答了否，或问题已过期。</li>
+</ul>
+<h3 id="git-与图像及复制方法">Git 与图像及复制方法</h3>
+<p>这五个方法在 IDE 和测试框架中运行相同的检查，因此测试通过，恰好当且仅当 IDE 会允许该调用。<strong>来源</strong>指一张图片或一个文件，形式为以下之一：</p>
+<ul>
+<li><code>{"file": "shots/a.png"}</code>：项目中的一个文件。需要 <code>files.read:project</code>。</li>
+<li><code>{"git": {"rev": "HEAD~1", "path": "shots/a.png"}}</code>：某修订版本中的文件。需要 <code>git:read</code>。<code>rev</code> 为 <code>HEAD</code> 或完整的提交 id，每个都可带可选的 <code>^</code> 或 <code>~</code> 步数。</li>
+<li><code>{"missing": true}</code>：此侧没有内容，例如新增或删除的文件。不需要任何权限。</li>
+<li><code>{"picked": "p1"}</code>：用户通过 <code>window/pickFiles</code> 选择的文件（API 1.3）。需要 <code>files.read:picked</code>。</li>
+</ul>
+<p>需要权限的方法在授权不具备该权限时应答 -32001。缺失或无法读取的项目文件同样为 -32001。</p>
+<p><strong>手势。</strong> <code>window/openImageCompare</code> 和 <code>workspace/copyFile</code> 只有在用户请求了某件事之后才会工作。当用户运行扩展的某个命令（从命令面板、快捷键、状态栏或菜单项目），或在其某个视图中点击时，SimuCraft 会给扩展一个一次性令牌。令牌有效 10 秒，每个扩展最多持有 8 个。扩展自身的启动和计时器从不产生令牌。没有令牌的调用应答 -32007。只有在没有其他原因拒绝该调用时才会取用令牌，因此被拒绝的调用会保留令牌。</p>
+<p><strong>Git 限制。</strong> 每个扩展每秒最多 4 次 git 调用，同时最多 2 次。Git 在关闭钩子、外部程序、分页器、配置文件和惰性获取的情况下运行，并在 15 s 后被终止。违反限制的 git 调用应答 -32603。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>参数</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git/log</code></td>
+<td><code>path</code>（可选，项目路径：仅列出涉及它的提交），<code>max</code>（可选，1 到 200，默认 50）</td>
+<td><code>{hash, parents, author, date, subject}</code> 的列表，最新的在前。作者截为 100 个字符，日期截为 40 个，主题截为 300 个</td>
+</tr>
+<tr>
+<td><code>git/readBlob</code></td>
+<td><code>rev</code> 和 <code>path</code>（均为必需）</td>
+<td><code>{base64, size}</code>：<code>rev</code> 处的文件，最大 2 MiB。文件不存在则为 -32002；文件过大则为 -32602</td>
+</tr>
+<tr>
+<td><code>image/metrics</code></td>
+<td><code>a</code> 和 <code>b</code>（均为必需的来源），<code>threshold</code>（可选，0 到 255，默认 0）</td>
+<td>下文的比较数值。当某个通道的差值超过 <code>threshold</code> 时，该像素视为不同</td>
+</tr>
+<tr>
+<td><code>window/openImageCompare</code></td>
+<td><code>title</code>（必需，截为 80 个字符），<code>panes</code>（2 或 3 个，每个为 <code>{label, source}</code>，标签截为 40 个字符：expected、actual，以及可选的第三个 previous），<code>mode</code>（可选：<code>sideBySide</code>（默认）、<code>slider</code>、<code>onion</code>、<code>expected</code>、<code>actual</code> 或 <code>diff</code>），<code>threshold</code>（可选，0 到 255，默认 0）</td>
+<td><code>null</code>。标签页标题为该标题（截为 40 个字符），并在方括号中附上扩展的名称</td>
+</tr>
+<tr>
+<td><code>workspace/copyFile</code></td>
+<td><code>from</code>（必需，项目文件，最大 64 MiB），<code>to</code>（必需，符合已授权 glob 的项目路径）</td>
+<td><code>null</code>，在你同意且复制写入之后</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>image/metrics</code> 结果。</strong> <code>{same_size, scaled, w, h, a_size, b_size, differing, ignored_aa, total, percent, max_delta, mean_delta, bbox}</code>。<code>scaled</code> 仅在第二张图片被拉伸到第一张的尺寸时为 <code>true</code>。<code>ignored_aa</code> 统计作为抗锯齿而被排除的像素数。<code>image/metrics</code> 对这两项都没有选项：它只有 <code>a</code>、<code>b</code> 和 <code>threshold</code>，将图片左上角对齐，并统计每一个不同的像素。因此从扩展调用时，<code>scaled</code> 始终为 <code>false</code>，<code>ignored_aa</code> 始终为 <code>0</code>。用户可以在比较标签页中更改这两项。<code>bbox</code> 为 <code>[x0, y0, x1, y1]</code>，围绕不同的像素，其中 <code>x1</code> 和 <code>y1</code> 为开区间；没有像素不同时为 <code>null</code>。当某个来源为 <code>{"missing": true}</code> 时，应答则改为 <code>{"missing": "a"}</code>、<code>{"missing": "b"}</code> 或 <code>{"missing": "both"}</code>。</p>
+<p><strong>图片。</strong> 图片必须是 png、jpeg、webp、gif（取其第一帧）或 bmp，或者不含链接文件或嵌入图片的 SVG。SimuCraft 先读取文件头，并拒绝边长超过 16384 像素或超过 4000 万像素的图片。无法解码的图片应答 -32602。图片在同一用户的子进程中解码，有 15 s 超时和 1 GiB 内存上限，整个应用同时最多 2 个。子进程可以隔离崩溃和失控的内存使用。<strong>它不是沙盒</strong>：它能读取 SimuCraft 能读取的同样的文件，并使用同样的网络。</p>
+<p><strong><code>window/openImageCompare</code> 限制。</strong> 每个扩展最多 4 个比较标签页。第五个应答 -32602。无法读取或解码的图片会在标签页本身中显示。</p>
+<p><strong><code>workspace/copyFile</code> 流程。</strong> SimuCraft 立即检查路径、glob 和来源，并读取 <code>from</code> 并计算其哈希。然后询问你（界面文字保持英文）："Replace {to} with {from}?" 或 "Create {to} from {from}?"，附带 "Requested by" 和扩展名称、完整路径、大小，以及文件夹将被创建时的提示。按钮为 <strong>Cancel</strong> 以及 <strong>Replace</strong> 或 <strong>Create</strong>。前 300 ms 内它们不起作用，因此点击不会误触。问题在扩展提出后 55 s 关闭，此后不写入任何内容。当你同意时，SimuCraft 会再次检查授权，并通过目标文件夹中的临时文件写入该文件。</p>
+<p>你拒绝一次复制后，扩展 60 s 内不得再次询问。第三次拒绝后，直到 SimuCraft 重启前它都不得再询问。过期的问题计为拒绝。当同一扩展的另一次复制已在等待你回答时，复制会以 -32603 失败。</p>
+<h3 id="文件选择器图像剪贴板和-git-图定位api-13">文件选择器、图像剪贴板和 Git 图定位（API 1.3）</h3>
+<p>API 1.3 新增三个方法和两项权限（<code>files.read:picked</code> 与 <code>clipboard.write:image</code>）。每个方法都需要用户手势（见上文<strong>手势</strong>），没有手势时应答 -32007。令牌最后才被取走，因此因其他原因被拒绝的调用不会消耗它。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>权限</th>
+<th>参数</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>window/pickFiles</code></td>
+<td><code>files.read:picked</code></td>
+<td><code>title</code>（可选，最多 60 个字符），<code>min</code> 和 <code>max</code>（可选，1 到 4，默认 1，<code>max</code> 不小于 <code>min</code>），<code>extensions</code>（可选，最多 10 个不带点的文件名后缀，如 <code>["png", "jpg"]</code>）</td>
+<td><code>{files: [{handle, name, size}]}</code></td>
+</tr>
+<tr>
+<td><code>window/revealInGitGraph</code></td>
+<td><code>git:read</code></td>
+<td><code>commit</code>（必需，40 或 64 位小写十六进制的完整提交 id），<code>path</code>（可选，项目路径）</td>
+<td><code>{ok: true}</code></td>
+</tr>
+<tr>
+<td><code>clipboard/writeDiffImage</code></td>
+<td><code>clipboard.write:image</code> 以及每个来源的权限</td>
+<td><code>a</code> 和 <code>b</code>（必需的来源，都不能是 <code>missing</code>），<code>threshold</code>（可选，0 到 255）</td>
+<td><code>{ok, width, height}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>window/pickFiles</code>。</strong> SimuCraft 打开自己的文件对话框，标题含扩展名称，由你选择 <code>min</code> 到 <code>max</code> 个文件。扩展得到每个文件的 <code>handle</code>（<code>p1</code>、<code>p2</code> 等）、文件名和大小，<strong>绝不会得到路径</strong>。扩展在 <code>image/metrics</code>、<code>window/openImageCompare</code> 和 <code>clipboard/writeDiffImage</code> 中以 <code>{"picked": "&lt;handle&gt;"}</code> 作为来源。授权恰好覆盖你选择的文件，只对该扩展有效，直到扩展停止、崩溃或被关闭，或 SimuCraft 退出。授权从不保存，最多保留 8 个句柄（最旧的被丢弃），其他扩展的句柄应答 -32002。如果你关闭对话框，或选择的文件数不对，应答为 -32008（Cancelled）。选择之后被替换为链接的文件不会被读取。该调用最多等待你 90 s。完成的对话框会给扩展一个新令牌，因为选择文件本身就是用户操作：扩展可以立即用这些文件打开比较标签页。关闭对话框则不给令牌。</p>
+<p><strong><code>window/revealInGitGraph</code>。</strong> SimuCraft 显示 Git 图，选中该提交，滚动到它，并在文件列表中标出 <code>path</code>。它只改变你看到的内容，不读取也不写入任何东西。完整提交 id 以外的内容（<code>HEAD</code>、短 id、范围）应答 -32602，不在 Git 图中的提交应答 -32002。</p>
+<p><strong><code>clipboard/writeDiffImage</code>。</strong> SimuCraft 在通常的限制下解码两张图片，自己绘制它们的差异（即比较标签页差异模式的图片），并放到剪贴板。扩展从不提供像素，图片最多 1600 万像素。无法解码的图片应答 -32602。</p>
+<p>Rust SDK 提供 <code>pick_files</code>、<code>reveal_in_git_graph</code>、<code>copy_diff_image</code> 和 <code>Source::Picked</code>。在测试中，步骤键 <code>expect.pick</code> 指定模拟用户选择的文件，见<a href="../04-testing-and-checking/#测试" rel="nofollow ugc noopener noreferrer">测试</a>。</p>
+<h3 id="两个提交gitdiffnames-与-settingschangedapi-14">两个提交、<code>git/diffNames</code> 与 <code>settings/changed</code>（API 1.4）</h3>
+<p>API 1.4 新增一个方法、一个通知，且不需要任何权限。</p>
+<p><strong>Git 图中的两个提交。</strong> 点击一个提交，然后 Ctrl/Cmd 点击或 Shift 点击第二个提交。两者都会被标记，右键菜单会显示它们的短 id、“Compare the two commits”项，以及 <code>when</code> 中含有 <code>selection: pair</code>（或没有 <code>selection</code>）的扩展菜单项。命令会按用户选中的先后顺序收到 <code>{kind: "commits", hashes: [first, second]}</code>。普通单击会回到一个提交。<code>selection: single</code> 的菜单项只在选中一个提交时显示。</p>
+<p><strong><code>git/diffNames</code></strong> 需要 <code>git:read</code>，与 <code>git/log</code> 有相同的 git 限制。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>参数</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git/diffNames</code></td>
+<td><code>from</code> 和 <code>to</code>（均为必需：<code>HEAD</code>，或完整的提交 id，每个都可带 <code>^</code> 或 <code>~</code> 步数）</td>
+<td><code>{files: [{status, path}], truncated}</code>：两个提交之间不同的文件，仅依据 git 历史。<code>status</code> 为 <code>A</code>、<code>M</code>、<code>D</code> 或 <code>T</code>。被移动的文件视为一次删除加一次新增</td>
+</tr>
+</tbody>
+</table></div>
+<p>只列出项目文件夹之下的文件，其路径可供扩展在 <code>git/readBlob</code> 以及图像方法的来源中使用。最多返回 2000 个文件，<code>truncated</code> 表示列表被截断。分支名、范围或选项为 -32602，git 不认识的提交为 -32002。</p>
+<p><strong><code>settings/changed</code></strong> 在用户更改扩展自己的一项设置（以其 id 开头的键）时发送给扩展。参数为 <code>{keys, settings}</code>：更改的键及其新值。其他键从不发送。每秒最多发送 4 次：暂停期间的更改会在之后一起到达。扩展仍用 <code>settings/get</code> 读取其他设置。Rust 示例收到它时会重新读取其规则。在测试中，步骤 <code>setSetting</code> 会发送它，见<a href="../04-testing-and-checking/#测试" rel="nofollow ugc noopener noreferrer">测试</a>。</p>
+<h3 id="限制">限制</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>限制</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialize</code> 和 <code>lint/run</code></td>
+<td>5 s</td>
+</tr>
+<tr>
+<td><code>command/execute</code></td>
+<td>10 s</td>
+</tr>
+<tr>
+<td><code>view/resolve</code> 和 <code>view/event</code></td>
+<td>整条消息 2 s，包括应答之后完成的任何工作（Rust SDK 的 <code>view_resolved</code> 钩子）</td>
+</tr>
+<tr>
+<td>通知和其他方法（如 <code>model/didOpen</code>）</td>
+<td>1 s</td>
+</tr>
+<tr>
+<td>等待 SimuCraft 的 <code>call</code></td>
+<td>2 s</td>
+</tr>
+<tr>
+<td><code>git/log</code>、<code>git/readBlob</code>、<code>git/diffNames</code>、<code>image/metrics</code></td>
+<td>15 s（等待时间可能延长，单次扩展调用总计最多 90 s）</td>
+</tr>
+<tr>
+<td><code>workspace/copyFile</code></td>
+<td>90 s 内应答；问题在 55 s 后关闭</td>
+</tr>
+<tr>
+<td><code>window/pickFiles</code></td>
+<td>90 s 内应答（用户正在选择文件）</td>
+</tr>
+<tr>
+<td><code>window/openImageCompare</code></td>
+<td>每个扩展 4 个比较标签页</td>
+</tr>
+<tr>
+<td>图片</td>
+<td>每个文件 64 MiB，边长 16384 像素，4000 万像素</td>
+</tr>
+<tr>
+<td>单个扩展的内存总量</td>
+<td>64 MiB</td>
+</tr>
+<tr>
+<td>扩展可发送的消息</td>
+<td>每秒 200 条</td>
+</tr>
+<tr>
+<td><code>.wasm</code> 文件</td>
+<td>16 MiB</td>
+</tr>
+<tr>
+<td>文件</td>
+<td>仅 <code>/storage</code>（可读写，对该扩展私有）以及 <code>/project</code>（需要项目权限）</td>
+</tr>
+<tr>
+<td>磁盘</td>
+<td>每个扩展的 <code>/storage</code> 最多可存放 100 MiB 和 10,000 个文件和文件夹。在可写入项目的扩展运行期间，项目文件夹每次会话最多可增长 256 MiB。两者都在“设置 &gt; 扩展”中设置。超出的扩展会被停止（崩溃原因 <em>quota</em>），IDE 会显示通知。<code>/storage</code> 在详情页中显示，也可以在那里清除</td>
+</tr>
+<tr>
+<td>网络</td>
+<td>仅在拥有 <code>network:</code> 权限时可用，且只能访问其指定的主机，并通过 HTTPS。见<a href="../03-views-model-api-network/#网络" rel="nofollow ugc noopener noreferrer">网络</a></td>
+</tr>
+<tr>
+<td>视图</td>
+<td>见<a href="../03-views-model-api-network/#视图" rel="nofollow ugc noopener noreferrer">视图</a>：5000 个元素，嵌套最深 8 层</td>
+</tr>
+<tr>
+<td>模型</td>
+<td><code>model/get</code> 最多 20 000 个模块和 2 MiB 的 JSON。单次 <code>model/applyEdit</code> 最多 500 个操作</td>
+</tr>
+<tr>
+<td>lint 规则</td>
+<td>每次运行最多 500 条发现，每条消息 500 个字符</td>
+</tr>
+</tbody>
+</table></div>
+<p>超过限制、陷入（trap）或停止的扩展会被视为<strong>已崩溃</strong>。SimuCraft 会通知你并重新启动它，连续崩溃三次后它将保持关闭。
+见<a href="../../installing-extensions/#崩溃" rel="nofollow ugc noopener noreferrer">崩溃</a>。</p>
+<h3 id="检查它">检查它</h3>
+<p><code>ext validate --strict</code> 会检查清单、权限、激活事件、命令 id、视图、lint 规则、菜单、测试文件（X310 至 X321）以及 <code>.wasm</code> 文件：文件头、大小是否超过 16 MiB 上限（X316），以及导入是否都在 SimuCraft 链接的接口之内（X322，例如 <code>wasi:sockets</code>）。它不会运行该组件。
+<code>ext test</code> 运行代码扩展的测试，见<a href="../04-testing-and-checking/#测试" rel="nofollow ugc noopener noreferrer">测试</a>。</p>
+<h2 id="用-rust-编写代码扩展">用 Rust 编写代码扩展</h2>
+<p><code>simucraft ext new --lang rust</code> 会为代码扩展写入一个 Rust 项目。它的 SDK 是一个文件 <code>src/simucraft_ext.rs</code>，命令会把它复制到你的项目中，因此你在 <code>src/lib.rs</code> 中调用的是方法，而不是原始的 JSON-RPC。<code>--code</code> 仍然可用，其含义与 <code>--lang rust</code> 相同。</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext new ../hello --lang rust --id acme.hello --title "Hello"
+</code></pre>
+<ul>
+<li><code>&lt;dir&gt;</code> 是要创建的文件夹。它必须是新的或空的。</li>
+<li><code>--id</code> 的格式是 <code>publisher.name</code>，与<a href="../01-manifest-and-contributions/#新建扩展" rel="nofollow ugc noopener noreferrer">新建扩展</a>中的相同。</li>
+<li><code>--title</code> 是用户看到的名称。默认与 id 相同。</li>
+</ul>
+<p>该文件夹包含 Cargo 项目：<code>Cargo.toml</code>、<code>src/lib.rs</code>（代码）、<code>src/simucraft_ext.rs</code>（SDK，可以阅读和修改）和 <code>wit/extension.wit</code>（接口，请勿编辑）。<code>extension/</code> 文件夹是 SimuCraft 加载的包：<code>extension.yaml</code>、<code>README.md</code>、<code>icon.svg</code>、<code>tests/hello.test.json</code> 和 <code>tests/fixtures/model.json</code>。</p>
+<p>模板的清单请求 <code>files.read:model</code>。其激活事件为 <code>onCommand:acme.hello.hello</code>、<code>onView:acme.hello.blocks</code> 和 <code>onLint</code>。模板的视图列出已打开模型中的模块，其 lint 规则 <code>default-name</code> 会标记仍使用默认名称（例如 <code>Gain1</code>）的模块。</p>
+<p>一个真实扩展的完整演练（包括 SDK、清单、视图、菜单、测试、扩展开发宿主和打包）见 <a href="../../rust-extensions/" rel="nofollow ugc noopener noreferrer">用 Rust 编写代码扩展</a>。它使用 Image Compare 示例。其构建步骤（<code>rustup target add wasm32-wasip2</code>、<code>cargo build --release --target wasm32-wasip2</code>，然后把 <code>.wasm</code> 复制到 <code>extension/main.wasm</code>）对你的项目同样适用。在 <code>extension/main.wasm</code> 存在之前，<code>ext validate</code> 只会报告 X306（缺少 main）。</p>
+<hr/>
+<p><a href="../01-manifest-and-contributions/" rel="nofollow ugc noopener noreferrer">&lt;- 上一章: 清单与贡献项</a> · <a href="../" rel="nofollow ugc noopener noreferrer">概览</a> · <a href="../03-views-model-api-network/" rel="nofollow ugc noopener noreferrer">下一章: 视图、模型 API 与网络 -&gt;</a></p>
+</div>
+<nav aria-label="章节" class="pager">
+<a class="button button-secondary" href="../01-manifest-and-contributions/" rel="prev">上一篇：清单与贡献项</a><a class="button button-secondary" href="../03-views-model-api-network/" rel="next">下一篇：视图、模型 API 与网络</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/writing-extensions/02-code-extensions/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../../hi/docs/guides/writing-extensions/02-code-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../../es/docs/guides/writing-extensions/02-code-extensions/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../../fr/docs/guides/writing-extensions/02-code-extensions/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

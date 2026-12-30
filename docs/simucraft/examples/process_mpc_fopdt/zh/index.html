@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>使用 GEKKO 的 FOPDT 模型预测控制 - SimuCraft 示例</title>
+<meta content="A controller that plans its moves. The plant is a first order process with dead time, and the controller's model of it is wrong in two ways: the gain is 25 % too low, and the plant gets a step disturbance at 25 s. Every 0.5 s the FOPDT MPC block solves a small optimisation with GEKKO, looks 10 s ahead, applies the first move and repeats. The output still reaches the setpoint after the disturbance, and the input stays inside its limits and never jumps by more than 0.1 per sample." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="使用 GEKKO 的 FOPDT 模型预测控制 - SimuCraft 示例" property="og:title"/>
+<meta content="A controller that plans its moves. The plant is a first order process with dead time, and the controller's model of it is wrong in two ways: the gain is 25 % too low, and the plant gets a step disturbance at 25 s. Every 0.5 s the FOPDT MPC block solves a small optimisation with GEKKO, looks 10 s ahead, applies the first move and repeats. The output still reaches the setpoint after the disturbance, and the input stays inside its limits and never jumps by more than 0.1 per sample." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/process_mpc_fopdt/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-control-design">控制设计</a></li>
+<li aria-current="page" lang="en">FOPDT model predictive control with GEKKO</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">使用 GEKKO 的 FOPDT 模型预测控制</h1>
+<div class="lead" lang="zh"><p>一个会规划自身动作的控制器。被控对象是带纯滞后的一阶过程，而控制器对它的模型在两方面有误：增益低了 25 %，并且被控对象在 25 s 时受到阶跃扰动。每 0.5 s，<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT MPC</a>（FOPDT MPC）模块借助 GEKKO 求解一个小型优化问题，向前看 10 s，施加第一步动作后重复。扰动之后输出仍能回到设定值，输入保持在其限制范围内，并且每个采样的变化都不超过 0.1。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-control-design">控制设计</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Math Operations</span><span class="chip">Process Control</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="process_mpc_fopdt.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=process_mpc_fopdt">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/process_mpc_fopdt.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/process_mpc_fopdt-diagram-dark.webp"/> <img alt="模型的模块图：FOPDT model predictive control with GEKKO" decoding="async" fetchpriority="high" height="457" loading="eager" src="../../../static/gallery/process_mpc_fopdt-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/process_mpc_fopdt-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/process_mpc_fopdt-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">模型</h2>
+<ul>
+<li><strong>设定值：</strong> "Setpoint" 在 1 s 时从 0 阶跃到 1。</li>
+<li><strong>控制器：</strong> "MPC" 是一个 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT MPC</a>，其内部模型为 <math display="inline"><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow></math>，<math display="inline"><mrow><mi>τ</mi><mo>=</mo><mn>3</mn></mrow></math> s，<math display="inline"><mrow><mi>θ</mi><mo>=</mo><mn>1</mn></mrow></math> s，采样时间 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.5</mn></mrow></math> s，预测时域为 20 个采样（10 s）。输入限制在 <math display="inline"><mrow><mn>0</mn><mo>≤</mo><mi>u</mi><mo>≤</mo><mn>0.6</mn></mrow></math>，每个采样的变化限制为 0.1，动作抑制系数为 0.1。</li>
+<li><strong>被控对象：</strong> "Plant" 是一个传递函数 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a> <math display="inline"><mrow><mn>2.5</mn><mo>/</mo><mo stretchy="false">(</mo><mn>3</mn><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>，之后接 1 s 的 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Transport Delay</a>（传输延迟）。时间常数和纯滞后与模型一致，增益不一致：2.5 对 2。</li>
+<li><strong>扰动：</strong> "Disturbance" 在 25 s 时给被控对象输出叠加一个 +0.3 的阶跃。</li>
+<li><strong>示波器：</strong> "y and r" 显示输出和设定值，"u" 显示控制器输出。</li>
+</ul>
+<p>该模型仅使用本地求解器。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT MPC</a> 始终在本机运行 GEKKO（<code>GEKKO(remote=False)</code>）。模型写入临时文件夹，由 GEKKO 自带的程序求解，不会通过网络发送任何内容。在 Apple Silicon Mac 上，该程序是 Intel 二进制文件，因此需要 Rosetta 2（<code>softwareupdate --install-rosetta</code>）。没有它时，模块会停止运行并给出提示，指明需要 Rosetta 2。</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学基础</h2>
+<p><strong>内部模型。</strong> 控制器对被控对象的模型是带纯滞后的一阶惯性环节</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>τ</mi><mover><mi>y</mi><mo>˙</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>K</mi><mspace></mspace><mi>u</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></math></div>
+<p>输入在每个采样期间保持不变，因此令 <math display="inline"><mrow><mi>a</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>τ</mi></mrow></msup></mrow></math>，模型精确地按 <math display="inline"><mrow><msub><mi>y</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>a</mi><mspace></mspace><msub><mi>y</mi><mi>k</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo><mspace></mspace><mi>K</mi><mspace></mspace><msub><mi>u</mi><mrow><mi>k</mi><mo>−</mo><msub><mi>n</mi><mi>d</mi></msub></mrow></msub></mrow></math> 步进，其中 <math display="inline"><mrow><msub><mi>n</mi><mi>d</mi></msub><mo>=</mo><mi>θ</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>2</mn></mrow></math> 个采样。控制器保存自己的模型副本，并将其推进经过已经发出但尚未作用于被控对象的两个输入。随后 GEKKO 优化的是无延迟模型，因此控制器不会重复下达仍在途中的指令。</p>
+<p><strong>无静差跟踪。</strong> 每个采样时刻，控制器将测得的输出与其模型输出进行比较，<math display="inline"><mrow><msub><mi>d</mi><mi>k</mi></msub><mo>=</mo><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msubsup><mi>y</mi><mi>k</mi><mi>m</mi></msubsup></mrow></math>，并在时域内将 <math display="inline"><mrow><mi>d</mi></mrow></math> 视为恒定的输出扰动。这里 <math display="inline"><mrow><mi>d</mi></mrow></math> 同时吸收了增益失配和 25 s 时的扰动，因此输出能回到设定值。此时的稳态输入为 <math display="inline"><mrow><mo stretchy="false">(</mo><mi>r</mi><mo>−</mo><mi>d</mi><mo stretchy="false">)</mo><mo>/</mo><mi>K</mi></mrow></math>，而不是 <math display="inline"><mrow><mi>r</mi><mo>/</mo><mi>K</mi></mrow></math>。扰动之前，它为 <math display="inline"><mrow><mi>u</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2.5</mn><mo>=</mo><mn>0.40</mn></mrow></math>，即真实的被控对象增益，而不是 <math display="inline"><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math>。</p>
+<p><strong>优化。</strong> 在时域 <math display="inline"><mrow><mi>N</mi></mrow></math> 上，控制器求解</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mo>min</mo><mrow><mi>u</mi></mrow></msub><mtext> </mtext><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><mo stretchy="false">(</mo><msub><mi>y</mi><mi>j</mi></msub><mo>−</mo><msub><mi>r</mi><mi>j</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mi>λ</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><mo stretchy="false">|</mo><msub><mi>u</mi><mi>j</mi></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">|</mo></mrow></math></div>
+<p>约束为 <math display="inline"><mrow><msub><mi>u</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>≤</mo><msub><mi>u</mi><mi>j</mi></msub><mo>≤</mo><msub><mi>u</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub></mrow></math> 且 <math display="inline"><mrow><mo stretchy="false">|</mo><msub><mi>u</mi><mi>j</mi></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">|</mo><mo>≤</mo><mi>Δ</mi><msub><mi>u</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub></mrow></math>，其中 <math display="inline"><mrow><mi>λ</mi></mrow></math> 为动作抑制系数。跟踪误差取平方，动作惩罚与 <math display="inline"><mrow><mo stretchy="false">|</mo><mi>Δ</mi><mi>u</mi><mo stretchy="false">|</mo></mrow></math> 成线性关系。GEKKO 将其交给其求解器 IPOPT（Wächter 和 Biegler，2006）。输入限制约束第一步动作：从 <math display="inline"><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow></math> 开始，输入每个采样最多上升 0.1，因此达到 0.6 需要六个采样（3 s）。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>来自模型仿真的结果：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设定值阶跃后的输出峰值</td>
+<td>1.0142，发生在 7.0 s，超调 1.4 %</td>
+</tr>
+<tr>
+<td>上升时间（10 % 到 90 %）</td>
+<td>3.2 s</td>
+</tr>
+<tr>
+<td>调节时间（2 % 误差带）</td>
+<td>阶跃后 5.55 s（最后一个超出误差带的采样在 6.55 s）</td>
+</tr>
+<tr>
+<td>扰动前的输入（t = 24.9 s）</td>
+<td>0.40</td>
+</tr>
+<tr>
+<td>24.9 s 时的输出</td>
+<td>0.999998</td>
+</tr>
+<tr>
+<td>+0.3 扰动后的输出峰值</td>
+<td>1.3000，发生在 25.5 s</td>
+</tr>
+<tr>
+<td>扰动后回到 2 % 以内</td>
+<td>25 s 之后 3.0 s（最后一个超出误差带的采样在 28.0 s）</td>
+</tr>
+<tr>
+<td>40 s 时的输出</td>
+<td>1.00006</td>
+</tr>
+<tr>
+<td>40 s 时的输入</td>
+<td>0.2800</td>
+</tr>
+<tr>
+<td>输入范围与最大变化</td>
+<td>0 到 0.600，每个采样最大变化 0.100</td>
+</tr>
+</tbody>
+</table></div>
+<p>即使模型增益错了 25 %，输出在扰动之前仍能到达设定值，并在扰动后 3 s 内回到设定值附近。扰动后的峰值即为完整的 0.3 偏移：输出立即响应，但控制器要等 1 s 的纯滞后之后才能看到其作用。扰动后，静止时的输入稳定在 0.28，这正是输出偏移为 0.3 时、在被控对象增益 2.5 下使输出为 1 的值（即 <math display="inline"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>0.3</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2.5</mn><mo>=</mo><mn>0.28</mn></mrow></math>）。</p>
+<p><code>examples/tests/test_process_mpc_fopdt.py</code> 中的测试检查这些结果。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/process_mpc_fopdt-plot-dark.webp"/> <img alt="FOPDT model predictive control with GEKKO仿真运行的信号图" decoding="async" height="756" loading="lazy" src="../../../static/gallery/process_mpc_fopdt-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（1.48 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">y</th><td>1</td><td>0</td><td>1.3</td></tr>
+<tr><th scope="row">r</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">u</th><td>0.28</td><td>0.0001579</td><td>0.6</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">动手试试</h2>
+<ol>
+<li>运行模型。打开 "y and r" 和 "u"：输出超调约 1.4 %，输入以动作限制的速率上升，达到 0.6 后回落到 0.40。</li>
+<li>在 "MPC" 中将 <strong>Maximum move per sample</strong> 从 0.1 改为 0.05。超调升至 3.5 %，上升时间升至 4.5 s，调节时间升至 9.2 s。动作限制决定了响应的速度。</li>
+<li>将 <strong>Maximum move per sample</strong> 设为 0（不限制）。第一步动作直接跳到输入限制 0.6，超调降至 0.95 %，上升时间降至 2.5 s，调节时间降至 4.3 s。限制会损失速度，但能让输入保持平滑。</li>
+<li>将 <strong>Move suppression</strong> 设为 1 而不是 0.1。超调降至 2.0 %，调节时间升至 7.0 s：对动作施加更重的惩罚，会使控制器更平稳但更慢。</li>
+<li>将 <strong>Setpoint filter time</strong> 设为 2 s。参考值现在沿一阶曲线上升，超调消失（0 %），调节时间变为 8.25 s。</li>
+<li>将 <strong>Prediction horizon</strong> 设为 4 个采样（2 s）。阶跃响应几乎不变（超调 1.43 %，调节时间 5.55 s），因此这里时域的影响小于动作限制。</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">参考资料</h2>
+<ul>
+<li>Rawlings, Mayne and Diehl, <em>Model Predictive Control: Theory, Computation, and Design</em>, 2nd ed. (Nob Hill Publishing, 2017)</li>
+<li>Qin and Badgwell, <a href="https://doi.org/10.1016/S0967-0661(02)00186-7" rel="nofollow ugc noopener noreferrer">A survey of industrial model predictive control technology</a>, Control Engineering Practice 11 (2003)</li>
+<li>Seborg, Edgar, Mellichamp and Doyle, <em>Process Dynamics and Control</em>, 4th ed. (Wiley, 2016)：一阶加纯滞后模型</li>
+<li>Beal, Hill, Martin and Hedengren, <a href="https://doi.org/10.3390/pr6080106" rel="nofollow ugc noopener noreferrer">GEKKO Optimization Suite</a>, Processes 6(8) (2018)</li>
+<li>Wächter and Biegler, <a href="https://doi.org/10.1007/s10107-004-0559-y" rel="nofollow ugc noopener noreferrer">On the implementation of an interior-point filter line-search algorithm for large-scale nonlinear programming</a>, Mathematical Programming 106 (2006)：IPOPT 求解器</li>
+<li><a href="https://en.wikipedia.org/wiki/Model_predictive_control" rel="nofollow ugc noopener noreferrer">模型预测控制（维基百科）</a></li>
+<li><a href="https://gekko.readthedocs.io/" rel="nofollow ugc noopener noreferrer">GEKKO 文档</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">FOPDT MPC</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Step</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Transfer Fcn</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Transport Delay</a></li> </ul>
+</section>
+<nav aria-label="控制设计中的更多示例" class="pager">
+<a class="button button-secondary" href="../../pid_controller_codegen/zh/" rel="prev">上一个：PID controller as generated code</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

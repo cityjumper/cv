@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "description": "A three-axis arm imported from CAD as a URDF robot (cad/three_axis_arm.urdf): its links are the SolidCraft parts link1.stl and link2.stl with their mass properties. A joint PD controller moves it along joint trajectories; the 3D view draws the CAD meshes.",
+  "workspace": "# joint PD gains [yaw shoulder elbow]\nimport numpy as np\nKp = np.array([150.0, 400.0, 200.0])\nKd = np.array([20.0, 50.0, 25.0])\n",
+  "sim": {
+    "stop_time": "10",
+    "step": "2e-3",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Python Fcn",
+      "name": "Joint PD",
+      "pos": [
+        160,
+        120
+      ],
+      "params": {
+        "expr": "Kp*(np.array([0.9*sin(0.6*t), 0.5 + 0.5*sin(0.8*t), 1.0 - 0.6*cos(1.1*t)]) - u[0]) - Kd*u[1]",
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 2,
+      "type": "URDF Robot",
+      "name": "Arm (URDF)",
+      "pos": [
+        360,
+        110
+      ],
+      "params": {
+        "file": "cad/three_axis_arm.urdf",
+        "q0": "[0 0.5 1.0]"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Demux",
+      "name": "Joints",
+      "pos": [
+        560,
+        100
+      ],
+      "params": {
+        "num_outputs": "3"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Scope",
+      "name": "Joint angles",
+      "pos": [
+        700,
+        100
+      ],
+      "params": {
+        "num_inputs": "3",
+        "title": "Joint angles (rad)"
+      }
+    },
+    {
+      "id": 5,
+      "type": "3D Scene",
+      "name": "3D view",
+      "pos": [
+        360,
+        260
+      ],
+      "params": {
+        "title": "Three-axis arm (URDF)"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "tau"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        1,
+        0
+      ],
+      "name": "q"
+    },
+    {
+      "src": [
+        2,
+        1
+      ],
+      "dst": [
+        1,
+        1
+      ],
+      "name": "dq"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        1
+      ],
+      "dst": [
+        4,
+        1
+      ]
+    },
+    {
+      "src": [
+        3,
+        2
+      ],
+      "dst": [
+        4,
+        2
+      ]
+    }
+  ]
+}

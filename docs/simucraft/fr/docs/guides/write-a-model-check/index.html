@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Écrire une vérification de modèle - guides SimuCraft</title>
+<meta content="Le linter de modèles de SimuCraft vérifie qu'un modèle n'a pas de problèmes structurels." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/write-a-model-check" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/write-a-model-check" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/write-a-model-check" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/write-a-model-check" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/write-a-model-check" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/write-a-model-check" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/write-a-model-check" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Écrire une vérification de modèle - guides SimuCraft" property="og:title"/>
+<meta content="Le linter de modèles de SimuCraft vérifie qu'un modèle n'a pas de problèmes structurels." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/write-a-model-check" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Exemples</a>
+
+<a href="../../../languages/">Langages</a>
+<a aria-current="true" href="../../">Documentation</a>
+<a href="../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentation</a></li>
+<li><a href="../../#group-verification">Vérification</a></li>
+<li aria-current="page" lang="fr">Écrire une vérification de modèle</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Écrire une vérification de modèle</h1>
+<p class="lead" lang="fr">Le linter de modèles de SimuCraft vérifie qu'un modèle n'a pas de problèmes structurels.</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/write-a-model-check/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/write-a-model-check/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/write-a-model-check/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/write-a-model-check/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#créer-un-pack">Créer un pack</a></li>
+<li class="toc-2"><a href="#écrire-une-règle">Écrire une règle</a></li>
+<li class="toc-3"><a href="#ce-que-le-modèle-vous-donne">Ce que le modèle vous donne</a></li>
+<li class="toc-3"><a href="#constats">Constats</a></li>
+<li class="toc-3"><a href="#options">Options</a></li>
+<li class="toc-2"><a href="#tester-une-règle">Tester une règle</a></li>
+<li class="toc-2"><a href="#ids-et-préfixes">Ids et préfixes</a></li>
+<li class="toc-2"><a href="#approbation">Approbation</a></li>
+<li class="toc-2"><a href="#limites">Limites</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>Le <a href="../model-linter/" rel="nofollow ugc noopener noreferrer">linter de modèles</a> de SimuCraft vérifie qu'un modèle n'a pas de problèmes structurels. Votre équipe a ses propres règles : des noms de blocs qui suivent un motif, des blocs que plus personne ne devrait utiliser, des gains qui doivent venir d'une variable nommée. Vous écrivez une telle règle en quelques lignes de Python, vous la gardez dans un <strong>pack de vérifications</strong> à côté de vos modèles, et elle s'exécute dans le panneau Problems, dans <code>simucraft lint</code> et en CI comme une règle intégrée.</p>
+<p>Ce guide montre comment créer un pack, écrire et tester une règle, et approuver le pack. L'exemple <a href="../../#example-model_checks_demo" rel="nofollow ugc noopener noreferrer">Démo de vérifications de modèle</a> contient un pack terminé de cinq règles.</p>
+<h2 id="créer-un-pack">Créer un pack</h2>
+<pre tabindex="0"><code class="language-bash">simucraft checks new-pack checks/house-style --prefix EX --name house-style
+</code></pre>
+<p>Cela crée un dossier qui n'existe pas encore (ou qui est vide) et n'écrase jamais rien :</p>
+<pre tabindex="0"><code class="language-text">checks/house-style/
+  simucraft-pack.json               the manifest: name, prefix, rules, their levels and options
+  README.md                         what the pack is and how to use it
+  rules/block_name_length.py        a first rule, EX001
+  tests/test_block_name_length.py   its tests
+</code></pre>
+<p>La première règle est un point de départ qui fonctionne : elle avertit d'un nom de bloc de plus de 32 caractères. Modifiez-la ou supprimez-la.</p>
+<p>Ensuite, ajoutez le dossier au <code>simucraft-lint.json</code> situé à côté de vos modèles, puis relisez et approuvez le pack :</p>
+<pre tabindex="0"><code class="language-json">{"packs": ["checks/house-style"]}
+</code></pre>
+<pre tabindex="0"><code class="language-bash">simucraft checks approve house-style
+simucraft lint model.json
+</code></pre>
+<p>Vous pouvez ajouter une règle à tout moment. L'id est le prochain numéro libre du préfixe du pack, et la règle et son test sont écrits à partir du même modèle :</p>
+<pre tabindex="0"><code class="language-bash">simucraft checks new checks/house-style no-gain-literals
+</code></pre>
+<p><code>checks new</code> prend le dossier du pack, ou son nom lorsque le <code>simucraft-lint.json</code> du projet le liste. Il écrit <code>rules/no_gain_literals.py</code> et <code>tests/test_no_gain_literals.py</code> et ajoute la règle au manifeste. Il n'écrase jamais un fichier.</p>
+<h2 id="écrire-une-règle">Écrire une règle</h2>
+<p>Une règle est une fonction qui reçoit le modèle et renvoie une liste de constats. Elle est enregistrée avec <code>@rule(id, name, level, summary)</code> :</p>
+<pre tabindex="0"><code class="language-python">from simucraft.lint import Finding, rule
+
+@rule("EX002", "forbidden-blocks", "warning", "No block of a forbidden or deprecated type is used.")
+def forbidden_blocks(m):
+    forbidden = set(m.options.get("blocks", []))
+    return [Finding("EX002", f"'{b['name']}' is a {b['type']} block, which the house style does not allow", path)
+            for path, b, _system in m.blocks() if b.get("type") in forbidden]
+</code></pre>
+<ul>
+<li><code>id</code> est le préfixe du pack suivi de 3 ou 4 chiffres. <code>name</code> comporte de 1 à 64 lettres minuscules, chiffres et <code>-</code>. <code>level</code> vaut <code>info</code>, <code>warning</code> ou <code>error</code> : c'est le niveau par défaut, qu'un projet peut changer dans <code>simucraft-lint.json</code>. <code>summary</code> tient en une phrase.</li>
+<li>Chaque règle du fichier doit aussi figurer dans <code>simucraft-pack.json</code>, avec le même id et le même nom. Une règle enregistrée mais non listée, ou listée mais non enregistrée, rend tout le pack <code>SC802</code>.</li>
+<li>Un pack n'importe que ses propres fichiers et la bibliothèque standard de Python. <code>from simucraft.lint import Finding, rule, LintModel</code> est tout ce qu'il reçoit de SimuCraft.</li>
+</ul>
+<h3 id="ce-que-le-modèle-vous-donne">Ce que le modèle vous donne</h3>
+<p>L'argument est un <code>LintModel</code>. Il lit le JSON brut du modèle et ne le compile jamais ; une règle s'exécute donc aussi sur un modèle que le moteur rejetterait. Une partie mal formée du modèle est ignorée ; elle est signalée par la règle intégrée <code>SC001</code>, pas par la vôtre.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Membre</th>
+<th>Ce que c'est</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m.blocks()</code></td>
+<td>Chaque bloc du modèle et de ses sous-systèmes sous la forme <code>(path, block, system)</code>. <code>path</code> est la clé de chemin du bloc : <code>"5"</code> pour le bloc 5, <code>"5/2"</code> pour le bloc 2 dans le sous-système 5. <code>block</code> est le dictionnaire du bloc (<code>id</code>, <code>type</code>, <code>name</code>, <code>params</code>, <code>pos</code>, et <code>subsystem</code> pour un sous-système). <code>system</code> est le dictionnaire <code>{"blocks", "lines"}</code> qui le contient.</td>
+</tr>
+<tr>
+<td><code>m.walk()</code></td>
+<td><code>(prefix, system)</code> pour le modèle lui-même (<code>""</code>) et chaque sous-système imbriqué (<code>"5/"</code>, <code>"5/2/"</code>).</td>
+</tr>
+<tr>
+<td><code>m.top_blocks</code></td>
+<td>Les blocs du niveau supérieur seulement.</td>
+</tr>
+<tr>
+<td><code>m.model</code></td>
+<td>Le dictionnaire du modèle tel qu'il a été lu : <code>sim</code>, <code>workspace</code> (le texte du script du workspace), <code>data_dictionary</code>, etc.</td>
+</tr>
+<tr>
+<td><code>m.options</code></td>
+<td>Les options de cette règle (voir plus bas). <code>m.option("name", default)</code> en lit une.</td>
+</tr>
+<tr>
+<td><code>m.inputs_connected(system, block)</code>, <code>m.outputs_connected(system, block)</code>, <code>m.has_any_line(system, block)</code></td>
+<td>Quels ports d'un bloc ont une ligne.</td>
+</tr>
+<tr>
+<td><code>m.problems</code>, <code>m.loops</code></td>
+<td>Les parties mal formées qui ont été ignorées, et les boucles algébriques (<code>None</code> sauf si l'appelant les a calculées).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les paramètres d'un bloc sont du texte, comme dans le fichier du modèle : le <code>K</code> d'un gain est <code>"Kp"</code> ou <code>"2.5"</code>, et une case à cocher est <code>"true"</code>. Le linter ne connaît pas les valeurs des variables du workspace : une règle voit donc qu'un gain utilise <code>Kp</code>, mais pas ce que vaut <code>Kp</code>. Lisez l'expression avec <code>ast.parse</code> si vous avez besoin de ses noms (l'exemple le fait) ; n'utilisez jamais <code>eval</code>.</p>
+<p><code>m.cls(block)</code> et <code>m.ports(block)</code>, qu'utilisent les règles intégrées, ne sont pas disponibles pour un pack, car un pack ne peut pas importer l'application. Lisez plutôt le <code>type</code> et les <code>params</code> du bloc.</p>
+<h3 id="constats">Constats</h3>
+<pre tabindex="0"><code class="language-python">Finding("EX002", "the message", "5/2")
+</code></pre>
+<ul>
+<li>Le premier argument est l'id de la règle. SimuCraft fixe lui-même <code>rule</code> et <code>source</code> (<code>pack:&lt;name&gt;</code>) d'après l'enregistrement, si bien qu'un constat ne peut jamais se faire passer pour celui d'une autre règle.</li>
+<li>Le message est du texte brut. Il est affiché dans le panneau Problems et imprimé par <code>simucraft lint</code> : dites ce qui ne va pas et ce qu'il faut faire.</li>
+<li>Le troisième argument est le <strong>chemin du bloc</strong> (<code>"5/2"</code>) : le panneau Problems s'en sert pour désigner le bloc, y compris dans un sous-système. Omettez-le pour un constat sur le modèle entier.</li>
+<li>Un constat peut fixer <code>level="info"</code> ou <code>"warning"</code> pour être inférieur au niveau de la règle, jamais supérieur. Un pack ne peut pas proposer de correction.</li>
+<li>Renvoyez une liste vide quand le modèle est correct. Au plus 5000 constats d'un pack sont conservés.</li>
+</ul>
+<h3 id="options">Options</h3>
+<p>Une règle qui a un réglage le déclare, avec sa valeur par défaut, dans le manifeste :</p>
+<pre tabindex="0"><code class="language-json">{"id": "EX001", "name": "block-name-pattern", "level": "warning", "file": "rules/naming.py",
+ "summary": "Block names match a naming pattern.",
+ "options": {"pattern": "^[A-Z][A-Za-z0-9 ]*$"}}
+</code></pre>
+<p>et le lit dans <code>m.options</code> :</p>
+<pre tabindex="0"><code class="language-python">pattern = re.compile(m.options.get("pattern", "^[A-Z]"))
+</code></pre>
+<p>Le projet le remplace dans la table <code>options</code> de <code>simucraft-lint.json</code>, par l'id de la règle, par <code>&lt;pack&gt;/&lt;rule name&gt;</code> ou par le nom de la règle :</p>
+<pre tabindex="0"><code class="language-json">{"options": {"EX001": {"pattern": "^[A-Z][a-z]+$"}}}
+</code></pre>
+<p><code>m.options</code> ne contient que les options déclarées de cette règle, valeurs par défaut et valeurs du projet fusionnées : une option déclarée est toujours présente. Une clé que le manifeste ne déclare pas n'est pas transmise à la règle et donne l'avertissement <code>SC804</code>. Une valeur peut être n'importe quelle valeur JSON (un nombre, une liste, une chaîne) ; vérifiez donc ce que vous recevez.</p>
+<h2 id="tester-une-règle">Tester une règle</h2>
+<p><code>simucraft.lint.testing</code> exécute une règle sur un modèle et vérifie les constats. Les tests qu'écrivent <code>new-pack</code> et <code>new</code> l'utilisent :</p>
+<pre tabindex="0"><code class="language-python">from pathlib import Path
+from simucraft.lint.testing import Pack, assert_blocks, assert_silent, block, model, subsystem
+
+PACK = Pack(Path(__file__).resolve().parent.parent)    # the folder with simucraft-pack.json
+
+def test_fires_on_a_forbidden_block():
+    found = PACK.run("EX002", model([block(1, "Derivative", "Rate"), block(2, "Gain", "Amp")]))
+    assert_blocks(found, "1")                           # exactly one finding, on block 1
+
+def test_reads_the_blocks_option():
+    m = model([block(1, "Scope", "Output Scope")])
+    assert_blocks(PACK.run("EX002", m, blocks=["Scope"]), "1")
+    assert_silent(PACK.run("EX002", m, blocks=[]))
+</code></pre>
+<ul>
+<li><code>model(blocks, lines)</code>, <code>block(id, type, name, **params)</code>, <code>subsystem(id, name, blocks, lines)</code> et <code>line((id, port), (id, port))</code> construisent un modèle. <code>load_model(path)</code> lit un fichier de modèle.</li>
+<li><code>PACK.run(rule, model, **options)</code> exécute une règle, par id ou par nom, avec les options par défaut du manifeste modifiées par les arguments nommés. <code>PACK.run_all(model)</code> exécute toutes les règles. Une option que le manifeste ne déclare pas est ici une erreur.</li>
+<li>Un résultat est un <code>Found</code> avec <code>rule</code>, <code>level</code>, <code>message</code> et <code>block</code>.</li>
+<li><code>assert_blocks(found, "1", "5/2")</code> vérifie que les constats portent exactement sur ces blocs. <code>assert_silent(found)</code> vérifie qu'il n'y en a aucun.</li>
+</ul>
+<p>L'utilitaire exécute la règle avec le même exécuteur qu'une vraie analyse, dans un processus Python séparé et sur une copie des fichiers : une règle qui passe ici se comporte donc de même dans l'IDE. Il signale aussi une règle qui lève une erreur et une règle enregistrée mais absente du manifeste.</p>
+<p>Lancez les tests avec pytest dans votre propre terminal :</p>
+<pre tabindex="0"><code class="language-bash">python -B -m pytest -p no:cacheprovider checks/house-style/tests
+</code></pre>
+<p><strong>Cela contourne l'approbation.</strong> <code>simucraft.lint.testing</code> exécute aussitôt le code du pack, comme quand vous lancez votre propre fichier de tests. Utilisez-le pour un pack que vous avez écrit ou lu ; ne le pointez jamais sur le pack de quelqu'un d'autre que vous n'avez pas relu. L'IDE, <code>simucraft lint</code> et le serveur MCP ne l'utilisent jamais. Les options <code>-B</code> et <code>-p no:cacheprovider</code> gardent <code>__pycache__</code> et <code>.pytest_cache</code> hors du dossier du pack, qu'une vraie analyse refuse (<code>SC802</code>) ; l'utilitaire ignore ces dossiers pour que vos tests s'exécutent quand même, mais supprimez-les avant de valider vos changements.</p>
+<p>Pour exécuter les tests d'un pack comme le fait SimuCraft, utilisez <code>checks test</code> :</p>
+<pre tabindex="0"><code class="language-bash">simucraft checks test house-style
+</code></pre>
+<p>Il faut que le pack soit listé dans <code>simucraft-lint.json</code> et approuvé, car la commande exécute le code du pack. Elle lance pytest sur une copie vérifiée des fichiers approuvés, avec <code>--confcutdir</code> pointant sur le pack, sans fichier de configuration et sans cache : rien en dehors du pack n'est lu et rien n'y est écrit. Le code de sortie est 0 si les tests passent et 1 s'ils échouent ou si le pack n'est pas approuvé. Les tests sont les fichiers de <code>tests</code> dans le manifeste (<code>tests/test_*.py</code> par défaut). pytest doit être installé dans le Python qui exécute <code>simucraft</code>.</p>
+<h2 id="ids-et-préfixes">Ids et préfixes</h2>
+<p>Chaque pack a un <strong>préfixe</strong> de 2 à 6 lettres majuscules (<code>EX</code>, <code>ACME</code>), et les ids de ses règles sont le préfixe suivi de 3 ou 4 chiffres (<code>EX001</code>). <code>SC</code>, <code>MC</code> et <code>RT</code> appartiennent à SimuCraft : un pack ne peut pas les utiliser, et un id de règle qui est déjà une vérification de SimuCraft est refusé. Deux packs d'un même projet ne peuvent pas partager un préfixe. Le préfixe n'est qu'un espace de noms pour un projet ; l'identité d'un pack, c'est son nom et son contenu.</p>
+<p>Choisissez un préfixe qui indique à votre équipe d'où vient le constat, et réservez une plage par sujet (<code>EX001</code> à <code>EX009</code> pour les noms, <code>EX010</code> à <code>EX019</code> pour la structure), afin que les ids ne changent jamais de sens.</p>
+<h2 id="approbation">Approbation</h2>
+<p>Un pack est du code : SimuCraft ne l'exécute qu'après que vous avez approuvé exactement ces octets :</p>
+<pre tabindex="0"><code class="language-bash">simucraft checks list              # the packs of the project and whether each is approved
+simucraft checks approve house-style
+simucraft checks revoke house-style
+</code></pre>
+<p><code>checks approve</code> affiche le code et les fichiers dans votre terminal et vous demande de saisir un code aléatoire. Un script ou un assistant n'a pas de terminal et ne peut pas approuver. Si vous changez un seul octet d'un fichier, ajoutez un fichier ou en retirez un, le pack redemande : modifiez, testez, puis approuvez une seule fois. D'ici là, le pack donne <code>SC801</code> (une erreur) et ne s'exécute pas, et un projet que vous ne faites qu'ouvrir n'exécute jamais ses packs.</p>
+<p>Les packs du dossier <code>examples</code> de SimuCraft, dont SimuCraft liste les digests, n'ont pas besoin d'approbation. Ce dossier se trouve dans le dépôt source et dans le paquet de l'application, pas dans le wheel pip. Les vôtres en ont toujours besoin. La façon dont les packs s'exécutent, les codes de sortie et la manière dont un travail de CI exécute un pack approuvé sont décrits dans <a href="../model-linter/#check-packs-and-trust" rel="nofollow ugc noopener noreferrer">Packs de vérifications et confiance</a>. La signification de <code>SC801</code> à <code>SC807</code> se trouve dans la <a href="../model-checks-reference/" rel="nofollow ugc noopener noreferrer">référence des vérifications de modèle</a>.</p>
+<h2 id="limites">Limites</h2>
+<ul>
+<li>Un pack s'exécute au plus 10 secondes, démarrage de Python compris. Une règle plus lente arrête le pack avec <code>SC805</code> ; limitez les règles à un seul parcours des blocs.</li>
+<li>Une règle voit le JSON du modèle, pas le modèle compilé : ni tailles de ports, ni types de données, ni périodes d'échantillonnage, ni valeurs des variables du workspace.</li>
+<li>Un pack contient des fichiers <code>.py</code>, <code>.json</code>, <code>.md</code> et <code>.txt</code>, au plus 2000 fichiers et 16 Mo, et aucun lien symbolique.</li>
+<li>L'approbation est un consentement, pas un bac à sable. Un pack approuvé s'exécute avec vos droits : n'approuvez que du code que vous avez lu.</li>
+</ul>
+</div>
+<nav aria-label="Autres guides dans Vérification" class="pager">
+<a class="button button-secondary" href="../model-linter/" rel="prev">Précédent : Linter de modèles</a><a class="button button-secondary" href="../code-checks/" rel="next">Suivant : Vérifications du code</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/write-a-model-check/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/write-a-model-check/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/write-a-model-check/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/write-a-model-check/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

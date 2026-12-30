@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>构建动画场景 - SimuCraft 指南</title>
+<meta content="Entity Animation 模块重放一次离散事件运行。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/des-animation-scenes" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/des-animation-scenes" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/des-animation-scenes" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/des-animation-scenes" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/des-animation-scenes" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/des-animation-scenes" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/des-animation-scenes" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="构建动画场景 - SimuCraft 指南" property="og:title"/>
+<meta content="Entity Animation 模块重放一次离散事件运行。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/des-animation-scenes" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-domains">应用领域</a></li>
+<li aria-current="page" lang="zh">构建动画场景</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">构建动画场景</h1>
+<p class="lead" lang="zh">Entity Animation 模块重放一次离散事件运行。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/des-animation-scenes/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/des-animation-scenes/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/des-animation-scenes/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/des-animation-scenes/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#1-规划坐标系">1. 规划坐标系</a></li>
+<li class="toc-2"><a href="#2-绘制背景">2. 绘制背景</a></li>
+<li class="toc-2"><a href="#3-创建场景文件">3. 创建场景文件</a></li>
+<li class="toc-2"><a href="#4-放置模块">4. 放置模块</a></li>
+<li class="toc-2"><a href="#5-实体样式">5. 实体样式</a></li>
+<li class="toc-2"><a href="#6-时钟图表和-kpi">6. 时钟、图表和 KPI</a></li>
+<li class="toc-2"><a href="#7-切换到-3d">7. 切换到 3D</a></li>
+<li class="toc-2"><a href="#8-检查清单">8. 检查清单</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>Entity Animation</strong> 模块重放一次离散事件运行。没有场景时，它按框图布局排列模块，这足以检查模型。<strong>场景</strong>把同一次运行放到真实系统的
+图片上：咖啡店、病房、车间、码头。从未见过框图的人也能一眼认出自己的系统。本指南从零开始构建一个场景，包括 2D 和 3D。每个键的完整
+说明见<a href="../discrete-event-simulation/" rel="nofollow ugc noopener noreferrer">离散事件仿真</a>指南。</p>
+<p>场景由三部分组成：</p>
+<ol>
+<li><strong>背景图片</strong>（SVG、PNG 或 JPEG），例如平面图或地图；</li>
+<li><strong>场景文件</strong>（JSON），说明每个模块在图片上的位置，以及其实体如何排列；</li>
+<li><strong>模型</strong> —— Entity Animation 模块的 <em>Scene file</em> 参数指向该 JSON。</li>
+</ol>
+<p>场景不会改变仿真结果。你可以随意反复修改图片和位置：运行一次，然后修改场景，每次运行后再点击 <strong>▶ Play animation</strong>。</p>
+<h2 id="1-规划坐标系">1. 规划坐标系</h2>
+<p>以<strong>场景单位</strong>选定图片尺寸，例如 1200 × 700，并用这一单位绘制所有内容。场景直接使用图片的坐标：<math display="inline"><mrow><mi>x</mi></mrow></math> 向右，<math display="inline"><mrow><mi>y</mi></mrow></math> 向下，原点在左上角，
+与 SVG 相同。在 3D 中，同一平面成为地面：场景的 <math display="inline"><mrow><mi>x</mi></mrow></math> 对应世界坐标的 <math display="inline"><mrow><mi>x</mi></mrow></math> 轴，场景的 <math display="inline"><mrow><mi>y</mi></mrow></math> 对应 <math display="inline"><mrow><mi>z</mi></mrow></math> 轴。</p>
+<p>以实体为参照确定尺寸。一个实体大约 16–18 个单位宽（<code>entities.size</code>），因此一个排队位置约 20 个单位，一辆公交车约 40 个单位。能容纳
+30 人等候的房间大约需要 6 × 5 个间距为 28 单位的位置。</p>
+<h2 id="2-绘制背景">2. 绘制背景</h2>
+<p>任何矢量编辑器都可以（<a href="https://inkscape.org" rel="nofollow ugc noopener noreferrer">Inkscape</a> 是免费的）。把文档尺寸设为场景尺寸（<em>文档属性</em> → 宽 1200、高 700、单位 px），
+这样在编辑器中读到的坐标就是场景坐标。</p>
+<p>绘制有助于识别场所的内容：墙壁、房间、柜台、机器、道路、码头、标志和标签。不要绘制仿真自己会画的东西：实体、服务台槽位和计数。
+建议：</p>
+<ul>
+<li>使用<strong>柔和</strong>的配色。实体用鲜艳颜色画在上面，必须醒目。示例采用深色“蓝图”风格（地面 <code>#232930</code>，墙 <code>#5b6570</code>，标签 <code>#b4bec8</code>）。</li>
+<li>把<strong>标签画进图片</strong>（“候诊室”“2 号泊位”），并设置 <code>"blockStyle": "badge"</code>，这样场景只添加实时计数。把 <code>"ink"</code> 设为在图片上清晰可读的
+颜色。</li>
+<li>在<strong>实体所在的位置绘制设施</strong>：候诊室的椅子、诊室的床、充电位的充电桩。它们的位置将成为第 4 步的 <code>slots</code>。</li>
+<li>保存为<strong>普通 SVG</strong>。它会以 data URI 嵌入动画页面，因此请使用常见字体。</li>
+</ul>
+<p><code>examples/scenes/</code> 中示例的 SVG 文件都是手写的、小而易读的文件。可以复制其中一个作为起点。</p>
+<h2 id="3-创建场景文件">3. 创建场景文件</h2>
+<p>在模型旁边创建 <code>scenes/myplace.scene.json</code>（该路径相对于模型；背景路径相对于场景文件）：</p>
+<pre tabindex="0"><code class="language-json">{
+  "width": 1200, "height": 700,
+  "background": "myplace.svg",
+  "ink": "#cfd6dd",
+  "blockStyle": "badge",
+  "blocks": {}
+}
+</code></pre>
+<p>把 Entity Animation 模块的 <em>Scene file</em> 设为 <code>scenes/myplace.scene.json</code>，运行模型并播放动画。尚未列在 <code>blocks</code> 下的模块保留其在框图
+中的位置，因此你会看到图片上散布着各个模块。现在逐个放置它们。</p>
+<h2 id="4-放置模块">4. 放置模块</h2>
+<p><code>blocks</code> 下的每一项以<strong>模块名称</strong>（与画布上相同）为键，给出模块的<strong>区域</strong> <code>x, y, w, h</code>（左上角、宽、高）。实体如何填充该区域取决于模块
+类型：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>实体的位置</th>
+<th>相关的键</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entity Queue、Seize、Entity Batch（等待）</td>
+<td>从队首开始的一<strong>列</strong>，排满后再增加排</td>
+<td><code>dir</code>（队列延伸的方向：<code>left</code>、<code>right</code>、<code>up</code>、<code>down</code>）、<code>spacing</code>，或用 <code>slots</code> 指定前几个位置</td>
+</tr>
+<tr>
+<td>Entity Server、SimPy Process</td>
+<td>每个服务台一个<strong>槽位</strong>，在服务期间保持不变</td>
+<td><code>slots</code>（每个服务台一个 <code>[x, y]</code>）；没有时在区域内排成一行</td>
+</tr>
+<tr>
+<td>Entity Delay</td>
+<td>在延迟期间沿路径<strong>移动</strong></td>
+<td><code>path</code>（由 <code>[x, y]</code> 点组成的折线），默认横穿区域的直线</td>
+</tr>
+<tr>
+<td>Resource Pool</td>
+<td>空闲单位在区域内等待；忙碌单位走向其实体</td>
+<td><code>dir</code>、<code>spacing</code></td>
+</tr>
+<tr>
+<td>Entity Generator、Entity Terminator</td>
+<td>实体在区域中心出现 / 淡出</td>
+<td>放在门口或地图边缘</td>
+</tr>
+<tr>
+<td>Entity Gate</td>
+<td>横跨区域的绿色 / 红色横条</td>
+<td>宽区域对应水平横条</td>
+</tr>
+<tr>
+<td>Output Switch、Set Attribute、Release</td>
+<td>零时间通过</td>
+<td>通常设为 <code>"hidden": true</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>一个实际例子，咖啡店的排队队伍：</p>
+<pre tabindex="0"><code class="language-json">"Line": {"x": 140, "y": 281, "w": 410, "h": 30, "dir": "left"}
+</code></pre>
+<p>队首在右端，紧挨柜台，队伍向左延伸。区域高 30，所以只容纳一排；当队伍长于区域时，会在下方出现更多排，像蛇形一样。</p>
+<p>服务台最好指定明确的<strong>槽位</strong>，即柜台位置、病床或车位的位置：</p>
+<pre tabindex="0"><code class="language-json">"Baristas": {"x": 590, "y": 222, "w": 300, "h": 40, "slots": [[625, 242], [725, 242], [825, 242]]}
+</code></pre>
+<p>槽位数应不少于你要尝试的最大服务台数量。超出当前容量的槽位以虚线（关闭）绘制。</p>
+<p>移动来自<strong>带路径的延迟</strong>。在编辑器中画出路线，读出其拐点坐标并列出：</p>
+<pre tabindex="0"><code class="language-json">"Pickup": {"x": 640, "y": 290, "w": 280, "h": 120, "style": "none",
+           "path": [[725, 262], [820, 330], [910, 410], [950, 415]]}
+</code></pre>
+<p>实体沿路径以恰好在延迟结束时到达的速度移动。在其他模块之间的移动在模型时间中不耗时，并以短暂滑动的方式绘制。</p>
+<p><strong>读取坐标。</strong> 在 Inkscape 中选中一个对象，工具栏中的 X、Y、宽、高字段就是它的区域（文档单位为 px 且 y 轴向下：<em>首选项 → 界面 →
+原点在左上角</em>）。对于路径上的点，使用节点工具读取每个节点的 X 和 Y。在动画中，鼠标悬停在实体上可以看到它的位置；页面地址中的
+<code>#t=…</code> 可跳转到某一时刻，便于快速检查繁忙时段。</p>
+<h2 id="5-实体样式">5. 实体样式</h2>
+<pre tabindex="0"><code class="language-json">"entities": {"size": 18, "colorBy": "acuity", "colors": {"1": "#ef5350", "2": "#ff9800", "3": "#fdd835", "4": "#66bb6a"}}
+</code></pre>
+<ul>
+<li><code>icon</code> 和 <code>color</code> 来自模型：生成器的 <em>Icon</em> 和 <em>Colour</em>，或在 <em>Attributes</em> 或 Set Attribute 模块中设置的属性 <code>icon</code>、<code>color</code>、
+<code>label</code>（例如 <code>color = 'red' if late else color</code>）。emoji 是很好的图标（人、公交车、船、箱子、齿轮）。</li>
+<li><code>colorBy</code> 按某个属性值着色，<code>icons</code> / <code>colors</code> 按实体类型设置。</li>
+<li><code>legend</code> 替代自动图例，当颜色表示分级等含义时很有用。</li>
+</ul>
+<h2 id="6-时钟图表和-kpi">6. 时钟、图表和 KPI</h2>
+<ul>
+<li><code>"clock": {"start": "07:30"}</code> 显示一天中的时刻（前提是模型的时间单位为 <code>s</code>、<code>min</code> 或 <code>h</code>）。</li>
+<li><code>charts</code> 选择场景旁边绘制的内容：<code>{"title": "...", "blocks": ["Line"]}</code> 绘制这些模块中实体数随时间的变化；<code>{"kind": "tis"}</code> 绘制系统
+内时间的直方图。</li>
+<li><code>kpis</code> 选择图表上方的指标卡：<code>{"label": "已服务", "block": "Exit", "stat": "count"}</code>，<code>stat</code> 可为 <code>n</code>、<code>mean</code>、<code>util</code>、<code>count</code>、
+<code>tis</code>、<code>wip</code>。</li>
+</ul>
+<h2 id="7-切换到-3d">7. 切换到 3D</h2>
+<p>每个动画都有一个 <strong>3D</strong> 按钮：在 3D 地面上重放同一次运行（拖动旋转，右键拖动平移，滚轮缩放）。背景图片成为地面纹理，实体是带有图标和
+颜色的广告牌（始终面向相机的精灵），服务台槽位是会变成绿色、橙色或红色的垫块，资源单位悬浮在持有者上方。3D 视图由页面内置的
+<a href="https://threejs.org" rel="nofollow ugc noopener noreferrer">Three.js</a> 绘制。</p>
+<p>场景可以直接以 3D 打开，并用 <code>view3d</code> 调整：</p>
+<pre tabindex="0"><code class="language-json">"view": "3d",
+"view3d": {
+  "shapes": {"Bus": {"shape": "box", "size": [14, 12, 40], "roof": true}},
+  "camera": {"x": 600, "y": 900, "z": 1450},
+  "target": {"x": 640, "z": 360}
+},
+"blocks": {"Parking": {"x": 680, "y": 120, "w": 520, "h": 440, "slots": [...], "yaw3d": 0}}
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>键</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>view</code></td>
+<td><code>"3d"</code> 以 3D 打开页面（地址中的 <code>#2d</code> 强制 2D，<code>#3d</code> 强制 3D）</td>
+</tr>
+<tr>
+<td><code>view3d.shapes</code></td>
+<td>按实体类型（或 <code>"*"</code> 表示全部）：<code>shape</code> = <code>"sprite"</code>（默认）、<code>"box"</code> 或 <code>"sphere"</code>；<code>size</code> = <code>[宽, 高, 长]</code>（场景单位）；<code>roof</code> 添加较浅的顶面；<code>yaw</code> 为固定的附加旋转（弧度）</td>
+</tr>
+<tr>
+<td><code>view3d.camera</code>、<code>view3d.target</code></td>
+<td>相机的初始位置和注视点（世界 <math display="inline"><mrow><mi>x</mi></mrow></math>、高度 <math display="inline"><mrow><mi>y</mi></mrow></math>、<math display="inline"><mrow><mi>z</mi></mrow></math> = 场景 <math display="inline"><mrow><mi>y</mi></mrow></math>）</td>
+</tr>
+<tr>
+<td><code>view3d.blockHeight</code></td>
+<td>按模块类型设置模块方块的高度，例如 <code>{"server": 20}</code></td>
+</tr>
+<tr>
+<td>模块的 <code>height</code></td>
+<td>该模块方块的高度</td>
+</tr>
+<tr>
+<td>模块的 <code>yaw3d</code></td>
+<td>模块中<strong>静止</strong>实体的朝向（度；0 = 沿场景 <math display="inline"><mrow><mi>y</mi></mrow></math> 轴），使停放的公交车与车位对齐；运动中的方块朝向其移动方向</td>
+</tr>
+<tr>
+<td>模块的 <code>box3d</code></td>
+<td>即使有背景图片也把模块画成方块</td>
+</tr>
+</tbody>
+</table></div>
+<p>方块适合车辆、集装箱和托盘；广告牌适合人和小物件。请保留背景图片，它为 3D 视图提供了环境。墙壁和标线画在地面上的图片，从斜上方看效果
+很好。</p>
+<h2 id="8-检查清单">8. 检查清单</h2>
+<ul>
+<li>图片尺寸等于 <code>width</code> × <code>height</code>。</li>
+<li>每个模块都已放置或隐藏（未放置的模块保留框图位置，看起来很零散）。</li>
+<li>队列有足够空间。根据统计量（模块的 <code>max</code>）估计最长队列并据此确定区域大小，或让它向有空间的方向溢出。</li>
+<li>服务台的 <code>slots</code> 数不少于其最大容量。</li>
+<li>表示移动的延迟有 <code>path</code>，仅表示等待的延迟被隐藏或放在某个房间里。</li>
+<li>计数位置清晰可读（<code>badgeDx</code>、<code>badgeDy</code>），或用 <code>"style": "none"</code> 隐藏。</li>
+<li>页面可离线使用且只有一个文件：用 <em>Open in browser</em> 打开并从浏览器保存即可分享（运行时会写入系统临时目录中的 <code>simucraft-des</code> 文件夹）。</li>
+</ul>
+<p>各示例展示了这些技巧：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>示例</th>
+<th>展示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../../examples/des_coffee_shop/zh/" rel="nofollow ugc noopener noreferrer">咖啡店</a></td>
+<td>沿隔离绳排队、柜台槽位、通往门口的步行路径</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_emergency_department/zh/" rel="nofollow ugc noopener noreferrer">急诊科</a></td>
+<td>网格状候诊室、病床作为槽位、医护单位走向患者</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_manufacturing_line/zh/" rel="nofollow ugc noopener noreferrer">生产线</a></td>
+<td>输送带作为短队列、阻塞和故障的机器</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_airport_security/zh/" rel="nofollow ugc noopener noreferrer">机场安检</a></td>
+<td>竖直通道（<code>dir: down</code>）、闸门显示为横条</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_bus_depot/zh/" rel="nofollow ugc noopener noreferrer">电动公交场站</a></td>
+<td>以 3D 打开、公交车为方块、停放车辆使用 <code>yaw3d</code></td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_port_terminal/zh/" rel="nofollow ugc noopener noreferrer">集装箱码头</a></td>
+<td>包含海面、航道路径和泊位的地图；试试 3D</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_network_router/zh/" rel="nofollow ugc noopener noreferrer">网络路由器</a></td>
+<td>没有场景：按框图布局</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<nav aria-label="应用领域中的更多指南" class="pager">
+<a class="button button-secondary" href="../discrete-event-mathematics/" rel="prev">上一篇：离散事件仿真的数学原理</a><a class="button button-secondary" href="../../../../docs/guides/audio-processing/" rel="next">下一篇：Audio processing</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/des-animation-scenes/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/des-animation-scenes/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/des-animation-scenes/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/des-animation-scenes/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

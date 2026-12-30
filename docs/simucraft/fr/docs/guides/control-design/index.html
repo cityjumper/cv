@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Démarches de conception de commande - guides SimuCraft</title>
+<meta content="L'activité Control Design (l'icône de boucle de rétroaction dans la barre d'activités) réunit les outils que l'automaticien utilise au quotidien, comme le réglage PID et l'optimisation de réponse." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/control-design" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/control-design" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/control-design" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/control-design" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/control-design" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/control-design" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/control-design" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Démarches de conception de commande - guides SimuCraft" property="og:title"/>
+<meta content="L'activité Control Design (l'icône de boucle de rétroaction dans la barre d'activités) réunit les outils que l'automaticien utilise au quotidien, comme le réglage PID et l'optimisation de réponse." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/control-design" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Exemples</a>
+
+<a href="../../../languages/">Langages</a>
+<a aria-current="true" href="../../">Documentation</a>
+<a href="../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentation</a></li>
+<li><a href="../../#group-domains">Domaines</a></li>
+<li aria-current="page" lang="fr">Démarches de conception de commande</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Démarches de conception de commande</h1>
+<p class="lead" lang="fr">L'activité Control Design (l'icône de boucle de rétroaction dans la barre d'activités) réunit les outils que l'automaticien utilise au quotidien, comme le réglage PID et l'optimisation de réponse.</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/control-design/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/control-design/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/control-design/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/control-design/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#bases-de-la-rétroaction">Bases de la rétroaction</a></li>
+<li class="toc-2"><a href="#réglage-dun-pid">Réglage d'un PID</a></li>
+<li class="toc-3"><a href="#les-mathématiques">Les mathématiques</a></li>
+<li class="toc-2"><a href="#analyse-linéaire">Analyse linéaire</a></li>
+<li class="toc-3"><a href="#les-mathématiques-1">Les mathématiques</a></li>
+<li class="toc-2"><a href="#model-discretizer">Model Discretizer</a></li>
+<li class="toc-3"><a href="#les-mathématiques-2">Les mathématiques</a></li>
+<li class="toc-2"><a href="#optimisation-de-réponse">Optimisation de réponse</a></li>
+<li class="toc-3"><a href="#les-mathématiques-3">Les mathématiques</a></li>
+<li class="toc-2"><a href="#estimation-de-paramètres">Estimation de paramètres</a></li>
+<li class="toc-3"><a href="#les-mathématiques-4">Les mathématiques</a></li>
+<li class="toc-2"><a href="#analyse-de-sensibilité">Analyse de sensibilité</a></li>
+<li class="toc-3"><a href="#les-mathématiques-5">Les mathématiques</a></li>
+<li class="toc-2"><a href="#balayage-de-paramètre">Balayage de paramètre</a></li>
+<li class="toc-2"><a href="#traitement-du-signal">Traitement du signal</a></li>
+<li class="toc-2"><a href="#les-exigences-comme-tests">Les exigences comme tests</a></li>
+<li class="toc-2"><a href="#références">Références</a></li>
+<li class="toc-2"><a href="#vidéos">Vidéos</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>L'activité <strong>Control Design</strong> (l'icône de boucle de rétroaction dans la barre d'activités) réunit les
+outils que l'automaticien utilise au quotidien, comme le réglage PID et l'optimisation de réponse. Ils travaillent tous sur le diagramme ouvert (et continuent de le faire
+quand leurs onglets de résultats sont au premier plan).</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Outil</th>
+<th>Répond à</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PID Tuning</td>
+<td>Quels P, I, D donnent la réponse et la robustesse voulues ?</td>
+<td>onglet PID Tuner</td>
+</tr>
+<tr>
+<td>Linear Analysis</td>
+<td>Bode, Nyquist, réponse indicielle et impulsionnelle, pôles et zéros, lieu des racines de n'importe quel chemin</td>
+<td>onglet Linear Analysis</td>
+</tr>
+<tr>
+<td>Model Discretizer</td>
+<td>Que devient mon correcteur continu à la période d'échantillonnage Ts ?</td>
+<td>onglet Discretize, puis remplacement des blocs</td>
+</tr>
+<tr>
+<td>Response Optimization</td>
+<td>Quelles valeurs de paramètres satisfont mes exigences de réponse indicielle ?</td>
+<td>onglet Optimization, application à l'espace de travail</td>
+</tr>
+<tr>
+<td>Parameter Estimation</td>
+<td>Quelles valeurs de paramètres font coller le modèle aux mesures ?</td>
+<td>onglet Parameter Estimation, application à l'espace de travail</td>
+</tr>
+<tr>
+<td>Sensitivity Analysis</td>
+<td>Combien les paramètres incertains changent-ils la réponse, et lequel compte le plus ?</td>
+<td>onglet Sensitivity</td>
+</tr>
+<tr>
+<td>Parameter Sweep</td>
+<td>Comment la réponse évolue-t-elle sur une liste de valeurs ?</td>
+<td>simulations superposées dans le Data Inspector</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chaque outil a son exemple : voir les <a href="../../../../examples/" rel="nofollow ugc noopener noreferrer">exemples de conception de commande</a>. Chaque
+section ci-dessous explique comment utiliser l'outil puis donne <strong>les mathématiques</strong> qu'il emploie,
+pour que vous puissiez vérifier ses résultats à la main. Les références et les vidéos sont en fin de page.</p>
+<p>Outils voisins ailleurs : Data Inspector &gt; Compare (simulations avec tolérances), Run and Debug &gt; View
+Code (les équations exécutées) et Run and Debug &gt; Profile Run (où part le temps, avec la carte de
+chaleur).</p>
+<h2 id="bases-de-la-rétroaction">Bases de la rétroaction</h2>
+<p>La plupart des outils raisonnent sur la boucle standard : un procédé <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math>, un correcteur <math display="inline"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math> et
+un retour unitaire. La <strong>fonction de transfert de boucle</strong> est <math display="inline"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math>, et la boucle fermée
+est décrite par deux fonctions dont la somme vaut toujours un :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>+</mo><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace></mspace><mi>S</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>+</mo><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace></mspace><mi>S</mi><mo>+</mo><mi>T</mi><mo>=</mo><mn>1</mn></mrow></math></div>
+<p><math display="inline"><mrow><mi>T</mi></mrow></math> (sensibilité complémentaire) mène de la consigne à la sortie ; <math display="inline"><mrow><mi>S</mi></mrow></math> (sensibilité) mène de la
+consigne à l'erreur et d'une perturbation de sortie à la sortie. Là où <math display="inline"><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">|</mo><mo>≫</mo><mn>1</mn></mrow></math>, la sortie suit la
+consigne et rejette les perturbations ; là où <math display="inline"><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">|</mo><mo>≪</mo><mn>1</mn></mrow></math>, la rétroaction ne fait rien.</p>
+<p><strong>Coupure et marges.</strong> La pulsation de coupure <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> est celle où <math display="inline"><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>=</mo><mn>1</mn></mrow></math>. Elle fixe
+la rapidité de la boucle : la bande passante en boucle fermée est proche de <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> et, en ordre de
+grandeur, le temps de montée vaut environ <math display="inline"><mrow><mn>2</mn><mo>/</mo><msub><mi>ω</mi><mi>c</mi></msub></mrow></math>. La robustesse se lit à la distance entre <math display="inline"><mrow><mi>L</mi></mrow></math>
+et le point critique <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>PM</mtext><mo>=</mo><mn>180</mn><mi>°</mi><mo>+</mo><mi>\arg</mi><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><mtext>GM</mtext><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mrow><mn>180</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mfrac><mtext> where </mtext><mi>\arg</mi><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mrow><mn>180</mn></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>180</mn><mi>°</mi></mrow></math></div>
+<p>Pour une boucle qui se comporte comme un second ordre standard, l'amortissement vaut à peu près
+<math display="inline"><mrow><mi>ζ</mi><mo>≈</mo><mtext>PM</mtext><mo>/</mo><mn>100</mn></mrow></math> (PM en degrés, jusqu'à environ 60°), et le dépassement de la réponse
+indicielle est</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>M</mi><mi>p</mi></msub><mo>=</mo><mn>100</mn><mi>exp</mi><mrow><mo fence="true" stretchy="true">(</mo><mfrac><mrow><mo>−</mo><mi>π</mi><mi>ζ</mi></mrow><mrow><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>ζ</mi><mn>2</mn></msup></mrow></msqrt></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow><mi>%</mi></mrow></math></div>
+<p>donc 45° de marge de phase donnent environ 20 % de dépassement et 65° environ 5 %. Un seul nombre
+résume les deux marges : le <strong>pic de sensibilité</strong> <math display="inline"><mrow><msub><mi>M</mi><mi>s</mi></msub><mo>=</mo><msub><mo>max</mo><mi>ω</mi></msub><mo stretchy="false">|</mo><mi>S</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math>, inverse de la plus
+courte distance entre <math display="inline"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math> et <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math>. Il garantit</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>GM</mtext><mo>≥</mo><mfrac><mrow><msub><mi>M</mi><mi>s</mi></msub></mrow><mrow><msub><mi>M</mi><mi>s</mi></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace></mspace><mtext>PM</mtext><mo>≥</mo><mn>2</mn><msup><mi>sin</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mrow><mo fence="true" stretchy="true">(</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn><msub><mi>M</mi><mi>s</mi></msub></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>et <math display="inline"><mrow><msub><mi>M</mi><mi>s</mi></msub><mo>≤</mo><mn>2</mn></mrow></math> (GM d'au moins 2, PM d'au moins 29°) est l'objectif habituel.</p>
+<p><strong>Indicateurs de réponse indicielle.</strong> Partout dans SimuCraft (le régleur, l'optimiseur, Check Step
+Response, <code>step_info</code> dans les tests), pour un échelon à <math display="inline"><mrow><msub><mi>t</mi><mi>s</mi></msub></mrow></math> de <math display="inline"><mrow><msub><mi>y</mi><mn>0</mn></msub></mrow></math> vers la valeur finale <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math> :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Indicateur</th>
+<th>Définition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dépassement</td>
+<td><math display="inline"><mrow><mn>100</mn><mspace></mspace><mo stretchy="false">(</mo><msub><mi>y</mi><mrow><mi>p</mi><mi>e</mi><mi>a</mi><mi>k</mi></mrow></msub><mo>−</mo><msub><mi>y</mi><mi>f</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mi>f</mi></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math> %, nul si la réponse ne dépasse jamais <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math></td>
+</tr>
+<tr>
+<td>temps de montée</td>
+<td>temps pour passer de 10 % à 90 % du chemin de <math display="inline"><mrow><msub><mi>y</mi><mn>0</mn></msub></mrow></math> à <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math></td>
+</tr>
+<tr>
+<td>temps d'établissement</td>
+<td>temps après <math display="inline"><mrow><msub><mi>t</mi><mi>s</mi></msub></mrow></math> du dernier échantillon plus éloigné de <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math> que 2 % de l'amplitude <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub></mrow></math></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="réglage-dun-pid">Réglage d'un PID</h2>
+<p>L'outil liste les blocs PID Controller et Auto-Tuned PID Controller du niveau ouvert, chacun avec un
+bouton <strong>Tune</strong>. Vous pouvez aussi sélectionner le bloc et appuyer sur <strong>Tune…</strong> dans Properties.
+SimuCraft simule jusqu'au point de fonctionnement (<em>Linearise at time</em>) et mesure le procédé vu par le
+correcteur. L'onglet <strong>PID Tuner</strong> a deux curseurs :</p>
+<ul>
+<li><strong>Response time</strong> (de plus lent à plus rapide) fixe la pulsation de coupure <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> de la boucle <math display="inline"><mrow><mi>L</mi><mo>=</mo><mi>C</mi><mi>G</mi></mrow></math>.</li>
+<li><strong>Transient behaviour</strong> (d'agressif à robuste) fixe la marge de phase, de 35 à 85 degrés.</li>
+</ul>
+<p>Il compare les réponses indicielles et les diagrammes de Bode des gains du bloc et des gains réglés
+(temps de montée et d'établissement, dépassement, marges de gain et de phase, stabilité).
+<strong>Update Block</strong> écrit les gains. Le régleur place le zéro intégral du PID à <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>/</mo><mn>4</mn></mrow></math> et limite
+l'avance de phase de la dérivée à 60 degrés. Si le procédé ne permet pas la coupure demandée, il le
+signale et utilise la plus proche qui fonctionne. Réglez au point de fonctionnement habituel de la
+boucle : les procédés non linéaires (pompes, vannes, réservoirs) se comportent autrement ailleurs.
+Commencez par l'<a href="../../../../examples/auto_tuned_pid/fr/" rel="nofollow ugc noopener noreferrer">exemple Auto-Tuned PID</a>.</p>
+<h3 id="les-mathématiques">Les mathématiques</h3>
+<p>Le correcteur est le PID parallèle à dérivée filtrée (<math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>100</mn></mrow></math> rad/s par défaut) :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mo>+</mo><mfrac><mrow><msub><mi>K</mi><mi>i</mi></msub></mrow><mrow><mi>s</mi></mrow></mfrac><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mfrac><mrow><mi>N</mi><mi>s</mi></mrow><mrow><mi>s</mi><mo>+</mo><mi>N</mi></mrow></mfrac></mrow></math></div>
+<p>En ignorant le filtre, avec <math display="inline"><mrow><msub><mi>T</mi><mi>i</mi></msub><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mo>/</mo><msub><mi>K</mi><mi>i</mi></msub></mrow></math> et <math display="inline"><mrow><msub><mi>T</mi><mi>d</mi></msub><mo>=</mo><msub><mi>K</mi><mi>d</mi></msub><mo>/</mo><msub><mi>K</mi><mi>p</mi></msub></mrow></math>, sa réponse fréquentielle est</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mrow><mo fence="true" stretchy="true">[</mo><mn>1</mn><mo>+</mo><mi>j</mi><mrow><mo fence="true" stretchy="true">(</mo><mi>ω</mi><msub><mi>T</mi><mi>d</mi></msub><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>ω</mi><msub><mi>T</mi><mi>i</mi></msub></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow><mo fence="true" stretchy="true">]</mo></mrow></mrow></math></div>
+<p>donc le correcteur peut ajouter une phase <math display="inline"><mrow><mi>θ</mi><mo>=</mo><msup><mi>tan</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mi>d</mi></msub><mo>−</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math> : négative
+(retard, due à l'intégrale) ou positive (avance, due à la dérivée). Le régleur est une synthèse par
+<strong>modelage de boucle</strong> : il demande une coupure à <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> avec une marge de phase PM, ce qui donne
+deux équations,</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mo stretchy="false">|</mo><mi>C</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mspace></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>=</mo><mn>1</mn><mo>,</mo><mspace></mspace><mi>\arg</mi><mi>C</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>180</mn><mi>°</mi><mo>+</mo><mtext>PM</mtext></mrow></math></div>
+<p>La seconde fixe la phase que le correcteur doit apporter, <math display="inline"><mrow><mi>θ</mi><mo>=</mo><mo>−</mo><mn>180</mn><mi>°</mi><mo>+</mo><mtext>PM</mtext><mo>−</mo><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo></mrow></math>.
+Placer le zéro intégral au quart de la coupure (<math display="inline"><mrow><msub><mi>T</mi><mi>i</mi></msub><mo>=</mo><mn>4</mn><mo>/</mo><msub><mi>ω</mi><mi>c</mi></msub></mrow></math>, l'intégrale coûte alors
+<math display="inline"><mrow><msup><mi>tan</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>14</mn><mi>°</mi></mrow></math> de phase à <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math>) laisse une inconnue par équation :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mfrac><mrow><mi>cos</mi><mi>θ</mi></mrow><mrow><mo stretchy="false">|</mo><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>K</mi><mi>p</mi></msub><mspace></mspace><msub><mi>ω</mi><mi>c</mi></msub></mrow><mrow><mn>4</mn></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>K</mi><mi>d</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>K</mi><mi>p</mi></msub><mrow><mo fence="true" stretchy="true">(</mo><mi>tan</mi><mi>θ</mi><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>4</mn></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></mfrac></mrow></math></div>
+<p>Un PI utilise <math display="inline"><mrow><msub><mi>T</mi><mi>d</mi></msub><mo>=</mo><mn>0</mn></mrow></math> (donc <math display="inline"><mrow><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mo>−</mo><msub><mi>K</mi><mi>p</mi></msub><mspace></mspace><msub><mi>ω</mi><mi>c</mi></msub><mi>tan</mi><mi>θ</mi></mrow></math>, ce qui exige <math display="inline"><mrow><mi>θ</mi><mo>&lt;</mo><mn>0</mn></mrow></math>) et un P
+simplement <math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">|</mo><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math>. La phase qu'un correcteur peut raisonnablement apporter est
+limitée : PID de −80° à +60°, PI de −85° à 0°, PD de 0° à +60° (au-delà d'environ 60° d'avance, le terme
+dérivé domine et amplifie le bruit). Quand la <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> demandée exige davantage, le régleur cherche
+sur la grille de fréquences la coupure réalisable la plus proche et la signale.</p>
+<p>Les curseurs correspondent aux objectifs suivants :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>=</mo><mn>4</mn><mspace></mspace><msub><mi>ω</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mspace></mspace><msup><mn>10</mn><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>r</mi><mo>−</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow></msup><mo>,</mo><mspace></mspace><mtext>PM</mtext><mo>=</mo><mn>35</mn><mi>°</mi><mo>+</mo><mn>50</mn><mi>°</mi><mi>ρ</mi></mrow></math></div>
+<p>où <math display="inline"><mrow><mi>r</mi><mo>,</mo><mi>ρ</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math> sont les positions des curseurs et <math display="inline"><mrow><msub><mi>ω</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> la bande passante propre du
+procédé : le milieu du curseur de réponse conçoit une boucle quatre fois plus rapide que le procédé,
+les extrémités 0,4 et 40 fois. Vérifiez le résultat avec les marges de l'onglet : elles sont calculées
+sur le <math display="inline"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math> réglé, filtre compris.</p>
+<h2 id="analyse-linéaire">Analyse linéaire</h2>
+<p>Clic droit sur une ligne de signal &gt; <strong>Linear Analysis Point</strong> &gt; <strong>Input perturbation</strong>, et sur une
+autre ligne &gt; <strong>Output measurement</strong> (les lignes affichent <em>LA in</em> / <em>LA out</em>). Appuyez ensuite sur
+<strong>Linearize</strong>. L'onglet de résultat a six vues :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Vue</th>
+<th>Affiche</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bode</td>
+<td>module et phase en fonction de la fréquence</td>
+</tr>
+<tr>
+<td>Nyquist</td>
+<td>$G(j\omega)$ dans le plan complexe avec le point critique -1</td>
+</tr>
+<tr>
+<td>Step / Impulse</td>
+<td>réponses temporelles du modèle linéaire, avec montée, établissement et dépassement</td>
+</tr>
+<tr>
+<td>Pole-Zero Map</td>
+<td>pôles (x) et zéros (o), et stabilité du modèle</td>
+</tr>
+<tr>
+<td>Root Locus</td>
+<td>où vont les pôles en boucle fermée si la sortie est rebouclée sur l'entrée avec un gain k</td>
+</tr>
+</tbody>
+</table></div>
+<p>Choix typiques : le procédé (sortie du correcteur -&gt; mesure), la boucle fermée (consigne -&gt; mesure),
+le rejet de perturbation (perturbation -&gt; mesure). La linéarisation est numérique, sur le vrai moteur
+(réseaux physiques compris). Les blocs discrets sont maintenus et les retards purs ignorés ; l'onglet
+le signale.</p>
+<h3 id="les-mathématiques-1">Les mathématiques</h3>
+<p>Le modèle est <math display="inline"><mrow><mover><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math>, <math display="inline"><mrow><mi>y</mi><mo>=</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math>, où <math display="inline"><mrow><mi>x</mi></mrow></math> rassemble tous les états continus du
+diagramme. SimuCraft simule jusqu'au point de fonctionnement <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math> à l'instant de
+linéarisation et perturbe tour à tour chaque état et l'entrée, par <strong>différences centrées</strong> :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>A</mi><mrow><mi>:</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><msub><mi>h</mi><mi>i</mi></msub><msub><mi>e</mi><mi>i</mi></msub><mo>,</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub><msub><mi>e</mi><mi>i</mi></msub><mo>,</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn><msub><mi>h</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mo>max</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mo stretchy="false">|</mo><msub><mi>x</mi><mrow><mn>0</mn><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">|</mo><mo stretchy="false">)</mo></mrow></math></div>
+<p>et de même pour <math display="inline"><mrow><mi>B</mi></mrow></math> (en perturbant <math display="inline"><mrow><mi>u</mi></mrow></math>), <math display="inline"><mrow><mi>C</mi></mrow></math> et <math display="inline"><mrow><mi>D</mi></mrow></math> (à partir de <math display="inline"><mrow><mi>g</mi></mrow></math>). L'erreur d'une différence
+centrée décroît en <math display="inline"><mrow><msup><mi>h</mi><mn>2</mn></msup></mrow></math>, si bien que les jacobiennes sont exactes à de nombreux chiffres pour les
+modèles réguliers ; sur une cassure (bord de saturation, zone morte, commutateur) le résultat dépend
+du côté où se trouve le point de fonctionnement. Les petits écarts obéissent alors à</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>δ</mi><mover><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>A</mi><mspace></mspace><mi>δ</mi><mi>x</mi><mo>+</mo><mi>B</mi><mspace></mspace><mi>δ</mi><mi>u</mi><mo>,</mo><mspace></mspace><mi>δ</mi><mi>y</mi><mo>=</mo><mi>C</mi><mspace></mspace><mi>δ</mi><mi>x</mi><mo>+</mo><mi>D</mi><mspace></mspace><mi>δ</mi><mi>u</mi><mo>,</mo><mspace></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mi>I</mi><mo>−</mo><mi>A</mi><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>B</mi><mo>+</mo><mi>D</mi></mrow></math></div>
+<p>Les états que l'entrée ne peut atteindre ou que la sortie ne voit pas sont éliminés avant les tracés.</p>
+<ul>
+<li>Les <strong>pôles</strong> sont les valeurs propres <math display="inline"><mrow><msub><mi>λ</mi><mi>k</mi></msub></mrow></math> de <math display="inline"><mrow><mi>A</mi></mrow></math> ; le modèle est stable si tous les
+<math display="inline"><mrow><mtext>Re</mtext><mspace></mspace><msub><mi>λ</mi><mi>k</mi></msub><mo>&lt;</mo><mn>0</mn></mrow></math>. Une paire complexe <math display="inline"><mrow><mo>−</mo><mi>ζ</mi><msub><mi>ω</mi><mi>n</mi></msub><mi>±</mi><mi>j</mi><msub><mi>ω</mi><mi>n</mi></msub><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>ζ</mi><mn>2</mn></msup></mrow></msqrt></mrow></math> a pour
+pulsation propre <math display="inline"><mrow><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><mo stretchy="false">|</mo><mi>λ</mi><mo stretchy="false">|</mo></mrow></math> et pour amortissement <math display="inline"><mrow><mi>ζ</mi><mo>=</mo><mo>−</mo><mtext>Re</mtext><mspace></mspace><mi>λ</mi><mo>/</mo><mo stretchy="false">|</mo><mi>λ</mi><mo stretchy="false">|</mo></mrow></math>.</li>
+<li><strong>Bode</strong> trace <math display="inline"><mrow><mn>20</mn><msub><mi>log</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">|</mo><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math> en dB et <math display="inline"><mrow><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math> (déroulée) en fonction de
+<math display="inline"><mrow><msub><mi>log</mi><mrow><mn>10</mn></mrow></msub><mi>ω</mi></mrow></math>.</li>
+<li><strong>Nyquist</strong> trace <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math> pour <math display="inline"><mrow><mi>ω</mi></mrow></math> de <math display="inline"><mrow><mo>−</mo><mo>∞</mo></mrow></math> à <math display="inline"><mrow><mo>∞</mo></mrow></math>. Le <strong>critère de Nyquist</strong> dit
+que fermer la boucle autour de <math display="inline"><mrow><mi>G</mi></mrow></math> donne <math display="inline"><mrow><mi>Z</mi><mo>=</mo><mi>N</mi><mo>+</mo><mi>P</mi></mrow></math> pôles instables en boucle fermée, où <math display="inline"><mrow><mi>P</mi></mrow></math> est le
+nombre de pôles instables en boucle ouverte et <math display="inline"><mrow><mi>N</mi></mrow></math> le nombre de tours de <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> dans le sens horaire.
+Pour un procédé stable, la boucle est stable si la courbe n'entoure pas <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math>, et les marges disent à
+quelle distance elle passe.</li>
+<li>Le <strong>lieu des racines</strong> trace les racines de l'équation caractéristique en boucle fermée quand <math display="inline"><mrow><mi>k</mi></mrow></math>
+va de 0 à de grandes valeurs :</li>
+</ul>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mn>1</mn><mo>+</mo><mi>k</mi><mspace></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mspace></mspace><mo>⇔</mo><mspace></mspace><mtext>den</mtext><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>+</mo><mi>k</mi><mspace></mspace><mtext>num</mtext><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math></div>
+<p>Les branches partent des pôles en boucle ouverte (<math display="inline"><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow></math>) et finissent sur les zéros ou le long
+d'asymptotes (<math display="inline"><mrow><mi>k</mi><mo>→</mo><mo>∞</mo></mrow></math>) ; un point <math display="inline"><mrow><mi>s</mi></mrow></math> est sur le lieu quand <math display="inline"><mrow><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mn>180</mn><mi>°</mi><mo stretchy="false">(</mo><mn>2</mn><mi>l</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>.</p>
+<h2 id="model-discretizer">Model Discretizer</h2>
+<p>Cochez les blocs continus à convertir, choisissez une <strong>période d'échantillonnage</strong> et une
+<strong>méthode</strong>, puis appuyez sur <strong>Preview and discretize</strong> :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Pour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-order hold</td>
+<td>les procédés pilotés par un CNA (exacte pour des entrées bloquées)</td>
+</tr>
+<tr>
+<td>Tustin (bilinéaire)</td>
+<td>les correcteurs : la stabilité est conservée, les fréquences se déforment près de <math display="inline"><mrow><mi>π</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math></td>
+</tr>
+<tr>
+<td>Tustin avec pré-déformation</td>
+<td>les correcteurs avec une fréquence importante (réjecteur, coupure) : exacte à cette fréquence</td>
+</tr>
+<tr>
+<td>First-order hold</td>
+<td>les entrées qui varient en rampe entre les échantillons</td>
+</tr>
+<tr>
+<td>Matched pole-zero</td>
+<td>transpose pôles et zéros par <math display="inline"><mrow><mi>z</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>s</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>, conserve le gain statique</td>
+</tr>
+<tr>
+<td>Impulse invariant</td>
+<td>la réponse impulsionnelle discrète échantillonne la continue</td>
+</tr>
+<tr>
+<td>Euler avant / arrière</td>
+<td>des équations aux différences simples (Euler avant peut devenir instable)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Blocs pris en charge : Transfer Fcn, Zero-Pole, Lead-Lag, Second-Order System et Derivative (vers un
+Discrete Transfer Fcn), State-Space (vers Discrete State-Space), Integrator (vers Discrete-Time
+Integrator) et les PID Controllers (vers Discrete PID Controller, avec les méthodes d'intégration et de
+filtre correspondantes). L'aperçu compare la réponse indicielle, le module et la phase de Bode jusqu'à
+la fréquence de Nyquist <math display="inline"><mrow><mi>π</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math>, et liste les pôles discrets. <strong>Replace blocks in the diagram</strong> les
+remplace, et Ctrl+Z annule. Échantillonnez à 10 à 20 fois la bande passante en boucle fermée :
+l'échantillonnage ajoute un retard d'environ une demi-période. Voir l'<a href="../../../../examples/discretize_controller/fr/" rel="nofollow ugc noopener noreferrer">exemple de
+discrétisation</a>.</p>
+<h3 id="les-mathématiques-2">Les mathématiques</h3>
+<p>Un système discret travaille sur des échantillons <math display="inline"><mrow><msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><mi>x</mi><mo stretchy="false">(</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math> et sa fonction de transfert utilise
+<math display="inline"><mrow><mi>z</mi></mrow></math>, le décalage d'un échantillon. Chaque méthode répond différemment à « par quoi remplacer <math display="inline"><mrow><mi>s</mi></mrow></math> ? » :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Substitution ou construction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-order hold</td>
+<td><math display="inline"><mrow><msub><mi>A</mi><mi>d</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>A</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>, <math display="inline"><mrow><msub><mi>B</mi><mi>d</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></msubsup><msup><mi>e</mi><mrow><mi>A</mi><mi>τ</mi></mrow></msup><mspace></mspace><mi>d</mi><mi>τ</mi><mspace></mspace><mi>B</mi></mrow></math> ; sous forme de fonction de transfert <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">)</mo><mspace></mspace><mi>𝒵</mi><mo stretchy="false">{</mo><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>/</mo><mi>s</mi><mo stretchy="false">}</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Tustin</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><mn>2</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac><mspace></mspace><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>z</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>Tustin avec pré-déformation</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><msub><mi>ω</mi><mn>0</mn></msub></mrow><mrow><mi>tan</mi><mo stretchy="false">(</mo><msub><mi>ω</mi><mn>0</mn></msub><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></mfrac><mspace></mspace><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>z</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>Euler avant</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>Euler arrière</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>z</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>Matched pole-zero</td>
+<td>chaque pôle et zéro <math display="inline"><mrow><mi>p</mi></mrow></math> devient <math display="inline"><mrow><msup><mi>e</mi><mrow><mi>p</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math> ; le gain est réglé pour que <math display="inline"><mrow><msub><mi>G</mi><mi>d</mi></msub><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Impulse invariant</td>
+<td><math display="inline"><mrow><msub><mi>h</mi><mi>d</mi></msub><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo>=</mo><msub><mi>T</mi><mi>s</mi></msub><mspace></mspace><mi>h</mi><mo stretchy="false">(</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math>, les échantillons de la réponse impulsionnelle continue</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Stabilité.</strong> Un pôle continu <math display="inline"><mrow><mi>λ</mi></mrow></math> est stable si <math display="inline"><mrow><mtext>Re</mtext><mspace></mspace><mi>λ</mi><mo>&lt;</mo><mn>0</mn></mrow></math> ; un pôle discret si
+<math display="inline"><mrow><mo stretchy="false">|</mo><mi>z</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mn>1</mn></mrow></math>. ZOH et matched transposent les pôles exactement (<math display="inline"><mrow><mi>z</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>λ</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>), Tustin envoie tout
+le demi-plan gauche sur le disque unité (un correcteur stable le reste pour toute <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math>), mais Euler
+avant donne <math display="inline"><mrow><mi>z</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>λ</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></math>, stable seulement si <math display="inline"><mrow><mo stretchy="false">|</mo><mn>1</mn><mo>+</mo><mi>λ</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">|</mo><mo>&lt;</mo><mn>1</mn></mrow></math> : un pôle rapide avec une
+période longue devient instable.</p>
+<p><strong>Déformation des fréquences.</strong> Tustin comprime tout l'axe des fréquences dans <math display="inline"><mrow><mn>0</mn><mi>…</mi><mi>π</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math>.
+Une fréquence continue <math display="inline"><mrow><msub><mi>ω</mi><mi>a</mi></msub></mrow></math> apparaît à la fréquence discrète <math display="inline"><mrow><msub><mi>ω</mi><mi>d</mi></msub></mrow></math> donnée par</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>ω</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac><mi>tan</mi><mrow><mo fence="true" stretchy="true">(</mo><mfrac><mrow><msub><mi>ω</mi><mi>d</mi></msub><msub><mi>T</mi><mi>s</mi></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>proche de <math display="inline"><mrow><msub><mi>ω</mi><mi>a</mi></msub><mo>=</mo><msub><mi>ω</mi><mi>d</mi></msub></mrow></math> bien en dessous de la fréquence de Nyquist et très faux près d'elle.
+La pré-déformation choisit l'échelle pour que <math display="inline"><mrow><msub><mi>ω</mi><mi>d</mi></msub><mo>=</mo><msub><mi>ω</mi><mi>a</mi></msub></mrow></math> exactement à <math display="inline"><mrow><msub><mi>ω</mi><mn>0</mn></msub></mrow></math>.</p>
+<p><strong>Le coût de l'échantillonnage.</strong> Le bloqueur d'ordre zéro se comporte comme un retard d'un
+demi-échantillon, qui retire de la phase à la coupure :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>Δ</mi><mi>φ</mi><mo>≈</mo><mfrac><mrow><msub><mi>ω</mi><mi>c</mi></msub><msub><mi>T</mi><mi>s</mi></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><mi>π</mi><mspace></mspace><mfrac><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow><mrow><msub><mi>ω</mi><mi>s</mi></msub></mrow></mfrac><mtext> rad</mtext><mo>,</mo><mspace></mspace><msub><mi>ω</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></div>
+<p>Échantillonner à 10 fois la coupure coûte 18° de marge de phase, à 20 fois 9°. C'est l'origine de la
+règle « 10 à 20 fois la bande passante », et cela explique pourquoi la boucle ZOH de l'<a href="../../../../examples/discretize_controller/fr/" rel="nofollow ugc noopener noreferrer">exemple de
+discrétisation</a> dépasse bien plus que la boucle Tustin.</p>
+<h2 id="optimisation-de-réponse">Optimisation de réponse</h2>
+<p>Choisissez un <strong>signal</strong>, les <strong>variables de conception</strong> (variables de l'espace de travail comme des
+gains ou des constantes de temps, avec valeurs initiales et bornes ; <em>+ workspace variable</em> en ajoute
+une) et les exigences :</p>
+<ul>
+<li><strong>Exigences indicielles :</strong> valeur finale, dépassement maximal, temps de montée et d'établissement
+(laissez vide pour ignorer), ou</li>
+<li><strong>Suivi d'une référence :</strong> minimiser l'erreur par rapport à un autre signal nommé.</li>
+</ul>
+<p><strong>Optimize</strong> exécute plusieurs fois la simulation non linéaire complète (Nelder-Mead borné), en
+affichant la progression et le meilleur coût ; <strong>Cancel</strong> l'arrête. L'onglet de résultat montre les
+réponses initiale et optimisée avec les bornes des exigences, les valeurs, les indicateurs et la
+convergence. <strong>Apply to workspace</strong> écrit les valeurs dans l'espace de travail du modèle. Voir
+l'<a href="../../../../examples/optimize_step_response/fr/" rel="nofollow ugc noopener noreferrer">exemple d'optimisation</a>.</p>
+<h3 id="les-mathématiques-3">Les mathématiques</h3>
+<p><strong>Coût.</strong> Pour des exigences indicielles, chaque limite <math display="inline"><mrow><msup><mi>m</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msup></mrow></math> sur un indicateur <math display="inline"><mrow><mi>m</mi></mrow></math> (dépassement,
+temps de montée, temps d'établissement) ajoute une violation relative, nulle quand la limite est
+respectée :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>d</mi><mi>m</mi></msub><mo>=</mo><mfrac><mrow><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mtext> </mtext><mi>m</mi><mo>−</mo><msup><mi>m</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msup><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">|</mo><msup><mi>m</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msup><mo stretchy="false">|</mo></mrow></mfrac><mo>,</mo><mspace></mspace><mi>J</mi><mo>=</mo><mn>100</mn><munder><mo>∑</mo><mi>m</mi></munder><msubsup><mi>d</mi><mi>m</mi><mn>2</mn></msubsup><mo>+</mo><mn>0.1</mn><mspace></mspace><mfrac><mrow><msubsup><mo>∫</mo><mrow><msub><mi>t</mi><mi>s</mi></msub></mrow><mrow><msub><mi>t</mi><mi>f</mi></msub></mrow></msubsup><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><msub><mi>y</mi><mi>f</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mspace></mspace><mi>d</mi><mi>t</mi></mrow><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo>−</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false">)</mo><mspace></mspace><msubsup><mi>y</mi><mi>f</mi><mn>2</mn></msubsup></mrow></mfrac></mrow></math></div>
+<p>Une exigence de valeur finale ajoute <math display="inline"><mrow><msub><mi>d</mi><mi>f</mi></msub><mo>=</mo><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mtext> </mtext><mo stretchy="false">|</mo><mi>y</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>y</mi><mi>f</mi></msub><mo stretchy="false">|</mo><mo>/</mo><mo stretchy="false">|</mo><msub><mi>y</mi><mi>f</mi></msub><mo stretchy="false">|</mo><mo>−</mo><mn>2</mn><mspace></mspace><mi>%</mi><mo stretchy="false">)</mo></mrow></math>. Le second terme,
+l'intégrale normalisée de l'erreur au carré, sert à départager : parmi les valeurs qui satisfont toutes
+les exigences (<math display="inline"><mrow><mi>J</mi></mrow></math> proche de zéro), il préfère la réponse la plus rapide. Une conception est
+<strong>réalisable</strong> quand tous les <math display="inline"><mrow><msub><mi>d</mi><mi>m</mi></msub><mo>=</mo><mn>0</mn></mrow></math>. Pour <strong>Track a reference</strong>, le coût est l'erreur quadratique
+moyenne relative <math display="inline"><mrow><mi>J</mi><mo>=</mo><mover><mrow><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mi>r</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mo accent="true">―</mo></mover><mo>/</mo><mover><mrow><msup><mi>r</mi><mn>2</mn></msup></mrow><mo accent="true">―</mo></mover></mrow></math>.</p>
+<p><strong>Bornes.</strong> Chaque variable est transformée en une variable non contrainte par
+<math display="inline"><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mrow><mi>l</mi><mi>o</mi></mrow></msub><mo>+</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>h</mi><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>l</mi><mi>o</mi></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>sin</mi><mi>z</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math> : quel que soit le <math display="inline"><mrow><mi>z</mi></mrow></math> essayé par l'optimiseur, <math display="inline"><mrow><mi>x</mi></mrow></math> reste
+dans <math display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>x</mi><mrow><mi>l</mi><mi>o</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mi>h</mi><mi>i</mi></mrow></msub><mo stretchy="false">]</mo></mrow></math>.</p>
+<p><strong>Nelder–Mead</strong> n'a pas besoin de gradients, ce qui compte car <math display="inline"><mrow><mi>J</mi></mrow></math> provient d'une simulation non
+linéaire complète et présente des cassures (saturation, le max dans <math display="inline"><mrow><msub><mi>d</mi><mi>m</mi></msub></mrow></math>). Avec <math display="inline"><mrow><mi>n</mi></mrow></math> variables, il
+garde un simplexe de <math display="inline"><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></math> points et remplace à chaque pas le pire par sa réflexion à travers le
+barycentre <math display="inline"><mrow><mover><mi>x</mi><mo stretchy="true">¯</mo></mover></mrow></math> des autres :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>x</mi><mi>r</mi></msub><mo>=</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>+</mo><mo stretchy="false">(</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><msub><mi>x</mi><mrow><mi>w</mi><mi>o</mi><mi>r</mi><mi>s</mi><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+<p>puis il étend (<math display="inline"><mrow><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>+</mo><mn>2</mn><mo stretchy="false">(</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><msub><mi>x</mi><mrow><mi>w</mi><mi>o</mi><mi>r</mi><mi>s</mi><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math>) si c'est le meilleur point jusqu'ici, contracte à
+mi-chemin s'il n'est pas meilleur, et rétrécit le simplexe vers le meilleur point si rien n'aide. Il
+converge bien pour quelques variables ; avec beaucoup, ou avec un coût à plusieurs minima locaux,
+partez de valeurs raisonnables et resserrez les bornes.</p>
+<h2 id="estimation-de-paramètres">Estimation de paramètres</h2>
+<p>Identification en boîte grise : choisissez le <strong>signal</strong> simulé, un fichier CSV de <strong>données
+mesurées</strong> (le temps en première colonne, la valeur en seconde ; une ligne d'en-tête est permise ; le
+chemin est relatif au modèle) et les <strong>paramètres à estimer</strong>, puis <strong>Estimate</strong>. Le résultat montre les
+valeurs ajustées, l'ajustement (RMS normalisé, 100 % = parfait) et la simulation superposée aux
+données. Voir l'<a href="../../../../examples/estimate_parameters/fr/" rel="nofollow ugc noopener noreferrer">exemple d'estimation</a>.</p>
+<h3 id="les-mathématiques-4">Les mathématiques</h3>
+<p>L'estimation utilise le même optimiseur avec un autre coût. La simulation <math display="inline"><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mi>;</mi><mi>θ</mi><mo stretchy="false">)</mo></mrow></math> est
+interpolée aux instants de mesure <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub></mrow></math>, et le coût est l'erreur quadratique moyenne rapportée à la
+variance des données (un problème de moindres carrés non linéaires) :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>J</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></msubsup><msup><mrow><mo fence="true" stretchy="true">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mi>;</mi><mi>θ</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub><mo fence="true" stretchy="true">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mtext>var</mtext><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
+<p>L'ajustement affiché est l'<strong>ajustement RMS normalisé</strong>, comme dans les outils courants d'identification de systèmes :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>fit</mtext><mo>=</mo><mn>100</mn><mrow><mo fence="true" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mo>‖</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo stretchy="true">¯</mo></mover><mo>‖</mo></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow><mi>%</mi></mrow></math></div>
+<p>100 % est une correspondance parfaite, 0 % ne fait pas mieux que la moyenne des données. Avec un bruit
+de mesure d'écart type <math display="inline"><mrow><mi>σ</mi></mrow></math>, l'ajustement ne peut atteindre 100 % : comparez le RMS résiduel à
+<math display="inline"><mrow><mi>σ</mi></mrow></math>.</p>
+<p><strong>Identifiabilité.</strong> Les données doivent rendre chaque paramètre visible. Un échelon dans un premier
+ordre <math display="inline"><mrow><mi>K</mi><mo>/</mo><mo stretchy="false">(</mo><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> montre <math display="inline"><mrow><mi>K</mi></mrow></math> dans la valeur finale et <math display="inline"><mrow><mi>τ</mi></mrow></math> dans le temps pour atteindre 63 % :
+les deux s'estiment ; deux paramètres qui n'apparaissent jamais que sous forme de produit (un gain et un
+rendement en série, par exemple) ne peuvent être séparés par aucune donnée, et l'optimiseur errera le
+long de la droite <math display="inline"><mrow><mi>K</mi><mi>η</mi><mo>=</mo><mtext>const</mtext></mrow></math>. Excitez les dynamiques à estimer (des échelons pour les
+constantes de temps, des amplitudes variées pour les non-linéarités) et gardez peu de paramètres libres.</p>
+<h2 id="analyse-de-sensibilité">Analyse de sensibilité</h2>
+<p>Monte Carlo : donnez à chaque variable incertaine sa valeur nominale et sa dispersion (±%, uniforme ou
+normale avec la dispersion à 2 sigma), le nombre d'échantillons et l'instant de l'échelon. <strong>Run Monte
+Carlo</strong> simule chaque échantillon. L'onglet montre toutes les réponses, min / moyenne / max / écart type
+de la valeur finale, du pic, du dépassement, des temps de montée et d'établissement, et la corrélation
+de chaque variable avec chaque indicateur : le paramètre à la plus grande barre est celui à maîtriser.
+Voir l'<a href="../../../../examples/monte_carlo_robustness/fr/" rel="nofollow ugc noopener noreferrer">exemple Monte Carlo</a>.</p>
+<h3 id="les-mathématiques-5">Les mathématiques</h3>
+<p>Pour chaque échantillon <math display="inline"><mrow><mi>j</mi><mo>=</mo><mn>1</mn><mi>…</mi><mi>N</mi></mrow></math>, chaque variable incertaine est tirée autour de sa valeur
+nominale <math display="inline"><mrow><msup><mi>θ</mi><mn>0</mn></msup></mrow></math> avec la dispersion <math display="inline"><mrow><mi>s</mi><mo>=</mo><mo stretchy="false">(</mo><mtext>spread</mtext><mo>/</mo><mn>100</mn><mo stretchy="false">)</mo><mspace></mspace><mo stretchy="false">|</mo><msup><mi>θ</mi><mn>0</mn></msup><mo stretchy="false">|</mo></mrow></math> :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mi>~</mi><mi>𝒰</mi><mo stretchy="false">(</mo><msup><mi>θ</mi><mn>0</mn></msup><mo>−</mo><mi>s</mi><mo>,</mo><mtext> </mtext><msup><mi>θ</mi><mn>0</mn></msup><mo>+</mo><mi>s</mi><mo stretchy="false">)</mo><mspace></mspace><mtext>or</mtext><mspace></mspace><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mi>~</mi><mi>𝒩</mi><mrow><mo fence="true" stretchy="true">(</mo><msup><mi>θ</mi><mn>0</mn></msup><mo>,</mo><mo stretchy="false">(</mo><mi>s</mi><mo>/</mo><mn>2</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>(la dispersion normale vaut 2σ, donc environ 95 % des échantillons tombent dans ±dispersion). Chaque
+échantillon est simulé et ses indicateurs <math display="inline"><mrow><msup><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup></mrow></math> calculés. L'onglet donne leurs statistiques et la
+<strong>corrélation de Pearson</strong> de chaque variable avec chaque indicateur :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>r</mi><mrow><mi>θ</mi><mi>m</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">(</mo><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>θ</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msup><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>m</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow><mrow><msqrt><mrow><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">(</mo><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>θ</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mspace></mspace><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">(</mo><msup><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>m</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></mfrac></mrow></math></div>
+<p>Un <math display="inline"><mrow><mi>r</mi></mrow></math> proche de ±1 signifie que l'indicateur varie presque linéairement avec cette variable ; <math display="inline"><mrow><msup><mi>r</mi><mn>2</mn></msup></mrow></math>
+est à peu près la part de la variance de l'indicateur qu'elle explique (pour des effets presque
+linéaires et indépendants).</p>
+<p><strong>Combien d'échantillons ?</strong> Les estimations Monte Carlo convergent lentement : l'erreur type d'une
+moyenne vaut <math display="inline"><mrow><mi>σ</mi><mo>/</mo><msqrt><mi>N</mi></msqrt></mrow></math>, il faut donc quatre fois plus d'échantillons pour diviser l'erreur par
+deux. Les corrélations sont bruitées aussi : avec <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>30</mn></mrow></math> échantillons, une corrélation inférieure en
+valeur absolue à environ <math display="inline"><mrow><mn>1.96</mn><mo>/</mo><msqrt><mrow><mi>N</mi><mo>−</mo><mn>3</mn></mrow></msqrt><mo>≈</mo><mn>0.37</mn></mrow></math> ne se distingue pas de zéro. Les extrêmes
+(le pire dépassement) demandent bien plus d'échantillons que les moyennes ; pour vérifier une limite
+stricte, simulez directement les pires coins, comme le harnais de test Monte
+Carlo.</p>
+<h2 id="balayage-de-paramètre">Balayage de paramètre</h2>
+<p>Saisissez une variable de l'espace de travail et une liste de valeurs (par exemple <code>b_susp</code> =
+<code>500, 1500, 4000</code>) puis appuyez sur <strong>Run Sweep</strong>. Le modèle s'exécute une fois par valeur et les
+simulations sont superposées dans le Data Inspector, étiquetées par leur valeur. Journalisez d'abord
+les signaux à comparer (clic droit sur une ligne &gt; Log Signal Data).</p>
+<h2 id="traitement-du-signal">Traitement du signal</h2>
+<p>Control Design &gt; <strong>Signal processing</strong> regroupe les outils qu'un ingénieur en traitement du signal
+utilise en premier (les toolboxes usuelles de traitement du signal) :</p>
+<ul>
+<li><strong>Filter Designer</strong> (sans modèle) : filtres numériques passe-bas, passe-haut, passe-bande et
+coupe-bande, conçus en RII Butterworth, Chebyshev I, Chebyshev II, elliptique ou Bessel, ou en RIF à
+phase linéaire (méthode des fenêtres avec fenêtre de Hamming, Hann, Blackman, Kaiser ou
+rectangulaire, ou moindres carrés). Donnez un ordre, ou laissez vide pour l'<strong>ordre minimal</strong> qui
+respecte l'ondulation en bande passante <math display="inline"><mrow><msub><mi>R</mi><mi>p</mi></msub></mrow></math> et l'atténuation en bande coupée <math display="inline"><mrow><msub><mi>R</mi><mi>s</mi></msub></mrow></math> aux bords des
+bandes. La conception se met à jour pendant la saisie ; les vues montrent le module avec le gabarit,
+la phase, le temps de propagation de groupe, les réponses impulsionnelle et indicielle, les pôles et
+zéros dans le plan z, et les coefficients (aussi en sections du second ordre). <strong>Insert into model</strong>
+ajoute le filtre comme bloc Discrete Transfer Fcn de période <math display="inline"><mrow><mn>1</mn><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></math> ; un filtre de degré supérieur
+à 8 est inséré comme un seul bloc Discrete SOS Filter, qui enchaîne les sections du second ordre à
+l'intérieur du bloc, car un polynôme de degré élevé perd en précision. <strong>Copy as Python</strong> donne le
+code scipy.signal.</li>
+<li><strong>Spectrum Analyzer</strong> : le spectre d'amplitude (FFT, une sinusoïde d'amplitude <math display="inline"><mrow><mi>A</mi></mrow></math> apparaît avec
+l'amplitude <math display="inline"><mrow><mi>A</mi></mrow></math>) ou la densité spectrale de puissance (Welch, périodogrammes moyennés) d'un signal
+nommé de la dernière simulation, avec choix de la fenêtre, échelle en dB ou linéaire, et les pics les
+plus grands. Si le modèle n'a pas encore tourné, il est d'abord simulé. Les signaux issus d'un
+solveur à pas variable sont d'abord rééchantillonnés à pas constant. La résolution en fréquence vaut
+<math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mi>N</mi></mrow></math> pour <math display="inline"><mrow><mi>N</mi></mrow></math> échantillons : simulez plus longtemps pour une résolution plus fine.</li>
+</ul>
+<p><strong>Les mathématiques.</strong> Un filtre numérique est <math display="inline"><mrow><mi>H</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mi>B</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>/</mo><mi>A</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>b</mi><mi>k</mi></msub><msup><mi>z</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup><mo>/</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>a</mi><mi>k</mi></msub><msup><mi>z</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup></mrow></math> ;
+un filtre RIF a <math display="inline"><mrow><mi>A</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow></math>, est toujours stable et a une phase linéaire quand ses coefficients sont
+symétriques (un temps de groupe constant de <math display="inline"><mrow><mi>N</mi><mo>/</mo><mn>2</mn></mrow></math> échantillons). Les conceptions RII classiques partent
+d'un prototype analogique et le transposent en <math display="inline"><mrow><mi>z</mi></mrow></math> par la transformation bilinéaire (avec
+pré-déformation aux bords des bandes) : Butterworth est maximalement plat,
+<math display="inline"><mrow><mo stretchy="false">|</mo><mi>H</mi><mo stretchy="false">(</mo><mi>j</mi><mi>Ω</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">|</mo><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false">(</mo><mi>Ω</mi><mo>/</mo><msub><mi>Ω</mi><mi>c</mi></msub><msup><mo stretchy="false">)</mo><mrow><mn>2</mn><mi>n</mi></mrow></msup><mo stretchy="false">)</mo></mrow></math> ; Chebyshev et elliptique échangent de l'ondulation
+contre une transition plus raide ; Bessel garde un temps de groupe presque constant. Le temps de
+propagation de groupe est <math display="inline"><mrow><mi>τ</mi><mo stretchy="false">(</mo><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>d</mi><mi>φ</mi><mo>/</mo><mi>d</mi><mi>ω</mi></mrow></math> en échantillons.</p>
+<h2 id="les-exigences-comme-tests">Les exigences comme tests</h2>
+<p>Transformez les exigences en tests exécutés en intégration continue : un harnais de test avec des
+blocs Check Step Response, Check Bounds et Check Tracking, ou un fichier pytest utilisant
+<code>run_model(...)</code> et <code>step_info(...)</code>. Voir <a href="../testing-models/" rel="nofollow ugc noopener noreferrer">tester les modèles</a>. Les exemples
+de commande ont des harnais que vous pouvez ouvrir et exécuter :
+moteur à courant continu,
+discrétisation,
+gains optimisés (avec <em>Workspace overrides</em>)
+et coins Monte Carlo (trois blocs Model Under Test
+d'un même modèle). Utilisez <strong>Run with Coverage</strong> et <strong>Run with performance profiling</strong> sur un test (les
+icônes bouclier et chronomètre) pour voir ce qu'il exerce et où part le temps, et l'icône d'insecte pour
+le déboguer avec des points d'arrêt. Pour relier les exigences écrites aux blocs et aux tests, voir le
+guide <a href="../requirements/" rel="nofollow ugc noopener noreferrer">Exigences et traçabilité</a>.</p>
+<h2 id="références">Références</h2>
+<ul>
+<li>K. J. Åström et R. M. Murray, <em>Feedback Systems: An Introduction for Scientists and Engineers</em>,
+2e éd., Princeton University Press, 2021 : modelage de boucle, marges et sensibilité (chapitres 10 à
+12), PID (chapitre 11), gratuit sur <a href="https://fbswiki.org" rel="nofollow ugc noopener noreferrer">fbswiki.org</a></li>
+<li>G. F. Franklin, J. D. Powell et A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, Pearson :
+lieu des racines, réponse fréquentielle et critère de Nyquist</li>
+<li>S. Skogestad et I. Postlethwaite, <em>Multivariable Feedback Control: Analysis and Design</em>, 2e éd.,
+Wiley, 2005 : pics de sensibilité et bornes sur les marges de gain et de phase</li>
+<li>K. J. Åström et T. Hägglund, <em>Advanced PID Control</em>, ISA, 2006</li>
+<li>G. F. Franklin, J. D. Powell et M. L. Workman, <em>Digital Control of Dynamic Systems</em>, 3e éd.,
+Addison-Wesley, 1998 (chapitre 6 : équivalents discrets)</li>
+<li>K. J. Åström et B. Wittenmark, <em>Computer-Controlled Systems</em>, 3e éd., Prentice Hall, 1997</li>
+<li>J. A. Nelder et R. Mead, « A simplex method for function minimization », <em>The Computer Journal</em>
+7(4), 308-313, 1965</li>
+<li>J. C. Lagarias, J. A. Reeds, M. H. Wright et P. E. Wright, « Convergence properties of the
+Nelder-Mead simplex method in low dimensions », <em>SIAM Journal on Optimization</em> 9(1), 112-147, 1998</li>
+<li>L. Ljung, <em>System Identification: Theory for the User</em>, 2e éd., Prentice Hall, 1999</li>
+<li>A. Saltelli et al., <em>Global Sensitivity Analysis: The Primer</em>, Wiley, 2008</li>
+<li><a href="https://ctms.engin.umich.edu/CTMS/index.php?aux=Home" rel="nofollow ugc noopener noreferrer">Control Tutorials (CTMS)</a>,
+Université du Michigan : exemples détaillés de PID, lieu des racines, conception fréquentielle et numérique</li>
+<li><a href="https://python-control.readthedocs.io" rel="nofollow ugc noopener noreferrer">Python Control Systems Library</a>, le paquet <code>control</code> de
+l'environnement de SimuCraft, pour vérifier des résultats dans un script</li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.cont2discrete.html" rel="nofollow ugc noopener noreferrer">SciPy : scipy.signal.cont2discrete</a>
+et <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html" rel="nofollow ugc noopener noreferrer">scipy.optimize.minimize</a>,
+qu'utilisent le discrétiseur et l'optimiseur</li>
+<li>Wikipédia (en anglais) : <a href="https://en.wikipedia.org/wiki/PID_controller" rel="nofollow ugc noopener noreferrer">PID controller</a>,
+<a href="https://en.wikipedia.org/wiki/Loop_shaping" rel="nofollow ugc noopener noreferrer">Loop shaping</a>,
+<a href="https://en.wikipedia.org/wiki/Phase_margin" rel="nofollow ugc noopener noreferrer">Phase margin</a>,
+<a href="https://en.wikipedia.org/wiki/Nyquist_stability_criterion" rel="nofollow ugc noopener noreferrer">Nyquist stability criterion</a>,
+<a href="https://en.wikipedia.org/wiki/Root_locus_analysis" rel="nofollow ugc noopener noreferrer">Root locus analysis</a>,
+<a href="https://en.wikipedia.org/wiki/Bilinear_transform" rel="nofollow ugc noopener noreferrer">Bilinear transform</a>,
+<a href="https://en.wikipedia.org/wiki/Zero-order_hold" rel="nofollow ugc noopener noreferrer">Zero-order hold</a>,
+<a href="https://en.wikipedia.org/wiki/Nelder%E2%80%93Mead_method" rel="nofollow ugc noopener noreferrer">Nelder-Mead method</a>,
+<a href="https://en.wikipedia.org/wiki/Non-linear_least_squares" rel="nofollow ugc noopener noreferrer">Non-linear least squares</a>,
+<a href="https://en.wikipedia.org/wiki/Monte_Carlo_method" rel="nofollow ugc noopener noreferrer">Monte Carlo method</a>,
+<a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient" rel="nofollow ugc noopener noreferrer">Pearson correlation coefficient</a></li>
+</ul>
+<h2 id="vidéos">Vidéos</h2>
+<p>video: Laplace transforms and the transfer function (Control Bootcamp)</p>
+<p>video: Loop shaping example for cruise control (Control Bootcamp)</p>
+<p>video: Sensitivity and robustness (Control Bootcamp)</p>
+<p>video: Understanding transient response in second-order systems</p>
+<p>video: Important PID concepts (Understanding PID Control, part 7)</p>
+<p>video: How to design PID controllers with Control System Designer</p>
+<p>video: Frequency response: extracting the damping ratio and natural frequency</p>
+<p>video: Intro to Control 16.4: Nyquist stability criterion</p>
+<p>video: Control Systems, Lecture 11: Root locus, part 1</p>
+<p>video: Discrete control #2: discretize! Going from continuous to discrete (Brian Douglas)</p>
+<p>video: Zero-order hold sampling (detailed explanation)</p>
+<p>video: Nelder-Mead algorithm animation</p>
+<p>video: What is system identification?</p>
+<p>video: A simple solution for really hard problems: Monte Carlo simulation</p>
+</div>
+<nav aria-label="Autres guides dans Domaines" class="pager">
+<a class="button button-secondary" href="../discrete-event-simulation/" rel="next">Suivant : Simulation à événements discrets</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/control-design/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/control-design/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/control-design/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/control-design/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,178 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "1",
+  "step": "1"
+ },
+ "workspace": "r1 = 0.5e-3    # m, the core\nr2 = 1.5e-3    # m, the inner dielectric layer\nr3 = 2.5e-3    # m, the shield\neps_inner = 4.0   # e.g. PVC\neps_outer = 2.25  # polyethylene\nV0 = 1000       # V\neps_0 = 8.8541878128e-12\nC_exact = 2*pi*eps_0/(log(r2/r1)/eps_inner + log(r3/r2)/eps_outer)\n",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Electrostatics",
+   "name": "Cable",
+   "pos": [
+    120,
+    120
+   ],
+   "params": {
+    "geometry": "Circle(0, 0, r3, name=\"shield\") - Circle(0, 0, r1, name=\"core\") | Circle(0, 0, r2, name=\"inner_layer\") - Circle(0, 0, r1)",
+    "mesh_size": "(r3 - r1)/12",
+    "thickness": "1",
+    "materials": "all: eps_r=eps_outer\ninner_layer: eps_r=eps_inner",
+    "bcs": "core: voltage V0\nshield: ground",
+    "outputs": "C = charge(core)/V0\nE_max = max(E)\nW = energy()\nV_interface = V(r2, 0)",
+    "image": "true",
+    "image_field": "V",
+    "image_width": "300"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Display",
+   "name": "Capacitance (F/m)",
+   "pos": [
+    420,
+    40
+   ],
+   "params": {}
+  },
+  {
+   "id": 3,
+   "type": "Display",
+   "name": "Peak field (V/m)",
+   "pos": [
+    420,
+    100
+   ],
+   "params": {}
+  },
+  {
+   "id": 4,
+   "type": "Display",
+   "name": "Energy (J/m)",
+   "pos": [
+    420,
+    160
+   ],
+   "params": {}
+  },
+  {
+   "id": 5,
+   "type": "Display",
+   "name": "Voltage at the layer interface (V)",
+   "pos": [
+    420,
+    220
+   ],
+   "params": {}
+  },
+  {
+   "id": 6,
+   "type": "Constant",
+   "name": "Series formula",
+   "pos": [
+    120,
+    300
+   ],
+   "params": {
+    "value": "C_exact"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Display",
+   "name": "Capacitance expected (F/m)",
+   "pos": [
+    420,
+    300
+   ],
+   "params": {}
+  },
+  {
+   "id": 8,
+   "type": "Image Viewer",
+   "name": "Potential",
+   "pos": [
+    420,
+    380
+   ],
+   "params": {
+    "sample_time": "1",
+    "max_frames": "2",
+    "max_width": "300"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "capacitance",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    1
+   ],
+   "dst": [
+    3,
+    0
+   ],
+   "name": "e_max",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    2
+   ],
+   "dst": [
+    4,
+    0
+   ],
+   "name": "energy",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    3
+   ],
+   "dst": [
+    5,
+    0
+   ],
+   "name": "v_interface",
+   "log": true
+  },
+  {
+   "src": [
+    6,
+    0
+   ],
+   "dst": [
+    7,
+    0
+   ],
+   "name": "c_exact",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    4
+   ],
+   "dst": [
+    8,
+    0
+   ]
+  }
+ ]
+}

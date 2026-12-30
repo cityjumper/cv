@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Writing components in Julia - SimuCraft guides</title>
+<meta content="A Julia component is written with the package SimuCraftComponents.jl, tested with Pkg.test, and checked, run and published by the same simucraft component commands as a Python component." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/julia-component-sdk" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/julia-component-sdk" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/julia-component-sdk" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/julia-component-sdk" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/julia-component-sdk" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/julia-component-sdk" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/julia-component-sdk" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Writing components in Julia - SimuCraft guides" property="og:title"/>
+<meta content="A Julia component is written with the package SimuCraftComponents.jl, tested with Pkg.test, and checked, run and published by the same simucraft component commands as a Python component." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/julia-component-sdk" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-extending-simucraft">Extending SimuCraft</a></li>
+<li aria-current="page" lang="en">Writing components in Julia</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Writing components in Julia</h1>
+<p class="lead" lang="en">A Julia component is written with the package SimuCraftComponents.jl, tested with Pkg.test, and checked, run and published by the same simucraft component commands as a Python component.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/julia-component-sdk/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/julia-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/julia-component-sdk/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/julia-component-sdk/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#start-a-component">Start a component</a></li>
+<li class="toc-2"><a href="#a-function">A function</a></li>
+<li class="toc-2"><a href="#a-struct">A struct</a></li>
+<li class="toc-3"><a href="#options-of-component">Options of @component</a></li>
+<li class="toc-2"><a href="#parameters-ports-and-units">Parameters, ports and units</a></li>
+<li class="toc-3"><a href="#vectors-matrices-and-sizes-that-follow-the-signals">Vectors, matrices and sizes that follow the signals</a></li>
+<li class="toc-2"><a href="#how-components-are-tested">How components are tested</a></li>
+<li class="toc-2"><a href="#dependencies-and-pkg">Dependencies and Pkg</a></li>
+<li class="toc-2"><a href="#use-a-component-in-a-model">Use a component in a model</a></li>
+<li class="toc-2"><a href="#the-wizard-and-the-editor">The wizard and the editor</a></li>
+<li class="toc-2"><a href="#commands">Commands</a></li>
+<li class="toc-2"><a href="#safety">Safety</a></li>
+<li class="toc-2"><a href="#problems">Problems</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>A Julia component is written with the package <code>SimuCraftComponents.jl</code>, tested with <code>Pkg.test</code>, and checked, run
+and published by the same <code>simucraft component</code> commands as a Python component. Julia is a second language of the
+<a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python component SDK</a>: the manifest, the validator, the reference datasets and the registry are the
+same. There is one validator (Python), so a Julia component gets exactly the verdict described in
+<a href="../component-validation/" rel="nofollow ugc noopener noreferrer">Validating components</a>.</p>
+<p>You need Julia 1.11 or later. New components pin Julia 1.13 (the latest stable release). Without
+<a href="https://github.com/JuliaLang/juliaup" rel="nofollow ugc noopener noreferrer">juliaup</a> SimuCraft uses the <code>julia</code> it finds (or <code>SIMUCRAFT_JULIA</code>) and
+accepts it when it is the pinned version. The install command for a missing Julia, and the Settings rows for the Julia program, are in
+<a href="../environments/" rel="nofollow ugc noopener noreferrer">Environments for Julia, Rust and C</a>.</p>
+<p>Writing and testing a component needs only Julia (<code>Pkg.test</code>). Creating the folder, validating, locking and publishing
+go through the <code>simucraft component</code> commands or the IDE.</p>
+<p>There are two forms, as for Python:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Use it for</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A function</td>
+<td>A formula with no memory: the output depends on the current input only</td>
+<td><code>examples/components/wind-chill-jl</code></td>
+</tr>
+<tr>
+<td>A struct</td>
+<td>A discrete-time filter, controller or estimator with state</td>
+<td><code>examples/components/low-pass-jl</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="start-a-component">Start a component</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component init my-gain --language julia
+uv run python -m simucraft component validate my-gain
+uv run python -m simucraft component test my-gain
+</code></pre>
+<p><code>init</code> creates a folder that passes both checks straight away:</p>
+<pre tabindex="0"><code class="language-text">my-gain/
+  manifest.yaml
+  julia/Project.toml         # the Julia package MyGain, its dependencies and the path of SimuCraftComponents
+  julia/Manifest.toml        # the dependencies, pinned by Pkg
+  julia/src/MyGain.jl        # the code
+  julia/test/runtests.jl     # the component's own tests (Pkg.test)
+  references/cases.csv       # the expected outputs, written by running the code
+  docs/README.md             # generated from the manifest
+  .gitignore
+</code></pre>
+<p><code>component test</code> runs the reference datasets and then <code>Pkg.test()</code> of the Julia project:</p>
+<pre tabindex="0"><code class="language-text">  PASS cases (4 rows, version 1)
+  PASS julia/test/Pkg.test
+local/my-gain 0.1.0: tests passed (1 reference dataset, 1 test)
+</code></pre>
+<p>Use <code>--kind class</code> for a stateful struct and <code>--id org/name</code> to choose the component id. You can also use the
+<strong>New Component</strong> wizard in the IDE and set <em>Language</em> to Julia (see "The wizard and the editor").</p>
+<p>The first run installs and precompiles the packages. That can take a minute. Later runs reuse the result.</p>
+<h2 id="a-function">A function</h2>
+<pre tabindex="0"><code class="language-julia">module WindChill
+
+using SimuCraftComponents
+
+@component category="Weather" type_name="Wind Chill (Julia)" function wind_chill(
+        T::Input(u"°C", "Air temperature"), v::Input(u"km/hr", "Wind speed");
+        k::Param(help="Model coefficient of the T*v^0.16 term", min=0) = 0.3965)::Output(u"°C", "Perceived temperature")
+    "Perceived temperature of cold air that moves (Environment Canada formula, valid for T &lt;= 10 degC and v &gt;= 5 km/h): 13.12 + 0.6215*T - 11.37*v^0.16 + k*T*v^0.16."
+    13.12 + 0.6215T - 11.37v^0.16 + k*T*v^0.16
+end
+
+end
+</code></pre>
+<ul>
+<li>Each positional argument is an input port, named after the argument: <code>T::Input(unit, description)</code>.</li>
+<li>The arguments after <code>;</code> are parameters: <code>k::Param(help=..., min=...) = default</code>. Each needs a default and a <code>help</code>.</li>
+<li>The return annotation <code>::Output(unit, description)</code> is the output port, named <code>y</code>. For several outputs give
+<code>outputs=(lo=Output(...), hi=Output(...))</code> to <code>@component</code> and return a tuple.</li>
+<li>The first string in the body is the description (it becomes the summary in the manifest).</li>
+<li>The macro leaves a plain Julia function. You call it in your own tests: <code>wind_chill(-10.0, 20.0; k=0.3965)</code>.</li>
+</ul>
+<h2 id="a-struct">A struct</h2>
+<pre tabindex="0"><code class="language-julia">module LowPass
+
+using SimuCraftComponents
+
+@component category="Filters" type_name="Low Pass (Julia)" sample_time=0.1 feedthrough=false states=1 description="First-order discrete low-pass filter: y[k+1] = y[k] + alpha*(u[k] - y[k])." inputs=(u=Input(u"m", "Signal to smooth"),) outputs=(y=Output(u"m", "Smoothed signal"),) struct LowPassFilter
+    alpha::Param(help="Smoothing factor: 1 passes the input on, 0 holds the output", min=0, max=1) = 0.2
+    x0::Param(help="Initial output", unit=u"m") = 0.0
+end
+
+SimuCraftComponents.init(p::LowPassFilter) = [p.x0]
+SimuCraftComponents.output(p::LowPassFilter, x, u, t) = x[1]
+SimuCraftComponents.step(p::LowPassFilter, x, u, t) = [x[1] + p.alpha*(u.u - x[1])]
+
+end
+</code></pre>
+<ul>
+<li>The fields are the parameters. The struct is a keyword struct: <code>LowPassFilter()</code> has the defaults and
+<code>LowPassFilter(alpha=0.5)</code> changes one.</li>
+<li><code>init(p)</code> returns the state <code>x</code>. <code>output(p, x, u, t)</code> returns the output. <code>step(p, x, u, t)</code> returns the next state
+(discrete time, needs <code>sample_time=</code> in <code>@component</code>). <code>derivative(p, x, u, t)</code> is for continuous time (no
+<code>sample_time</code>). Define <code>step</code> or <code>derivative</code>, not both.</li>
+<li><code>u</code> is a <code>NamedTuple</code> of the inputs: <code>u.u</code> and <code>u[1]</code> both work.</li>
+<li><code>sample_time=0.1</code> adds the parameter <code>sample_time</code> (default 0.1 s). <code>p.sample_time</code> is a field of the struct.</li>
+<li><code>feedthrough=false</code> says the output does not read the inputs. <code>states=n</code> gives the state size when <code>init</code> cannot be
+run at the defaults.</li>
+</ul>
+<p>The functions are called through the module <code>SimuCraftComponents</code> (<code>SimuCraftComponents.step</code>), because Julia already
+has a <code>step</code> function and you add a method to the package's own.</p>
+<h3 id="options-of-component">Options of <code>@component</code></h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>category</code></td>
+<td>The Library category (default <code>Component</code>)</td>
+</tr>
+<tr>
+<td><code>type_name</code></td>
+<td>The block type name (default: the function name as words, <code>wind_chill</code> is "Wind Chill")</td>
+</tr>
+<tr>
+<td><code>sample_time</code></td>
+<td>Seconds, above 0: a discrete component (a struct needs it with <code>step</code>)</td>
+</tr>
+<tr>
+<td><code>feedthrough</code></td>
+<td><code>false</code> when the output does not read the inputs (default <code>true</code>)</td>
+</tr>
+<tr>
+<td><code>inputs</code>, <code>outputs</code></td>
+<td>A <code>NamedTuple</code> of <code>Input</code> / <code>Output</code>. For a struct they are the ports; for a function <code>outputs</code> gives several outputs</td>
+</tr>
+<tr>
+<td><code>description</code>, <code>icon</code>, <code>label</code>, <code>size</code>, <code>states</code></td>
+<td>The summary, the card icon and label, its size, the state size</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="parameters-ports-and-units">Parameters, ports and units</h2>
+<p>The default value gives the type of a parameter:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Default</th>
+<th>Manifest type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.4</code> (<code>Float64</code>)</td>
+<td><code>real</code></td>
+</tr>
+<tr>
+<td><code>3</code> (<code>Int</code>)</td>
+<td><code>integer</code></td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td><code>boolean</code></td>
+</tr>
+<tr>
+<td><code>:fast</code> or <code>"fast"</code> with <code>options=["fast", "slow"]</code></td>
+<td><code>enum</code></td>
+</tr>
+<tr>
+<td><code>"text"</code></td>
+<td><code>string</code></td>
+</tr>
+<tr>
+<td><code>[1.0, 2.0]</code></td>
+<td><code>array</code> (a vector)</td>
+</tr>
+<tr>
+<td><code>[1.0 0.0; 0.0 1.0]</code></td>
+<td><code>array</code> (a matrix, written as a list of its rows)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Param</code> also takes <code>unit</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>label</code>, <code>group</code>, <code>enabled_if</code> and <code>widget</code>. A port can have
+<code>shape=(3,)</code> (a vector of 3), <code>shape=(:m, :k)</code> (a matrix, see below) and <code>dtype</code>.</p>
+<h3 id="vectors-matrices-and-sizes-that-follow-the-signals">Vectors, matrices and sizes that follow the signals</h3>
+<p><strong>Matrix parameters.</strong> A default written as a Julia matrix is a matrix parameter. In the manifest it is an <code>array</code> whose
+default is a nested list of rows, the same as for a Python component (<code>[[0.9, 0.1], [-0.4, 0.8]]</code>), and the code receives a
+<code>Matrix{Float64}</code>:</p>
+<pre tabindex="0"><code class="language-julia">A::Param(help="State matrix, n x n") = [0.9 0.1; -0.4 0.8]     # 2 x 2
+B::Param(help="Input matrix, n x m") = [0.0; 0.1;;]            # a column, 2 x 1 (note the closing ;;)
+C::Param(help="Output matrix, p x n") = [1.0 0.0]              # a row, 1 x 2
+D::Param(help="Feedthrough, p x m") = [0.0;;]                  # 1 x 1
+x0::Param(help="Initial state") = [0.0, 0.0]                   # a plain vector stays a Vector{Float64}
+</code></pre>
+<p>A matrix parameter set in a model, a reference dataset or the Properties panel may be a nested list (rows), a flat list
+(one row) or a number (1 x 1); ragged rows are an error that names the parameter. A vector parameter flattens nested
+lists, as numpy's <code>reshape(-1)</code> does in a Python component: <code>[[0], [0]]</code> is <code>[0, 0]</code>. Rows are row-major, as in the CSV columns
+<code>u:A[0,1]</code>. A literal such as <code>[0.0; 0.1]</code> is a vector in Julia, so write a column as <code>[0.0; 0.1;;]</code>.</p>
+<p><strong>Matrix ports and symbolic sizes.</strong> <code>shape=(:m, :k)</code> makes a port a matrix. A symbol is a dimension of the
+interface, written to <code>interface.dimensions</code> with a minimum of 1, and the same symbol on two ports means the same size:</p>
+<pre tabindex="0"><code class="language-julia">@component category="Numerical Methods" type_name="Matrix Multiply (Julia)" outputs=(C=Output(nothing, "A B"; shape=(:m, :n)),) function matmul(
+        A::Input(nothing, "Left matrix"; shape=(:m, :k)), B::Input(nothing, "Right matrix"; shape=(:k, :n)))
+    (A * B,)
+end
+</code></pre>
+<p>Ports have at most two dimensions (a rank-3 shape is an error). A port with two dimensions delivers a <code>Matrix{Float64}</code> (the JSON protocol carries it as a list of rows), and an output that
+is a <code>Matrix</code> goes back as a list of rows. The other ports are as before: a vector port gives a <code>Vector{Float64}</code>, a scalar
+port a <code>Float64</code>. The SDK does not check that the sizes agree: the code does, and an error message that names both
+sizes helps (<code>A is 2 x 3 but B is 2 x 3</code>).</p>
+<p><strong>State sized by the ports.</strong> <code>states</code> takes an expression of the dimensions, <code>states="n + n*n"</code> (integers and declared
+symbols with <code>+ - * ( )</code>), when the state size depends on the model and not on the defaults. A struct's
+<code>init(p)</code> then returns a vector of the real size.</p>
+<p>A state that is a <code>Matrix</code> round-trips: the process sends it to the caller as <code>{"__matrix__": rows}</code> (the caller keeps the state
+as an opaque value and sends it back) and rebuilds the <code>Matrix</code>. A state that is a nested list of vectors is unchanged.</p>
+<p>None of this changes the manifest format: matrix parameters, rank-2 ports and symbolic dimensions are in the component
+specification already. Components written before keep working: a vector default is a vector, a port without a rank-2 shape
+is narrowed as it was, and a state that is a nested list is still <code>Vector{Any}</code>. The official Julia twins of the
+<a href="../component-collection/" rel="nofollow ugc noopener noreferrer">component collection</a> (state-space, Kalman filter, FFT, matrix multiply) use all of it.</p>
+<p>Units are Unitful units (<code>u"km/hr"</code>) or strings from the SimuCraft vocabulary (<code>"km/h"</code>, <code>"dB"</code>). A Unitful unit is
+written in the SimuCraft form: <code>km/hr</code> becomes <code>km/h</code>, <code>°C</code> becomes <code>degC</code>, <code>μm</code> becomes <code>um</code>, <code>Ω</code> becomes <code>ohm</code>. A unit
+that has no SimuCraft name stops the declaration with a message that says what to write instead; give it as a string
+(<code>unit="kg*m/s^2"</code>). Label units such as <code>dB</code> are strings.</p>
+<p>The manifest owns the identity of the component (id, version, licence). The code owns the interface, the
+parameters and the execution. <code>component manifest --write</code> refreshes them from the code, and <code>component test</code>
+reports a difference as drift. This is the rule of the <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python SDK</a>.</p>
+<h2 id="how-components-are-tested">How components are tested</h2>
+<p><code>component test</code> validates the folder, starts one Julia process, checks that the manifest matches what the code
+describes, runs every reference dataset and then runs <code>Pkg.test()</code>.</p>
+<p>The reference datasets call the maths directly: <code>output</code> and, at each sample hit, <code>step</code>, with no co-simulation delay.
+So a dataset means the same in a Julia and in a Python component, and <code>component test --update</code> rewrites the <code>y:</code>
+columns from the code in the same way. The rules are those of the specification
+(<code>docs/marketplace/COMPONENT_SPEC.md</code>, section 8).</p>
+<p>Two Julia components can be compared with each other, or with a Python one, with <code>twin_failures</code> in
+<code>simucraft.component.testing</code>: it runs both on every reference dataset and compares the outputs (the collection's Julia twins
+use it, see <a href="../component-collection/" rel="nofollow ugc noopener noreferrer">the component collection</a>).</p>
+<p>The example test in <code>julia/test/runtests.jl</code> calls the component with explicit inputs. The expected numbers are what the
+code computed when the file was written. Edit them when you change the code.</p>
+<h2 id="dependencies-and-pkg">Dependencies and Pkg</h2>
+<p>A Julia component is a Julia package. Its dependencies are in <code>julia/Project.toml</code> (<code>[deps]</code> and <code>[compat]</code>) and pinned
+in <code>julia/Manifest.toml</code>. The manifest's <code>requires</code> mirrors them as <code>Name</code> or <code>Name@compat</code>, without
+<code>SimuCraftComponents</code> (a difference is <code>C807</code>; a list without a <code>Project.toml</code> is <code>C808</code>).</p>
+<p>Add a package with the editor, with <code>component set-deps</code>, or with <code>Pkg.add</code> and then copy it to <code>requires</code>.
+<code>component lock</code> runs <code>Pkg.resolve()</code> and <code>Pkg.instantiate()</code>.</p>
+<p><code>SimuCraftComponents</code> ships with SimuCraft. <code>Project.toml</code> reaches it through a <code>[sources]</code> path:</p>
+<pre tabindex="0"><code class="language-toml">[sources]
+SimuCraftComponents = {path = "../../../../python/src/simucraft/component/julia/SimuCraftComponents"}
+</code></pre>
+<p>The path belongs to the machine and the SimuCraft that made the folder. If you move the folder or open it with another
+SimuCraft, run <code>simucraft component lock</code>: it points the path at the SimuCraft you run and resolves again. The package is
+not in the General registry yet.</p>
+<h2 id="use-a-component-in-a-model">Use a component in a model</h2>
+<p>A Julia component runs in a model as a <strong>Model Reference</strong> block with <em>Execution</em> = <strong>Co-simulation</strong>. Its <em>Model file</em>
+is the component folder.</p>
+<ul>
+<li>Drag the component from the Library. SimuCraft places a Model Reference with the folder, the port counts and the
+communication step (the component's sample time) already set. A Model Reference to a component also shows the
+component's language, version and parameters in <em>Properties</em>, and <em>Refresh ports</em> reads the manifest.</li>
+<li><em>Component parameters</em> are <code>name = value</code> lines that replace the defaults, with workspace variables allowed:
+<code>alpha = alpha_f</code>.</li>
+<li>The component runs in its own Julia process through SimuCraft's Julia co-simulation bridge. The model is still run by
+SimuCraft: no new block and no new runtime.</li>
+<li>Its outputs lag its inputs by one communication step, as for every co-simulated block. A discrete component with no
+feedthrough, with the communication step equal to its sample time, gives exactly the numbers of its reference
+dataset. A component without state, such as wind chill, outputs <code>f(u(t - h))</code>.
+See <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">Co-simulation</a>.</li>
+</ul>
+<p>The example model is <a href="../../../examples/julia_components/" rel="nofollow ugc noopener noreferrer">julia_components.json</a>.</p>
+<p>What a Model Reference to a component does not do yet: inline execution (a component is not a model file), ports and
+parameters that are not scalar (vectors, matrices, strings, choices), complex values, and continuous-time components. A
+component with vector or matrix ports still validates and tests; it just cannot be placed in a model yet.</p>
+<h2 id="the-wizard-and-the-editor">The wizard and the editor</h2>
+<p>The <strong>New Component</strong> wizard has a <em>Language</em> choice in the Kind section. With Julia it writes the Julia code, the
+<code>Project.toml</code> and the <code>runtests.jl</code>, and its preview shows them. The numbers in the preview of the tests are computed
+when the folder is created, because the preview does not start Julia.</p>
+<p>The component editor shows what the status says for a Julia component: <em>Dependencies (Pkg)</em>, the lock line
+(<code>in Project.toml / resolved in Manifest.toml</code>), <em>Edit in code</em> (opens the <code>.jl</code> file), new test files
+(<code>julia/test/&lt;name&gt;.jl</code>, included from <code>runtests.jl</code>) and the same reference rows as for Python.</p>
+<h2 id="commands">Commands</h2>
+<p>The commands are those of <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Writing components in Python</a>. The differences:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>For Julia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component init DIR --language julia</code></td>
+<td>A Julia component (needs Julia)</td>
+</tr>
+<tr>
+<td><code>component lock [PATH]</code></td>
+<td><code>Pkg.resolve</code> and <code>Pkg.instantiate</code> in <code>julia/</code></td>
+</tr>
+<tr>
+<td><code>component set-deps PATH --spec FILE|-</code></td>
+<td><code>Pkg.add</code>, <code>Pkg.rm</code> and <code>[compat]</code>, then <code>requires</code></td>
+</tr>
+<tr>
+<td><code>component add-test PATH [--name N]</code></td>
+<td><code>julia/test/&lt;name&gt;.jl</code>, included from <code>runtests.jl</code></td>
+</tr>
+<tr>
+<td><code>component test PATH</code></td>
+<td>Reference datasets, then <code>Pkg.test()</code></td>
+</tr>
+<tr>
+<td><code>component publish PATH --registry DIR</code></td>
+<td>Packs the folder, <code>Project.toml</code> and <code>Manifest.toml</code> included, into <code>component.tar.gz</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>component manifest TARGET</code> (a manifest from <code>module:object</code> or a built-in block) is for Python code only;
+<code>component manifest --write</code> works for both languages.</p>
+<h2 id="safety">Safety</h2>
+<p>A Julia component is code. <code>validate</code>, <code>inspect</code> and <code>docs</code> never run it. <code>test</code>, <code>publish</code> and a model that uses the
+component start a Julia process that runs it. That process is a separate program, which is a step towards
+component isolation (ADR 0016), but it is not a sandbox: it can read and write
+your files. Run only components you trust.</p>
+<h2 id="problems">Problems</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause and what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>the Julia project could not be set up</code></td>
+<td><code>Pkg</code> could not resolve or install. Look at the last line: a package name that is not in the registry, or no network for a new package</td>
+</tr>
+<tr>
+<td><code>needs julia, which was not found</code></td>
+<td>Install Julia (<a href="https://julialang.org/downloads" rel="nofollow ugc noopener noreferrer">https://julialang.org/downloads</a>) or set <code>SIMUCRAFT_JULIA</code></td>
+</tr>
+<tr>
+<td><code>asks for Julia 1.13 but ... is not juliaup</code></td>
+<td>The manifest pins a version that is not the installed one. Install juliaup, or change <code>language_version</code></td>
+</tr>
+<tr>
+<td><code>has no SimuCraft name</code></td>
+<td>A Unitful unit that is not in the vocabulary. Write it as a string</td>
+</tr>
+<tr>
+<td><code>C807 requires disagrees with the project file's dependencies</code></td>
+<td><code>requires</code> and <code>Project.toml</code> differ. Make them the same list</td>
+</tr>
+<tr>
+<td><code>needs SimuCraftComponents.step ... sample_time</code></td>
+<td>A struct with <code>step</code> needs <code>sample_time=</code> in <code>@component</code></td>
+</tr>
+<tr>
+<td><code>a Model Reference passes scalar signals</code></td>
+<td>A port is a vector. Use scalar ports to place the component in a model</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<nav aria-label="More guides in Extending SimuCraft" class="pager">
+<a class="button button-secondary" href="../component-sdk/" rel="prev">Previous: Writing components in Python</a><a class="button button-secondary" href="../rust-component-sdk/" rel="next">Next: Writing components in Rust</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/julia-component-sdk/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/julia-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/julia-component-sdk/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/julia-component-sdk/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

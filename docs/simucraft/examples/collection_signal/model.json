@@ -1,0 +1,509 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "4",
+    "step": "Ts",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Sine Wave",
+      "name": "Wanted tone",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "amplitude": "1",
+        "bias": "0",
+        "frequency": "2*np.pi*f_wanted",
+        "units": "rad/s",
+        "phase": "0",
+        "sample_time": "Ts",
+        "unit": ""
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sine Wave",
+      "name": "Interference",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "amplitude": "0.5",
+        "bias": "0",
+        "frequency": "2*np.pi*f_unwanted",
+        "units": "rad/s",
+        "phase": "0",
+        "sample_time": "Ts",
+        "unit": ""
+      }
+    },
+    {
+      "id": 3,
+      "type": "Random Number",
+      "name": "Noise",
+      "pos": [
+        60,
+        300
+      ],
+      "params": {
+        "mean": "0",
+        "variance": "sigma**2",
+        "seed": "7",
+        "sample_time": "Ts",
+        "unit": ""
+      }
+    },
+    {
+      "id": 4,
+      "type": "Sum",
+      "name": "Input",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "signs": "+++"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Butterworth Filter (Collection)",
+      "name": "Butterworth",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "order": "4",
+        "cutoff": "10",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Convolution (Collection)",
+      "name": "Moving average",
+      "pos": [
+        400,
+        190
+      ],
+      "params": {
+        "h": "[0.25, 0.25, 0.25, 0.25]",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 7,
+      "type": "FFT (Collection)",
+      "name": "FFT input",
+      "pos": [
+        400,
+        300
+      ],
+      "params": {
+        "n": "128",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Python Fcn",
+      "name": "|X| input",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "expr": "np.hypot(u[0], u[1])",
+        "num_inputs": "2",
+        "out_dtype": "inherit"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Selector",
+      "name": "Tone bins input",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {
+        "indices": "[f_wanted, f_unwanted]",
+        "out_dtype": "inherit"
+      }
+    },
+    {
+      "id": 10,
+      "type": "FFT (Collection)",
+      "name": "FFT Butterworth",
+      "pos": [
+        570,
+        190
+      ],
+      "params": {
+        "n": "128",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Python Fcn",
+      "name": "|X| Butterworth",
+      "pos": [
+        740,
+        190
+      ],
+      "params": {
+        "expr": "np.hypot(u[0], u[1])",
+        "num_inputs": "2",
+        "out_dtype": "inherit"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Selector",
+      "name": "Tone bins Butterworth",
+      "pos": [
+        910,
+        80
+      ],
+      "params": {
+        "indices": "[f_wanted, f_unwanted]",
+        "out_dtype": "inherit"
+      }
+    },
+    {
+      "id": 13,
+      "type": "FFT (Collection)",
+      "name": "FFT moving average",
+      "pos": [
+        570,
+        300
+      ],
+      "params": {
+        "n": "128",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 14,
+      "type": "Python Fcn",
+      "name": "|X| moving average",
+      "pos": [
+        740,
+        300
+      ],
+      "params": {
+        "expr": "np.hypot(u[0], u[1])",
+        "num_inputs": "2",
+        "out_dtype": "inherit"
+      }
+    },
+    {
+      "id": 15,
+      "type": "Selector",
+      "name": "Tone bins moving average",
+      "pos": [
+        910,
+        190
+      ],
+      "params": {
+        "indices": "[f_wanted, f_unwanted]",
+        "out_dtype": "inherit"
+      }
+    },
+    {
+      "id": 16,
+      "type": "Scope",
+      "name": "Time",
+      "pos": [
+        1080,
+        80
+      ],
+      "params": {
+        "num_inputs": "3",
+        "layout": "Overlay",
+        "title": "Input and filter outputs",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    },
+    {
+      "id": 17,
+      "type": "Scope",
+      "name": "Bins",
+      "pos": [
+        1080,
+        190
+      ],
+      "params": {
+        "num_inputs": "3",
+        "layout": "Overlay",
+        "title": "|X| at the 4 Hz and 32 Hz bins",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        4,
+        1
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        2
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "input",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        16,
+        1
+      ],
+      "name": "butterworth",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        16,
+        2
+      ],
+      "name": "moving_average",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        16,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        1
+      ],
+      "dst": [
+        8,
+        1
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ],
+      "name": "spectrum_input",
+      "log": true
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        17,
+        0
+      ],
+      "name": "bins_input",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ]
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ]
+    },
+    {
+      "src": [
+        10,
+        1
+      ],
+      "dst": [
+        11,
+        1
+      ]
+    },
+    {
+      "src": [
+        11,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ],
+      "name": "spectrum_butterworth",
+      "log": true
+    },
+    {
+      "src": [
+        12,
+        0
+      ],
+      "dst": [
+        17,
+        1
+      ],
+      "name": "bins_butterworth",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        13,
+        0
+      ]
+    },
+    {
+      "src": [
+        13,
+        0
+      ],
+      "dst": [
+        14,
+        0
+      ]
+    },
+    {
+      "src": [
+        13,
+        1
+      ],
+      "dst": [
+        14,
+        1
+      ]
+    },
+    {
+      "src": [
+        14,
+        0
+      ],
+      "dst": [
+        15,
+        0
+      ],
+      "name": "spectrum_moving_average",
+      "log": true
+    },
+    {
+      "src": [
+        15,
+        0
+      ],
+      "dst": [
+        17,
+        2
+      ],
+      "name": "bins_moving_average",
+      "log": true
+    }
+  ],
+  "workspace": "fs = 128                # sampling rate [Hz]\nTs = 1 / fs             # sample time [s]; 128 samples = 1 s, so FFT bin k is k Hz\nf_wanted = 4            # the signal to keep [Hz]\nf_unwanted = 32         # the interference to remove [Hz]\nsigma = 0.1             # white noise, standard deviation\n",
+  "description": "Signal processing with the official collection: a 4 Hz tone with 32 Hz interference and noise goes through Butterworth Filter (Collection) and Convolution (Collection) (a 4-tap moving average); FFT (Collection) shows the spectrum before and after."
+}

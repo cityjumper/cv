@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>变分量子分类器 - SimuCraft 示例</title>
+<meta content="A one-qubit machine-learning model. Each of four training samples $x_i$ (Constant blocks) is encoded in a rotation of its own Quantum Circuit with the trainable parameters $\theta = [b, w]$: RY 0 theta[0] + theta[1]*x[0]. A Quantum Measurement reads $f(x_i) = \langle Z\rangle$, a Python Fcn sums the squared errors to the labels, and a Variational Optimizer trains $\theta$ to minimise that loss." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="变分量子分类器 - SimuCraft 示例" property="og:title"/>
+<meta content="A one-qubit machine-learning model. Each of four training samples $x_i$ (Constant blocks) is encoded in a rotation of its own Quantum Circuit with the trainable parameters $\theta = [b, w]$: RY 0 theta[0] + theta[1]*x[0]. A Quantum Measurement reads $f(x_i) = \langle Z\rangle$, a Python Fcn sums the squared errors to the labels, and a Variational Optimizer trains $\theta$ to minimise that loss." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-quantum-computing">量子计算</a></li>
+<li aria-current="page" lang="en">Variational quantum classifier</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">变分量子分类器</h1>
+<div class="lead" lang="zh"><p>一个单量子比特的机器学习模型。四个训练样本 <math display="inline"><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow></math>（Constant 模块）各自在其专属 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Quantum Circuit</a> 的旋转中编码，可训练参数为 <math display="inline"><mrow><mi>θ</mi><mo>=</mo><mo stretchy="false">[</mo><mi>b</mi><mo>,</mo><mi>w</mi><mo stretchy="false">]</mo></mrow></math>：<code>RY 0 theta[0] + theta[1]*x[0]</code>。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Quantum Measurement</a> 读取 <math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>⟨</mi><mi>Z</mi><mi>⟩</mi></mrow></math>，<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Python Fcn</a> 对与标签之间的平方误差求和，<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Variational Optimizer</a> 训练 <math display="inline"><mrow><mi>θ</mi></mrow></math> 使该损失最小。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>高级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-quantum-computing">量子计算</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Quantum Computing</span><span class="chip">Sinks</span><span class="chip">Sources</span><span class="chip">User-Defined Functions</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="quantum_variational_classifier.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=quantum_variational_classifier">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/quantum_variational_classifier.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/quantum_variational_classifier-diagram-dark.webp"/> <img alt="模型的模块图：Variational quantum classifier" decoding="async" fetchpriority="high" height="736" loading="eager" src="../../../static/gallery/quantum_variational_classifier-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/quantum_variational_classifier-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/quantum_variational_classifier-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">数学背景</h2>
+<p>旋转 <math display="inline"><mrow><msub><mi>R</mi><mi>Y</mi></msub><mo stretchy="false">(</mo><mi>ϕ</mi><mo stretchy="false">)</mo></mrow></math> 把 <math display="inline"><mrow><mo stretchy="false">|</mo><mn>0</mn><mi>⟩</mi></mrow></math> 变为 <math display="inline"><mrow><mi>⟨</mi><mi>Z</mi><mi>⟩</mi><mo>=</mo><mi>cos</mi><mi>ϕ</mi></mrow></math> 的状态，因此模型为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mi>;</mi><mspace></mspace><mi>b</mi><mo>,</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mi>cos</mi><mo stretchy="false">(</mo><mi>b</mi><mo>+</mo><mi>w</mi><mspace></mspace><mi>x</mi><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><mtext>预测</mtext><mo>=</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">n</mi></mrow><mspace></mspace><mi>f</mi></mrow></math></div>
+<p>数据为 <math display="inline"><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">(</mo><mn>0.2</mn><mo>,</mo><mtext> </mtext><mn>0.5</mn><mo>,</mo><mtext> </mtext><mn>1.1</mn><mo>,</mo><mtext> </mtext><mn>1.4</mn><mo stretchy="false">)</mo></mrow></math>，标签为 <math display="inline"><mrow><mi>y</mi><mo>=</mo><mo stretchy="false">(</mo><mo>+</mo><mn>1</mn><mo>,</mo><mtext> </mtext><mo>+</mo><mn>1</mn><mo>,</mo><mtext> </mtext><mo>−</mo><mn>1</mn><mo>,</mo><mtext> </mtext><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>，损失为 <math display="inline"><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math>。起点 <math display="inline"><mrow><mi>θ</mi><mo>=</mo><mo stretchy="false">[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false">]</mo></mrow></math> 使每个样本的 <math display="inline"><mrow><mi>f</mi><mo>=</mo><mi>cos</mi><mn>1</mn><mo>=</mo><mn>0.54</mn></mrow></math>：模型无法区分两类（未探测的 <math display="inline"><mrow><mi>θ</mi></mrow></math> 对应损失 5.168）。<math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></math> 时记录的损失 5.2849 是探测点 <math display="inline"><mrow><mi>θ</mi><mi>±</mi><mi>c</mi><mspace></mspace><mi>δ</mi></mrow></math> 处的值，因此略高。对 <math display="inline"><mrow><mo stretchy="false">(</mo><mi>b</mi><mo>,</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math> 做网格搜索得到全局最小损失 0.0666。SPSA（<math display="inline"><mrow><mi>a</mi><mo>=</mo><mn>0.1</mn></mrow></math>，<math display="inline"><mrow><mi>c</mi><mo>=</mo><mn>0.05</mn></mrow></math>，种子 3）每 0.2 s 用两次损失评估更新 <math display="inline"><mrow><mi>θ</mi></mrow></math>。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><math display="inline"><mrow><mi>t</mi></mrow></math> (s)</th>
+<th>损失</th>
+<th><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mn>0.2</mn><mo stretchy="false">)</mo></mrow></math></th>
+<th><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow></math></th>
+<th><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mn>1.1</mn><mo stretchy="false">)</mo></mrow></math></th>
+<th><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mn>1.4</mn><mo stretchy="false">)</mo></mrow></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>5.2849</td>
+<td>0.506</td>
+<td>0.519</td>
+<td>0.545</td>
+<td>0.557</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1.7824</td>
+<td>0.272</td>
+<td>-0.073</td>
+<td>-0.697</td>
+<td>-0.900</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1.9398</td>
+<td>0.322</td>
+<td>-0.215</td>
+<td>-0.965</td>
+<td>-0.961</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.1792</td>
+<td>0.998</td>
+<td>0.665</td>
+<td>-0.742</td>
+<td>-0.999</td>
+</tr>
+<tr>
+<td>20</td>
+<td>0.0836</td>
+<td>0.967</td>
+<td>0.784</td>
+<td>-0.818</td>
+<td>-0.951</td>
+</tr>
+<tr>
+<td>30</td>
+<td>0.0788</td>
+<td>0.939</td>
+<td>0.791</td>
+<td>-0.892</td>
+<td>-0.859</td>
+</tr>
+</tbody>
+</table></div>
+<p>训练后，四个预测的符号全部正确（四个中正确四个，开始时为四个中正确两个），损失 0.0788 接近最佳可能值 0.0666。记录的数值包含 SPSA 探测量 <math display="inline"><mrow><mi>θ</mi><mi>±</mi><mi>c</mi><mspace></mspace><mi>δ</mi></mrow></math>，因此会在训练后的模型附近有些波动。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/quantum_variational_classifier-plot-dark.webp"/> <img alt="Variational quantum classifier仿真运行的信号图" decoding="async" height="1212" loading="lazy" src="../../../static/gallery/quantum_variational_classifier-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.30 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">loss</th><td>0.07883</td><td>0.06662</td><td>5.341</td></tr>
+<tr><th scope="row">f1</th><td>0.9395</td><td>-0.4894</td><td>1</td></tr>
+<tr><th scope="row">f2</th><td>0.7914</td><td>-0.7657</td><td>0.874</td></tr>
+<tr><th scope="row">f3</th><td>-0.8919</td><td>-0.9997</td><td>0.6074</td></tr>
+<tr><th scope="row">f4</th><td>-0.8587</td><td>-1</td><td>0.5636</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">动手试试</h2>
+<ol>
+<li>运行模型并打开 Loss 示波器：损失在 30 s 内从 5.3 降至 0.1 以下，并伴有 SPSA 带来的一些噪声。</li>
+<li>打开 Prediction 示波器：两条 +1 类曲线最终为正，两条 -1 类曲线为负。</li>
+<li>更改优化器的种子：路径不同，最终损失相近。</li>
+<li>添加第五个样本，例如 <math display="inline"><mrow><mi>x</mi><mo>=</mo><mn>1.8</mn></mrow></math>，标签为 <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math>：复制一个 Constant、一个电路和一个测量模块，并扩展 Python Fcn。</li>
+<li>把程序改为 <code>RY 0 theta[0]</code>（不做数据编码）：损失无法降到 4 以下，因为模型对每个样本给出相同的答案。</li>
+</ol>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">参考资料</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Quantum_machine_learning" rel="nofollow ugc noopener noreferrer">Quantum machine learning (Wikipedia)</a></li>
+<li>M. Schuld, A. Bocharov, K. Svore, N. Wiebe, <em>Circuit-centric quantum classifiers</em>, Physical Review A 101, 032308 (2020)</li>
+<li>M. Benedetti et al., <em>Parameterized quantum circuits as machine learning models</em>, Quantum Science and Technology 4, 043001 (2019)</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Constant</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Python Fcn</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Quantum Circuit</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Quantum Measurement</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Qubit State</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Variational Optimizer</a></li> </ul>
+</section>
+<nav aria-label="量子计算中的更多示例" class="pager">
+<a class="button button-secondary" href="../../quantum_h2_vqe/zh/" rel="prev">上一个：H2 ground state with a variational quantum eigensolver</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

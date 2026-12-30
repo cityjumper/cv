@@ -25,6 +25,43 @@ An event management platform for communities — create meetups, conferences, an
 
 [meetello.events](https://www.meetello.events){ target=_blank rel="noreferrer noopener" }
 
+### ![SimuCraft](assets/logos/simucraft.svg){ width="40" } SimuCraft
+
+A block-diagram modelling and simulation IDE: a Rust desktop app with a Python engine. Wire blocks together and simulate, tune controllers, model physical systems, generate code, co-simulate through FMI, and write your own blocks in Python, Julia, Rust or C. The docs and examples are in five languages. Built solo, working with a team of AI coding agents.
+
+[SimuCraft site](simucraft/) ·
+[IDE](simucraft/ide/) ·
+[Examples](simucraft/examples/) ·
+[Docs](simucraft/docs/) ·
+[Languages](simucraft/languages/)
+
+<div class="simucraft-videos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1rem">
+<figure style="margin:0">
+<video controls muted playsinline preload="none" width="1280" height="800" style="width:100%;height:auto;border-radius:6px" poster="../simucraft/static/videos/build-run-poster-720.webp" aria-label="Build a model and run it">
+<source src="simucraft/static/videos/build-run-720.webm" type="video/webm">
+<source src="simucraft/static/videos/build-run-720.mp4" type="video/mp4">
+<track kind="captions" srclang="en" label="English" src="simucraft/static/videos/build-run.vtt">
+</video>
+<figcaption>Build a model and run it</figcaption>
+</figure>
+<figure style="margin:0">
+<video controls muted playsinline preload="none" width="1280" height="800" style="width:100%;height:auto;border-radius:6px" poster="../simucraft/static/videos/pid-tuning-poster-720.webp" aria-label="Tune a PID controller">
+<source src="simucraft/static/videos/pid-tuning-720.webm" type="video/webm">
+<source src="simucraft/static/videos/pid-tuning-720.mp4" type="video/mp4">
+<track kind="captions" srclang="en" label="English" src="simucraft/static/videos/pid-tuning.vtt">
+</video>
+<figcaption>Tune a PID controller</figcaption>
+</figure>
+<figure style="margin:0">
+<video controls muted playsinline preload="none" width="1280" height="800" style="width:100%;height:auto;border-radius:6px" poster="../simucraft/static/videos/physical-poster-720.webp" aria-label="A physical model: a hydraulic cylinder">
+<source src="simucraft/static/videos/physical-720.webm" type="video/webm">
+<source src="simucraft/static/videos/physical-720.mp4" type="video/mp4">
+<track kind="captions" srclang="en" label="English" src="simucraft/static/videos/physical.vtt">
+</video>
+<figcaption>A physical model: a hydraulic cylinder</figcaption>
+</figure>
+</div>
+
 ### Brainport AI — Game Hub
 
 A hub of browser games — Sudoku, Chess, Connect Four, Minesweeper, and more — built by the Thomas family, with some help from AI.

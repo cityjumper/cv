@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Rust में कोड एक्सटेंशन लिखना - SimuCraft गाइड</title>
+<meta content="कोड एक्सटेंशन SimuCraft में एक व्यू, कमांड, मेनू आइटम और तुलना टैब जोड़ता है।" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/rust-extensions" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-extensions" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/rust-extensions" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/rust-extensions" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/rust-extensions" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/rust-extensions" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-extensions" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Rust में कोड एक्सटेंशन लिखना - SimuCraft गाइड" property="og:title"/>
+<meta content="कोड एक्सटेंशन SimuCraft में एक व्यू, कमांड, मेनू आइटम और तुलना टैब जोड़ता है।" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/rust-extensions" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">उदाहरण</a>
+
+<a href="../../../languages/">भाषाएँ</a>
+<a aria-current="true" href="../../">दस्तावेज़</a>
+<a href="../../../about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रम्ब" class="breadcrumb">
+<ol>
+<li><a href="../../">दस्तावेज़</a></li>
+<li><a href="../../#group-extending-simucraft">SimuCraft का विस्तार</a></li>
+<li aria-current="page" lang="hi">Rust में कोड एक्सटेंशन लिखना</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">Rust में कोड एक्सटेंशन लिखना</h1>
+<p class="lead" lang="hi">कोड एक्सटेंशन SimuCraft में एक व्यू, कमांड, मेनू आइटम और तुलना टैब जोड़ता है।</p></header>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/rust-extensions/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/rust-extensions/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../../../../es/docs/guides/rust-extensions/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/rust-extensions/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>इस पेज पर</summary>
+<ul lang="hi">
+<li class="toc-2"><a href="#आप-क्या-बनाते-हैं">आप क्या बनाते हैं</a></li>
+<li class="toc-2"><a href="#सेटअप">सेटअप</a></li>
+<li class="toc-2"><a href="#नया-प्रोजेक्ट-शुरू-करना">नया प्रोजेक्ट शुरू करना</a></li>
+<li class="toc-2"><a href="#srcsimucraft_extrs-में-sdk">src/simucraft_ext.rs में SDK</a></li>
+<li class="toc-3"><a href="#ट्रेट">ट्रेट</a></li>
+<li class="toc-3"><a href="#टाइप्ड-कॉल">टाइप्ड कॉल</a></li>
+<li class="toc-3"><a href="#व्यू">व्यू</a></li>
+<li class="toc-3"><a href="#view_resolved-हुक">view_resolved हुक</a></li>
+<li class="toc-2"><a href="#मैनिफ़ेस्ट">मैनिफ़ेस्ट</a></li>
+<li class="toc-2"><a href="#इमेज-सेट-खोजना">इमेज सेट खोजना</a></li>
+<li class="toc-2"><a href="#व्यू-और-उसकी-इवेंट">व्यू और उसकी इवेंट</a></li>
+<li class="toc-2"><a href="#तुलना-खोलना">तुलना खोलना</a></li>
+<li class="toc-2"><a href="#मेनू">मेनू</a></li>
+<li class="toc-2"><a href="#accept-actual">Accept actual</a></li>
+<li class="toc-2"><a href="#टेस्ट">टेस्ट</a></li>
+<li class="toc-2"><a href="#extension-development-host">Extension Development Host</a></li>
+<li class="toc-2"><a href="#बिल्ड-और-पैकेज">बिल्ड और पैकेज</a></li>
+<li class="toc-2"><a href="#सीमाएँ">सीमाएँ</a></li>
+<li class="toc-2"><a href="#फ़ाइल-चुनने-के-संवाद-इमेज-क्लिपबोर्ड-और-git-graph-में-दिखाना">फ़ाइल चुनने के संवाद, इमेज क्लिपबोर्ड और Git Graph में दिखाना</a></li>
+<li class="toc-2"><a href="#दो-कमिट-और-बदली-हुई-सेटिंग्स">दो कमिट और बदली हुई सेटिंग्स</a></li>
+<li class="toc-2"><a href="#अभी-क्या-नहीं-है">अभी क्या नहीं है</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="hi">
+<p><strong>कोड एक्सटेंशन</strong> SimuCraft में एक व्यू, कमांड, मेनू आइटम और तुलना टैब जोड़ता है। इसका कोड एक WebAssembly कंपोनेंट है जो अपनी अलग सैंडबॉक्स प्रोसेस में चलता है, इसलिए उसमें क्रैश होने पर केवल वही एक्सटेंशन रुकता है, SimuCraft नहीं। यह गाइड एक असली उदाहरण से चलती है, <strong>Image Compare</strong> नमूने से, और दिखाती है कि <code>simucraft ext new --lang rust</code> से अपना एक्सटेंशन कैसे बनाएँ।</p>
+<p>मेथड, सीमाओं और त्रुटि कोड की पूरी सूची के लिए <a href="../writing-extensions/#code-extensions" rel="nofollow ugc noopener noreferrer">एक्सटेंशन लिखना</a> पढ़ें। एक्सटेंशन इंस्टॉल और अनुमति देने के लिए <a href="../installing-extensions/" rel="nofollow ugc noopener noreferrer">एक्सटेंशन इंस्टॉल और प्रबंधित करना</a> पढ़ें।</p>
+<h2 id="आप-क्या-बनाते-हैं">आप क्या बनाते हैं</h2>
+<p>Image Compare उन तस्वीरों को ढूँढता है जो आपके टेस्ट बनाते हैं, उन्हें अपेक्षित तस्वीरों से स्कोर करता है और तुलना टैब खोलता है। इसके हिस्से ये हैं:</p>
+<ul>
+<li>एक साइड बार व्यू, <strong>Image Compare</strong>, जिसमें हर इमेज सेट के लिए एक पंक्ति है (उसका नाम, एक स्टेटस और बदली हुई पिक्सल का हिस्सा);</li>
+<li>एक सेटिंग, <strong>Image Compare: Sets</strong>, जिसमें वे नियम हैं जो आपके प्रोजेक्ट में सेट ढूँढते हैं;</li>
+<li>किसी पंक्ति पर डबल-क्लिक, जो एक तुलना टैब खोलता है जिसमें अपेक्षित और वास्तविक तस्वीर साथ-साथ दिखती हैं;</li>
+<li>Files में मेनू आइटम (दो चिह्नित तस्वीरों के लिए <strong>Compare Images</strong> और एक के लिए <strong>Accept actual</strong>), Source Control में (<strong>Compare with HEAD</strong>) और Git Graph में (<strong>Compare with Parent</strong> और <strong>Compare with Working Tree</strong>);</li>
+<li><strong>Accept actual</strong>, जो वास्तविक तस्वीर को अपेक्षित तस्वीर पर कॉपी करता है, और हर बार आपसे हाँ पूछने के बाद ही।</li>
+<li>वे क्रियाएँ जिन्हें API 1.3 चाहिए: <strong>Compare Picked Images...</strong> (दो तस्वीरों के लिए फ़ाइल संवाद), <strong>Copy Diff Image</strong> (अंतर की तस्वीर क्लिपबोर्ड पर) और <strong>Open in Git Graph</strong> (नीचे "फ़ाइल चुनने के संवाद, इमेज क्लिपबोर्ड और Git Graph में दिखाना" देखें)।</li>
+<li>API 1.4 की क्रियाएँ: Git Graph में <strong>Compare Between These Commits</strong> (दो कमिट चुनें, फिर राइट-क्लिक करें) और सेटिंग्स जो तुरंत असर करती हैं (नीचे "दो कमिट और बदली हुई सेटिंग्स" देखें)।</li>
+</ul>
+<p>नमूना <code>examples/extensions/image-compare-rs/</code> में है। उसकी README में फ़ाइलों की सूची है। व्यू और तुलना टैब के स्क्रीनशॉट रिपॉज़िटरी में नहीं हैं, इसलिए यह गाइड उन्हें शब्दों में बताती है।</p>
+<h2 id="सेटअप">सेटअप</h2>
+<p>आपको Rust (<code>rustup</code> के साथ) और <code>wasm32-wasip2</code> टार्गेट चाहिए। SimuCraft के कमांड-लाइन के लिए <code>uv</code> भी चाहिए:</p>
+<pre tabindex="0"><code class="language-bash">rustup target add wasm32-wasip2
+</code></pre>
+<p>इस गाइड के कमांड रिपॉज़िटरी के <code>python/</code> फ़ोल्डर से चलाएँ, या अगर <code>simucraft</code> आपके PATH में है तो उसे इस्तेमाल करें।</p>
+<h2 id="नया-प्रोजेक्ट-शुरू-करना">नया प्रोजेक्ट शुरू करना</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext new ../image-compare --lang rust --id acme.image-compare --title "Image Compare"
+</code></pre>
+<ul>
+<li><code>&lt;dir&gt;</code> वह फ़ोल्डर है जो बनाया जाएगा। वह नया या खाली होना चाहिए।</li>
+<li><code>--id</code> का रूप <code>publisher.name</code> है: छोटे अक्षर, अंक और डैश।</li>
+<li><code>--lang rust</code> एक Rust कोड एक्सटेंशन लिखता है। <code>--lang python</code> अभी अस्वीकार होता है। Python कोड एक्सटेंशन अभी व्यावहारिक नहीं हैं, देखें <a href="../writing-extensions/#कौन-सी-भाषा" rel="nofollow ugc noopener noreferrer">कौन सी भाषा?</a>। पुराना फ़्लैग <code>--code</code> अब भी काम करता है और उसका अर्थ <code>--lang rust</code> जैसा ही है।</li>
+</ul>
+<p>फ़ोल्डर के दो हिस्से होते हैं। सबसे ऊपर Cargo प्रोजेक्ट है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>फ़ाइल</th>
+<th>वह क्या है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Cargo.toml</code></td>
+<td>क्रेट (उसका नाम <code>.wasm</code> फ़ाइल का नाम तय करता है)</td>
+</tr>
+<tr>
+<td><code>src/lib.rs</code></td>
+<td>आपका कोड: टेम्पलेट का व्यू, कमांड और लिंट नियम</td>
+</tr>
+<tr>
+<td><code>src/simucraft_ext.rs</code></td>
+<td>SDK, रिलीज़ से कॉपी किया गया। इसे पढ़ना और बदलना आपका काम है</td>
+</tr>
+<tr>
+<td><code>wit/extension.wit</code></td>
+<td>इंटरफ़ेस। इसे न बदलें</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>extension/</code> फ़ोल्डर वह पैकेज है जिसे SimuCraft लोड करता है: <code>extension.yaml</code>, <code>README.md</code>, <code>icon.svg</code>, और <code>tests/</code> जिसमें पहला टेस्ट और एक फ़िक्सचर मॉडल है।</p>
+<p>MCP सर्वर में भी यही विकल्प है। टूल <code>ext_new</code> <code>lang: "rust"</code> (या पुराना <code>code: true</code>) लेता है। देखें <a href="../writing-extensions/#tools-for-assistants" rel="nofollow ugc noopener noreferrer">असिस्टेंट के लिए टूल</a>।</p>
+<h2 id="srcsimucraft_extrs-में-sdk"><code>src/simucraft_ext.rs</code> में SDK</h2>
+<p>कच्चा इंटरफ़ेस एक फ़ंक्शन है जो एक संदेश लेता है और एक लौटाता है: <code>handle(message)</code> हर JSON-RPC संदेश पाता है, और <code>host.call</code> एक अनुरोध भेजता है। SDK दोनों को इस तरह लपेटता है कि आप JSON नहीं, मेथड लिखते हैं। इसे केवल <code>serde_json</code> और <code>wit-bindgen</code> क्रेट चाहिए।</p>
+<h3 id="ट्रेट">ट्रेट</h3>
+<p>आपका एक्सटेंशन एक ऐसा टाइप है जो <code>Extension</code> लागू करता है। हर मेथड का एक डिफ़ॉल्ट है, इसलिए आप केवल वही लिखते हैं जो इस्तेमाल करते हैं:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मेथड</th>
+<th>कब SimuCraft उसे कॉल करता है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialize(&amp;Init)</code></td>
+<td>एक बार, जब एक्सटेंशन लोड होता है। <code>init.granted</code> वे अनुमतियाँ बताता है जो आपको मिली हैं</td>
+</tr>
+<tr>
+<td><code>command(id, Option&lt;MenuArg&gt;)</code></td>
+<td>कोई कमांड चलता है: कमांड पैलेट, एक की, स्टेटस बार या मेनू आइटम से</td>
+</tr>
+<tr>
+<td><code>resolve_view(view) -&gt; Option&lt;Json&gt;</code></td>
+<td>SimuCraft आपके किसी व्यू का ट्री माँगता है</td>
+</tr>
+<tr>
+<td><code>view_resolved(view)</code></td>
+<td><code>resolve_view</code> के जवाब के भेजे जाने के बाद</td>
+</tr>
+<tr>
+<td><code>view_event(&amp;ViewEvent)</code></td>
+<td>उपयोगकर्ता किसी व्यू में कुछ चुनता है, टॉगल करता है, बदलता है, क्लिक करता है या सबमिट करता है</td>
+</tr>
+<tr>
+<td><code>lint(model, rules)</code></td>
+<td>खुले मॉडल पर लिंट नियम चलते हैं</td>
+</tr>
+<tr>
+<td><code>notification(method, params)</code></td>
+<td>कोई और नोटिफ़िकेशन, जैसे <code>model/didOpen</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>फिर <code>lib.rs</code> के सबसे ऊपरी स्तर पर टाइप को एक बार रजिस्टर करें:</p>
+<pre tabindex="0"><code class="language-rust">mod simucraft_ext;
+use simucraft_ext::*;
+
+#[derive(Default)]
+struct Ext;
+
+impl Extension for Ext {
+    fn command(&amp;mut self, id: &amp;str, _arg: Option&lt;MenuArg&gt;) {
+        if id == "acme.image-compare.hello" {
+            show_message("Hello!");
+        }
+    }
+}
+
+simucraft_ext::register!(Ext);
+</code></pre>
+<p><code>dispatch</code> (जिसे रजिस्टर्ड एंट्री पॉइंट कॉल करता है) हर संदेश पढ़ता है, सही मेथड कॉल करता है, और जिस अनुरोध को जवाब चाहिए उसका जवाब भेजता है। जिस अनुरोध का उत्तर आपका कोड नहीं देता, उसे <code>null</code> मिलता है, इसलिए कोई अज्ञात मेथड एक्सटेंशन को नहीं तोड़ता।</p>
+<h3 id="टाइप्ड-कॉल">टाइप्ड कॉल</h3>
+<p>SimuCraft को की गई कॉल <code>RpcResult&lt;T&gt;</code> लौटाती हैं। त्रुटि <code>Err(RpcError { code, message })</code> है, और <code>code</code> JSON-RPC कोड है (<code>PERMISSION_DENIED</code> -32001 है, <code>NOT_FOUND</code> -32002, <code>NO_GESTURE</code> -32007 और <code>CANCELLED</code> -32008)।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कॉल</th>
+<th>क्या चाहिए</th>
+<th>क्या देती है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setting(key)</code></td>
+<td>एक्सटेंशन की अपनी सेटिंग</td>
+<td>उसकी किसी एक सेटिंग का मान</td>
+</tr>
+<tr>
+<td><code>read_file(Root::Project, path)</code></td>
+<td><code>files.read:project</code></td>
+<td>अधिकतम 4 MiB की एक UTF-8 टेक्स्ट फ़ाइल</td>
+</tr>
+<tr>
+<td><code>model_get()</code></td>
+<td><code>files.read:model</code> या <code>model.edit</code></td>
+<td>खुला मॉडल</td>
+</tr>
+<tr>
+<td><code>git_log(path, max)</code></td>
+<td><code>git:read</code></td>
+<td>कमिट, सबसे नया पहले</td>
+</tr>
+<tr>
+<td><code>image_metrics(&amp;a, &amp;b, threshold)</code></td>
+<td>हर सोर्स की अनुमति</td>
+<td>एक तुलना के आँकड़े</td>
+</tr>
+<tr>
+<td><code>open_image_compare(&amp;Compare)</code></td>
+<td>उपयोगकर्ता का जेस्चर और सोर्स</td>
+<td>एक तुलना टैब</td>
+</tr>
+<tr>
+<td><code>copy_file(from, to)</code></td>
+<td>एक जेस्चर, <code>files.read:project</code> और एक मेल खाता ग्रांट</td>
+<td>उपयोगकर्ता के हाँ कहने के बाद फ़ाइल कॉपी करता है</td>
+</tr>
+<tr>
+<td><code>show_message</code>, <code>output</code>, <code>status_bar</code>, <code>update_view</code></td>
+<td>कुछ नहीं</td>
+<td>एक नोट, Output चैनल, स्टेटस आइटम, या नया ट्री</td>
+</tr>
+<tr>
+<td><code>call(method, params)</code>, <code>notify(method, params)</code></td>
+<td>मेथड पर निर्भर</td>
+<td>कच्चा JSON-RPC, उस मेथड के लिए जिसका SDK में फ़ंक्शन नहीं है</td>
+</tr>
+</tbody>
+</table></div>
+<p>सोर्स <code>Source::file(path)</code>, <code>Source::git(rev, path)</code> और <code>Source::Missing</code> हैं। तुलना टैब एक <code>Compare</code> होता है जिसमें शीर्षक और <code>Pane</code> (एक लेबल और एक सोर्स) होते हैं।</p>
+<h3 id="व्यू">व्यू</h3>
+<p>व्यू एक ट्री है जिसे आप <code>view::</code> फ़ंक्शन से बनाते हैं और <code>resolve_view</code> से लौटाते हैं:</p>
+<ul>
+<li><code>view::markdown(text)</code> टेक्स्ट (Markdown) है;</li>
+<li><code>view::table(id, columns, rows)</code> एक टेबल है। हर कॉलम <code>(id, label, width)</code> है, और हर पंक्ति <code>view::row(id, cells)</code>;</li>
+<li><code>view::form(id, fields, submit)</code> में <code>view::checkbox</code>, <code>view::button</code>, <code>view::text</code>, <code>view::number</code> और <code>view::choice</code> होते हैं;</li>
+<li><code>view::stack(children)</code> नोड्स को एक के नीचे एक रखता है।</li>
+</ul>
+<p>हर नोड का एक id होता है। <code>view_event</code> को नोड, इवेंट का प्रकार (<code>select</code>, <code>toggle</code>, <code>change</code>, <code>click</code>, <code>submit</code>), और जिस आइटम या फ़ील्ड में वह हुआ, मिलते हैं। बदलाव के बाद <code>update_view(view, &amp;tree)</code> से नया ट्री भेजें।</p>
+<h3 id="view_resolved-हुक"><code>view_resolved</code> हुक</h3>
+<p><code>resolve_view</code> को तुरंत जवाब देना होता है। SDK पहले जवाब भेजता है और फिर <code>view_resolved</code> कॉल करता है। नमूना इस हुक से स्कोरिंग का पहला बैच शुरू करता है, ताकि उपयोगकर्ता को पंक्तियाँ तुरंत दिखें और स्कोर बाद में भरें। जो काम आप <code>view_resolved</code> में रखते हैं, वह भी उसी संदेश की समय-सीमा में गिना जाता है (देखें <a href="#सीमाएँ" rel="nofollow ugc noopener noreferrer">सीमाएँ</a>)।</p>
+<h2 id="मैनिफ़ेस्ट">मैनिफ़ेस्ट</h2>
+<p>नमूने की <code>extension/extension.yaml</code> बताती है कि एक्सटेंशन क्या कर सकता है। हर अनुमति एक्सटेंशन चलने से पहले उपयोगकर्ता देता है। यहाँ नमूना क्या माँगता है और क्यों, दिया गया है।</p>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:project
+  - git:read
+  - files.read:picked
+  - clipboard.write:image
+  - files.write:project:snapshots/*.png
+  - files.write:project:docs/media/*.png
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>अनुमति</th>
+<th>नमूने को इसकी ज़रूरत क्यों है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files.read:project</code></td>
+<td>सेट की तस्वीरें पढ़ने के लिए, और Files या Source Control मेनू की फ़ाइल के लिए। <code>copy_file</code> अपना स्रोत भी पढ़ता है</td>
+</tr>
+<tr>
+<td><code>git:read</code> (<strong>कड़ी</strong>)</td>
+<td>Git Graph और HEAD तुलनाओं के लिए तस्वीरों के पुराने संस्करण, और कमिट की सूची। यह हर कमिट और हटाई गई फ़ाइलें भी पढ़ता है, इसलिए सहमति डायलॉग चेतावनी देता है</td>
+</tr>
+<tr>
+<td><code>files.read:picked</code></td>
+<td><strong>Compare Picked Images...</strong> को आपसे फ़ाइल संवाद में दो तस्वीरें चुनने देता है और ठीक वही पढ़ने देता है। एक्सटेंशन को पता नहीं चलता कि वे कहाँ हैं</td>
+</tr>
+<tr>
+<td><code>clipboard.write:image</code></td>
+<td><strong>Copy Diff Image</strong> को दो चिह्नित फ़ाइलों के अंतर की तस्वीर क्लिपबोर्ड पर रखने देता है। तस्वीर SimuCraft बनाता है</td>
+</tr>
+<tr>
+<td><code>files.write:project:snapshots/*.png</code> (<strong>कड़ी</strong>)</td>
+<td>Accept actual को <code>snapshots/</code> की एक तस्वीर बदलने देता है। प्रोजेक्ट में और कुछ नहीं लिखा जा सकता</td>
+</tr>
+<tr>
+<td><code>files.write:project:docs/media/*.png</code> (<strong>कड़ी</strong>)</td>
+<td>यही <code>docs/media/</code> के लिए, जहाँ नमूने के टेस्ट का चार्ट स्वीकार होता है</td>
+</tr>
+</tbody>
+</table></div>
+<p>नमूना <code>files.write:project</code> नहीं माँगता, जो हर फ़ाइल की अनुमति देता, और उसे कोई नेटवर्क या मॉडल नहीं चाहिए।</p>
+<p>मैनिफ़ेस्ट का बाकी हिस्सा बताता है कि SimuCraft कोड कब शुरू करे:</p>
+<ul>
+<li><code>activationEvents</code> साइड बार व्यू के लिए <code>onView:</code> और हर कमांड के लिए <code>onCommand:</code> सूचीबद्ध करता है। कोड केवल तभी चलता है।</li>
+<li><code>contributes.commands</code> हर कमांड को उसका शीर्षक देता है। <code>contributes.views</code> व्यू को साइड बार में रखता है।</li>
+<li><code>contributes.settings</code> में तीन सेटिंग हैं: <code>sets</code> (टेक्स्ट, नियम, नीचे देखें), <code>threshold</code> (0 से 255 तक की संख्या: एक पिक्सल अलग माना जाता है जब किसी चैनल का अंतर इससे ज़्यादा हो) और <code>onlyDiffering</code> (हाँ/नहीं वाली सेटिंग)।</li>
+<li><code>contributes.menus</code> कमांड को मेनू में रखता है। हर आइटम में एक <code>when</code> होता है, जिसमें <code>selection</code> (<code>single</code>, <code>pair</code>, ...) और वे फ़ाइल एक्सटेंशन होते हैं जिन पर वह लागू होता है। देखें <a href="#मेनू" rel="nofollow ugc noopener noreferrer">मेनू</a>।</li>
+</ul>
+<h2 id="इमेज-सेट-खोजना">इमेज सेट खोजना</h2>
+<p>सेटिंग <code>sets</code> में नियम होते हैं, जो <code>;</code> से अलग किए जाते हैं। हर नियम इनमें से एक है:</p>
+<ul>
+<li><code>actual -&gt; expected</code>, या</li>
+<li><code>actual -&gt; expected -&gt; previous</code>।</li>
+</ul>
+<p><strong>पहला</strong> पैटर्न वास्तविक तस्वीरें ढूँढता है। उसमें <code>*</code> (एक नाम के भीतर कोई भी अक्षर-समूह), <code>?</code> (एक अक्षर) और <code>**</code> (कितने भी फ़ोल्डर, या कोई नहीं) आ सकते हैं। उसके आख़िरी हिस्से में <code>{name}</code> होना चाहिए, जो सेट का नाम पकड़ता है (एक या अधिक अक्षर)। बाकी पैटर्न <code>{name}</code> वाले सादे पाथ हैं। जो पाथ <code>/</code> से शुरू होता है, वह प्रोजेक्ट फ़ोल्डर से लिया जाता है। बाकी किसी भी पाथ को वास्तविक तस्वीर के पास से लिया जाता है।</p>
+<p>डिफ़ॉल्ट नियम ये हैं:</p>
+<pre tabindex="0"><code>**/{name}.actual.png -&gt; {name}.expected.png -&gt; {name}.previous.png; target/shots/{name}.png -&gt; /docs/media/{name}.png; **/{name}.new.png -&gt; {name}.png -&gt; {name}.old.png
+</code></pre>
+<p>इसलिए जो टेस्ट <code>snapshots/login.actual.png</code> लिखता है, उसकी तुलना <code>snapshots/login.expected.png</code> से होती है, और <code>target/shots/chart.png</code> की <code>docs/media/chart.png</code> से। जिस सेट में अपेक्षित तस्वीर नहीं है, वह <strong>New</strong> है।</p>
+<p>नियमों की सीमाएँ ये हैं:</p>
+<ul>
+<li>पैटर्न के एक हिस्से में अधिकतम 4 <code>*</code>, ताकि मिलान तेज़ रहे;</li>
+<li><code>**</code> उस फ़ोल्डर में नहीं जाता जिसका नाम बिंदु से शुरू होता है, न <code>target</code> और न <code>node_modules</code> में;</li>
+<li><code>expected</code> और <code>previous</code> सादे पाथ हैं: उनमें <code>*</code>, <code>?</code> और <code>..</code> नहीं हो सकते;</li>
+<li>जो नियम पढ़ा नहीं जा सकता, वह व्यू में <code>rule 2: ...</code> के रूप में बताया जाता है, और बाकी नियम फिर भी चलते हैं;</li>
+<li>प्रोजेक्ट की खोज 20 000 एंट्री, 12 फ़ोल्डर गहराई, 500 सेट या 1 सेकंड पर रुक जाती है। तब व्यू बताता है कि खोज एक सीमा पर रुकी, इसलिए नियमों को और ठोस बनाएँ।</li>
+</ul>
+<p>सेट नाम के अनुसार क्रमबद्ध होते हैं। पंक्ति का id <code>s</code> और उसकी स्थिति है, इसलिए <code>s4</code> पाँचवाँ सेट है।</p>
+<h2 id="व्यू-और-उसकी-इवेंट">व्यू और उसकी इवेंट</h2>
+<p>व्यू हर सेट को उसके स्टेटस और स्कोर के साथ दिखाता है। स्टेटस के आगे एक चिह्न है, ताकि वह रंग पर निर्भर न हो:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>दिखता है</th>
+<th>मतलब</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>… Pending</code></td>
+<td>अभी तक स्कोर नहीं हुआ</td>
+</tr>
+<tr>
+<td><code>= Same</code></td>
+<td>पिक्सल एक जैसे हैं (बदला हिस्सा <code>0.00 %</code> है)</td>
+</tr>
+<tr>
+<td><code>≠ Differs</code></td>
+<td>पिक्सल अलग हैं। बदला हिस्सा दिखता है</td>
+</tr>
+<tr>
+<td><code>↔ Resized</code></td>
+<td>वास्तविक तस्वीर का आकार अलग है। कोई हिस्सा नहीं दिखता</td>
+</tr>
+<tr>
+<td><code>+ New</code></td>
+<td>अभी अपेक्षित तस्वीर नहीं है</td>
+</tr>
+<tr>
+<td><code>! Error</code></td>
+<td>कोई तस्वीर पढ़ी नहीं जा सकी</td>
+</tr>
+</tbody>
+</table></div>
+<p>बदले हुए पिक्सल का हिस्सा है</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>p</mi><mo>=</mo><mn>100</mn><mo>·</mo><mfrac><mrow><mi>d</mi></mrow><mrow><mi>n</mi></mrow></mfrac></mrow></math></div>
+<p>जहाँ <math display="inline"><mrow><mi>d</mi></mrow></math> अलग पिक्सल की संख्या है और <math display="inline"><mrow><mi>n</mi></mrow></math> कुल पिक्सल, <math display="inline"><mrow><mi>w</mi><mo>·</mo><mi>h</mi></mrow></math>। नमूने की 16 गुणा 12 तस्वीरों के लिए <math display="inline"><mrow><mi>n</mi><mo>=</mo><mn>192</mn></mrow></math> है। एक पिक्सल अलग माना जाता है जब किसी चैनल का अंतर threshold से ज़्यादा हो, इसलिए threshold 0 पर हर बदलाव गिना जाता है।</p>
+<p><strong>बैच में स्कोरिंग।</strong> तस्वीर का स्कोर एक child प्रक्रिया में तुलना से बनता है। इसलिए व्यू स्कोर बैच में करता है। एक बैच में अधिकतम <strong>4 सेट</strong> की तुलना होती है जिनकी अपेक्षित तस्वीर है, और वह <strong>1.5 s</strong> पर रुक जाता है। नए सेट कोई खर्च नहीं करते और तुरंत चिह्नित हो जाते हैं। व्यू दिखने के बाद पहला बैच चलता है। बटन <strong>Score more (N)</strong> अगला बैच चलाता है, जहाँ N वे सेट हैं जो अभी pending हैं। स्कोर तब तक रहते हैं जब तक कोई तस्वीर या threshold न बदले। हर स्कोर अपेक्षित पाथ, दोनों तस्वीरों का आकार और समय, और threshold दर्ज करता है।</p>
+<p><strong>नियंत्रण।</strong> चेकबॉक्स <strong>Only differing</strong> वे सेट छिपाता है जो एक जैसे हैं, और सारांश में <code>Showing N.</code> लिखा आता है। <strong>Rescan</strong> सेटिंग दोबारा पढ़ता है, सेट फिर से खोजता है और अगला बैच स्कोर करता है। सारांश सेट गिनता है (<code>6 sets: 2 differ, 1 same, 1 new, 1 resized, 1 pending</code>) और उस नियम का नाम बताता है जो इस्तेमाल नहीं हुआ।</p>
+<p><strong>डबल-क्लिक</strong> करें किसी पंक्ति पर, उसका तुलना टैब खुलेगा।</p>
+<p><strong>Accept actual</strong> टेबल के नीचे दिखता है जब चुनी हुई पंक्ति अलग हो। देखें <a href="#accept-actual" rel="nofollow ugc noopener noreferrer">Accept actual</a>।</p>
+<h2 id="तुलना-खोलना">तुलना खोलना</h2>
+<p>हर तुलना टैब में पेन होते हैं। नमूना ये बनाता है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कहाँ</th>
+<th>शीर्षक</th>
+<th>पेन</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>व्यू में एक सेट</td>
+<td><code>login: expected vs actual</code></td>
+<td><code>expected</code>, <code>actual</code> और, अगर वह मौजूद हो, <code>previous</code></td>
+</tr>
+<tr>
+<td>Files में दो चिह्नित फ़ाइलें</td>
+<td><code>a.png vs b.png</code></td>
+<td>दोनों फ़ाइलें, उनके नामों से लेबल की गई</td>
+</tr>
+<tr>
+<td>Source Control में बदली हुई तस्वीर</td>
+<td><code>logo.png: HEAD vs working tree</code></td>
+<td><code>HEAD</code> (git) और <code>working tree</code> (फ़ाइल)</td>
+</tr>
+<tr>
+<td>Git Graph में एक कमिट की फ़ाइल</td>
+<td><code>logo.png: parent vs 6580ac4</code></td>
+<td><code>parent</code> और <code>commit 6580ac4</code></td>
+</tr>
+<tr>
+<td>किसी कमिट की फ़ाइल, अभी के मुकाबले</td>
+<td><code>logo.png: 6580ac4 vs working tree</code></td>
+<td><code>commit 6580ac4</code> और <code>working tree</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>जो पक्ष मौजूद नहीं है (जोड़ी गई फ़ाइल का कोई पैरेंट नहीं होता, और हटाई गई फ़ाइल का कोई कमिट नहीं होता) वह <code>missing</code> सोर्स है। टैब उस पक्ष को खाली दिखाता है। नमूना टैब का threshold अपनी सेटिंग से लेता है।</p>
+<p>सीमाएँ ये हैं: हर एक्सटेंशन के लिए अधिकतम 4 तुलना टैब, और पाँचवीं कॉल -32602 लौटाती है। जो तस्वीर डिकोड नहीं हो सकती, वह टैब में ही दिखती है।</p>
+<h2 id="मेनू">मेनू</h2>
+<p>मेनू आइटम एक कमांड चलाता है, और उसे एक तर्क मिलता है: जो चुना गया था। SDK उसे <code>MenuArg</code> में बदलता है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मेनू</th>
+<th><code>MenuArg</code></th>
+<th>चयन का आकार</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files/context</code></td>
+<td><code>Files { paths }</code></td>
+<td><code>{"kind": "files", "paths": ["snapshots/login.actual.png"]}</code>, 1 से 50 पाथ</td>
+</tr>
+<tr>
+<td><code>scm/context</code></td>
+<td><code>Scm { files }</code></td>
+<td><code>{"kind": "scm", "files": [{"path", "status", "staged"}]}</code></td>
+</tr>
+<tr>
+<td><code>gitGraph/file</code></td>
+<td><code>CommitFile { commit, parents, path, old_path, status }</code></td>
+<td><code>{"kind": "commitFile", "commit", "parents", "path", "oldPath", "status"}</code></td>
+</tr>
+<tr>
+<td><code>gitGraph/commit</code></td>
+<td><code>Commits { hashes }</code></td>
+<td>एक या दो पूरे कमिट id</td>
+</tr>
+</tbody>
+</table></div>
+<p>Git Graph की फ़ाइल का <code>status</code> वह पहला अक्षर है जो git छापता है: <code>M</code>, <code>A</code>, <code>D</code> और इसी तरह। नमूना इससे तय करता है कि कौन सा पक्ष missing है। उसका <code>command</code> फ़ंक्शन पहले कमांड id मिलाता है, फिर तर्क:</p>
+<pre tabindex="0"><code class="language-rust">("compare-parent", Some(MenuArg::CommitFile { commit, parents, path, old_path, status })) =&gt; {
+    self.compare_parent(&amp;commit, parents.first().map(String::as_str), &amp;path, old_path.as_deref(), &amp;status)
+}
+</code></pre>
+<p>अगर तर्क फ़िट नहीं होता (मान लीजिए <strong>Compare with HEAD</strong> के लिए दो फ़ाइलें चुनी गईं), तो नमूना एक नोट दिखाता है जो बताता है कि आइटम कैसे इस्तेमाल करें। <code>None</code> या ग़लत आकार को हमेशा इसी तरह संभालें, क्योंकि SimuCraft कमांड पैलेट से भी कमांड चलाता है, बिना किसी तर्क के।</p>
+<h2 id="accept-actual">Accept actual</h2>
+<p>Accept actual <code>copy_file(actual, expected)</code> से वास्तविक तस्वीर को अपेक्षित तस्वीर पर कॉपी करता है। यह दो तरह से शुरू हो सकता है: Files मेनू से (एक <code>.png</code> के लिए जो किसी सेट की वास्तविक तस्वीर है) या टेबल के नीचे के बटन से (चुनी हुई पंक्ति के लिए, जब वह एक जैसी न हो)।</p>
+<ol>
+<li>Files मेनू से, नमूना पहले जाँचता है कि तस्वीर किसी सेट की वास्तविक तस्वीर है। नहीं तो वह यह बताकर रुक जाता है।</li>
+<li><code>copy_file</code> स्रोत को तुरंत पढ़ता है और उसका हैश लेता है। फिर SimuCraft पूछता है <strong>"Replace snapshots/login.expected.png with snapshots/login.actual.png?"</strong> के साथ <strong>Cancel</strong> और <strong>Replace</strong> बटन। आपके Replace पर क्लिक करने तक कुछ नहीं लिखा जाता।</li>
+<li>नमूना जवाब के अनुसार प्रतिक्रिया देता है:</li>
+</ol>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>जवाब</th>
+<th>कोड</th>
+<th>नमूना क्या करता है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>आप Replace पर क्लिक करते हैं</td>
+<td>कोई नहीं</td>
+<td>फ़ाइल लिखता है, <code>Accepted &lt;actual&gt; as &lt;expected&gt;.</code> दिखाता है, रीस्कैन करता है और सेट को फिर स्कोर करता है</td>
+</tr>
+<tr>
+<td>पाथ किसी दी गई glob में नहीं है</td>
+<td>-32001 <code>PERMISSION_DENIED</code></td>
+<td><code>Image Compare only writes snapshots/*.png, docs/media/*.png ...</code> दिखाता है और कुछ नहीं बदलता</td>
+</tr>
+<tr>
+<td>कॉल किसी क्लिक के बाद नहीं आई</td>
+<td>-32007 <code>NO_GESTURE</code></td>
+<td>फिर से Accept actual पर क्लिक करने को कहता है</td>
+</tr>
+<tr>
+<td>आप Cancel पर क्लिक करते हैं, या सवाल की समय-सीमा निकल जाती है</td>
+<td>-32008 <code>CANCELLED</code></td>
+<td>सारांश में <code>Accept of &lt;name&gt; was cancelled.</code> दर्ज करता है</td>
+</tr>
+<tr>
+<td>कुछ और</td>
+<td>कोई भी</td>
+<td><code>Cannot accept &lt;actual&gt;: &lt;message&gt;</code> दिखाता है</td>
+</tr>
+</tbody>
+</table></div>
+<p>सवाल के लिए उपयोगकर्ता का जेस्चर चाहिए। स्टार्ट-अप पर या टाइमर से चलने वाला कमांड सवाल नहीं पूछ सकता। इनकार के बाद SimuCraft एक्सटेंशन को कुछ समय बाद ही फिर पूछने देता है (देखें <a href="../writing-extensions/#git-image-and-copy-methods" rel="nofollow ugc noopener noreferrer">Git, इमेज और कॉपी मेथड</a>)।</p>
+<h2 id="टेस्ट">टेस्ट</h2>
+<p>नमूने में ग्यारह हार्नेस टेस्ट हैं, <code>extension/tests/</code> में हर एक की अपनी फ़ाइल। टेस्ट फ़ाइल एक JSON है, जिसमें नाम और चरणों की सूची होती है। चरण SimuCraft ऐप में आपके एक्सटेंशन के कमांड, व्यू और मेनू चलाते हैं, और जो हुआ उसकी जाँच करते हैं:</p>
+<pre tabindex="0"><code class="language-json">{
+ "format": "extension-test-1",
+ "name": "Compare Images on two marked files in Files",
+ "project": "tests/project",
+ "steps": [
+  {
+   "do": "menu", "menu": "files/context", "command": "simucraft.image-compare-rs.compare",
+   "context": {"paths": ["snapshots/login.expected.png", "snapshots/login.actual.png"]},
+   "expect": {"editorCount": 1, "editors": [{"title": "login.expected.png vs login.actual.png (Image Compare)",
+     "panes": [{"label": "login.expected.png", "kind": "file", "path": "snapshots/login.expected.png"},
+               {"label": "login.actual.png", "kind": "file", "path": "snapshots/login.actual.png"}]}]}
+  }
+ ]
+}
+</code></pre>
+<p>ग्यारह टेस्ट ये हैं:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>फ़ाइल</th>
+<th>वह क्या जाँचती है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discover.test.json</code></td>
+<td>डिफ़ॉल्ट नियमों के छह सेट। <strong>Score more</strong> के बाद: 3 differ, 1 same, 1 new, 1 resized, और हिस्से 4.17 %, 1.56 % और 8.33 %</td>
+</tr>
+<tr>
+<td><code>settings.test.json</code></td>
+<td>एक टूटा नियम <code>rule 2</code> के रूप में बताया जाता है, और threshold 6 पर <code>ui/button</code> एक जैसा हो जाता है</td>
+</tr>
+<tr>
+<td><code>filter.test.json</code></td>
+<td><strong>Only differing</strong> 5 पंक्तियाँ दिखाता है, और एक क्लिक तुलना टैब खोलता है</td>
+</tr>
+<tr>
+<td><code>pair.test.json</code></td>
+<td>Files में दो चिह्नित फ़ाइलें दो पेन वाला एक टैब खोलती हैं</td>
+</tr>
+<tr>
+<td><code>git-graph.test.json</code></td>
+<td>Git Graph: पैरेंट और working tree की तुलना, एक जोड़ी गई, एक बदली और एक हटाई गई फ़ाइल के लिए</td>
+</tr>
+<tr>
+<td><code>scm.test.json</code></td>
+<td>Source Control: HEAD की तुलना, और एक जोड़ी गई फ़ाइल का दोनों ओर कोई चित्र नहीं</td>
+</tr>
+<tr>
+<td><code>accept.test.json</code></td>
+<td>Files से और व्यू से Accept actual, उपयोगकर्ता के <code>accept</code> कहने के बाद। फ़ाइल का हैश बदलता है</td>
+</tr>
+<tr>
+<td><code>accept-refused.test.json</code></td>
+<td>ग्रांट से बाहर का पाथ अस्वीकार होता है, और रद्द किया गया सवाल कुछ नहीं बदलता</td>
+</tr>
+<tr>
+<td><code>pick.test.json</code></td>
+<td>Compare Picked Images: नकली उपयोगकर्ता दो फ़ाइलें चुनता है और दो <code>picked</code> पेन वाला टैब खुलता है; बंद किया संवाद या गलत संख्या की फ़ाइलें कुछ नहीं खोलतीं</td>
+</tr>
+<tr>
+<td><code>clipboard.test.json</code></td>
+<td>Copy Diff Image: दो चिह्नित फ़ाइलों के अंतर की तस्वीर तस्वीरों के आकार में क्लिपबोर्ड पर रखी जाती है</td>
+</tr>
+<tr>
+<td><code>reveal.test.json</code></td>
+<td>Open in Git Graph: फ़ाइल बदलने वाला सबसे नया कमिट फ़ाइल सहित दिखाया जाता है</td>
+</tr>
+</tbody>
+</table></div>
+<p>टेस्ट प्रोजेक्ट <code>extension/tests/project/</code> है: 16 गुणा 12 पिक्सल की तस्वीरें (192 पिक्सल), जिन्हें <code>fixtures.py</code> लिखता है। टेस्ट ये मान जाँचते हैं (पिक्सल की संख्या <code>fixtures.py</code> से है):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>सेट</th>
+<th>मामला</th>
+<th>बदला हुआ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>snapshots/login</code></td>
+<td>बटन में एक पंक्ति बढ़ गई: 8 पिक्सल अलग हैं</td>
+<td>4.17 % (<code>Differs</code>)</td>
+</tr>
+<tr>
+<td><code>snapshots/home</code></td>
+<td>एक जैसी तस्वीरें</td>
+<td>0.00 % (<code>Same</code>)</td>
+</tr>
+<tr>
+<td><code>snapshots/about</code></td>
+<td>कोई अपेक्षित तस्वीर नहीं</td>
+<td><code>New</code></td>
+</tr>
+<tr>
+<td><code>snapshots/wide</code></td>
+<td>वास्तविक तस्वीर 4 पिक्सल चौड़ी है</td>
+<td><code>Resized</code></td>
+</tr>
+<tr>
+<td><code>target/shots/chart</code> बनाम <code>docs/media/chart</code></td>
+<td>3 पिक्सल अलग हैं</td>
+<td>1.56 % (<code>Differs</code>)</td>
+</tr>
+<tr>
+<td><code>ui/button</code> (तीसरा डिफ़ॉल्ट नियम)</td>
+<td>4 गुणा 4 का एक ब्लॉक हर चैनल पर 6 से अलग है</td>
+<td>8.33 % (<code>Differs</code>), या threshold 6 पर <code>Same</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>पहले <strong>Score more</strong> से पहले एक सेट अभी pending है। पहले बैच ने चार सेट (<code>home</code>, <code>login</code>, <code>wide</code> और <code>chart</code>) की तुलना की और <code>ui/button</code> से पहले रुक गया। <code>snapshots/about</code> नया है और उसे तुलना की ज़रूरत नहीं थी।</p>
+<p>हर चरण <code>messages</code>, <code>output</code>, <code>view</code>, <code>editors</code>, <code>editorCount</code>, <code>metrics</code>, <code>files</code> (चरण के बाद फ़ाइलों के हैश) और <code>confirm</code> (सवाल का जवाब जो टेस्ट देता है) में नतीजा जाँच सकता है। चरणों और जाँचों की पूरी सूची <a href="../writing-extensions/#tests" rel="nofollow ugc noopener noreferrer">टेस्ट</a> में है। टेस्ट इस तरह चलाएँ:</p>
+<pre tabindex="0"><code class="language-bash">cd python &amp;&amp; uv run python -m simucraft ext test ../examples/extensions/image-compare-rs/extension
+</code></pre>
+<p><code>ext test</code> पहले मैनिफ़ेस्ट को सख़्ती से जाँचता है, फिर टेस्ट SimuCraft ऐप में चलाता है। इसके लिए वह ऐप चाहिए: जिस बाइनरी का टेस्ट करना है उसके लिए <code>SIMUCRAFT_BIN</code> सेट करें, या खोज के क्रम के लिए <a href="../writing-extensions/#tests" rel="nofollow ugc noopener noreferrer">टेस्ट</a> देखें। Python टेस्ट <code>examples/tests/test_extension_image_compare_rs.py</code> मैनिफ़ेस्ट, <code>main.wasm</code> के स्टैम्प, फ़िक्सचर और पैकेज की जाँच करता है, और यही हार्नेस चलाता है।</p>
+<h2 id="extension-development-host">Extension Development Host</h2>
+<p>किसी एक्सटेंशन को लिखते समय उसे आज़माने के लिए, उसके फ़ोल्डर पर SimuCraft शुरू करें। कुछ भी इंस्टॉल नहीं होता:</p>
+<pre tabindex="0"><code class="language-bash">simucraft --ext-dev examples/extensions/image-compare-rs/extension
+</code></pre>
+<p>एक दूसरी विंडो खुलती है, जिसके बैनर में एक्सटेंशन का नाम लिखा होता है, और केवल वही एक्सटेंशन लोड होता है। अनुमतियाँ एक बार पूछी जाती हैं और मेमोरी में रखी जाती हैं। जब आप <code>main.wasm</code> दोबारा बनाते हैं, तो <strong>Mod+Alt+R</strong> (macOS पर Cmd+Option+R) दबाएँ, या बैनर का <strong>Reload</strong> बटन इस्तेमाल करें। देखें <a href="../writing-extensions/#the-extension-development-host" rel="nofollow ugc noopener noreferrer">Extension Development Host</a>।</p>
+<h2 id="बिल्ड-और-पैकेज">बिल्ड और पैकेज</h2>
+<p>नमूना अपनी बनी हुई फ़ाइल कमिट करता है, इसलिए उसके टेस्ट को Rust टूलचेन नहीं चाहिए। उसकी <code>extension/main.wasm</code> 307,752 बाइट है। अपना बिल्ड ऐसे काम करता है:</p>
+<pre tabindex="0"><code class="language-bash">cargo build --release --target wasm32-wasip2
+cp target/wasm32-wasip2/release/image_compare.wasm extension/main.wasm
+</code></pre>
+<p><code>.wasm</code> फ़ाइल का नाम क्रेट के नाम से तय होता है, इसलिए क्रेट <code>image_compare</code> हो तो <code>image_compare.wasm</code> बनता है। नमूने का क्रेट <code>image_compare_rs</code> है, और वह <code>python build.py</code> से बनता है, <code>examples/extensions/image-compare-rs/</code> में। यह:</p>
+<ul>
+<li><code>--locked</code> के साथ release मोड में बनाता है, और <code>--remap-path-prefix</code> के साथ आपके होम फ़ोल्डर, cargo फ़ोल्डर और नमूने के फ़ोल्डर के लिए, ताकि फ़ाइल में आपके कोई पाथ न हों;</li>
+<li>नतीजा <code>extension/main.wasm</code> में कॉपी करता है;</li>
+<li><code>build-stamp.json</code> लिखता है, जिसमें बिल्ड इनपुट (<code>Cargo.toml</code>, <code>Cargo.lock</code>, WIT फ़ाइल और <code>src/*.rs</code>) का SHA-256, <code>.wasm</code> का SHA-256 और <code>rustc</code> का संस्करण होता है।</li>
+</ul>
+<p><code>python build.py --check</code> बनाता है और रिपोर्ट करता है (exit 1) जब कमिट की गई फ़ाइल या स्टैम्प अलग हों। कोई और <code>rustc</code> अलग बाइट दे सकता है, इसलिए CI चेतावनी देता है, त्रुटि नहीं। टेस्ट <code>test_wasm_matches_its_stamp_and_holds_no_private_paths</code> तब विफल होता है जब सोर्स बदलें और फ़ाइल दोबारा न बने। यह निर्णय ADR 0067 में दर्ज है, <code>docs/adr/</code> में।</p>
+<p>पैकेज जाँचें, फिर अपने उपयोगकर्ता के लिए इंस्टॉल करें:</p>
+<pre tabindex="0"><code class="language-bash">cd python
+uv run python -m simucraft ext validate ../examples/extensions/image-compare-rs/extension --strict
+mkdir -p ../dist
+uv run python -m simucraft ext package ../examples/extensions/image-compare-rs/extension --out ../dist
+uv run python -m simucraft ext install ../dist/simucraft.image-compare-rs-0.1.0.scext
+</code></pre>
+<p><code>ext package</code> <code>&lt;id&gt;-&lt;version&gt;.scext</code> को <code>--out</code> के फ़ोल्डर में लिखता है, और एक ही इनपुट से एक ही बाइट बनते हैं। <code>ext install</code> एक्सटेंशन फ़ोल्डर या <code>.scext</code> फ़ाइल स्वीकार करता है, पहले उसे जाँचता है, और त्रुटियों पर रुक जाता है। वह उसी id के किसी और इंस्टॉल किए गए संस्करण की जगह लेता है। उपयोगकर्ता कोड एक्सटेंशन को <a href="../installing-extensions/#allowing-a-code-extension" rel="nofollow ugc noopener noreferrer">कोड एक्सटेंशन की अनुमति देना</a> में बताए डायलॉग में अनुमति देते हैं।</p>
+<h2 id="सीमाएँ">सीमाएँ</h2>
+<p>नमूना इन सीमाओं के भीतर काम करता है। API की सीमाएँ हर एक्सटेंशन पर लागू होती हैं; देखें <a href="../writing-extensions/#limits" rel="nofollow ugc noopener noreferrer">सीमाएँ</a>।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>सीमा</th>
+<th>मान</th>
+<th>कहाँ लागू होती है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>view/resolve</code> और <code>view/event</code> की समय-सीमा</td>
+<td>2 s</td>
+<td>पूरा संदेश, <code>view_resolved</code> सहित</td>
+</tr>
+<tr>
+<td><code>command/execute</code> की समय-सीमा</td>
+<td>10 s</td>
+<td>एक कमांड</td>
+</tr>
+<tr>
+<td><code>lint/run</code> और <code>initialize</code> की समय-सीमा</td>
+<td>5 s</td>
+<td>हर एक</td>
+</tr>
+<tr>
+<td>नोटिफ़िकेशन की समय-सीमा (जैसे <code>model/didOpen</code>)</td>
+<td>1 s</td>
+<td>हर एक</td>
+</tr>
+<tr>
+<td><code>image/metrics</code> और <code>git/*</code> का इंतज़ार</td>
+<td>15 s</td>
+<td>SimuCraft का जवाब</td>
+</tr>
+<tr>
+<td>स्कोरिंग बैच</td>
+<td>4 सेट, 1.5 s</td>
+<td>नमूने का अपना बजट (नीचे की टिप्पणी देखें)</td>
+</tr>
+<tr>
+<td>सेट के लिए प्रोजेक्ट की खोज</td>
+<td>20 000 एंट्री, 12 फ़ोल्डर, 500 सेट, 1 s</td>
+<td>नमूने के नियम</td>
+</tr>
+<tr>
+<td>नियम के एक हिस्से में <code>*</code></td>
+<td>4</td>
+<td>नमूने के नियम</td>
+</tr>
+<tr>
+<td>तुलना टैब</td>
+<td>हर एक्सटेंशन के लिए 4</td>
+<td><code>window/openImageCompare</code></td>
+</tr>
+<tr>
+<td><code>.wasm</code> फ़ाइल</td>
+<td>अधिकतम 16 MiB। नमूना 307,752 बाइट है, और उसका टेस्ट 512 KiB तक देता है</td>
+<td>पैकेज</td>
+</tr>
+</tbody>
+</table></div>
+<p>सैंडबॉक्स में एक संदेश की एक ही समय-सीमा होती है, और <code>view_resolved</code>, उसके <code>view/resolve</code> की समय-सीमा के भीतर चलता है। नमूने की खोज (अधिकतम 1 s) और उसका पहला बैच (अधिकतम 1.5 s) हर एक 2 s में समा जाते हैं, पर धीमे प्रोजेक्ट पर दोनों मिलकर उसे पार कर सकते हैं। कई फ़ाइलों वाले प्रोजेक्ट को अधिक ठोस नियम इस्तेमाल करने चाहिए।</p>
+<h2 id="फ़ाइल-चुनने-के-संवाद-इमेज-क्लिपबोर्ड-और-git-graph-में-दिखाना">फ़ाइल चुनने के संवाद, इमेज क्लिपबोर्ड और Git Graph में दिखाना</h2>
+<p>नमूने की तीन क्रियाएँ API 1.3 के मेथड इस्तेमाल करती हैं (संदर्भ <a href="../writing-extensions/" rel="nofollow ugc noopener noreferrer">कोड एक्सटेंशन लिखना</a> में है):</p>
+<ul>
+<li><strong>Compare Picked Images...</strong> (कमांड पैलेट)। <code>pick_files(title, 2, 2, &amp;["png", ...])</code> SimuCraft का फ़ाइल संवाद खोलता है। नमूने को हर फ़ाइल का हैंडल और नाम मिलता है, पाथ कभी नहीं, और वह <code>Source::Picked(handle)</code> पेन वाला तुलना टैब खोलता है। संवाद बंद करने पर कॉल <code>CANCELLED</code> देती है और कुछ नहीं खुलता।</li>
+<li><strong>Copy Diff Image</strong> (Files मेनू, दो चिह्नित तस्वीरें)। <code>copy_diff_image(&amp;a, &amp;b, threshold)</code> SimuCraft से अंतर की तस्वीर बनवाकर क्लिपबोर्ड पर रखवाता है। संदेश तस्वीर का आकार बताता है।</li>
+<li><strong>Open in Git Graph</strong> (Files मेनू, एक तस्वीर)। नमूना <code>git_log</code> से फ़ाइल को छूने वाला सबसे नया कमिट पढ़ता है और <code>reveal_in_git_graph(&amp;hash, Some(path))</code> बुलाता है। SimuCraft Git Graph दिखाता है, वह कमिट चुना हुआ और फ़ाइल चिह्नित।</li>
+</ul>
+<p>इन सबको उपयोगकर्ता का जेस्चर चाहिए: ये कमांड या मेनू आइटम से चलती हैं, टाइमर से कभी नहीं। बिना जेस्चर की कॉल <code>NO_GESTURE</code> देती है और नमूना क्रिया फिर चलाने को कहता है।</p>
+<h2 id="दो-कमिट-और-बदली-हुई-सेटिंग्स">दो कमिट और बदली हुई सेटिंग्स</h2>
+<p>API 1.4 की दो बातें (संदर्भ <a href="../writing-extensions/#code-extensions" rel="nofollow ugc noopener noreferrer">कोड एक्सटेंशन लिखना</a> में है):</p>
+<ul>
+<li><strong>Compare Between These Commits</strong> (Git Graph, दो कमिट चुने हुए: एक पर क्लिक करें, दूसरे पर Ctrl/Cmd-क्लिक या Shift-क्लिक करें, फिर राइट-क्लिक)। कमांड को दोनों id के साथ <code>MenuArg::Commits { hashes }</code> मिलता है। नमूना <code>git/diffNames</code> बुलाता है (<code>call</code> के साथ, क्योंकि SDK में इसके लिए अभी कोई फ़ंक्शन नहीं है), जो फ़ाइलें अलग हैं उनमें से तस्वीरें रखता है, और पहली के लिए तुलना टैब खोलता है: जोड़ी गई फ़ाइल के पुराने वाले तरफ़ <code>Source::Missing</code> होता है, हटाई गई फ़ाइल के नए वाले तरफ़। जब एक से ज़्यादा तस्वीरें अलग हों, तो एक नोट बताता है कि और कौन-सी हैं। <code>git:read</code> के बिना आइटम बिल्कुल नहीं दिखता।</li>
+<li><strong>सेटिंग्स तुरंत।</strong> जब आप नमूने की कोई सेटिंग बदलते हैं, SimuCraft <code>{keys, settings}</code> के साथ <code>settings/changed</code> भेजता है। नमूना <code>Extension::notification</code> लागू करता है, नियम और सीमा की कुंजियाँ उसमें हों तो उन्हें फिर से पढ़ता है, और अपना व्यू अपडेट करता है। नए स्कोर <strong>Score more</strong> का इंतज़ार करते हैं, क्योंकि नोटिफ़िकेशन में केवल 1 s लग सकता है।</li>
+</ul>
+<p>दोनों के टेस्ट <code>extension/tests/</code> में हैं: <code>commits.test.json</code>, <code>settings-changed.test.json</code>, और चार फ़ाइलें जो <code>withoutPermissions</code> इस्तेमाल करती हैं, ताकि जाँचा जा सके कि <code>git:read</code> के बिना, लिखने की अनुमतियों के बिना, और फ़ाइल संवाद व क्लिपबोर्ड की अनुमतियों के बिना नमूना क्या करता है।</p>
+<h2 id="अभी-क्या-नहीं-है">अभी क्या नहीं है</h2>
+<ul>
+<li><strong>Accept actual के लिए दूसरे चित्र फ़ॉर्मैट।</strong> Files मेनू का आइटम केवल <code>.png</code> फ़ाइलों के लिए दिया जाता है। कॉपी खुद दिए गए पैटर्न तक सीमित है।</li>
+</ul>
+</div>
+<nav aria-label="SimuCraft का विस्तार में और गाइड" class="pager">
+<a class="button button-secondary" href="../installing-extensions/" rel="prev">पिछला: एक्सटेंशन इंस्टॉल और प्रबंधित करना</a><a class="button button-secondary" href="../releasing/" rel="next">अगला: SimuCraft को रिलीज़ करना</a></nav>
+<p class="hint">यह गाइड SimuCraft के कमिट 6462bda के दस्तावेज़ीकरण का हिस्सा है। ऐप में यही गाइड सहायता, फिर दस्तावेज़ीकरण में मिलते हैं।</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/rust-extensions/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/rust-extensions/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../../../../es/docs/guides/rust-extensions/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/rust-extensions/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

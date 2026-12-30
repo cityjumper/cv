@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sim": { "stop_time": "4", "step": "1e-3", "solver": "ode4" },
+  "workspace": "import numpy as np\n\n# three sine waves in one 1x3 signal\nA = [1, 0.5, 0.25]          # amplitudes\nF = [0.5, 1, 2]             # frequencies [Hz]\nPHI = [0, np.pi / 4, np.pi / 2]  # phases [rad]\n\n# mixing matrix: 3 inputs -> 2 outputs (y = u * M)\nM = np.array([[1, 0], [0, 1], [1, -1]])\n",
+  "description": "Multi-dimensional signals with numpy. 'Sine Bank' is ONE Sine Wave block whose amplitude, frequency and phase are arrays, so it outputs a 1x3 signal. It is offset by a 1x3 Constant, mixed to 1x2 by a matrix Gain (u*M), integrated by a 1x3 Integrator, and multiplied element-wise into a 2x2 matrix. Turn on Run and Debug > Display > Data types & sizes to see the shapes on the wires.",
+  "blocks": [
+    { "id": 1, "type": "Sine Wave", "name": "Sine Bank", "pos": [40, 120],
+      "params": { "amplitude": "A", "frequency": "F", "units": "Hz", "phase": "PHI", "bias": "0" } },
+    { "id": 2, "type": "Constant", "name": "Offsets", "pos": [40, 210], "params": { "value": "[0.1 0.2 0.3]" } },
+    { "id": 3, "type": "Sum", "name": "Sum", "pos": [170, 133], "params": { "signs": "|++" } },
+    { "id": 4, "type": "Scope", "name": "Sine Bank (1x3)", "pos": [300, 30], "params": { "title": "Three sines in one signal" } },
+    { "id": 5, "type": "Gain", "name": "Mix", "pos": [300, 126], "params": { "K": "M", "multiplication": "Matrix (u*K)" } },
+    { "id": 6, "type": "Scope", "name": "Mixed (1x2)", "pos": [430, 120], "params": { "title": "u * M" } },
+    { "id": 7, "type": "Integrator", "name": "Integrator", "pos": [300, 220], "params": { "initial_condition": "[0 0 0]" } },
+    { "id": 8, "type": "Scope", "name": "Integrated (1x3)", "pos": [430, 214], "params": { "title": "Integral of the sine bank" } },
+    { "id": 9, "type": "Constant", "name": "Weights", "pos": [40, 320], "params": { "value": "[1 2; 3 4]" } },
+    { "id": 10, "type": "Sine Wave", "name": "Carrier", "pos": [40, 400], "params": { "amplitude": "1", "frequency": "1", "units": "Hz" } },
+    { "id": 11, "type": "Product", "name": "Product", "pos": [170, 352], "params": { "ops": "**" } },
+    { "id": 12, "type": "Scope", "name": "Matrix (2x2)", "pos": [300, 350], "params": { "title": "[1 2; 3 4] .* sin(2πt)" } }
+  ],
+  "lines": [
+    { "src": [1, 0], "dst": [3, 0], "name": "sines" },
+    { "src": [2, 0], "dst": [3, 1] },
+    { "src": [3, 0], "dst": [4, 0], "name": "bank", "log": true },
+    { "src": [3, 0], "dst": [5, 0], "name": "bank", "log": true },
+    { "src": [3, 0], "dst": [7, 0], "name": "bank", "log": true },
+    { "src": [5, 0], "dst": [6, 0], "name": "mixed", "log": true },
+    { "src": [7, 0], "dst": [8, 0], "name": "integrated" },
+    { "src": [9, 0], "dst": [11, 0] },
+    { "src": [10, 0], "dst": [11, 1] },
+    { "src": [11, 0], "dst": [12, 0], "name": "matrix" }
+  ]
+}

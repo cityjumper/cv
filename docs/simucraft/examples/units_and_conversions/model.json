@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "sim": { "stop_time": "10", "step": "1e-3", "solver": "ode4" },
+  "description": "Units and conversion blocks. Sources and Inport/Outport blocks can declare a unit (Properties > Units / Interface); units flow through unit-preserving blocks (Sum, Saturation, Unit Delay, ...) and are checked at Outports, Inports of subsystems and Unit Conversion inputs. The 'Tyre Pressure' path is a deliberate mistake: a psi signal into an Outport declared in bar, reported in Problems with the conversion factor to use. Show the units on the wires with Run and Debug > Display > Data types & sizes.",
+  "blocks": [
+    { "id": 1, "type": "Step", "name": "Vehicle Speed", "pos": [40, 40],
+      "params": { "step_time": "1", "initial_value": "0", "final_value": "90", "unit": "km/h" } },
+    { "id": 2, "type": "Unit Conversion", "name": "km/h to m/s", "pos": [170, 50], "params": { "in_unit": "km/h", "out_unit": "m/s" } },
+    { "id": 3, "type": "Outport", "name": "speed", "pos": [330, 59], "params": { "port": "1", "unit": "m/s" } },
+
+    { "id": 4, "type": "Ramp", "name": "Engine Temperature", "pos": [40, 140],
+      "params": { "slope": "15", "start_time": "0", "initial_output": "20", "unit": "degC" } },
+    { "id": 5, "type": "Unit Conversion", "name": "degC to degF", "pos": [170, 150], "params": { "in_unit": "degC", "out_unit": "degF" } },
+    { "id": 6, "type": "Saturation", "name": "Gauge Range", "pos": [300, 150], "params": { "upper": "250", "lower": "32" } },
+    { "id": 7, "type": "Scope", "name": "Temperature", "pos": [400, 140], "params": { "title": "Engine temperature", "ylabel": "" } },
+
+    { "id": 8, "type": "Sine Wave", "name": "Sensor Voltage", "pos": [40, 250],
+      "params": { "amplitude": "2.5", "bias": "2.5", "frequency": "0.5", "units": "Hz", "unit": "V" } },
+    { "id": 9, "type": "Gain", "name": "Volts to counts", "pos": [170, 254], "params": { "K": "4095/5" } },
+    { "id": 10, "type": "Data Type Conversion", "name": "12-bit ADC", "pos": [270, 254],
+      "params": { "dtype": "uint16", "rounding": "Floor", "saturate": "true" } },
+    { "id": 11, "type": "Scope", "name": "ADC Counts", "pos": [400, 244], "params": { "title": "ADC (uint16)", "ylabel": "counts" } },
+
+    { "id": 12, "type": "Constant", "name": "Tyre Pressure", "pos": [40, 350], "params": { "value": "32", "unit": "psi" } },
+    { "id": 13, "type": "Outport", "name": "pressure", "pos": [330, 359], "params": { "port": "2", "unit": "bar" } }
+  ],
+  "lines": [
+    { "src": [1, 0], "dst": [2, 0], "name": "speed_kmh" },
+    { "src": [2, 0], "dst": [3, 0], "name": "speed_ms", "log": true },
+    { "src": [4, 0], "dst": [5, 0], "name": "temp_C" },
+    { "src": [5, 0], "dst": [6, 0], "name": "temp_F" },
+    { "src": [6, 0], "dst": [7, 0], "name": "gauge", "log": true },
+    { "src": [8, 0], "dst": [9, 0], "name": "volts" },
+    { "src": [9, 0], "dst": [10, 0] },
+    { "src": [10, 0], "dst": [11, 0], "name": "counts", "log": true },
+    { "src": [12, 0], "dst": [13, 0], "name": "tyre" }
+  ]
+}

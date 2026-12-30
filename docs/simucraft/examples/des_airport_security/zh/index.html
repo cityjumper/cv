@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>机场安检：由状态图开启的通道 - SimuCraft 示例</title>
+<meta content="An airport security checkpoint from 05:00 to 11:00 with three waves of departures. Passengers join the shortest open lane (an Entity Output Switch). Lanes 1 and 2 are always open. Lanes 3 and 4 sit behind Entity Gates controlled by a State Chart supervisor, which watches the total queue. This is a hybrid model: discrete-event entity flow, time-based signals and a state machine in one diagram." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/des_airport_security/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/des_airport_security" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_airport_security/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_airport_security/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_airport_security/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_airport_security/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_airport_security" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="机场安检：由状态图开启的通道 - SimuCraft 示例" property="og:title"/>
+<meta content="An airport security checkpoint from 05:00 to 11:00 with three waves of departures. Passengers join the shortest open lane (an Entity Output Switch). Lanes 1 and 2 are always open. Lanes 3 and 4 sit behind Entity Gates controlled by a State Chart supervisor, which watches the total queue. This is a hybrid model: discrete-event entity flow, time-based signals and a state machine in one diagram." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/des_airport_security/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-discrete-event-simulation">离散事件仿真</a></li>
+<li aria-current="page" lang="en">Airport security: lanes opened by a state chart</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">机场安检：由状态图开启的通道</h1>
+<div class="lead" lang="zh"><p>一个安检口从 5:00 到 11:00 的运行，期间有三波出发旅客。旅客选择<strong>最短的开放通道</strong>（一个
+<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Entity Output Switch</a>）。通道 1 和 2 始终开放；通道 3 和 4 位于
+<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Entity Gates</a> 之后，由监视总队列的<strong>状态图主管</strong>控制。这是一个<strong>混合</strong>模型：离散事件实体流、时间信号和
+状态机在同一张图中。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-discrete-event-simulation">离散事件仿真</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Discrete Event</span><span class="chip">Math Operations</span><span class="chip">Sinks</span><span class="chip">Sources</span><span class="chip">State Charts</span></dd></div><div><dt>标签</dt><dd class="chips" lang="en"><span class="chip">discrete-event</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="des_airport_security.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=des_airport_security">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/des_airport_security.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/des_airport_security-diagram-dark.webp"/> <img alt="模型的模块图：Airport security: lanes opened by a state chart" decoding="async" fetchpriority="high" height="579" loading="eager" src="../../../static/gallery/des_airport_security-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/des_airport_security-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/des_airport_security-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Passengers per minute</em></td>
+<td>每分钟 0.5 人，在 6:00、8:00 和 9:50 分别有 3.5、2.9 和 3.3 的高峰</td>
+</tr>
+<tr>
+<td><em>Passengers</em></td>
+<td>按该速率的泊松流；每位旅客有 0–2 件行李 <code>bags</code>（也是其颜色）</td>
+</tr>
+<tr>
+<td><em>Lane 1…4</em>、<em>Scanner 1…4</em></td>
+<td>每条通道的队列和 X 光机：0.5–1.6 min，每件行李再加 0.25 min</td>
+</tr>
+<tr>
+<td><em>Total waiting</em>（Sum）</td>
+<td>四条队列的长度（每个队列的统计输出 <code>n</code>）</td>
+</tr>
+<tr>
+<td><em>Lane supervisor</em>（State Chart）</td>
+<td>等待人数超过 <code>open_at</code> = 20 时 TwoLanes → ThreeLanes。10 min 后仍超过 20 时 ThreeLanes → FourLanes。队列变短（<code>close_at</code>）且已开放 <code>min_open</code> = 20 min 后关闭一条通道</td>
+</tr>
+<tr>
+<td><em>To the gates</em>、<em>Airside</em></td>
+<td>走向登机口以及通过安检的时间</td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学背景</h2>
+<p>一条通道每分钟约服务 <math display="inline"><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>0.97</mn><mo>+</mo><mn>0.25</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.82</mn></mrow></math> 名旅客，两条通道每分钟 1.6 名：两波之间足够，高峰期间不够。主管是带最短开启时间
+的<strong>滞回控制器</strong>。在 20 人等待时开启、8 人时关闭，并让通道至少开放 20 分钟，可以避免队列在阈值附近波动时通道反复开关：这与恒温器
+死区的思想相同。<em>最短队列</em>规则（JSQ）平衡各开放通道；它会跳过关闭的通道，因为关闭的闸门报告无限长的队列。</p>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">动手试试</h2>
+<ol>
+<li>运行并从 5:50 开始播放动画。通道 3 的闸门在 <strong>5:55</strong> 变绿，通道 4 在 <strong>6:05</strong> 变绿；它们分别在 <strong>6:25</strong> 和 <strong>6:45</strong> 再次关闭。
+8:00 和 9:50 的两波也是如此。</li>
+<li>打开 <em>Lane supervisor</em> 状态图（双击）并拖动观察时间：活动状态随旅客波次变化。示波器 <em>Waiting and lanes</em> 同时显示队列和通道信号。</li>
+<li>结果：<strong>487</strong> 名旅客平均用时 <strong>8.5 min</strong> 通过（最长 19.5）。设置 <code>open_at = 1000</code>（主管从不开通道）并重新运行：平均时间翻倍至
+<strong>16.9 min</strong>，最坏情况达 <strong>38 min</strong>，高峰时有 <strong>53</strong> 名旅客等待。</li>
+<li>试试反应更快的主管（在转到 FourLanes 的转移上用 <code>after(5, sec)</code>），或按时刻而非队列长度开通道的主管。</li>
+</ol>
+<p><strong>测试：</strong> <code>examples/tests/test_des_examples.py</code>。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">仿真运行的结果</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/des_airport_security-plot-dark.webp"/> <img alt="Airport security: lanes opened by a state chart仿真运行的信号图" decoding="async" height="756" loading="lazy" src="../../../static/gallery/des_airport_security-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.16 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">waiting</th><td>0</td><td>0</td><td>33</td></tr>
+<tr><th scope="row">open 3</th><td>0</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">open 4</th><td>0</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">参考资料</h2>
+<ul>
+<li>D. Harel, "Statecharts: a visual formalism for complex systems", <em>Science of Computer Programming</em> 8(3), 1987</li>
+<li>W. Winston, "Optimality of the shortest line discipline", <em>Journal of Applied Probability</em> 14(1), 1977</li>
+<li><a href="https://en.wikipedia.org/wiki/Airport_security" rel="nofollow ugc noopener noreferrer">机场安检（维基百科）</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Entity Animation</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Delay</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Gate</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Generator</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Output Switch</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Queue</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Server</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Entity Terminator</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Function of Time</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">State Chart</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li> </ul>
+</section>
+<nav aria-label="离散事件仿真中的更多示例" class="pager">
+<a class="button button-secondary" href="../../des_emergency_department/zh/" rel="prev">上一个：Emergency department: one day</a><a class="button button-secondary" href="../../des_network_router/zh/" rel="next">下一个：Network router: priorities, drops and latency</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>ड्राइव साइकिल लॉग: Excel से स्पीड लूप और फिर डेटाबेस तक - SimuCraft उदाहरण</title>
+<meta content="A drive cycle is kept in the Excel file data/drive_cycle.xlsx (sheet cycle): a speed reference speed_ref and a load torque load against time, 10 rows in all. A speed loop follows the reference. The run is logged back into a table, the tracking error is derived and summarised, and one row per run is written to a DuckDB file. The run summaries are kept in the table runs of out/drive_cycle_runs.duckdb, keyed by run." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="ड्राइव साइकिल लॉग: Excel से स्पीड लूप और फिर डेटाबेस तक - SimuCraft उदाहरण" property="og:title"/>
+<meta content="A drive cycle is kept in the Excel file data/drive_cycle.xlsx (sheet cycle): a speed reference speed_ref and a load torque load against time, 10 rows in all. A speed loop follows the reference. The run is logged back into a table, the tracking error is derived and summarised, and one row per run is written to a DuckDB file. The run summaries are kept in the table runs of out/drive_cycle_runs.duckdb, keyed by run." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Drive cycle log: from Excel to a speed loop and back to a database</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">ड्राइव साइकिल लॉग: Excel से स्पीड लूप और फिर डेटाबेस तक</h1>
+<div class="lead" lang="hi"><p>एक ड्राइव साइकिल Excel फ़ाइल <code>data/drive_cycle.xlsx</code> (शीट <code>cycle</code>) में रखी है: <code>time</code> के सापेक्ष एक स्पीड संदर्भ <code>speed_ref</code> और एक लोड टॉर्क <code>load</code>, कुल 10 पंक्तियाँ। एक स्पीड लूप इस संदर्भ का अनुसरण करता है। रन को वापस एक टेबल में दर्ज किया जाता है, ट्रैकिंग एरर निकाली और सारांशित की जाती है, और हर रन की एक पंक्ति DuckDB फ़ाइल में लिखी जाती है। रन सारांश <code>out/drive_cycle_runs.duckdb</code> की टेबल <code>runs</code> में <code>run</code> से कुंजीबद्ध रखे जाते हैं।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-etl">ETL</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">ETL</span><span class="chip">Math Operations</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="etl_drive_cycle_log.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=etl_drive_cycle_log">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/etl_drive_cycle_log.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_drive_cycle_log-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Drive cycle log: from Excel to a speed loop and back to a database" decoding="async" fetchpriority="high" height="242" loading="eager" src="../../../static/gallery/etl_drive_cycle_log-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/etl_drive_cycle_log-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/etl_drive_cycle_log-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>ब्लॉक</th>
+<th>मॉडल</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Drive cycle</em> (Read Table)</td>
+<td><code>data/drive_cycle.xlsx</code>, शीट <code>cycle</code></td>
+</tr>
+<tr>
+<td><em>Cycle signals</em> (Table To Signals)</td>
+<td>समय कॉलम <code>time</code>; कॉलम <code>speed_ref</code> और <code>load</code>, हर स्टेप पर इंटरपोलेट</td>
+</tr>
+<tr>
+<td><em>Error</em> (Sum)</td>
+<td><code>speed_ref - speed</code></td>
+</tr>
+<tr>
+<td><em>Speed PI</em> (PID Controller)</td>
+<td><math display="inline"><mrow><mi>P</mi><mo>=</mo><mn>2</mn></mrow></math>, <math display="inline"><mrow><mi>I</mi><mo>=</mo><mn>4</mn></mrow></math>, <math display="inline"><mrow><mi>D</mi><mo>=</mo><mn>0</mn></mrow></math></td>
+</tr>
+<tr>
+<td><em>Torque</em> (Sum)</td>
+<td>PI आउटपुट घटा <code>load</code></td>
+</tr>
+<tr>
+<td><em>Motor</em> (Transfer Fcn)</td>
+<td><math display="inline"><mrow><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mstyle></mrow></math>, जिसमें <code>tau = 0.6</code> s</td>
+</tr>
+<tr>
+<td><em>Run log</em> (Signals To Table)</td>
+<td>कॉलम <code>speed_ref</code> और <code>speed</code>, समय कॉलम <code>time</code>, सैंपल टाइम 0.1 s</td>
+</tr>
+<tr>
+<td><em>Tracking error</em> (Derived Column)</td>
+<td><code>error = speed_ref - speed</code> और <code>run = $run_id</code></td>
+</tr>
+<tr>
+<td><em>Run summary</em> (Aggregate)</td>
+<td><code>run</code> के अनुसार समूह; <code>samples = count(*)</code>, <code>rms_error = sqrt(avg(error * error))</code>, <code>max_abs_error = max(abs(error))</code></td>
+</tr>
+<tr>
+<td><em>Run database</em> (Write Table)</td>
+<td><code>out/drive_cycle_runs.duckdb</code>, टेबल <code>runs</code>, <em>If it exists</em> = <code>upsert</code>, कुंजी <code>run</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>रन 25 s तक चलता है, 0.01 s के स्टेप के साथ। वर्कस्पेस में <code>run_id = 1</code> (रन की कुंजी) और <code>tau = 0.6</code> (मोटर का टाइम कॉन्स्टेंट) है। Derived Column में <code>$run_id</code> एक क्वेरी पैरामीटर के रूप में बँधा है। सादा <code>run_id</code> एक कॉलम नाम समझा जाएगा, और रन binder error के साथ रुक जाएगा।</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">गणितीय पृष्ठभूमि</h2>
+<p>मोटर टॉर्क से गति तक का एक प्रथम-कोटि लैग है: <math display="inline"><mrow><mi>τ</mi><mover><mi>ω</mi><mo>˙</mo></mover><mo>+</mo><mi>ω</mi><mo>=</mo><mi>T</mi></mrow></math>, जहाँ <math display="inline"><mrow><mi>T</mi></mrow></math> लोड घटाने के बाद का टॉर्क है। स्पीड लूप त्रुटि <math display="inline"><mrow><mi>e</mi><mo>=</mo><mi>r</mi><mo>−</mo><mi>ω</mi></mrow></math> पर एक PI कंट्रोलर है:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mspace></mspace><mi>e</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>I</mi><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>e</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>τ</mi></mrow></math></div>
+<p>लॉग पूरे रन में ट्रैकिंग की गुणवत्ता मापता है। <math display="inline"><mrow><mi>N</mi></mrow></math> नमूनों <math display="inline"><mrow><msub><mi>e</mi><mi>k</mi></msub></mrow></math> के साथ (हर 0.1 s पर एक):</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>rms\_error</mtext><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msub><mo>∑</mo><mi>k</mi></msub><msubsup><mi>e</mi><mi>k</mi><mn>2</mn></msubsup></mrow></msqrt><mo>,</mo><mspace></mspace><mtext>max\_abs\_error</mtext><mo>=</mo><msub><mo>max</mo><mi>k</mi></msub><mo stretchy="false">|</mo><msub><mi>e</mi><mi>k</mi></msub><mo stretchy="false">|</mo></mrow></math></div>
+<p><code>Aggregate</code> ब्लॉक ये दोनों SQL से निकालता है, <code>sqrt(avg(error * error))</code> और <code>max(abs(error))</code> के रूप में।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">परिणाम</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>रन</th>
+<th><code>tau</code></th>
+<th>नमूने</th>
+<th>rms_error (rad/s)</th>
+<th>max_abs_error (rad/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.6 s</td>
+<td>251</td>
+<td>1.1516</td>
+<td>3.1490</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.8 s</td>
+<td>251</td>
+<td>1.2555</td>
+<td>3.4547</td>
+</tr>
+</tbody>
+</table></div>
+<p>ये संख्याएँ रन के सिग्नलों पर, 0.1 s पर सैंपल किए गए, सीधी NumPy गणना के बराबर हैं। रन 1, 2 और फिर से 1 के बाद, टेबल <code>runs</code> में ठीक दो पंक्तियाँ हैं: दूसरे रन 1 ने पहले रन 1 की जगह ले ली।</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_drive_cycle_log-plot-dark.webp"/> <img alt="Drive cycle log: from Excel to a speed loop and back to a database के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="1440" loading="lazy" src="../../../static/gallery/etl_drive_cycle_log-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (1.02 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">speed_ref</th><td>10</td><td>0</td><td>30</td></tr>
+<tr><th scope="row">load</th><td>0</td><td>0</td><td>5</td></tr>
+<tr><th scope="row">speed</th><td>10</td><td>0</td><td>30.06</td></tr>
+<tr><th scope="row">Error:1</th><td>1.059e-05</td><td>-3.149</td><td>2.623</td></tr>
+<tr><th scope="row">Speed PI:1</th><td>10</td><td>0</td><td>36.75</td></tr>
+<tr><th scope="row">Torque:1</th><td>10</td><td>0</td><td>31.75</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">आज़माएँ</h2>
+<ol>
+<li>मॉडल चलाएँ और स्कोप खोलें। यह समय के साथ संदर्भ और लूप की गति दिखाता है।</li>
+<li>DuckDB (या Database Explorer) से <code>out/drive_cycle_runs.duckdb</code> खोलें और टेबल <code>runs</code> पढ़ें। पहले रन के बाद इसमें एक पंक्ति होगी, रन 1 की।</li>
+<li>वर्कस्पेस में <code>run_id = 2</code> और <code>tau = 0.8</code> सेट करें (धीमा मोटर) और फिर चलाएँ। अब टेबल में दो पंक्तियाँ होंगी, और रन 2 का <code>rms_error</code> बड़ा होगा।</li>
+<li><code>run_id = 1</code> और डिफ़ॉल्ट <code>tau</code> के साथ फिर चलाएँ। रन 1 की पंक्ति बदली जाती है, जोड़ी नहीं जाती: <code>upsert</code> की कुंजी <code>run</code> है।</li>
+<li>Speed PI गेन बदलें (उदाहरण के लिए <math display="inline"><mrow><mi>I</mi><mo>=</mo><mn>8</mn></mrow></math>) और <code>run_id = 3</code> के साथ चलाएँ। तीसरी पंक्ति जुड़ती है। <code>run_id = 1</code> के साथ फिर चलाने पर पंक्ति 1 बदल जाएगी, क्योंकि कुंजी रन है।</li>
+<li><em>Run database</em> का <em>If it exists</em> बदलकर <code>append</code> करें और दो बार चलाएँ। टेबल हर बार एक पंक्ति बढ़ती है। बाद में इसे फिर <code>upsert</code> पर रखें।</li>
+</ol>
+<p><strong>टेस्ट:</strong> <code>examples/tests/test_etl_examples.py</code>। टेस्ट DuckDB के मान NumPy से मिलाता है और ऊपर बताए upsert व्यवहार की जाँच करता है।</p>
+<p>इसके साथ <a href="../../data_import_export/hi/" rel="nofollow ugc noopener noreferrer">डेटा आयात और निर्यात</a> भी देखें, जो वही ड्राइव साइकिल एक बेंच डेटा सेट के साथ उपयोग करता है।</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">संदर्भ</h2>
+<ul>
+<li>K. J. Åström और R. M. Murray, <em>Feedback Systems: An Introduction for Scientists and Engineers</em>, Princeton University Press, 2008: PI नियंत्रण और स्पीड लूप</li>
+<li>R. Kimball और J. Caserta, <em>The Data Warehouse ETL Toolkit</em>, Wiley, 2004: लोड स्टेप और upserts</li>
+<li><a href="https://duckdb.org/docs/" rel="nofollow ugc noopener noreferrer">DuckDB documentation</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Aggregate</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Derived Column</a></li><li><a class="chip" href="../../../hi/docs/#blocks">PID Controller</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Read Table</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Signals To Table</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Table To Signals</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Transfer Fcn</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Write Table</a></li> </ul>
+</section>
+<nav aria-label="ETL में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../etl_heater_measured_vs_model/hi/" rel="prev">पिछला: Heater step test: measured data against a first-order model</a><a class="button button-secondary" href="../../etl_streaming_kpis/hi/" rel="next">अगला: Streaming sensor KPIs: windows, watermarks and a live database</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "10800",
+    "step": "1",
+    "solver": "ode4"
+  },
+  "workspace": "# Charger (a 1-cell lithium-ion battery)\nI_pre = 0.3     # A, precharge\nI_cc = 1.0      # A, constant current\nv_deep = 3.0    # V, below: precharge\nv_cv = 4.2      # V, constant-voltage limit\nI_term = 0.1    # A, end of charge\nv_recharge = 4.05\nK_cv = 0.4      # A/V per second, CV regulator gain\n# Battery\nC_bat = 3600.0  # F (As/V): 1 A for an hour raises the open-circuit voltage by 1 V\nR_int = 0.05    # ohm\nv0 = 2.9        # V, a deeply discharged cell\n",
+  "description": "A lithium-ion battery charger as a state chart: a junction picks Precharge, constant current (CC) or Float from the battery voltage; constant voltage (CV) adjusts the current every second with a chart function until it falls below the termination current. The voltage is sampled once a second (Unit Delay), as by the charger's ADC.",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "State Chart",
+      "name": "Charger",
+      "pos": [
+        180,
+        100
+      ],
+      "params": {
+        "inputs": "v",
+        "outputs": "I",
+        "locals": "",
+        "sample_time": "1",
+        "state_output": "true",
+        "chart": "{\"decomposition\": \"exclusive\", \"states\": [{\"id\": 1, \"name\": \"Idle\", \"x\": 40, \"y\": 160, \"w\": 150, \"h\": 80, \"parent\": 0, \"initial\": true, \"entry\": \"I = 0\"}, {\"id\": 2, \"name\": \"Precharge\", \"x\": 360, \"y\": 20, \"w\": 160, \"h\": 80, \"parent\": 0, \"entry\": \"I = I_pre\"}, {\"id\": 3, \"name\": \"CC\", \"x\": 360, \"y\": 160, \"w\": 160, \"h\": 80, \"parent\": 0, \"entry\": \"I = I_cc\"}, {\"id\": 4, \"name\": \"CV\", \"x\": 640, \"y\": 160, \"w\": 160, \"h\": 80, \"parent\": 0, \"during\": \"I = cv_current(v, I)\"}, {\"id\": 5, \"name\": \"Float\", \"x\": 360, \"y\": 320, \"w\": 160, \"h\": 80, \"parent\": 0, \"entry\": \"I = 0\"}], \"junctions\": [{\"id\": 6, \"kind\": \"connective\", \"parent\": 0, \"x\": 260, \"y\": 200}], \"functions\": [{\"id\": 7, \"name\": \"cv_current\", \"args\": \"v, i\", \"returns\": \"i_new\", \"body\": \"i_new = min(I_cc, max(0.0, i + K_cv * (v_cv - v)))\", \"parent\": 0, \"x\": 640, \"y\": 320, \"w\": 300, \"h\": 70}], \"transitions\": [{\"id\": 8, \"src\": 1, \"dst\": 6, \"condition\": \"after(10, sec)\", \"action\": \"\", \"priority\": 1}, {\"id\": 9, \"src\": 6, \"dst\": 2, \"condition\": \"v < v_deep\", \"action\": \"\", \"priority\": 1}, {\"id\": 10, \"src\": 6, \"dst\": 3, \"condition\": \"v < v_cv\", \"action\": \"\", \"priority\": 2}, {\"id\": 11, \"src\": 6, \"dst\": 5, \"condition\": \"\", \"action\": \"\", \"priority\": 3}, {\"id\": 12, \"src\": 2, \"dst\": 3, \"condition\": \"v >= v_deep\", \"action\": \"\", \"priority\": 1}, {\"id\": 13, \"src\": 3, \"dst\": 4, \"condition\": \"v >= v_cv\", \"action\": \"\", \"priority\": 1}, {\"id\": 14, \"src\": 4, \"dst\": 5, \"condition\": \"I < I_term\", \"action\": \"\", \"priority\": 1}, {\"id\": 15, \"src\": 5, \"dst\": 3, \"condition\": \"v < v_recharge\", \"action\": \"\", \"priority\": 1}]}"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Gain",
+      "name": "1/C",
+      "pos": [
+        380,
+        80
+      ],
+      "params": {
+        "K": "1/C_bat"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Integrator",
+      "name": "Open-circuit voltage",
+      "pos": [
+        500,
+        80
+      ],
+      "params": {
+        "initial_condition": "v0"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Gain",
+      "name": "R_int",
+      "pos": [
+        500,
+        180
+      ],
+      "params": {
+        "K": "R_int"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Sum",
+      "name": "Terminal voltage",
+      "pos": [
+        640,
+        100
+      ],
+      "params": {
+        "signs": "|++"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Scope",
+      "name": "Charge",
+      "pos": [
+        800,
+        60
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Terminal voltage (V) and current (A)"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Scope",
+      "name": "Mode",
+      "pos": [
+        800,
+        220
+      ],
+      "params": {
+        "num_inputs": "1",
+        "title": "Charger state (1 Idle, 2 Precharge, 3 CC, 4 CV, 5 Float)"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Unit Delay",
+      "name": "Voltage sensor (ADC)",
+      "pos": [
+        640,
+        260
+      ],
+      "params": {
+        "initial": "v0",
+        "sample_time": "1"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "I",
+      "log": true
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ],
+      "log": true,
+      "points": [
+        [
+          740,
+          300
+        ],
+        [
+          700,
+          300
+        ]
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ]
+    },
+    {
+      "src": [
+        1,
+        1
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "mode",
+      "log": true
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        1,
+        0
+      ],
+      "name": "v",
+      "log": true,
+      "points": [
+        [
+          600,
+          340
+        ],
+        [
+          150,
+          340
+        ]
+      ]
+    }
+  ]
+}

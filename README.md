@@ -25,6 +25,19 @@ uv run zensical build # build the static site into site/
 uv run --extra pdf python scripts/generate_pdfs.py
 ```
 
+## The SimuCraft pages
+
+`docs/simucraft/` is a static snapshot of the SimuCraft public site (home, IDE, Examples, Languages, Docs and About, in five
+languages), linked from Hobbies → Built & Maintain. Zensical copies it as is. It is generated, not hand-edited: run the
+`simucraft-marketplace` app locally with `PUBLIC_BASE_URL=https://cityjumper.github.io/cv/simucraft`, then
+
+```bash
+uv run --no-project --with beautifulsoup4 python scripts/freeze_simucraft.py
+```
+
+The script makes every link relative, drops what needs the live marketplace (search, sign-in, component pages) and adds a
+link back to the CV. See its docstring for details.
+
 ## Publish on GitHub Pages
 
 The `.github/workflows/deploy-pages.yml` workflow builds the site with uv + Zensical and deploys the `site/` output to GitHub Pages automatically on every push to `main`. In the repository's Settings → Pages, set the source to "GitHub Actions".

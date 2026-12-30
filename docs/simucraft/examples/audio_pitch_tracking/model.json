@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "6",
+    "step": "0.032"
+  },
+  "workspace": "f_center = 220   # Hz\nvibrato = 25     # Hz, depth\nrate = 0.5       # Hz\nnoise = 0.15     # noise amplitude\n",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Constant",
+      "name": "Centre",
+      "pos": [
+        40,
+        60
+      ],
+      "params": {
+        "value": "f_center"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sine Wave",
+      "name": "Vibrato",
+      "pos": [
+        40,
+        140
+      ],
+      "params": {
+        "amplitude": "vibrato",
+        "frequency": "2*pi*rate"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Sum",
+      "name": "Frequency",
+      "pos": [
+        150,
+        95
+      ],
+      "params": {
+        "signs": "++"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Audio Oscillator",
+      "name": "Voice",
+      "pos": [
+        240,
+        80
+      ],
+      "params": {
+        "waveform": "sawtooth",
+        "amplitude": "0.4",
+        "freq_input": "true"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Audio Oscillator",
+      "name": "Noise",
+      "pos": [
+        240,
+        200
+      ],
+      "params": {
+        "waveform": "white noise",
+        "amplitude": "noise",
+        "seed": "3"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Sum",
+      "name": "Mix",
+      "pos": [
+        380,
+        110
+      ],
+      "params": {
+        "signs": "++"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Audio Filter",
+      "name": "Low-pass",
+      "pos": [
+        450,
+        100
+      ],
+      "params": {
+        "kind": "lowpass",
+        "frequency": "1500"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Pitch Detector",
+      "name": "Pitch",
+      "pos": [
+        590,
+        100
+      ],
+      "params": {
+        "fmin": "80",
+        "fmax": "800"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Scope",
+      "name": "Pitch (Hz)",
+      "pos": [
+        760,
+        60
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Pitch (Hz): played, detected"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Scope",
+      "name": "Clarity",
+      "pos": [
+        760,
+        170
+      ],
+      "params": {
+        "num_inputs": "1"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Spectrogram",
+      "name": "Spectrogram",
+      "pos": [
+        590,
+        240
+      ],
+      "params": {
+        "fmax": "2000"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Image Viewer",
+      "name": "Spectrogram view",
+      "pos": [
+        760,
+        260
+      ],
+      "params": {
+        "sample_time": "0.128",
+        "max_frames": "100",
+        "max_width": "320"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Speakers",
+      "name": "Speakers",
+      "pos": [
+        590,
+        20
+      ],
+      "params": {
+        "enabled": "true",
+        "volume_db": "-12"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        1
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ],
+      "name": "played_hz",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        1
+      ],
+      "name": "detected_hz",
+      "log": true
+    },
+    {
+      "src": [
+        8,
+        1
+      ],
+      "dst": [
+        10,
+        0
+      ],
+      "name": "clarity",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ]
+    },
+    {
+      "src": [
+        11,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        13,
+        0
+      ]
+    }
+  ]
+}

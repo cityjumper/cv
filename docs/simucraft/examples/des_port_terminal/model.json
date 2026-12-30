@@ -1,0 +1,353 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "720",
+  "step": "0.25",
+  "solver": "ode1"
+ },
+ "workspace": "# Container terminal over 30 days (time in hours)\nberths = 3           # quay berths\ncranes = 7           # quay cranes\ncrane_rate = 30      # moves per crane-hour\nmean_gap = 11        # hours between ship arrivals\n",
+ "description": "A container terminal over a month. Ships arrive about every 11 hours with 500–3000 containers to move, wait at anchorage for a berth, sail in through the channel only at high tide, and are worked by two or three quay cranes (more for bigger ships) shared by all berths. The berth and crane logic is a SimPy Process block; the tide is a Pulse Generator that opens the channel gates.",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Pulse Generator",
+   "name": "Tide (high = 1)",
+   "pos": [
+    330,
+    360
+   ],
+   "params": {
+    "amplitude": "1",
+    "period": "12.42",
+    "width": "60",
+    "delay": "0"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Entity Generator",
+   "name": "Ships arrive",
+   "pos": [
+    40,
+    160
+   ],
+   "params": {
+    "interarrival": "exponential(mean_gap)",
+    "etype": "Ship",
+    "icon": "🚢",
+    "color": "#90caf9",
+    "attributes": "containers = randint(500, 3000)\nlabel = str(containers)\ncolor = '#90caf9' if containers < 1500 else '#ffb74d'"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Seize",
+   "name": "Anchorage",
+   "pos": [
+    190,
+    160
+   ],
+   "params": {
+    "resource": "Berths",
+    "outputs": "n, w"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Resource Pool",
+   "name": "Berths",
+   "pos": [
+    190,
+    40
+   ],
+   "params": {
+    "capacity": "berths",
+    "icon": "⚓",
+    "outputs": "busy"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Entity Gate",
+   "name": "Channel in",
+   "pos": [
+    330,
+    160
+   ],
+   "params": {}
+  },
+  {
+   "id": 6,
+   "type": "Entity Delay",
+   "name": "Pilotage in",
+   "pos": [
+    470,
+    160
+   ],
+   "params": {
+    "delay": "uniform(0.8, 1.5)"
+   }
+  },
+  {
+   "id": 7,
+   "type": "SimPy Process",
+   "name": "Unload and load",
+   "pos": [
+    620,
+    160
+   ],
+   "params": {
+    "capacity": "berths",
+    "code": "n = 2 if e.containers < 1500 else 3\nyield from seize('Cranes', n)\nyield timeout(e.containers / (n * crane_rate))\nrelease('Cranes')\ne.color = '#a5d6a7'"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Resource Pool",
+   "name": "Cranes",
+   "pos": [
+    620,
+    40
+   ],
+   "params": {
+    "capacity": "cranes",
+    "icon": "🏗️",
+    "outputs": "busy, util"
+   }
+  },
+  {
+   "id": 9,
+   "type": "Release",
+   "name": "Leave berth",
+   "pos": [
+    770,
+    160
+   ],
+   "params": {
+    "resource": "Berths"
+   }
+  },
+  {
+   "id": 10,
+   "type": "Entity Gate",
+   "name": "Channel out",
+   "pos": [
+    910,
+    160
+   ],
+   "params": {}
+  },
+  {
+   "id": 11,
+   "type": "Entity Delay",
+   "name": "Pilotage out",
+   "pos": [
+    1050,
+    160
+   ],
+   "params": {
+    "delay": "uniform(0.8, 1.5)"
+   }
+  },
+  {
+   "id": 12,
+   "type": "Entity Terminator",
+   "name": "Departed",
+   "pos": [
+    1190,
+    160
+   ],
+   "params": {
+    "outputs": "count, tis"
+   }
+  },
+  {
+   "id": 13,
+   "type": "Scope",
+   "name": "Port",
+   "pos": [
+    770,
+    330
+   ],
+   "params": {
+    "num_inputs": "3",
+    "title": "Ships at anchorage, cranes busy, tide"
+   }
+  },
+  {
+   "id": 14,
+   "type": "Display",
+   "name": "Mean time in port (h)",
+   "pos": [
+    1190,
+    300
+   ],
+   "params": {}
+  },
+  {
+   "id": 15,
+   "type": "Entity Animation",
+   "name": "Animation",
+   "pos": [
+    40,
+    330
+   ],
+   "params": {
+    "scene": "scenes/port_terminal.scene.json",
+    "speed": "2",
+    "time_unit": "h",
+    "title": "Container terminal: one month"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    2,
+    1000
+   ],
+   "dst": [
+    3,
+    1000
+   ]
+  },
+  {
+   "src": [
+    3,
+    1001
+   ],
+   "dst": [
+    5,
+    1000
+   ]
+  },
+  {
+   "src": [
+    5,
+    1001
+   ],
+   "dst": [
+    6,
+    1000
+   ]
+  },
+  {
+   "src": [
+    6,
+    1001
+   ],
+   "dst": [
+    7,
+    1000
+   ]
+  },
+  {
+   "src": [
+    7,
+    1001
+   ],
+   "dst": [
+    9,
+    1000
+   ]
+  },
+  {
+   "src": [
+    9,
+    1001
+   ],
+   "dst": [
+    10,
+    1000
+   ]
+  },
+  {
+   "src": [
+    10,
+    1001
+   ],
+   "dst": [
+    11,
+    1000
+   ]
+  },
+  {
+   "src": [
+    11,
+    1001
+   ],
+   "dst": [
+    12,
+    1000
+   ]
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    5,
+    0
+   ],
+   "name": "tide",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    10,
+    0
+   ]
+  },
+  {
+   "src": [
+    3,
+    0
+   ],
+   "dst": [
+    13,
+    0
+   ],
+   "name": "at anchorage",
+   "log": true
+  },
+  {
+   "src": [
+    8,
+    0
+   ],
+   "dst": [
+    13,
+    1
+   ],
+   "name": "cranes busy",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    13,
+    2
+   ]
+  },
+  {
+   "src": [
+    12,
+    1
+   ],
+   "dst": [
+    14,
+    0
+   ],
+   "name": "time in port",
+   "log": true
+  }
+ ]
+}

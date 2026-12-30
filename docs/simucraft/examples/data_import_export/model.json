@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "25",
+    "step": "1e-2"
+  },
+  "workspace": "bench_run = 2   # which bench run to compare with (data/test_bench.db)\ntau = 0.6       # motor time constant [s]\n",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "From Spreadsheet",
+      "name": "Drive cycle",
+      "pos": [
+        40,
+        80
+      ],
+      "params": {
+        "file": "data/drive_cycle.xlsx",
+        "sheet": "cycle",
+        "time_column": "time",
+        "columns": "speed_ref, load"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Error",
+      "pos": [
+        200,
+        70
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "PID Controller",
+      "name": "Speed PI",
+      "pos": [
+        270,
+        55
+      ],
+      "params": {
+        "P": "2",
+        "I": "4",
+        "D": "0"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Sum",
+      "name": "Torque",
+      "pos": [
+        400,
+        70
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Transfer Fcn",
+      "name": "Motor",
+      "pos": [
+        470,
+        55
+      ],
+      "params": {
+        "numerator": "[1]",
+        "denominator": "[tau 1]"
+      }
+    },
+    {
+      "id": 6,
+      "type": "From Database",
+      "name": "Bench data",
+      "pos": [
+        40,
+        240
+      ],
+      "params": {
+        "database": "data/test_bench.db",
+        "query": "SELECT t, speed FROM bench WHERE run = :bench_run ORDER BY t",
+        "columns": "speed"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Scope",
+      "name": "Speed",
+      "pos": [
+        700,
+        60
+      ],
+      "params": {
+        "num_inputs": "3",
+        "title": "Speed (rad/s): reference, model, bench"
+      }
+    },
+    {
+      "id": 8,
+      "type": "To Database",
+      "name": "Log to SQLite",
+      "pos": [
+        700,
+        180
+      ],
+      "params": {
+        "database": "out/results.db",
+        "table": "simulation",
+        "mode": "append",
+        "run_column": "run",
+        "columns": "speed_ref, speed, bench",
+        "sample_time": "0.1"
+      }
+    },
+    {
+      "id": 9,
+      "type": "To Spreadsheet",
+      "name": "Log to Excel",
+      "pos": [
+        700,
+        280
+      ],
+      "params": {
+        "file": "out/results.xlsx",
+        "sheet": "run",
+        "columns": "speed_ref, speed, bench",
+        "sample_time": "0.1"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "speed_ref"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        1
+      ],
+      "dst": [
+        4,
+        1
+      ],
+      "name": "load"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "speed",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        7,
+        1
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        8,
+        1
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        9,
+        1
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        2
+      ],
+      "name": "bench",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        8,
+        2
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        9,
+        2
+      ]
+    }
+  ]
+}

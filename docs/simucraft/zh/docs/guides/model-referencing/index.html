@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>模型引用与环境 - SimuCraft 指南</title>
+<meta content="把大型系统拆分到多个文件中。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/model-referencing" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/model-referencing" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/model-referencing" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/model-referencing" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/model-referencing" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/model-referencing" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/model-referencing" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="模型引用与环境 - SimuCraft 指南" property="og:title"/>
+<meta content="把大型系统拆分到多个文件中。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/model-referencing" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-modelling">建模</a></li>
+<li aria-current="page" lang="zh">模型引用与环境</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">模型引用与环境</h1>
+<p class="lead" lang="zh">把大型系统拆分到多个文件中。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/model-referencing/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/model-referencing/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/model-referencing/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/model-referencing/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose guide-prose" lang="zh">
+<p>把大型系统拆分到多个文件中。（若要在<em>同一个</em>文件内对模块分组，请使用 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Subsystem</a> —— 参见
+<a href="../subsystems/" rel="nofollow ugc noopener noreferrer">子系统</a>指南。）为模型添加 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a> 和 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Outport</a> 模块后，它就可以被复用；
+另一个模型通过 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Model Reference</a> 模块包含它（其端口与被引用模型的 Inport/Outport 一致 ——
+修改被引用模型后请使用 <strong>Refresh ports</strong>）。</p>
+<p><img alt="内联引用与联合仿真引用" decoding="async" height="230" loading="lazy" src="../../../../static/guides/model_reference.svg" width="600"/></p>
+<h2 id="执行模式">执行模式</h2>
+<p><strong>Inline（内联）</strong> 把被引用的模块合并到父模型中：一个求解器、一个 Python 环境、结果精确。</p>
+<p><strong>Co-simulation（联合仿真）</strong> 在 uv 项目中以<strong>独立进程</strong>运行被引用的模型。环境是 <strong>Model Reference 模块的属性</strong>
+（其 Properties 中的 <em>Python environment</em>）；为空时使用被引用模型自己的环境（不选中任何对象时该模型的 Properties），
+否则使用主环境。在 Run and Debug 中启用 <em>Environment badges</em>，即可在画布上看到每个引用在哪里运行。
+该环境可以拥有自己的 Python 版本、软件包和模块（<code>&lt;env&gt;/blocks/*.py</code>）。在每个通信步 <math display="inline"><mrow><msub><mi>T</mi><mi>c</mi></msub></mrow></math>，父模型发送输入并接收输出：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>y</mi><mrow><mi>k</mi></mrow></msub><mo>=</mo><mi>F</mi><mo>(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>u</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>)</mo><mo>,</mo><mspace></mspace><msub><mi>t</mi><mi>k</mi></msub><mo>=</mo><mi>k</mi><mspace></mspace><msub><mi>T</mi><mi>c</mi></msub></mrow></math></div>
+<p>因此输出比输入滞后一个步长。在反馈回路中，这会引入 <math display="inline"><mrow><msub><mi>T</mi><mi>c</mi></msub></mrow></math> 的延迟 —— 请使其远小于回路的时间常数。首次运行联合仿真引用时，会要求你批准它启动的程序（<code>C866</code>）；见<a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a>。</p>
+<h2 id="与其他语言的联合仿真">与其他语言的联合仿真</h2>
+<p><strong><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a></strong> 模块（Ports &amp; Subsystems）将用 <strong>Python、Julia、C 或 Rust</strong> 编写的组件（或任何遵循 SimuCraft
+联合仿真协议的程序）作为独立进程运行。每个通信步长它把输入发送给组件并读回输出，与联合仿真的 Model Reference 完全相同。选择
+<strong>Language</strong> 和 <strong>Source file</strong>，填写组件的 <strong>Parameters</strong>（<code>名称 = 值</code>，可使用工作区变量），并设置 <strong>Inputs</strong> 和 <strong>Outputs</strong>。C 和
+Rust 源文件会自动编译（输出到模型旁边的 <code>.simucraft/build/</code>），源文件改变时重新编译。</p>
+<p>组件只需一个 <code>init</code> 函数和一个 <code>step</code> 函数；<code>python/src/simucraft/cosim/lib/</code> 中的辅助库（<code>simucraft_cosim.h</code>、
+<code>simucraft_cosim.rs</code>、<code>SimuCraftCosim.jl</code>，以及 Python 的 <code>simucraft.cosim.run</code>）实现了该协议：每个方向一行文本，先 <code>init</code> /
+<code>ready</code>，然后每个通信步长 <code>step</code> / <code>y</code>，最后 <code>quit</code>。示例：<a href="../../../../examples/cosim_multilang/zh/" rel="nofollow ugc noopener noreferrer">cosim_multilang</a>，一个直流电机速度回路：
+控制器用 Rust，放大器用 Python，电机用 C，传感器用 Julia。接口、各语言模板以及如何测试组件见
+<a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">联合仿真</a>指南。</p>
+<h2 id="兼容性检查">兼容性检查</h2>
+<p>模型编译时，SimuCraft 会检查接口和数值设置，并把结果列在 <strong>Problems</strong> 中：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>级别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>端口数量与被引用模型不一致</td>
+<td>错误</td>
+</tr>
+<tr>
+<td>声明的 Inport/Outport 类型或宽度与信号不一致</td>
+<td>错误</td>
+</tr>
+<tr>
+<td>声明的采样时间不一致</td>
+<td>警告</td>
+</tr>
+<tr>
+<td>拥有独立环境的模型被内联引用</td>
+<td>警告</td>
+</tr>
+<tr>
+<td>子模型的定步长或采样时间不能整除通信步长</td>
+<td>警告</td>
+</tr>
+<tr>
+<td>子模型的采样速度快于通信步长</td>
+<td>警告</td>
+</tr>
+<tr>
+<td>父模型为变步长而子模型为定步长</td>
+<td>信息</td>
+</tr>
+</tbody>
+</table></div>
+<p>示例：closed_loop —— 同一个控制器同时驱动一个内联的变体对象和一个在
+<code>plant_env</code> 中以 Python 3.12 运行的联合仿真对象。</p>
+</div>
+<nav aria-label="建模中的更多指南" class="pager">
+<a class="button button-secondary" href="../data-dictionaries/" rel="prev">上一篇：数据字典</a><a class="button button-secondary" href="../state-charts/" rel="next">下一篇：状态图</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/model-referencing/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/model-referencing/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/model-referencing/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/model-referencing/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

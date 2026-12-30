@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Cartes et SIG : le bloc Map, couches, services et itinéraires - guides SimuCraft</title>
+<meta content="Le bloc Map montre les données géographiques à la façon d'un SIG et les fait avancer avec l'horloge de simulation : tables avec une colonne de géométrie comme entités, rasters issus de Slope et de Viewshed, et objets en…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/maps-and-gis" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/maps-and-gis" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/maps-and-gis" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/maps-and-gis" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/maps-and-gis" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/maps-and-gis" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/maps-and-gis" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Cartes et SIG : le bloc Map, couches, services et itinéraires - guides SimuCraft" property="og:title"/>
+<meta content="Le bloc Map montre les données géographiques à la façon d'un SIG et les fait avancer avec l'horloge de simulation : tables avec une colonne de géométrie comme entités, rasters issus de Slope et de Viewshed, et objets en…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/maps-and-gis" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Exemples</a>
+
+<a href="../../../languages/">Langages</a>
+<a aria-current="true" href="../../">Documentation</a>
+<a href="../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentation</a></li>
+<li><a href="../../#group-domains">Domaines</a></li>
+<li aria-current="page" lang="fr">Cartes et SIG : le bloc Map, couches, services et itinéraires</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Cartes et SIG : le bloc Map, couches, services et itinéraires</h1>
+<p class="lead" lang="fr">Le bloc Map montre les données géographiques à la façon d'un SIG et les fait avancer avec l'horloge de simulation : tables avec une colonne de géométrie comme entités, rasters issus de Slope et de Viewshed, et objets en…</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/maps-and-gis/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/maps-and-gis/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/maps-and-gis/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/maps-and-gis/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#le-bloc-map">Le bloc Map</a></li>
+<li class="toc-2"><a href="#couches">Couches</a></li>
+<li class="toc-2"><a href="#fond-de-carte">Fond de carte</a></li>
+<li class="toc-2"><a href="#services-de-cartes-et-ce-que-simucraft-demande">Services de cartes et ce que SimuCraft demande</a></li>
+<li class="toc-2"><a href="#fonds-de-carte-hors-ligne--qgis-mbtiles-et-pmtiles">Fonds de carte hors ligne : QGIS, MBTiles et PMTiles</a></li>
+<li class="toc-2"><a href="#clés">Clés</a></li>
+<li class="toc-2"><a href="#repérage-linéaire--positions-le-long-dun-itinéraire">Repérage linéaire : positions le long d’un itinéraire</a></li>
+<li class="toc-2"><a href="#crédits-et-licences">Crédits et licences</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>Le bloc <strong>Map</strong> montre les données géographiques à la façon d’un SIG et les fait avancer avec l’horloge de simulation : tables avec une colonne de géométrie comme entités, rasters issus de <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Slope</a> et de <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Viewshed</a>, et objets en mouvement, comme des trains, avec leurs traces. C’est un puits, comme un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Scope</a> : il s’ouvre dans une fenêtre ou se place à côté du diagramme, et il suit le Watch time, si bien que le curseur temporel de la carte, la barre de lecture et les curseurs du Scope montrent toujours le même instant. Ce guide présente le bloc, les couches, les services de cartes et ce que SimuCraft demande avant d’en utiliser un, les fonds de carte hors ligne, les clés et le repérage linéaire (positions le long d’un itinéraire). Les blocs qui produisent les données se trouvent dans le <a href="../etl/#gis-spatial-etl" rel="nofollow ugc noopener noreferrer">guide ETL</a>.</p>
+<p>Trois exemples utilisent tout ce qui est décrit ici : la <a href="../../#example-rail_network_map" rel="nofollow ugc noopener noreferrer">carte du réseau ferroviaire</a>, les <a href="../../#example-rail_live_trains" rel="nofollow ugc noopener noreferrer">trains en direct</a> et la <a href="../../#example-rail_gradient_runtime" rel="nofollow ugc noopener noreferrer">pente et le temps de parcours de la Schiefe Ebene</a> (une couche raster de <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Slope</a> sous la voie).</p>
+<h2 id="le-bloc-map">Le bloc Map</h2>
+<p>Connectez jusqu’à huit entrées (<em>Number of input ports</em>) ; <strong>chaque entrée est une couche</strong>.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Entrée</th>
+<th>Devient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>une table avec une colonne de géométrie (texte EWKT tel que <code>SRID=4326;POINT (11.06 50.15)</code>, voir <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Read Features</a>)</td>
+<td>une <strong>couche d’entités</strong> : points, lignes, polygones et leurs formes multipartites</td>
+</tr>
+<tr>
+<td>une table avec une colonne <code>raster</code> et sans géométrie</td>
+<td>une <strong>couche raster</strong> (le GeoTIFF écrit par <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Slope</a>)</td>
+</tr>
+<tr>
+<td>un flux</td>
+<td>des <strong>objets en mouvement</strong> (s’il a une <em>Object id column</em>, par défaut <code>id</code>) ou des <strong>événements</strong> (sans colonne d’identifiant)</td>
+</tr>
+<tr>
+<td>un signal</td>
+<td>la <strong>position</strong> d’un ou plusieurs objets : <code>[x, y]</code>, <code>[x1, y1, x2, y2, ...]</code>, ou des triplets <code>[x, y, value]</code> avec <em>Signal layout</em> <code>x, y, value</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Python convertit tout en longitude et latitude (EPSG:4326) et envoie le résultat à la carte. La carte est dessinée dans la projection Web Mercator. Dans la vue, on fait glisser pour se déplacer, on fait défiler ou on pince pour zoomer, on double-clique pour zoomer et on appuie sur <em>Fit</em> pour montrer toutes les données. Le déplacement et le zoom ne modifient jamais le modèle ; <em>Save view</em> dans le menu <strong>...</strong> de la barre d’outils enregistre la position dans le bloc.</p>
+<h2 id="couches">Couches</h2>
+<p><strong>Entités.</strong> Une table est envoyée une fois, en EPSG:4326, arrondie à environ 1 cm. Seules les colonnes de texte, de nombres et de oui/non sont transmises, afin de servir aux étiquettes et à Identify. Cliquez sur une entité avec l’outil Identify (celui par défaut) pour voir ses propriétés ; les flèches passent d’une entité à l’autre sous le clic. <em>Simplify</em> allège les lignes et les polygones pour l’affichage, en mètres. Les limites sont de 100 000 entités par couche, 1 000 000 de sommets par bloc et 32 MB de données ; au-delà d’une limite, la carte affiche un avertissement et seules les premières entités.</p>
+<p><strong>Style.</strong> Le panneau des couches (à côté de la carte lorsqu’elle fait au moins 560 pixels de large, sinon le menu <em>Layers</em>) liste les couches, la plus haute en premier. La case affiche ou masque une couche, les flèches la déplacent, et un clic sur un nom la stylise : opacité, couleur, épaisseur de trait, taille des points et le champ dont viennent ses étiquettes. Une couche a l’un de trois styles. <strong>Single</strong> est une seule couleur. <strong>Categorised</strong> prend un champ et donne une couleur à chacune de ses valeurs (jusqu’à 24 valeurs ; les autres partagent une couleur, <em>other</em>). <strong>Graduated</strong> prend un champ numérique et découpe son intervalle en 3 à 9 classes de même largeur, colorées le long d’une palette (<code>viridis</code>, <code>cividis</code>, <code>blues</code>, <code>reds</code> ou <code>green-red</code>). La légende énumère la couleur de chaque valeur ou classe sous le nom de la couche. Un clic droit sur une couche du panneau donne <em>Zoom to</em>, <em>Export GeoJSON...</em> (les entités de la couche dans un fichier) et <em>Remove</em> (couches de service seulement : une couche issue d’une entrée de bloc disparaît quand l’entrée est déconnectée). Avec l’outil Identify, l’entité montrée dans sa fenêtre est cerclée sur la carte. Dans un petit dock du bas, le panneau défile, si bien que le style reste toujours accessible. Chaque modification est une édition du paramètre <em>Layers</em> du bloc, si bien qu’Undo la reprend. La légende en bas à gauche suit les couches ; l’échelle et l’attribution sont toujours affichées.</p>
+<p><strong>Rasters.</strong> Une couche raster apparaît à la fin de la simulation : la carte projette le GeoTIFF en Web Mercator et dessine une image colorée d’au plus 2048 pixels sur son plus grand côté. Elle se place au-dessus du fond de carte et sous les couches vectorielles, avec un curseur d’opacité, et la légende montre une barre de couleurs avec l’unité. Les couleurs viennent de la <em>ramp</em> de la couche (<code>viridis</code>, <code>cividis</code>, <code>blues</code>, <code>reds</code> ou <code>green-red</code>).</p>
+<p><strong>Objets en mouvement et événements.</strong> Un flux ou un signal donne à chaque objet une trace. L’objet est dessiné à son dernier échantillon à l’instant du Watch time ou avant (jamais interpolé, comme pour un Scope), avec une traînée de <em>Trail</em> secondes derrière lui. Lorsque les échantillons portent une valeur (une colonne <code>value</code>, ou le troisième nombre d’un triplet), l’objet et sa traînée prennent sa couleur, par exemple celle d’un retard. Les nouvelles positions arrivent par paquets pendant que la simulation avance ; après la simulation, faites glisser le curseur temporel ou lancez la lecture pour rejouer. Un flux sans identifiant est un ensemble d’événements qui apparaissent lorsque leur heure arrive. Au plus 1 000 objets et 200 000 lignes par entrée sont envoyés en direct ; le résultat stocké est allégé par objet et garde toujours le dernier échantillon.</p>
+<p><strong>Mesure et export.</strong> <em>Distance</em> et <em>Area</em> mesurent sur la carte (la distance suit la géodésique sur l’ellipsoïde WGS84). Le menu <strong>...</strong> exporte la vue courante en PNG ou en SVG, avec le titre, la légende, l’échelle et l’attribution.</p>
+<h2 id="fond-de-carte">Fond de carte</h2>
+<p><em>Basemap</em> choisit ce qui se trouve sous les couches : <em>Default</em> (le fond de carte de Settings &gt; Map, OpenStreetMap sauf si vous l’avez modifié), <em>OpenStreetMap</em>, <em>Offline file</em> (un fichier PMTiles, voir plus bas) ou <em>None</em> (un fond uni avec une grille de coordonnées, qui n’a besoin d’aucun réseau et produit une image identique à chaque fois ; les deux exemples ferroviaires l’utilisent).</p>
+<h2 id="services-de-cartes-et-ce-que-simucraft-demande">Services de cartes et ce que SimuCraft demande</h2>
+<p><strong>+ Add</strong> dans le panneau des couches ouvre <em>Add map layer</em>. Choisissez le type, saisissez l’adresse et appuyez sur <em>Load</em> :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Fournit</th>
+<th>Remarques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XYZ</td>
+<td>une couche de tuiles</td>
+<td>un modèle avec <code>{z}</code>, <code>{x}</code> et <code>{y}</code></td>
+</tr>
+<tr>
+<td>WMS</td>
+<td>une image de la vue</td>
+<td>nécessite Web Mercator (EPSG:3857)</td>
+</tr>
+<tr>
+<td>WMTS</td>
+<td>des tuiles</td>
+<td>le jeu de matrices doit être le quadtree Web Mercator ; les autres jeux (comme EPSG:2056) sont refusés avec le nom du jeu</td>
+</tr>
+<tr>
+<td>WFS</td>
+<td>des entités</td>
+<td>lu une fois en GeoJSON, 5 000 entités sauf si vous augmentez <em>Most features</em> (au plus 50 000)</td>
+</tr>
+<tr>
+<td>ArcGIS REST</td>
+<td>des tuiles, une image ou des entités</td>
+<td>un MapServer avec un cache de tuiles Web Mercator, un export MapServer, ou une couche FeatureServer</td>
+</tr>
+</tbody>
+</table></div>
+<p>SimuCraft lit ce que le service propose ; vous choisissez une couche, lui donnez un nom et la mention demandée par le fournisseur (elle est toujours affichée sur la carte), puis appuyez sur <em>Add</em>. <em>Remove</em> la retire.</p>
+<p><strong>Rien n’est chargé sans votre accord.</strong> Une carte n’atteint jamais le réseau avant que vous ne l’ayez accepté :</p>
+<ul>
+<li>Un fichier de modèle ne peut pas autoriser un hôte. Lorsqu’un modèle nomme un service, la carte affiche une bannière « This map wants to load tiles from <em>host</em> », avec <em>Allow</em> (mémorisé), <em>This session</em> et <em>Not now</em> ; <em>Refuse</em> ne redemande plus jamais pour cet hôte.</li>
+<li>Une couche que vous ajoutez dans la boîte de dialogue est approuvée par la case visible <em>Allow requests to host</em>, qui est votre propre décision.</li>
+<li>Settings &gt; Map liste les hôtes approuvés avec <em>Revoke</em>, et propose <em>Allow local map services</em> (le http simple et les adresses de votre réseau, pour un serveur de cartes d’entreprise ; chaque hôte doit toujours être approuvé) et <em>Offline: no map requests</em>, qui coupe le réseau.</li>
+<li>Sinon, seul le https vers des hôtes publics est autorisé. Les redirections sont vérifiées à nouveau, et les requêtes ont des limites de taille et des délais d’attente.</li>
+<li>Les tuiles sont mises en cache sur le disque (512 MB par défaut). Les serveurs de tuiles d’OpenStreetMap sont prévus pour un usage interactif léger : pour davantage, réglez votre propre fournisseur dans Settings &gt; Map ou utilisez un fichier hors ligne.</li>
+<li><code>simucraft map hosts MODEL</code> liste les hôtes que contacteraient les cartes d’un modèle, sans aucune requête.</li>
+</ul>
+<h2 id="fonds-de-carte-hors-ligne--qgis-mbtiles-et-pmtiles">Fonds de carte hors ligne : QGIS, MBTiles et PMTiles</h2>
+<p>Pour travailler sans réseau, ou pour une image qui ne doit pas changer, utilisez un fichier <strong>PMTiles</strong> raster (tuiles png, jpeg ou webp ; compression gzip ou aucune ; un fichier Brotli ou Zstandard est refusé avec un message). Choisissez <em>Basemap</em> <strong>Offline file</strong> et indiquez le fichier dans <em>Basemap file</em> (relatif au projet du modèle ; hors du projet, il faut une approbation), ou réglez-le pour chaque carte dans Settings &gt; Map (<em>Offline basemap file</em>). Une façon de le produire :</p>
+<ol>
+<li>Dans QGIS, réglez la carte voulue comme fond et lancez <em>Processing Toolbox &gt; Raster tools &gt; Generate XYZ tiles (MBTiles)</em>. Choisissez l’emprise et les niveaux de zoom ; le nombre de tuiles quadruple à chaque niveau, donc gardez l’emprise et le niveau le plus haut petits.</li>
+<li>Convertissez le fichier MBTiles avec l’outil en ligne de commande <code>pmtiles</code> : <code>pmtiles convert map.mbtiles map.pmtiles</code>.</li>
+<li>Placez <code>map.pmtiles</code> dans le projet et nommez-le dans <em>Basemap file</em>.</li>
+</ol>
+<p>Si la carte indique que le fichier est compressé en Brotli ou Zstandard, refaites les tuiles en png ou jpeg avec compression gzip ou aucune. Tenez compte de la licence des tuiles que vous découpez : la mention du fournisseur va dans l’attribution, toujours affichée.</p>
+<h2 id="clés">Clés</h2>
+<p>Certains services demandent une clé. SimuCraft la stocke dans le <strong>trousseau du système</strong>, par hôte, et jamais dans le modèle, le cache, un journal ou un export :</p>
+<ul>
+<li><em>Set key...</em> dans la boîte Add enregistre une clé pour l’hôte de l’adresse et indique si elle part en paramètre de requête ou en en-tête ; le modèle ne garde que ce choix.</li>
+<li>Une clé n’est envoyée qu’à son propre hôte, jamais après une redirection vers un autre. Sans trousseau système, elle ne peut pas être stockée.</li>
+<li>Dans un terminal : <code>simucraft map key set ORIGIN</code> (la clé est lue dans le terminal, jamais sur la ligne de commande), <code>simucraft map key status</code> et <code>simucraft map key delete ORIGIN</code>. <code>status</code> n’affiche jamais la clé.</li>
+<li>Une couche dont le modèle nomme une clé non enregistrée ne demande rien et l’indique dans le panneau.</li>
+</ul>
+<h2 id="repérage-linéaire--positions-le-long-dun-itinéraire">Repérage linéaire : positions le long d’un itinéraire</h2>
+<p>Un chemin de fer, une route ou un pipeline est un <strong>itinéraire</strong> (<em>route</em>) : une ligne avec une mesure le long d’elle, le <strong>chaînage</strong> (distance depuis le début, ou borne kilométrique). Quatre blocs l’utilisent :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloc</th>
+<th>Fait</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Locate Along Route</a></td>
+<td>pour chaque point (une table, ou les points d’un flux), l’itinéraire le plus proche, sa <code>measure</code> le long de celui-ci et le décalage latéral <code>offset</code> (positif à gauche)</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Route Events</a></td>
+<td>l’inverse : un point à une mesure, ou la partie de l’itinéraire entre deux mesures, avec un décalage latéral facultatif</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Points Along Line</a></td>
+<td>des points à intervalle régulier le long des lignes, avec leurs mesures</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Route Position</a></td>
+<td>un <strong>signal</strong> de mesures (une par objet) devient un signal de positions <code>[x1, y1, ...]</code>, pour placer des trains simulés sur une carte</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Un itinéraire peut commencer à une mesure autre que 0 : donnez la mesure à son début et à sa fin (<em>From</em> et <em>To measure column</em>), et la mesure est mise à l’échelle entre les deux. La mesure peut même décroître le long de la ligne. <em>Measure unit</em> vaut <code>m</code> ou <code>km</code>.</li>
+<li>Les distances sont calculées dans un système de coordonnées métrique (<em>Metric CRS</em>, <code>auto</code> est la zone UTM des données), si bien que les longueurs sont en mètres et qu’un itinéraire en degrés ne pose aucun problème.</li>
+<li>Un itinéraire en plusieurs parties qui ne se touchent pas reste un seul itinéraire ; l’écart n’est pas compté. Une mesure au-delà de la fin est ramenée à celle-ci.</li>
+<li>Le bloc <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Shortest Path</a> fabrique un itinéraire à partir d’un réseau : son résultat est une ligne entre deux arrêts, que Locate Along Route et Route Position peuvent utiliser comme itinéraire. L’exemple des trains en direct fait exactement cela : l’itinéraire est le plus court chemin de Lichtenfels à Hof, les gares y sont repérées, un horaire devient une distance pour chaque train sous forme de signal du temps, et Route Position et la Map montrent les trains qui avancent.</li>
+</ul>
+<h2 id="crédits-et-licences">Crédits et licences</h2>
+<p>Une image de carte porte la mention de ses données. Les exemples ferroviaires utilisent des données <a href="https://www.openstreetmap.org/copyright" rel="nofollow ugc noopener noreferrer">OpenStreetMap</a> : © contributeurs d’OpenStreetMap, sous la Open Database Licence (ODbL 1.0). L’extrait de <code>examples/data/rail/</code> est une base de données dérivée proposée sous la même licence, voir son <code>LICENSE.md</code>. L’exemple de pente utilise aussi un modèle d’altitude, le EU-DEM du Copernicus Land Monitoring Service, et son image de carte porte les deux mentions : "Generated using European Union's Copernicus Land Monitoring Service information" et "Produced using Copernicus data and information funded by the European Union - EU-DEM layers". Le fichier <code>ofr_dem.tif</code> est recadré, reprojeté et rééchantillonné, et aucune approbation de l’Union européenne n’est impliquée.</p>
+</div>
+<nav aria-label="Autres guides dans Domaines" class="pager">
+<a class="button button-secondary" href="../data-import-export/" rel="prev">Précédent : Import et export de données</a><a class="button button-secondary" href="../database-explorer/" rel="next">Suivant : Explorateur de bases de données</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/maps-and-gis/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/maps-and-gis/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/maps-and-gis/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/maps-and-gis/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

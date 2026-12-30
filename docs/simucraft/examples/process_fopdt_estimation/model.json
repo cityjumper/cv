@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "description": "Identification of a first order plant with dead time: a two-level input excites 2/(3s+1) with a 1 s delay and a noisy measurement; FOPDT Estimator (GEKKO, local solver) fits the gain and the time constant once, at 30 s, knowing the dead time.",
+  "sim": {
+    "stop_time": "40",
+    "step": "0.05",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Pulse Generator",
+      "name": "Input Pattern",
+      "pos": [
+        60.0,
+        225.0
+      ],
+      "params": {
+        "amplitude": "1",
+        "period": "16",
+        "width": "50",
+        "delay": "2",
+        "sample_time": "0.5",
+        "unit": ""
+      }
+    },
+    {
+      "id": 2,
+      "type": "Transfer Fcn",
+      "name": "Plant",
+      "pos": [
+        182.0,
+        303.0
+      ],
+      "params": {
+        "numerator": "[2]",
+        "denominator": "[3 1]"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Transport Delay",
+      "name": "Dead Time",
+      "pos": [
+        322.0,
+        304.0
+      ],
+      "params": {
+        "delay": "1",
+        "initial_output": "0"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Random Number",
+      "name": "Sensor Noise",
+      "pos": [
+        341.0,
+        386.0
+      ],
+      "params": {
+        "mean": "0",
+        "variance": "0.0004",
+        "seed": "1",
+        "sample_time": "0.5",
+        "unit": ""
+      }
+    },
+    {
+      "id": 5,
+      "type": "Sum",
+      "name": "Measurement",
+      "pos": [
+        480.0,
+        312.0
+      ],
+      "params": {
+        "signs": "|++"
+      }
+    },
+    {
+      "id": 6,
+      "type": "FOPDT Estimator",
+      "name": "Estimator",
+      "pos": [
+        585.0,
+        137.0
+      ],
+      "params": {
+        "sample_time": "0.5",
+        "fit_time": "30",
+        "dead_time": "1",
+        "K0": "1",
+        "tau0": "1",
+        "K_min": "-100",
+        "K_max": "100",
+        "tau_min": "0.01",
+        "tau_max": "100",
+        "max_solve_time": "30"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Display",
+      "name": "K_hat",
+      "pos": [
+        705.0,
+        80.0
+      ],
+      "params": {
+        "format": "short"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Display",
+      "name": "tau_hat",
+      "pos": [
+        705.0,
+        152.0
+      ],
+      "params": {
+        "format": "short"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Display",
+      "name": "RMSE",
+      "pos": [
+        705.0,
+        224.0
+      ],
+      "params": {
+        "format": "short"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Scope",
+      "name": "Data",
+      "pos": [
+        705.0,
+        296.0
+      ],
+      "params": {
+        "num_inputs": "2",
+        "layout": "Overlay",
+        "title": "Input u and measured y",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "u"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ],
+      "name": "y"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        10,
+        1
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        1
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        2
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    }
+  ]
+}

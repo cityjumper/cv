@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>车辆地理围栏：区域、UTM 以及进入和离开事件 - SimuCraft 示例</title>
+<meta content="Spatial ETL in one model. Three rectangular zones (depot, yard and annex) come as GeoJSON in longitude and latitude (data/gis_zones.geojson, EPSG:4326). They are reprojected to UTM zone 30N (EPSG:32630, metres), measured, and written to a GeoPackage. A vehicle simulated with two integrators drives along a straight line through the depot and the yard; a Geofence tags each of its positions with the zone it is in, sends enter and exit events, and a Window Aggregate adds up the time spent in each zone per 30 s window. The zones are made by the script examples/data/make_gis_zones.py: each is 200 m by 200 m, laid out around easting 500000 m, northing 5710000 m." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="车辆地理围栏：区域、UTM 以及进入和离开事件 - SimuCraft 示例" property="og:title"/>
+<meta content="Spatial ETL in one model. Three rectangular zones (depot, yard and annex) come as GeoJSON in longitude and latitude (data/gis_zones.geojson, EPSG:4326). They are reprojected to UTM zone 30N (EPSG:32630, metres), measured, and written to a GeoPackage. A vehicle simulated with two integrators drives along a straight line through the depot and the yard; a Geofence tags each of its positions with the zone it is in, sends enter and exit events, and a Window Aggregate adds up the time spent in each zone per 30 s window. The zones are made by the script examples/data/make_gis_zones.py: each is 200 m by 200 m, laid out around easting 500000 m, northing 5710000 m." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Vehicle geofence: zones, UTM and enter and exit events</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">车辆地理围栏：区域、UTM 以及进入和离开事件</h1>
+<div class="lead" lang="zh"><p>同一个模型中的空间 ETL。三个矩形区域（<em>depot</em>、<em>yard</em> 和 <em>annex</em>）以 GeoJSON 形式给出，使用经度和纬度（<code>data/gis_zones.geojson</code>，EPSG:4326）。它们被重投影到 UTM 30N 带（EPSG:32630，单位为米），测量后写入 GeoPackage。一辆用两个积分器仿真的车辆沿直线穿过 depot 和 yard；<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Geofence（地理围栏）</a> 为其每个位置标注所在的区域，并发送 <code>enter</code> 和 <code>exit</code> 事件；<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Window Aggregate</a> 则按每 30 s 窗口累计车辆在各区域内的停留时间。区域由脚本 <code>examples/data/make_gis_zones.py</code> 生成：每个区域为 200 m × 200 m，围绕东向 500000 m、北向 5710000 m 布置。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-etl">ETL</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">ETL</span><span class="chip">GIS</span><span class="chip">Sources</span><span class="chip">Streaming</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="gis_vehicle_geofence.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=gis_vehicle_geofence">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/gis_vehicle_geofence.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_vehicle_geofence-diagram-dark.webp"/> <img alt="模型的模块图：Vehicle geofence: zones, UTM and enter and exit events" decoding="async" fetchpriority="high" height="345" loading="eager" src="../../../static/gallery/gis_vehicle_geofence-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/gis_vehicle_geofence-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/gis_vehicle_geofence-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Speed x</em>, <em>x</em> (Constant, Integrator)</td>
+<td>7 m/s，起始东向坐标 <code>E0 = 500000</code> m</td>
+</tr>
+<tr>
+<td><em>Speed y</em>, <em>y</em> (Constant, Integrator)</td>
+<td>0.5 m/s，起始北向坐标 <code>N0 = 5710000</code> m</td>
+</tr>
+<tr>
+<td><em>Track</em> (Signals To Stream)</td>
+<td>列 <code>x, y</code>，每秒一条记录</td>
+</tr>
+<tr>
+<td><em>Zones (WGS84)</em> (Read Features)</td>
+<td><code>data/gis_zones.geojson</code></td>
+</tr>
+<tr>
+<td><em>Zones (UTM 30N)</em> (Reproject)</td>
+<td>目标 <code>EPSG:32630</code></td>
+</tr>
+<tr>
+<td><em>Zone area</em> (Geometry Properties)</td>
+<td>面积，方法 <code>auto</code>（单位为米时采用平面计算）</td>
+</tr>
+<tr>
+<td><em>Zone file</em> (Write Features)</td>
+<td><code>out/gis_zones_utm.gpkg</code>，图层 <code>zones</code></td>
+</tr>
+<tr>
+<td><em>Geofence</em></td>
+<td><code>x</code>、<code>y</code>，坐标系 <code>EPSG:32630</code>，区域名称列 <code>name</code>，开启事件输出</td>
+</tr>
+<tr>
+<td><em>In a zone</em>, <em>Dwell per 30 s</em> (Stream Filter, Window Aggregate)</td>
+<td><code>zone IS NOT NULL</code>；滚动 30 s 窗口，按 <code>zone</code> 分组，<code>records = count(*)</code></td>
+</tr>
+<tr>
+<td><em>Dwell rows</em>, <em>Dwell CSV</em>, <em>Event rows</em>, <em>Events CSV</em></td>
+<td>两个输出分别写入 <code>out/gis_dwell.csv</code> 和 <code>out/gis_events.csv</code></td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学背景</h2>
+<p>车辆的运动为 <math display="inline"><mrow><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>E</mi><mn>0</mn></msub><mo>+</mo><mn>7</mn><mi>t</mi></mrow></math>，<math display="inline"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>N</mi><mn>0</mn></msub><mo>+</mo><mn>0.5</mn><mspace></mspace><mi>t</mi></mrow></math>。时刻 <math display="inline"><mrow><mi>t</mi></mrow></math> 的一条记录位于某区域内，当其点落在多边形内部时成立。Geofence 使用 <em>intersects</em>（相交）判断，因此恰好位于边界上的点会被视为在内；但区域以度为单位存储时，边界被舍入到约 0.1 m，所以恰好落在名义边界上的采样可能落在边界的任一侧。速度 7 m/s 的选取使得没有采样点靠近边界。区域以度为单位存储，因此 Geofence 被告知位置所用的坐标系（EPSG:32630），并将区域一次性变换到该坐标系，而不是把每个位置都换算成度。depot 覆盖距 <math display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math> 东向 100 至 300 m 的范围，因此车辆在 <math display="inline"><mrow><mn>100</mn><mo>≤</mo><mn>7</mn><mi>t</mi><mo>≤</mo><mn>300</mn></mrow></math> 时位于其中，即从第一个不早于 <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>14.3</mn></mrow></math> s 的 1 秒采样开始，到不晚于 <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>42.9</mn></mrow></math> s 的最后一个采样为止。北向坐标始终处于每个区域 200 m 的带状范围内，因此只有东向坐标起决定作用。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>从运行中复制（模型测试会根据上述公式重新计算）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>时间 (s)</th>
+<th>区域</th>
+<th>事件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15</td>
+<td>depot</td>
+<td>enter</td>
+</tr>
+<tr>
+<td>43</td>
+<td>depot</td>
+<td>exit</td>
+</tr>
+<tr>
+<td>86</td>
+<td>yard</td>
+<td>enter</td>
+</tr>
+<tr>
+<td>115</td>
+<td>yard</td>
+<td>exit</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>exit</code> 在第一个位于区域外的采样处发出，即在最后一个位于区域内的采样之后 1 秒。停留时间（每个窗口内的记录数，每秒一条）如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>窗口 (s)</th>
+<th>区域</th>
+<th>记录数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-30</td>
+<td>depot</td>
+<td>15</td>
+</tr>
+<tr>
+<td>30-60</td>
+<td>depot</td>
+<td>13</td>
+</tr>
+<tr>
+<td>60-90</td>
+<td>yard</td>
+<td>4</td>
+</tr>
+<tr>
+<td>90-120</td>
+<td>yard</td>
+<td>25</td>
+</tr>
+</tbody>
+</table></div>
+<p>depot 共有 28 个采样（15 + 13），yard 共有 29 个（4 + 25）。annex 从未被访问，因此没有对应行。最后一个窗口由运行结束时的刷新输出。区域文件的坐标系为 EPSG:32630，各区域面积分别为 40016.1 m2（depot）、39986.9 m2（yard）和 40005.0 m2（annex）。设计面积为 40000 m2：区域以度为单位、保留六位小数存储（约 0.1 m），这一差异正是由此而来；测试接受 0.1 % 的误差。</p>
+<p>面积是平面面积，在 UTM 地图上测得。UTM 比例因子（中央经线上为 0.9996）使地图比实际地面略小，因此 WGS84 椭球面上的真实面积约大 0.08 %：40048.1 m2（depot）、40018.9 m2（yard）和 40037.0 m2（annex），取自 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Geometry Properties（几何属性）</a> 的 <em>Method</em> <code>geodesic</code>（模型测试会检查这些值）。当末尾几位数字很重要时，请使用 <code>geodesic</code>，或使用保持面积不变的投影。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_vehicle_geofence-plot-dark.webp"/> <img alt="Vehicle geofence: zones, UTM and enter and exit events仿真运行的信号图" decoding="async" height="984" loading="lazy" src="../../../static/gallery/gis_vehicle_geofence-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（1.05 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">Speed x:1</th><td>7</td><td>7</td><td>7</td></tr>
+<tr><th scope="row">x</th><td>5.008e+05</td><td>5e+05</td><td>5.008e+05</td></tr>
+<tr><th scope="row">Speed y:1</th><td>0.5</td><td>0.5</td><td>0.5</td></tr>
+<tr><th scope="row">y</th><td>5.71e+06</td><td>5.71e+06</td><td>5.71e+06</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">动手试试</h2>
+<ol>
+<li>运行模型，并选中 <em>Geofence</em> 之后的那条连线。数据类型中会显示 <code>zone</code> 列，区域表的几何列显示为 <code>geometry(EPSG:32630)</code>。</li>
+<li>在 GIS（QGIS）中打开 <code>out/gis_zones_utm.gpkg</code>，或使用 <em>Read Features</em> 读取：三个以米为单位的区域，并带有 <code>area</code> 列。</li>
+<li>将 <em>Speed x</em> 的速度改为 13 m/s。车辆会到达 annex（东向 1000 至 1200 m），同样不会落在任何边界上。事件依次为：depot 进入 8 s、离开 24 s；yard 进入 47 s、离开 62 s；annex 进入 77 s、离开 93 s（取自一次运行）。</li>
+</ol>
+<p><strong>测试：</strong> <code>examples/tests/test_gis_vehicle_geofence.py</code>。</p>
+<p>参见 <a href="../../../zh/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">ETL 指南</a>，了解 GIS 模块以及几何的存储方式。</p>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Constant</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Geofence</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Geometry Properties</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Integrator</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Read Features</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Reproject</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Signals To Stream</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Stream Filter</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Stream To Table</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Window Aggregate</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Write Features</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Write Table</a></li> </ul>
+</section>
+<nav aria-label="ETL中的更多示例" class="pager">
+<a class="button button-secondary" href="../../etl_streaming_kpis/zh/" rel="prev">上一个：Streaming sensor KPIs: windows, watermarks and a live database</a><a class="button button-secondary" href="../../gis_elevation_route/zh/" rel="next">下一个：Elevation route: a vehicle over a DEM</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

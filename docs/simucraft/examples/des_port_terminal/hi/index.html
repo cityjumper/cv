@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>कंटेनर टर्मिनल: बर्थ, क्रेन और ज्वार - SimuCraft उदाहरण</title>
+<meta content="A container terminal over 30 days. Ships arrive about every 11 hours with 500–3000 containers to move. They wait at anchorage for one of 3 berths, sail in through the channel only at high tide, and are worked by 2 or 3 quay cranes, more for bigger ships, from a pool of 7 shared by all berths. They then sail out, again on the tide. This is the example for several resources and custom logic: berths and cranes are two Resource Pools, and the crane assignment is written as a SimPy Process:" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="कंटेनर टर्मिनल: बर्थ, क्रेन और ज्वार - SimuCraft उदाहरण" property="og:title"/>
+<meta content="A container terminal over 30 days. Ships arrive about every 11 hours with 500–3000 containers to move. They wait at anchorage for one of 3 berths, sail in through the channel only at high tide, and are worked by 2 or 3 quay cranes, more for bigger ships, from a pool of 7 shared by all berths. They then sail out, again on the tide. This is the example for several resources and custom logic: berths and cranes are two Resource Pools, and the crane assignment is written as a SimPy Process:" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/des_port_terminal/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-discrete-event-simulation">डिस्क्रीट-इवेंट सिमुलेशन</a></li>
+<li aria-current="page" lang="en">Container terminal: berths, cranes and tides</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">कंटेनर टर्मिनल: बर्थ, क्रेन और ज्वार</h1>
+<div class="lead" lang="hi"><p>30 दिनों का एक कंटेनर टर्मिनल। जहाज़ लगभग हर 11 घंटे में आते हैं, जिनमें 500–3000 कंटेनर उतारने-चढ़ाने होते हैं। वे 3 बर्थ में से एक के लिए
+<strong>लंगरगाह</strong> में प्रतीक्षा करते हैं, <strong>केवल ऊँचे ज्वार पर</strong> चैनल से अंदर आते हैं, और सभी बर्थों में साझा 7 क्वे <strong>क्रेनों</strong> में से 2 या 3 (बड़े
+जहाज़ों के लिए अधिक) से काम पाते हैं। फिर वे फिर ज्वार के साथ बाहर जाते हैं। यह <strong>कई संसाधनों</strong> और <strong>कस्टम लॉजिक</strong> का उदाहरण है: बर्थ और क्रेन
+दो Resource Pool हैं, और क्रेन आवंटन एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">SimPy Process</a> में लिखा गया है:</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-discrete-event-simulation">डिस्क्रीट-इवेंट सिमुलेशन</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Discrete Event</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div><div><dt>टैग</dt><dd class="chips" lang="en"><span class="chip">discrete-event</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="des_port_terminal.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=des_port_terminal">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/des_port_terminal.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/des_port_terminal-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Container terminal: berths, cranes and tides" decoding="async" fetchpriority="high" height="440" loading="eager" src="../../../static/gallery/des_port_terminal-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/des_port_terminal-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/des_port_terminal-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<pre tabindex="0"><code class="language-python">n = 2 if e.containers &lt; 1500 else 3
+yield from seize('Cranes', n)
+yield timeout(e.containers / (n * crane_rate))
+release('Cranes')
+e.color = '#a5d6a7'
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>ब्लॉक</th>
+<th>मॉडल</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Ships arrive</em></td>
+<td>घातांकीय अंतराल, माध्य <code>mean_gap</code> = 11 h; <code>containers</code> = 500–3000 (जहाज़ का लेबल भी)</td>
+</tr>
+<tr>
+<td><em>Anchorage</em> (Seize <em>Berths</em>)</td>
+<td>जहाज़ बर्थ की प्रतीक्षा करते हैं (<code>berths</code> = 3)</td>
+</tr>
+<tr>
+<td><em>Tide</em> (Pulse Generator) → <em>Channel in</em> / <em>Channel out</em> (Gates)</td>
+<td>हर 12.42 h में 60 % समय ऊँचा ज्वार (अर्ध-दैनिक ज्वार)</td>
+</tr>
+<tr>
+<td><em>Pilotage in</em> / <em>out</em> (Delay)</td>
+<td>चैनल में 0.8–1.5 h, चैनल के साथ दिखाया गया</td>
+</tr>
+<tr>
+<td><em>Unload and load</em> (SimPy Process)</td>
+<td><code>cranes</code> = 7 में से 2 या 3, <code>crane_rate</code> = प्रति क्रेन-घंटा 30 चालें</td>
+</tr>
+<tr>
+<td><em>Leave berth</em> (Release)</td>
+<td>जहाज़ के बर्थ छोड़ने पर बर्थ ख़ाली होता है</td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">गणितीय पृष्ठभूमि</h2>
+<p>बर्थ उस क्षण से घिरा रहता है जब जहाज़ उसे पाता है, जहाज़ के रवाना होने तक, ज्वार की प्रतीक्षा सहित, इसलिए बर्थ का सेवा समय
+<math display="inline"><mrow><mi>S</mi><mo>=</mo><msub><mi>W</mi><mrow><mtext>ज्वार,अंदर</mtext></mrow></msub><mo>+</mo><mtext>पायलटेज</mtext><mo>+</mo><mfrac><mrow><mi>C</mi></mrow><mrow><mi>n</mi><mspace></mspace><mi>r</mi></mrow></mfrac><mo>+</mo><msub><mi>W</mi><mrow><mtext>ज्वार,बाहर</mtext></mrow></msub></mrow></math> है। औसतन <math display="inline"><mrow><mi>C</mi><mo>≈</mo><mn>1750</mn></mrow></math> कंटेनर और
+<math display="inline"><mrow><mi>n</mi><mspace></mspace><mi>r</mi><mo>≈</mo><mn>75</mn></mrow></math> चालें प्रति घंटा के साथ लगभग 23 h माल-संचालन हैं और बाक़ी ज्वार और पायलटेज। बर्थ उपयोग <math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mi>λ</mi><mi>E</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo><mo>/</mo><mn>3</mn></mrow></math> है, जहाँ
+<math display="inline"><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>11</mn></mrow></math> प्रति घंटा। क्रेन दूसरा संसाधन हैं, जो बड़े जहाज़ों के एक साथ आने पर थ्रूपुट सीमित कर सकते हैं। यह टर्मिनल संचालन की शास्त्रीय
+बर्थ और क्रेन आवंटन समस्या है (Bierwirth &amp; Meisel)। बंदरगाह में समय पर लंगरगाह की कतार हावी रहती है, जो <math display="inline"><mrow><mi>ρ</mi><mo>→</mo><mn>1</mn></mrow></math> होने पर तेज़ी से बढ़ती है।</p>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">आज़माएँ</h2>
+<ol>
+<li>चलाएँ और एनिमेशन देखें (प्लान; जहाज़ों को बक्सों के रूप में देखने के लिए <strong>3D</strong> दबाएँ)। कई जहाज़ एक साथ आने पर लंगरगाह में इकट्ठा होते हैं,
+ऊँचे ज्वार पर चैनल गेट हरे होने की प्रतीक्षा करते हैं, और क्रेन आइकन बर्थ पर जहाज़ों की ओर जाते हैं।</li>
+<li>महीने के परिणाम: <strong>63</strong> जहाज़ आते हैं और <strong>60</strong> औसतन <strong>43 h</strong> में संभाले जाते हैं। जहाज़ लंगरगाह में <strong>15 h</strong> प्रतीक्षा करते हैं (एक साथ
+अधिकतम 6)। बर्थ <strong>75 %</strong> और क्रेन <strong>68 %</strong> समय व्यस्त रहते हैं।</li>
+<li>कौन-सा निवेश अधिक मदद करता है? चौथा बर्थ (<code>berths = 4</code>) बंदरगाह में समय <strong>40.5 h</strong> तक घटाता है, जबकि दो और क्रेन (<code>cranes = 9</code>) उसे
+<strong>31.5 h</strong> तक। जहाज़ आंशिक रूप से क्रेनों की कमी के कारण बर्थ घेरे रहते हैं, इसलिए यहाँ क्रेन बेहतर ख़रीद हैं।</li>
+<li>ज्वार की <em>Pulse width</em> (चैनल खुले रहने का समय-अंश) बदलें और लंगरगाह देखें।</li>
+</ol>
+<p><strong>परीक्षण:</strong> <code>examples/tests/test_des_examples.py</code> (जाँचता है कि जहाज़ केवल ऊँचे ज्वार पर चैनल पार करते हैं)।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">सिमुलेशन रन के नतीजे</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/des_port_terminal-plot-dark.webp"/> <img alt="Container terminal: berths, cranes and tides के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="756" loading="lazy" src="../../../static/gallery/des_port_terminal-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (0.18 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">at anchorage</th><td>1</td><td>0</td><td>6</td></tr>
+<tr><th scope="row">cranes busy</th><td>6</td><td>0</td><td>7</td></tr>
+<tr><th scope="row">tide</th><td>0</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">संदर्भ</h2>
+<ul>
+<li>C. Bierwirth, F. Meisel, "A follow-up survey of berth allocation and quay crane scheduling problems in container
+terminals", <em>European Journal of Operational Research</em> 244(3), 2015</li>
+<li>UNCTAD, <em>Review of Maritime Transport</em> (वार्षिक), बंदरगाह प्रदर्शन संकेतक</li>
+<li><a href="https://en.wikipedia.org/wiki/Tide" rel="nofollow ugc noopener noreferrer">Tide (Wikipedia)</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Display</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Entity Animation</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Entity Delay</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Entity Gate</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Entity Generator</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Entity Terminator</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Pulse Generator</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Release</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Resource Pool</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Seize</a></li><li><a class="chip" href="../../../hi/docs/#blocks">SimPy Process</a></li> </ul>
+</section>
+<nav aria-label="डिस्क्रीट-इवेंट सिमुलेशन में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../des_bus_depot/hi/" rel="prev">पिछला: Electric bus depot: charging strategies</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

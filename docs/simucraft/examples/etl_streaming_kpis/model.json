@@ -1,0 +1,292 @@
+{
+  "version": 1,
+  "description": "Streaming ETL: sensor readings that arrive out of order are de-duplicated, filtered, enriched with the production line and aggregated into one-minute KPIs per line with a watermark; the KPIs are written to a DuckDB table as each window closes, the late readings to a CSV file.",
+  "sim": {
+    "stop_time": "300",
+    "step": "1",
+    "solver": "ode1"
+  },
+  "workspace": "",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Read Table",
+      "name": "Readings",
+      "pos": [
+        40,
+        60
+      ],
+      "params": {
+        "file": "data/sensor_stream.csv"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Table To Stream",
+      "name": "Replay",
+      "pos": [
+        200,
+        60
+      ],
+      "params": {
+        "time_column": "t",
+        "arrival_column": "arrival",
+        "sample_time": "1",
+        "max_delay": "5",
+        "flush_at_end": "true"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Stream Dedupe",
+      "name": "Drop repeats",
+      "pos": [
+        360,
+        60
+      ],
+      "params": {
+        "keys": "reading_id",
+        "within": "60",
+        "keep": "first"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Stream Filter",
+      "name": "Good readings",
+      "pos": [
+        520,
+        60
+      ],
+      "params": {
+        "condition": "quality = 'ok' AND value IS NOT NULL",
+        "reject_output": "false"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Read Table",
+      "name": "Sensors",
+      "pos": [
+        520,
+        190
+      ],
+      "params": {
+        "file": "data/sensors.csv"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Stream Lookup",
+      "name": "Add line",
+      "pos": [
+        680,
+        60
+      ],
+      "params": {
+        "keys": "sensor_id",
+        "how": "left",
+        "suffix": "_r",
+        "unmatched_output": "false"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Window Aggregate",
+      "name": "KPIs per minute",
+      "pos": [
+        840,
+        60
+      ],
+      "params": {
+        "window": "tumbling",
+        "size": "60",
+        "group_by": "line",
+        "aggregates": "n = count(*)\nmean_value = mean(value)\nmax_value = max(value)\np95 = percentile(value, 0.95)",
+        "allowed_lateness": "0",
+        "late_output": "true"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Stream To Database",
+      "name": "KPI table",
+      "pos": [
+        1020,
+        40
+      ],
+      "params": {
+        "file": "out/sensor_kpis.duckdb",
+        "table": "kpis",
+        "mode": "replace",
+        "key": ""
+      }
+    },
+    {
+      "id": 9,
+      "type": "Stream To Signals",
+      "name": "Line A value",
+      "pos": [
+        840,
+        230
+      ],
+      "params": {
+        "columns": "value",
+        "where": "line = 'A'",
+        "hold": "last",
+        "watermark_output": "false"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Scope",
+      "name": "Line A",
+      "pos": [
+        1020,
+        230
+      ],
+      "params": {}
+    },
+    {
+      "id": 11,
+      "type": "Stream To Table",
+      "name": "Late readings",
+      "pos": [
+        1020,
+        120
+      ],
+      "params": {
+        "max_rows": "1000000"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Write Table",
+      "name": "Late CSV",
+      "pos": [
+        1180,
+        120
+      ],
+      "params": {
+        "file": "out/late.csv",
+        "table": "etl",
+        "sheet": "Sheet1",
+        "mode": "replace",
+        "key": ""
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        1
+      ],
+      "dst": [
+        11,
+        0
+      ]
+    },
+    {
+      "src": [
+        11,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ],
+      "name": "line_a_value"
+    }
+  ]
+}

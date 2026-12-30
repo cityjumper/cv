@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "description": "Response optimisation: a PID controls a third-order process 1/((s+1)(0.5s+1)(0.2s+1)). The gains are the workspace variables Kp, Ki and Kd and start poor. Control Design > Response Optimization: signal y, design variables Kp, Ki, Kd, step requirements overshoot <= 5 %, rise time <= 1.5 s, settling time <= 4 s, then Optimize: the full simulation (with the +/-20 actuator limit) is run until the requirements are met.",
+  "sim": {
+    "stop_time": "12",
+    "step": "1e-2",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Setpoint",
+      "pos": [
+        30,
+        60
+      ],
+      "params": {
+        "step_time": "0",
+        "final_value": "1"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Error",
+      "pos": [
+        140,
+        70
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "PID Controller",
+      "name": "PID",
+      "pos": [
+        210,
+        55
+      ],
+      "params": {
+        "controller": "PID",
+        "P": "Kp",
+        "I": "Ki",
+        "D": "Kd",
+        "N": "50",
+        "limit_output": "true",
+        "upper": "20",
+        "lower": "-20"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Transfer Fcn",
+      "name": "Process",
+      "pos": [
+        360,
+        55
+      ],
+      "params": {
+        "numerator": "[1]",
+        "denominator": "[0.1 0.8 1.7 1]"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Scope",
+      "name": "Response",
+      "pos": [
+        560,
+        50
+      ],
+      "params": {
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Check Step Response",
+      "name": "Requirements",
+      "pos": [
+        560,
+        160
+      ],
+      "params": {
+        "step_time": "0",
+        "final_value": "1",
+        "max_overshoot": "5",
+        "max_rise_time": "1.5",
+        "max_settling_time": "4"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "r"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "e"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "u",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "y",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    }
+  ],
+  "workspace": "Kp = 1.0\nKi = 0.3\nKd = 0.0"
+}

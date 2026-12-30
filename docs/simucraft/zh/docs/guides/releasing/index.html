@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>发布 SimuCraft - SimuCraft 指南</title>
+<meta content="面向维护者。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/releasing" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/releasing" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/releasing" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/releasing" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/releasing" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/releasing" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/releasing" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="发布 SimuCraft - SimuCraft 指南" property="og:title"/>
+<meta content="面向维护者。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/releasing" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">发布 SimuCraft</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">发布 SimuCraft</h1>
+<p class="lead" lang="zh">面向维护者。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/releasing/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/releasing/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/releasing/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/releasing/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#准备发布的两种方式">准备发布的两种方式</a></li>
+<li class="toc-2"><a href="#合并发布-pr">合并发布 PR</a></li>
+<li class="toc-2"><a href="#发布资格检测">发布资格检测</a></li>
+<li class="toc-2"><a href="#发布说明">发布说明</a></li>
+<li class="toc-2"><a href="#安全扫描">安全扫描</a></li>
+<li class="toc-2"><a href="#数据一览">数据一览</a></li>
+<li class="toc-2"><a href="#性能">性能</a></li>
+<li class="toc-2"><a href="#sbom">SBOM</a></li>
+<li class="toc-2"><a href="#许可证">许可证</a></li>
+<li class="toc-2"><a href="#防护检查">防护检查</a></li>
+<li class="toc-2"><a href="#试运行">试运行</a></li>
+<li class="toc-2"><a href="#网站更新">网站更新</a></li>
+<li class="toc-2"><a href="#签名">签名</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>面向维护者。一条命令即可生成发布 PR，其中包含版本号更新和发布说明；合并该 PR 后会自动打上版本标签，并由现有的构建流程发布。
+在有人审阅发布说明之前，不会发布任何内容。</p>
+<h2 id="准备发布的两种方式">准备发布的两种方式</h2>
+<ul>
+<li><strong>在 GitHub 上：</strong> Actions &gt; <strong>Prepare release</strong> &gt; Run workflow。选择 <code>bump</code>（patch、minor、major），或填写明确的 <code>version</code>
+（<code>0.2.0</code>，预发布版本用 <code>0.2.0-rc.1</code>）。它会打开名为 <strong>release: vX.Y.Z</strong> 的 PR。</li>
+<li><strong>在本机：</strong> <code>scripts/release.sh --bump minor --pr</code>（或 <code>--version 0.2.0-rc.1</code>）。它会创建分支 <code>release/vX.Y.Z</code> 和一个提交；
+加上 <code>--pr</code> 则推送并打开 PR。需要 <code>gh</code>，以及位于最新 <code>main</code> 上的干净工作区。</li>
+</ul>
+<p>PR 会修改 <code>Cargo.toml</code>、<code>Cargo.lock</code>、<code>python/pyproject.toml</code>、<code>python/uv.lock</code> 和 <code>python/src/simucraft/__init__.py</code> 中的版本号
+（有测试检查它们是否一致），把说明加入 <code>CHANGELOG.md</code>（最新的在最前），并写入 <code>docs/releases/vX.Y.Z.md</code> 以及索引
+<code>docs/releases/README.md</code>。你可以在 PR 中随意编辑这些说明。</p>
+<h2 id="合并发布-pr">合并发布 PR</h2>
+<p>PR 合并后，<strong>Tag release</strong> 会在合并提交上打 <code>vX.Y.Z</code> 标签，并在该标签上启动 <strong>Release</strong>（用工作流令牌创建的标签不会触发其他工作流，
+所以标签工作流会手动分派它）。<strong>Release</strong> 构建所有平台，并以 <code>docs/releases/vX.Y.Z.md</code> 作为正文发布 GitHub release；
+该文件不存在时则使用 GitHub 自动生成的说明。带 <code>-</code> 的版本（如 <code>0.2.0-rc.1</code>）会作为预发布版本发布。</p>
+<h2 id="发布资格检测">发布资格检测</h2>
+<p>在 <strong>Release</strong> 发布任何内容之前，会先在 Windows、Linux 和 macOS 上运行一轮更长的测试。任何失败都会阻止发布，并指出是哪个操作系统、哪个测试套件失败。</p>
+<p><strong>运行内容</strong>（工作流 <code>release-test.yml</code>，由 <code>release.yml</code> 调用，也可手动启动，并在每周日 03:00 UTC 对 <code>main</code> 运行）：</p>
+<ul>
+<li>每个操作系统并行运行：完整的 Rust 测试（clippy 和所有测试，包括 UI 测试）、完整的 Python 测试（<code>python/tests</code> 和 <code>examples/tests</code>，
+包括慢速测试）以及组件 SDK 测试（Python、Julia 1.13、Rust）；</li>
+<li>每个构建出的安装包（Linux 的 ubuntu-22.04 和较新的 Ubuntu、Windows、macOS Apple Silicon、在 Rosetta 下运行的 macOS Intel）：
+<code>scripts/qualify_package.py</code> 在干净环境中解包（临时主目录、最小的 <code>PATH</code>、没有代码仓库检出、工作区路径含空格和非 ASCII 字符），
+检查工作区的首次启动初始化，用 <code>simucraft --run</code> 仿真<strong>每一个</strong>示例模型，将输出与 <code>scripts/qualify_expected.json</code> 比较，
+并通过内置的 uv 运行需要第三方 Python 包的示例。可自行运行：<code>python scripts/qualify_package.py &lt;安装包&gt; --json report.json</code>。</li>
+</ul>
+<p><strong>预计时长：</strong> 每个操作系统约一到两小时（在测得首批运行时间之前只是估计）；各操作系统和各套件并行运行，因此发布要等待最慢的一个。
+缓存（cargo、uv、Julia depot）会让之后的运行更快。</p>
+<p><strong>查看结果：</strong> 运行摘要里有“套件 × 操作系统”的表格及各自用时，以及每个失败套件的第一个错误。失败的步骤会打印一行 <code>::error::</code>，
+例如 <code>Rust UI tests 2/2 failed on windows: ...</code>。各系统的 UI 截图在制品 <code>ui-shots-linux</code>、<code>ui-shots-windows</code> 和 <code>ui-shots-macos</code> 中。
+安装包表格逐个列出示例的 PASS、FAIL 或 SKIP（需要 Julia 等干净环境中没有的工具的示例会被跳过并标明，绝不隐藏）。</p>
+<p><strong>已知的平台失败：</strong> 只在某个操作系统上失败且尚未修复的测试，写在 <code>tests/platform-skips.toml</code> 中，包含 <code>runner</code>（<code>rust</code> 或 <code>pytest</code>）、
+<code>test</code>、<code>os</code> 和 <code>issue</code>。Rust 会收到 <code>--skip</code>，pytest 会把该测试标记为跳过并以 issue 链接作为原因，因此 <code>pytest -ra</code> 能看到。
+没有 issue 的条目会让运行的第一步失败（<code>python/tests/test_platform_skips.py</code> 也会检查该文件）。问题修复后删除该条目。</p>
+<p><strong>每周运行：</strong> 失败会打开 issue <strong>Release qualification failing on main</strong>；若已打开则更新它；下一次全部通过的运行会关闭它。
+该 issue 打开时不要打标签发布，除非你清楚原因。</p>
+<p><strong>尚未覆盖：</strong> 位于 Gatekeeper 下的 <code>.dmg</code>（隔离属性）、C 组件，以及比 ubuntu-22.04 更旧的发行版上的构建。
+如果运行器没有 Rosetta，手动运行只给出警告，但标签（发布）运行会失败：不会发布一个从未启动过的 Intel 安装包。</p>
+<p><strong>被跳过的示例：</strong> 需要 Julia、Rust 或 ffmpeg、需要注册表下载或容器镜像的示例，在安装包检测中会被跳过（干净环境里没有这些），并在表格中连同原因和数量列出。它们由组件套件及各自的模型测试覆盖。因 <code>scripts/qualify_expected.json</code> 未列出的原因而跳过，会使运行失败。</p>
+<h2 id="发布说明">发布说明</h2>
+<p>说明根据上一个 <code>v*</code> 标签之后合并的 pull request 写成，不使用 AI：每个 PR 的 <code>## Summary</code>（没有则取第一段）被压缩为一到三句话，
+并按标题前缀分组（<code>feat</code>、<code>fix</code>、<code>docs</code>，refactor/test/ci/chore/build/perf 归入“Under the hood”）。亮点是关闭了 issue 的 feat PR，
+描述最长的排在前面。升级说明来自提到 breaking、renamed、“now requires”或 migration 的 PR，或带有 <code>breaking</code> 标签的 PR。
+说明仅有英文，与 ADR 相同，在应用的“文档 &gt; Releases”中显示。</p>
+<h2 id="安全扫描">安全扫描</h2>
+<p>每次发布都会用 <a href="https://google.github.io/osv-scanner/" rel="nofollow ugc noopener noreferrer">osv-scanner</a>(<code>scripts/security_scan.py</code>;OSV 数据库包含 RustSec、GitHub 安全公告和
+PyPA)扫描已知安全公告(CVE、GHSA、RUSTSEC)。扫描范围是 <code>Cargo.lock</code>、<code>python/uv.lock</code>,以及 <code>examples/</code>、<code>components/</code> 和 <code>sdk/</code> 下的所有
+<code>uv.lock</code> 与 <code>Cargo.lock</code>。Julia 的 <code>Manifest.toml</code> <strong>不在覆盖范围内</strong>(osv-scanner 不支持 Julia),发布说明和任务摘要会明确说明。随附的 <code>uv</code> 二进制文件不在任何
+锁文件中,因此也不会被扫描。<code>cargo deny</code>(<code>deny.toml</code>)仍在每个 PR 上检查 Rust 的公告和许可证。</p>
+<p><strong>什么会阻止发布。</strong> <code>Cargo.lock</code> 或 <code>python/uv.lock</code>(应用及其引擎所带的两个文件)中未被忽略的 <strong>critical</strong>(CVSS 9.0 及以上)或 <strong>high</strong>(7.0 及以上)公告:</p>
+<ul>
+<li><strong>Release</strong> 的 <code>security</code> 任务失败,并指出软件包、版本、锁文件和公告;<code>release</code> 依赖它,因此不会发布任何内容;</li>
+<li><strong>拉取请求</strong>只在出现相对 <code>main</code> 而言<em>新增</em>的此类公告时失败(CI 的 <code>Security advisories</code> 任务),这样旧公告不会拦住所有无关的 PR;完整列表在任务摘要中;</li>
+<li>每天对 <code>main</code> 的扫描(<code>security-scan.yml</code>)会打开或更新议题 <strong>Security advisories on main</strong>,扫描恢复干净后将其关闭。</li>
+</ul>
+<p><strong>只报告的内容。</strong> 中、低和未知严重程度(RustSec 的“unmaintained”和“unsound”通告没有评分),以及示例和组件锁文件中的所有公告:它们不在应用二进制文件中,
+只是由用户自行解析环境的模板,修复只需一个普通 PR。它们列在任务摘要和发布说明中。</p>
+<p><strong>无评分的公告。</strong> 既没有 CVSS 评分也没有严重程度标签的公告会报告为 “unknown”,并且不会阻止发布(发布说明、任务摘要和议题中均如此)。其中 Rust 的公告还由 <code>cargo deny</code> 覆盖,
+它会让任何 RustSec 漏洞公告使每个 PR 失败。<code>security_scan.py scan --fail-on-unknown</code>(<code>check</code> 也支持)会让 unknown 同样阻止发布;默认关闭。</p>
+<p><strong>开发依赖。</strong> <code>python/uv.lock</code> 包含开发依赖(pytest 等),因此其中的公告同样会阻止发布。这是有意为之:构建和测试发布版本用的正是开发环境。</p>
+<p><strong>忽略列表</strong>是 <code>.osv-scanner.toml</code>(osv-scanner 的格式)。每个条目都需要 <code>id</code>(或别名)、<code>reason</code>(SimuCraft 为何不受影响,或有何缓解措施)以及最多一年之内的 <code>ignoreUntil</code> 日期:</p>
+<pre tabindex="0"><code class="language-toml">[[IgnoredVulns]]
+id = "GHSA-xxxx-xxxx-xxxx"
+ignoreUntil = 2027-06-30
+reason = "The vulnerable function is never called: SimuCraft uses the crate only for ..."
+</code></pre>
+<p>缺少原因或日期、日期已过期、或 id 重复,扫描都会失败(每日扫描会打开议题),因此忽略项不会被遗忘。重新审视后用新的原因续期,或直接修复依赖。被忽略的公告连同原因仍保留在发布说明中。
+<code>python3 scripts/security_scan.py ignores</code> 无需扫描器即可校验该文件。</p>
+<p><strong>发布说明的 Security 部分</strong>由 <code>scripts/release.py</code> 添加:</p>
+<ul>
+<li><strong>Fixed since vX.Y.Z:</strong> 上一个标签的锁文件(用 <code>git show</code> 读取,不检出)中存在而现在已消失的公告,附带依赖变更(旧版本到新版本)以及能从 git 历史中找到的相应 PR;</li>
+<li><strong>Known advisories, not fixed:</strong> 仍然存在的全部公告,附带严重程度、修复版本,被忽略时还有忽略原因和日期;<em>New since the last release</em> 标记上一个标签中没有的公告;</li>
+<li><strong>Not covered:</strong> 扫描看不到的内容。</li>
+</ul>
+<p>第一个版本没有可比较的对象,因此只列出已知公告。公告文本来自第三方数据库:会去除链接和 HTML,并像 PR 文本一样做净化处理。<code>release.py</code> 生成该部分需要 <code>osv-scanner</code>:
+用 <code>brew install osv-scanner</code> 安装,或使用 <code>--no-security</code> 省略该部分。本地运行时没有扫描器只会警告并省略该部分;<strong>Prepare release</strong> 工作流会安装固定版本的扫描器,缺失时直接失败。
+本地可用 <code>python3 scripts/security_scan.py scan</code> 查看哪些会阻止发布,用 <code>diff --base v0.1.0</code> 查看自某个标签以来修复了什么。CI 中的扫描器在 <code>scripts/install-osv-scanner.sh</code> 里通过校验和固定(版本与校验和需一起更新)。</p>
+<h2 id="数据一览">数据一览</h2>
+<p>发布 PR 的说明包含自动生成的 <strong>数据一览</strong>("By the numbers",#406)部分:各语言的测试数、示例、文档页面、模块和代码行数,以及相对上一版本(其附带的 <code>metrics.json</code>,查找方式同 <code>release_metrics.py render --previous auto</code>)的变化。任何数字都不用手写。<code>release.py</code> 从 <code>--metrics FILE</code>(<code>release_metrics.py collect</code> 生成的文件)读取计数,或自行统计(不运行测试套件);<strong>Prepare release</strong> 工作流在 <code>main</code> 上统计,并在存在时加入 <code>main</code> 上最近一次成功的 <strong>Release metrics</strong> 运行的覆盖率和资格检测数据(否则表格注明未测量覆盖率)。该部分注明测量所用的提交。打标签后,完整指标(在标签上测得,含覆盖率)会附到 GitHub release,其表格在发布页上替换本部分;以它们为准。<code>--no-metrics</code> 省略该部分。本地运行无法统计时会警告并省略;使用 <code>--github-commit</code> 时则报错。</p>
+<h2 id="性能">性能</h2>
+<p>发布说明还会有一个<strong>性能</strong>部分（#404）：新版本与上一个发布版本在同一个运行器、同一个作业中计时的对比（<code>scripts/release_bench.py</code>，只由指标工作流运行，从不在拉取请求上运行）。每个用例在预热之后在两个版本上交替运行，以中位数和噪声带报告；说明中只列出同时超过阈值（5 %）和噪声的变化。回归会用警告符号标出，并且不会阻止发布（运行器有噪声），但在宣布发布之前，你必须在说明中解释它。原始结果以 <code>bench.json</code> 附在发布上。没有更早的发布时，该部分会说明未做比较。添加用例：<code>docs/design/release-metrics.md</code>。</p>
+<h2 id="sbom">SBOM</h2>
+<p>每个安装包都有一份 CycloneDX 1.6 JSON 格式的软件物料清单 <code>simucraft-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.cdx.json</code>（Linux x86_64、Windows x86_64、macOS arm64 和 x86_64），作为发布资产与安装包放在一起，并列在发布说明中。<code>release.yml</code> 的 <code>build</code> 作业在构建该包的运行器上，用 <code>scripts/release_sbom.py</code> 从成品包（公证之后）生成它。</p>
+<p>文件内容：</p>
+<ul>
+<li><strong>应用和 uv：</strong> <code>simucraft</code> 可执行文件和内置的 <code>uv</code>，附带它们在包内的 SHA-256；<code>uv</code> 还有包 URL（<code>pkg:github/astral-sh/uv@&lt;version&gt;</code>）。SBOM 的根组件带有安装包文件本身的 SHA-256。</li>
+<li><strong>Rust crate：</strong> 该目标平台链接进应用的 crate（<code>cargo metadata --filter-platform</code>，使用与构建相同的参数，因此 Linux 构建没有 WebKit 的 crate）：名称、版本、<code>pkg:cargo/...</code>、crate 自己声明的许可证表达式、来自 <code>Cargo.lock</code> 的 SHA-256 以及依赖关系。仅在构建时存在的 crate（构建脚本及其依赖、proc-macro、开发依赖）被排除在外。</li>
+<li><strong>Python 包：</strong> 引擎首次启动时安装的包，来自 <code>python/uv.lock</code>，按平台和 <code>python/.python-version</code> 的 Python 版本解析：<code>pkg:pypi/...</code>、该平台 wheel 的哈希（没有 wheel 时用 sdist）以及依赖关系。它们不在安装包中：由内置的 <code>uv</code> 下载，所以这是锁文件的解析结果，而不是已交付文件的清单。应用也会安装 <code>dev</code> 组（它运行 <code>uv run</code> 时不带 <code>--no-dev</code>），所以这些包是必需的，并带有属性 <code>simucraft:group = dev</code>。Python 版本取自 <code>python/.python-version</code>；只有次版本号时按 <code>X.Y.0</code> 处理，因此针对补丁级别的标记只是近似；含有生成器不认识的变量的标记会给出警告，并列出该包。不列出它们的许可证：锁文件中没有，也不做猜测。</li>
+<li><strong>资源：</strong> <code>python</code>、<code>examples</code>、<code>docs</code> 和 <code>components</code> 作为 <code>data</code> 组件，带文件数、大小和文件列表的摘要。</li>
+</ul>
+<p>SimuCraft 自身的许可证尚未确定，因此根组件没有许可证。</p>
+<p>输出可复现：除非设置了 <code>SOURCE_DATE_EPOCH</code>（发布使用提交时间），否则没有时间戳，序列号由内容推导。在本地生成：在构建该包的检出目录中运行 <code>python scripts/release_sbom.py dist/&lt;package&gt; --target &lt;rust-triple&gt;</code>（若 <code>python/uv.lock</code> 与包内的不一致则拒绝）。</p>
+<p><strong>阅读与验证。</strong> <code>jq '.components | length' &lt;file&gt;</code> 统计组件数；<code>jq -r '.components[] | select(.purl | startswith("pkg:cargo/")) | "\(.name) \(.version)"' &lt;file&gt;</code> 列出 crate。把 <code>sha256sum &lt;package&gt;</code> 与 <code>metadata.component</code> 的哈希比较。当仓库支持证明时，每份 SBOM 还通过 GitHub 制品证明（artifact attestation）进行证明（<code>attest</code> 作业，仅标签构建，不是发布的门槛）：<code>gh attestation verify &lt;package&gt; --repo &lt;owner&gt;/&lt;repo&gt; --predicate-type https://cyclonedx.org/bom</code>。</p>
+<h2 id="许可证">许可证</h2>
+<p>SimuCraft 自身的许可证尚未确定（#694）；本节讲的是它所使用内容的许可证。</p>
+<p><strong>策略。</strong> 允许的许可证列表是 <code>deny.toml</code> 中的 <code>[licenses].allow</code>：<code>cargo deny</code> 将其用于 Rust crate（<code>cargo-deny</code> 任务），<code>scripts/licence_check.py</code> 将<strong>同一份列表</strong>用于 Python 包（它直接读取 <code>deny.toml</code>，没有第二份副本）。列表中没有 copyleft（GPL、LGPL、AGPL）。新增许可证是一项决定：把它连同需要它的 crate 一起加入 <code>deny.toml</code>，绝不做整体放行。只有 Python 需要的内容放在 <code>licences-python.toml</code> 中，每一项都有一个说明所属包的 <code>reason</code>。</p>
+<p><strong>Python 检查。</strong> <code>uv.lock</code> 不含许可证，所以检查从 <code>python/</code> 中 <code>uv sync --frozen</code> 所安装包的 METADATA 读取（即应用所安装的内容，含 dev 组）：先看 <code>License-Expression</code> 字段，其次是 <code>License</code> 字段（SPDX 表达式或像 “Apache 2.0” 这样的已知名称），再次是 <code>License ::</code> 分类器；若某个包的元数据没有可用信息，可由 <code>licences-python.toml</code> 补充。<code>A OR B</code> 在一侧被允许时通过，<code>A AND B</code> 要求两侧都被允许。<code>ci.yml</code> 的 <code>licences</code> 任务在每个拉取请求上运行它，<code>release.yml</code> 在发布前运行它（<code>release</code> 依赖它）。失败信息会指出包名、许可证以及它是如何被引入的，例如 <code>deep 0.5: GPL-3.0-only is not on the allow-list ...; pulled in by good -&gt; deep</code>。本地运行：<code>cd python &amp;&amp; uv sync --frozen &amp;&amp; cd .. &amp;&amp; python scripts/licence_check.py</code>（<code>--list</code> 列出每个包）。</p>
+<p><strong>例外。</strong> 许可证不在列表中的包，要么被替换，要么在 <code>licences-python.toml</code> 中获得一个 <code>[[exception]]</code>，包含 <code>package</code>、<code>licence</code> 和 <code>reason</code>。例外只覆盖该包及其确切的许可证：新版本若更改许可证，检查会再次失败。目前的例外是由用户的 <code>uv</code> 从 PyPI 安装、且 SimuCraft 未经修改地导入的 LGPL 库（<code>ase</code>、<code>casadi</code>、<code>psycopg</code>、<code>psycopg-binary</code>、<code>pymssql</code>、<code>simplekml</code>）；SimuCraft 自身许可证确定后应重新审视。未被使用的例外、覆盖和额外项会作为警告报告：请删除它们。</p>
+<p><strong>声明文件。</strong> 每个安装包都含有 <code>THIRD_PARTY_LICENSES.txt</code>（Linux 和 Windows 上位于可执行文件旁，macOS 上位于 <code>SimuCraft.app/Contents/Resources</code>），由 <code>scripts/package.sh</code> 通过 <code>scripts/third_party_notices.py</code> 生成；它是生成的，不提交到仓库。内容包括为该目标链接的 Rust crate 的许可证文本（取自 cargo 注册表中的 crate 源码，因此需先构建；没有许可证文件的 crate 会得到标准的 MIT 或 Apache-2.0 文本，作者取自 <code>Cargo.toml</code>）、Python 包（取自已同步的环境：自带的 <code>uv</code> 用 <code>uv sync --frozen</code> 创建一个，或设置 <code>SIMUCRAFT_NOTICES_VENV</code>）、自带的 <code>uv</code>（<code>packaging/licences/</code>）、egui 的字体，以及 <code>python/src/simucraft/des/viewer/vendor</code> 下的 Web 库。文本相同的组件共用一份，顺序固定。<code>NOTICES_CARGO_FLAGS</code> 携带构建的 cargo 选项（发布流程像 SBOM 步骤一样设置它）。</p>
+<p><strong>在应用中。</strong> <strong>帮助 &gt; 关于 SimuCraft &gt; 许可证</strong> 在可滚动的只读窗口中打开该文件（<strong>复制</strong> 复制全部内容）。开发版本没有该文件，并会如实说明。</p>
+<h2 id="防护检查">防护检查</h2>
+<p>在以下情况下会拒绝发布并说明原因：标签已存在；自上个标签以来没有合并任何 PR；<code>main</code> 上的 CI 为红色、仍在运行或无法读取。
+可以用 <code>--allow-red-ci</code>（脚本）或 <code>allow_red_ci</code> 输入（工作流）跳过 CI 检查；只在清楚 CI 为何不是绿色时使用，
+例如 Actions 暂时不可用。</p>
+<h2 id="试运行">试运行</h2>
+<p><code>scripts/release.sh --bump minor --dry-run</code> 会打印下一个版本号和说明草稿，不改动任何内容。加上 <code>--json</code> 可得到工作流使用的机器可读格式。</p>
+<h2 id="网站更新">网站更新</h2>
+<p>稳定版发布后（预发布版不触发），<code>release.yml</code> 的 <code>notify-site</code> 任务会等待该标签的 <code>site-gallery</code> 和 <code>site-videos</code> 运行完成，然后向 <code>cityjumper/simucraft-marketplace</code> 发送 <code>simucraft-release</code> 事件，由它打开网站更新 PR（ADR 0101）。请设置仓库密钥 <code>SITE_DISPATCH_TOKEN</code>：仅限该仓库的细粒度 PAT 或 App 令牌，权限为 "Contents: Read and write"（<code>repository_dispatch</code> 所需），不要多给。没有该密钥时任务会带提示跳过。它从不阻塞或使发布失败；如出现警告，请用该标签手动运行网站更新工作流。</p>
+<h2 id="签名">签名</h2>
+<p>提交绝不会不签名。脚本进行的是普通提交，因此使用你自己的 git 签名配置（签名失败时请修复，不要关闭签名）。工作流不在运行器里用 git 提交：
+它用工作流令牌通过 GitHub API 创建分支、提交和 PR，GitHub 会以机器人的身份为该提交签名。标签只是指向已签名合并提交的普通引用。
+仓库设置“Allow GitHub Actions to create and approve pull requests”必须开启；用工作流令牌打开的 PR 不会自动启动 CI，
+请<strong>关闭后重新打开该 PR</strong>（或推送一个空提交）来启动 CI。也可以设置仓库密钥 <code>RELEASE_TOKEN</code>（个人访问令牌或 App 令牌）：工作流会用它创建分支和 PR，CI 会立即运行。</p>
+</div>
+<nav aria-label="扩展 SimuCraft中的更多指南" class="pager">
+<a class="button button-secondary" href="../rust-extensions/" rel="prev">上一篇：用 Rust 编写代码扩展</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/releasing/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/releasing/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/releasing/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/releasing/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

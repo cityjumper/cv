@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Mathématiques de la simulation à événements discrets - guides SimuCraft</title>
+<meta content="Ce guide explique les mathématiques de la bibliothèque Discrete Event : comment le temps avance, comment les nombres aléatoires et les arrivées sont générés, quelles règles de files les blocs suivent, comment les statis…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/discrete-event-mathematics" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/discrete-event-mathematics" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/discrete-event-mathematics" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/discrete-event-mathematics" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/discrete-event-mathematics" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/discrete-event-mathematics" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/discrete-event-mathematics" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Mathématiques de la simulation à événements discrets - guides SimuCraft" property="og:title"/>
+<meta content="Ce guide explique les mathématiques de la bibliothèque Discrete Event : comment le temps avance, comment les nombres aléatoires et les arrivées sont générés, quelles règles de files les blocs suivent, comment les statis…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/discrete-event-mathematics" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Exemples</a>
+
+<a href="../../../languages/">Langages</a>
+<a aria-current="true" href="../../">Documentation</a>
+<a href="../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentation</a></li>
+<li><a href="../../#group-domains">Domaines</a></li>
+<li aria-current="page" lang="fr">Mathématiques de la simulation à événements discrets</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Mathématiques de la simulation à événements discrets</h1>
+<p class="lead" lang="fr">Ce guide explique les mathématiques de la bibliothèque Discrete Event : comment le temps avance, comment les nombres aléatoires et les arrivées sont générés, quelles règles de files les blocs suivent, comment les statis…</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/discrete-event-mathematics/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/discrete-event-mathematics/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/discrete-event-mathematics/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/discrete-event-mathematics/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#1-dynamique-à-événements-discrets">1. Dynamique à événements discrets</a></li>
+<li class="toc-3"><a href="#couplage-avec-le-moteur-temporel">Couplage avec le moteur temporel</a></li>
+<li class="toc-2"><a href="#2-nombres-aléatoires">2. Nombres aléatoires</a></li>
+<li class="toc-3"><a href="#générateur-et-flux">Générateur et flux</a></li>
+<li class="toc-3"><a href="#lois">Lois</a></li>
+<li class="toc-2"><a href="#3-processus-darrivée">3. Processus d'arrivée</a></li>
+<li class="toc-2"><a href="#4-files-serveurs-et-blocage">4. Files, serveurs et blocage</a></li>
+<li class="toc-3"><a href="#disciplines">Disciplines</a></li>
+<li class="toc-3"><a href="#capacités--le-mécanisme-slots">Capacités : le mécanisme Slots</a></li>
+<li class="toc-3"><a href="#blocage-après-service">Blocage après service</a></li>
+<li class="toc-3"><a href="#pannes">Pannes</a></li>
+<li class="toc-2"><a href="#5-ressources-routage-et-regroupement">5. Ressources, routage et regroupement</a></li>
+<li class="toc-2"><a href="#6-statistiques">6. Statistiques</a></li>
+<li class="toc-3"><a href="#loi-de-little">Loi de Little</a></li>
+<li class="toc-2"><a href="#7-analyse-des-résultats">7. Analyse des résultats</a></li>
+<li class="toc-3"><a href="#dans-simucraft--simucraftdesexperiment">Dans SimuCraft : simucraft.des.experiment</a></li>
+<li class="toc-2"><a href="#8-vérification-par-la-théorie-des-files">8. Vérification par la théorie des files</a></li>
+<li class="toc-2"><a href="#9-lanimation">9. L'animation</a></li>
+<li class="toc-2"><a href="#références">Références</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>Ce guide explique les mathématiques de la bibliothèque <a href="../discrete-event-simulation/" rel="nofollow ugc noopener noreferrer">Discrete Event</a> : comment le
+temps avance, comment les nombres aléatoires et les arrivées sont générés, quelles règles de files les blocs suivent,
+comment les statistiques sont calculées et comment les résultats ont été vérifiés par la théorie des files d'attente.
+Chaque section dit ce que SimuCraft fait réellement et où en lire plus. Le code se trouve dans
+<code>python/src/simucraft/des/</code> (noyau, variables aléatoires, export) et <code>python/src/simucraft/library/des.py</code> (les blocs).</p>
+<h2 id="1-dynamique-à-événements-discrets">1. Dynamique à événements discrets</h2>
+<p>Un système à événements discrets a un état <math display="inline"><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> qui ne change qu'aux instants d'événements <math display="inline"><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>≤</mo><msub><mi>t</mi><mn>2</mn></msub><mo>≤</mo><mo>…</mo></mrow></math> et
+reste constant entre eux (trajectoire constante par morceaux). Une simulation tient donc une <strong>liste des événements
+futurs</strong> (FEL) et répète :</p>
+<ol>
+<li>retirer de la FEL l'événement le plus proche <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo>,</mo><msub><mi>e</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></math> ;</li>
+<li>mettre l'horloge à <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub></mrow></math> ;</li>
+<li>exécuter <math display="inline"><mrow><msub><mi>e</mi><mi>k</mi></msub></mrow></math>, qui change l'état et peut programmer ou annuler des événements futurs.</li>
+</ol>
+<p>C'est l'<em>avance au prochain événement</em> (Law, ch. 1). SimuCraft utilise la vision par <strong>interaction de processus</strong> : chaque
+entité est un processus SimPy (un générateur Python) qui passe de bloc en bloc et attend en produisant des événements
+(<code>timeout(d)</code>, l'octroi d'une capacité, l'ouverture d'une porte). SimPy garde la FEL dans un tas binaire ordonné par
+<math display="inline"><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mtext>priorité</mtext><mo>,</mo><mtext>numéro d'insertion</mtext><mo stretchy="false">)</mo></mrow></math>, si bien que les événements simultanés s'exécutent dans un ordre fixe
+et reproductible (Matloff ; documentation SimPy). Retrait et insertion coûtent <math display="inline"><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></mrow></math> pour <math display="inline"><mrow><mi>n</mi></mrow></math> événements en attente.</p>
+<h3 id="couplage-avec-le-moteur-temporel">Couplage avec le moteur temporel</h3>
+<p>Tous les blocs à événements discrets d'un modèle sont remplacés par un bloc réseau qui possède un <code>simpy.Environment</code>.
+À chaque pas majeur <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> du solveur :</p>
+<ol>
+<li><strong>output</strong> — tous les événements avec <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub><mo>≤</mo><msub><mi>t</mi><mi>j</mi></msub></mrow></math> sont exécutés (<code>run(until=t_j)</code>, puis ceux datés exactement
+<math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math>), et les sorties statistiques sont lues : elles valent l'état en <math display="inline"><mrow><msubsup><mi>t</mi><mi>j</mi><mrow><mo>+</mo></mrow></msubsup></mrow></math> ;</li>
+<li><strong>update</strong> — les entrées de signal <math display="inline"><mrow><mi>u</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></math> sont mémorisées ; leurs effets (une porte s'ouvre, le nombre de serveurs
+change, le débit d'arrivée change) sont des événements en <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math>, exécutés aussitôt, après la lecture des sorties de
+<math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math>.</li>
+</ol>
+<p>Le réseau n'a pas de transmission directe : une entrée lue en <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> agit sur les sorties à partir de <math display="inline"><mrow><msub><mi>t</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math>. Les
+boucles qui le traversent (longueur de file → logique → porte) sont donc bien posées, sans boucle algébrique. Les
+instants des événements sont exacts et ne dépendent pas du pas <math display="inline"><mrow><mi>h</mi></mrow></math>. Seul l'échange avec les signaux est échantillonné :
+un signal qui change entre deux pas agit avec un retard d'au plus <math display="inline"><mrow><mi>h</mi></mrow></math>. C'est le couplage <em>maître-pas</em> classique de la
+simulation hybride (Zeigler et al., ch. 9). Les étapes intermédiaires du solveur (points de Runge–Kutta) voient les
+sorties du dernier pas majeur, donc l'horloge des événements ne recule jamais.</p>
+<h2 id="2-nombres-aléatoires">2. Nombres aléatoires</h2>
+<h3 id="générateur-et-flux">Générateur et flux</h3>
+<p>Les tirages viennent du générateur par défaut de NumPy, <strong>PCG64</strong> (O'Neill 2014), de période <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>128</mn></mrow></msup></mrow></math>. Chaque bloc qui
+tire au hasard a son propre générateur, initialisé par une <code>SeedSequence</code> construite à partir de deux entiers : la graine
+du modèle (variable <code>des_seed</code> de l'espace de travail, 0 par défaut) et un hachage CRC-32 du chemin du bloc :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mtext>stream</mtext><mi>b</mi></msub><mo>=</mo><mtext>PCG64</mtext><mo>(</mo><mtext>SeedSequence</mtext><mo stretchy="false">(</mo><mo stretchy="false">[</mo><mspace></mspace><mtext>des\_seed</mtext><mo>,</mo><mtext> </mtext><mtext>crc32</mtext><mo stretchy="false">(</mo><msub><mtext>path</mtext><mi>b</mi></msub><mo stretchy="false">)</mo><mspace></mspace><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mo>)</mo><mo>.</mo></mrow></math></div>
+<p><code>SeedSequence</code> mélange ses entrées en états bien séparés, si bien que les flux se comportent comme indépendants
+(documentation NumPy ; L'Ecuyer 2017 sur les flux multiples). Deux propriétés en découlent :</p>
+<ul>
+<li><strong>Reproductibilité.</strong> Même modèle et même graine donnent la même simulation.</li>
+<li><strong>Nombres aléatoires communs (CRN).</strong> Le flux d'un bloc ne dépend que de son nom et de la graine. Ajouter, retirer ou
+modifier d'autres blocs ne décale pas ses nombres aléatoires : deux configurations comparées avec la même graine voient
+les mêmes arrivées et les mêmes durées de service. Pour une différence de moyennes <math display="inline"><mrow><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover></mrow></math>, les CRN créent une
+corrélation positive et réduisent
+<math display="inline"><mrow><mo>Var</mo><mo stretchy="false">(</mo><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mo>Var</mo><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>+</mo><mo>Var</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mn>2</mn><mo>Cov</mo><mo stretchy="false">(</mo><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>,</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow></math>
+(Law, ch. 11).</li>
+</ul>
+<h3 id="lois">Lois</h3>
+<p>Durées et attributs sont des expressions Python ; les fonctions de lois tirent dans le flux du bloc :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Fonction</th>
+<th>Loi</th>
+<th>Implémentation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exponential(m)</code></td>
+<td><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>m</mi></mrow></mfrac><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi><mo>/</mo><mi>m</mi></mrow></msup></mrow></math>, moyenne <math display="inline"><mrow><mi>m</mi></mrow></math></td>
+<td>exponentielle NumPy ; 0 si <math display="inline"><mrow><mi>m</mi><mo>≤</mo><mn>0</mn></mrow></math></td>
+</tr>
+<tr>
+<td><code>uniform(a, b)</code></td>
+<td><math display="inline"><mrow><mi>U</mi><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></math></td>
+<td>uniforme NumPy</td>
+</tr>
+<tr>
+<td><code>triangular(a, c, b)</code></td>
+<td>min <math display="inline"><mrow><mi>a</mi></mrow></math>, mode <math display="inline"><mrow><mi>c</mi></mrow></math>, max <math display="inline"><mrow><mi>b</mi></mrow></math> ; moyenne <math display="inline"><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo stretchy="false">)</mo><mo>/</mo><mn>3</mn></mrow></math></td>
+<td>triangulaire NumPy</td>
+</tr>
+<tr>
+<td><code>normal(μ, σ, lo=0)</code></td>
+<td>normale tronquée à <math display="inline"><mrow><mi>x</mi><mo>≥</mo><mi>l</mi><mi>o</mi></mrow></math></td>
+<td><strong>rejet</strong> : jusqu'à 64 tirages jusqu'à <math display="inline"><mrow><mi>x</mi><mo>≥</mo><mi>l</mi><mi>o</mi></mrow></math>, sinon <math display="inline"><mrow><mo>max</mo><mo stretchy="false">(</mo><mi>l</mi><mi>o</mi><mo>,</mo><mi>μ</mi><mo stretchy="false">)</mo></mrow></math></td>
+</tr>
+<tr>
+<td><code>lognormal(m, s)</code></td>
+<td>log-normale de <strong>moyenne <math display="inline"><mrow><mi>m</mi></mrow></math> et écart-type <math display="inline"><mrow><mi>s</mi></mrow></math></strong> de <math display="inline"><mrow><mi>X</mi></mrow></math></td>
+<td><math display="inline"><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mi>ln</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><mo>/</mo><msup><mi>m</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math>, <math display="inline"><mrow><mi>μ</mi><mo>=</mo><mi>ln</mi><mi>m</mi><mo>−</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></math>, <math display="inline"><mrow><mi>X</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>μ</mi><mo>+</mo><mi>σ</mi><mi>Z</mi></mrow></msup></mrow></math></td>
+</tr>
+<tr>
+<td><code>erlang(k, m)</code></td>
+<td>somme de <math display="inline"><mrow><mi>k</mi></mrow></math> exponentielles, moyenne <math display="inline"><mrow><mi>m</mi></mrow></math></td>
+<td>gamma de forme <math display="inline"><mrow><mi>k</mi></mrow></math>, échelle <math display="inline"><mrow><mi>m</mi><mo>/</mo><mi>k</mi></mrow></math></td>
+</tr>
+<tr>
+<td><code>gamma(k, θ)</code></td>
+<td>gamma, moyenne <math display="inline"><mrow><mi>k</mi><mi>θ</mi></mrow></math></td>
+<td>gamma NumPy</td>
+</tr>
+<tr>
+<td><code>weibull(k, λ)</code></td>
+<td><math display="inline"><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>x</mi><mo>/</mo><mi>λ</mi><msup><mo stretchy="false">)</mo><mi>k</mi></msup></mrow></msup></mrow></math></td>
+<td><math display="inline"><mrow><mi>λ</mi><mo>·</mo></mrow></math> Weibull NumPy(<math display="inline"><mrow><mi>k</mi></mrow></math>)</td>
+</tr>
+<tr>
+<td><code>poisson(λ)</code>, <code>bernoulli(p)</code>, <code>randint(a, b)</code></td>
+<td>discrètes</td>
+<td>NumPy ; <code>randint</code> inclut <math display="inline"><mrow><mi>b</mi></mrow></math></td>
+</tr>
+<tr>
+<td><code>discrete({v: p, …})</code></td>
+<td><math display="inline"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><mo>/</mo><mo>∑</mo><mi>p</mi></mrow></math></td>
+<td>probabilités normalisées, transformation inverse</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les paramètres de la log-normale viennent de <math display="inline"><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>X</mi><mo stretchy="false">]</mo><mo>=</mo><msup><mi>e</mi><mrow><mi>μ</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></msup></mrow></math> et
+<math display="inline"><mrow><mo>Var</mo><mi>X</mi><mo>=</mo><mo stretchy="false">(</mo><msup><mi>e</mi><mrow><msup><mi>σ</mi><mn>2</mn></msup></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace></mspace><msup><mi>e</mi><mrow><mn>2</mn><mi>μ</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow></msup></mrow></math>, résolues en <math display="inline"><mrow><mi>μ</mi><mo>,</mo><mi>σ</mi></mrow></math>. Les durées sont donc
+paramétrées par la moyenne et la dispersion de la grandeur elle-même, comme les données sont habituellement publiées. La
+normale est tronquée parce qu'une durée ne peut pas être négative. Avec le rejet, la moyenne augmente un peu quand <math display="inline"><mrow><mi>μ</mi></mrow></math>
+est à moins de <math display="inline"><mrow><mn>2</mn><mi>σ</mi></mrow></math> environ de zéro ; une log-normale ou une gamma est alors un meilleur modèle (Law, ch. 6, sur le
+choix des lois d'entrée).</p>
+<h2 id="3-processus-darrivée">3. Processus d'arrivée</h2>
+<p><strong>Arrivées de renouvellement.</strong> Avec <em>Time between arrivals</em> <math display="inline"><mrow><mi>A</mi></mrow></math>, les temps entre arrivées <math display="inline"><mrow><msub><mi>A</mi><mn>1</mn></msub><mo>,</mo><msub><mi>A</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo></mrow></math> sont tirés
+indépendamment : les arrivées forment un processus de renouvellement. <code>exponential(m)</code> donne un <strong>processus de Poisson</strong>
+de débit <math display="inline"><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mi>m</mi></mrow></math> : le nombre d'arrivées dans un intervalle de longueur <math display="inline"><mrow><mi>τ</mi></mrow></math> suit une loi de
+Poisson<math display="inline"><mrow><mo stretchy="false">(</mo><mi>λ</mi><mi>τ</mi><mo stretchy="false">)</mo></mrow></math>, et les arrivées dans des intervalles disjoints sont indépendantes.</p>
+<p><strong>Arrivées de Poisson variables (non homogènes).</strong> Avec <em>Arrival rate from input</em>, le débit <math display="inline"><mrow><mi>λ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> est un signal,
+constant entre deux pas majeurs : l'intensité est constante par morceaux. Le générateur tire <math display="inline"><mrow><mi>A</mi><mi>~</mi><mtext>Exp</mtext><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow></math>
+avec le débit courant. Si le débit passe à <math display="inline"><mrow><msup><mi>λ</mi><mi>′</mi></msup></mrow></math> avant l'arrivée, le tirage en attente est abandonné et un nouveau
+<math display="inline"><mrow><msup><mi>A</mi><mi>′</mi></msup><mi>~</mi><mtext>Exp</mtext><mo stretchy="false">(</mo><msup><mi>λ</mi><mi>′</mi></msup><mo stretchy="false">)</mo></mrow></math> est tiré à partir de l'instant du changement. C'est exact grâce à la <strong>propriété
+d'absence de mémoire</strong>,</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>&gt;</mo><mi>s</mi><mo>+</mo><mi>u</mi><mspace></mspace><mo stretchy="false">|</mo><mspace></mspace><mi>A</mi><mo>&gt;</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>&gt;</mo><mi>u</mi><mo stretchy="false">)</mo><mo>,</mo></mrow></math></div>
+<p>le temps résiduel d'une horloge exponentielle étant de nouveau exponentiel. Redémarrer l'horloge à chaque changement de
+débit donne un processus de Poisson non homogène d'intensité <math display="inline"><mrow><mi>λ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math>, dont le nombre d'arrivées sur <math display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo stretchy="false">]</mo></mrow></math> suit
+une loi de Poisson<math display="inline"><mrow><mrow><mo fence="true" stretchy="true">(</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>λ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi><mo fence="true" stretchy="true">)</mo></mrow></mrow></math> (Ross, ch. 5). Un débit nul suspend les arrivées jusqu'à ce
+qu'il redevienne positif. L'alternative, l'<em>amincissement</em> (Lewis &amp; Shedler 1979), exige une borne <math display="inline"><mrow><msub><mi>λ</mi><mrow><mo>max</mo></mrow></msub></mrow></math> ;
+le redémarrage de l'horloge n'en a pas besoin.</p>
+<p><strong>Maximum number of entities</strong> arrête le générateur après <math display="inline"><mrow><mi>N</mi></mrow></math> arrivées. <strong>First arrival time</strong> remplace le premier temps
+entre arrivées.</p>
+<h2 id="4-files-serveurs-et-blocage">4. Files, serveurs et blocage</h2>
+<h3 id="disciplines">Disciplines</h3>
+<p>Une file garde les entités jusqu'à ce que le bloc suivant en accepte une, puis libère :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Ordre</th>
+<th>Entité suivante</th>
+<th>Égalités</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIFO</td>
+<td>arrivée la plus ancienne</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LIFO</td>
+<td>arrivée la plus récente</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Priority</td>
+<td>plus petite valeur de l'attribut de priorité</td>
+<td>arrivée la plus ancienne (FIFO)</td>
+</tr>
+</tbody>
+</table></div>
+<p>La priorité est <strong>non préemptive</strong> : une entité en service n'est jamais interrompue par une arrivée plus urgente. Pour la
+file M/G/1 à classes de priorité, la formule de Cobham donne l'attente moyenne de la classe <math display="inline"><mrow><mi>k</mi></mrow></math> (classes <math display="inline"><mrow><mn>1</mn><mo>…</mo><mi>K</mi></mrow></math>,
+classe 1 la plus urgente, <math display="inline"><mrow><msub><mi>ρ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>E</mi><mo stretchy="false">[</mo><msub><mi>S</mi><mi>i</mi></msub><mo stretchy="false">]</mo></mrow></math>, <math display="inline"><mrow><msub><mi>σ</mi><mi>k</mi></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>≤</mo><mi>k</mi></mrow></msub><msub><mi>ρ</mi><mi>i</mi></msub></mrow></math>) :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>W</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>λ</mi><mi>i</mi></msub><mi>E</mi><mo stretchy="false">[</mo><msubsup><mi>S</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn></mrow><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>σ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>σ</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></mfrac><mo>.</mo></mrow></math></div>
+<p>Elle montre pourquoi les classes urgentes attendent peu tandis que la classe la moins urgente absorbe la congestion
+(Kleinrock, vol. 2, ch. 3). Le test <code>test_priority_queue_serves_urgent_entities_first</code> vérifie l'ordre des attentes
+moyennes.</p>
+<h3 id="capacités--le-mécanisme-slots">Capacités : le mécanisme Slots</h3>
+<p>Serveurs, files finies, pools de ressources et blocs SimPy Process partagent une même primitive : une capacité <math display="inline"><mrow><mi>c</mi></mrow></math>
+(éventuellement <math display="inline"><mrow><mo>∞</mo></mrow></math>, éventuellement modifiée par un signal) et une file de demandes ordonnée par
+<math display="inline"><mrow><mo stretchy="false">(</mo><mtext>clé</mtext><mo>,</mo><mtext>numéro d'arrivée</mtext><mo stretchy="false">)</mo></mrow></math>. Une demande de <math display="inline"><mrow><mi>a</mi></mrow></math> unités est accordée quand <math display="inline"><mrow><mtext>utilisées</mtext><mo>+</mo><mi>a</mi><mo>≤</mo><mi>c</mi></mrow></math>, et la
+tête de file doit être servie avant ceux qui la suivent (<strong>ordre strict, sans dépassement</strong>). Cela évite que les grosses
+demandes soient affamées. Quand <math display="inline"><mrow><mi>c</mi></mrow></math> descend sous le nombre d'unités utilisées, aucune unité n'est retirée ; les nouveaux
+octrois attendent qu'il y en ait assez de libres.</p>
+<h3 id="blocage-après-service">Blocage après service</h3>
+<p>Chaque transfert suit la règle <em>tirer avec blocage</em> : une entité ne quitte le bloc <math display="inline"><mrow><mi>A</mi></mrow></math> pour le bloc <math display="inline"><mrow><mi>B</mi></mrow></math> qu'après que <math display="inline"><mrow><mi>B</mi></mrow></math>
+lui a accordé de la capacité. Un serveur qui a fini une entité dont le successeur est plein garde l'entité <strong>et son
+poste</strong>. Dans la littérature des réseaux de files, c'est le <strong>blocage après service</strong> (BAS, dit aussi blocage de type
+fabrication ou de type 1 ; Perros 1994). Les stocks tampons finis couplent donc les postes. Un stock plein arrête la
+machine qui le précède (<em>blocage</em>), un stock vide laisse inactive la machine qui le suit (<em>famine</em>), comme dans l'exemple
+de production. Une file avec <em>When full = Discard</em> rejette au contraire les arrivées qui la trouvent pleine (<strong>refus</strong>,
+ou <em>perte</em>). À la limite sans file, c'est le système à pertes d'Erlang, dont la probabilité de blocage est donnée par la
+formule d'Erlang B.</p>
+<h3 id="pannes">Pannes</h3>
+<p>Un serveur avec pannes alterne des durées de fonctionnement <math display="inline"><mrow><mi>U</mi><mi>~</mi></mrow></math> <em>time to failure</em> et des durées d'arrêt
+<math display="inline"><mrow><mi>D</mi><mi>~</mi></mrow></math> <em>time to repair</em>, toutes deux en temps calendaire. Pendant une réparation la capacité vaut 0, les services en
+cours sont interrompus et <strong>reprennent</strong> avec leur temps restant (préemption-reprise), et les entités finies mais bloquées
+restent simplement en place. La disponibilité à long terme est le rapport de renouvellement-récompense</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>U</mi><mo stretchy="false">]</mo></mrow><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>U</mi><mo stretchy="false">]</mo><mo>+</mo><mi>E</mi><mo stretchy="false">[</mo><mi>D</mi><mo stretchy="false">]</mo></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>μ</mi><mrow><mtext>eff</mtext></mrow></msub><mo>=</mo><mi>A</mi><mspace></mspace><mi>μ</mi><mo>,</mo></mrow></math></div>
+<p>donc une machine de service moyen <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>μ</mi></mrow></math> se comporte, en moyenne, comme une machine plus lente de débit <math display="inline"><mrow><mi>A</mi><mi>μ</mi></mrow></math>, avec une
+variabilité supplémentaire (Hopp &amp; Spearman, ch. 8). Le test <code>test_breakdowns_take_the_expected_share_of_time</code> vérifie
+<math display="inline"><mrow><mi>A</mi><mo>≈</mo><mn>40</mn><mo>/</mo><mn>50</mn></mrow></math>.</p>
+<h2 id="5-ressources-routage-et-regroupement">5. Ressources, routage et regroupement</h2>
+<p><strong>Seize / Release.</strong> Un Resource Pool est une capacité Slots dont les unités ont une identité <math display="inline"><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo></mrow></math>, le plus petit
+indice libre d'abord (utilisé par l'animation). Un Seize demande <math display="inline"><mrow><mi>a</mi></mrow></math> unités avec pour clé l'expression de priorité (la
+plus petite d'abord, puis FIFO). Une seule file ordonnée sert tous les blocs Seize d'un pool, donc les priorités valent
+entre eux. Les unités sont gardées jusqu'à un Release.</p>
+<p><strong>Output Switch.</strong></p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>Règle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Round robin</td>
+<td>sorties <math display="inline"><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Probabilities</td>
+<td>sortie <math display="inline"><mrow><mi>i</mi></mrow></math> avec probabilité <math display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>/</mo><mo>∑</mo><mi>p</mi></mrow></math> (transformation inverse sur le flux du bloc)</td>
+</tr>
+<tr>
+<td>By expression</td>
+<td>le numéro de sortie calculé à partir de l'entité</td>
+</tr>
+<tr>
+<td>Shortest queue (<strong>JSQ</strong>)</td>
+<td>sortie de plus petite <em>charge</em>, égalités vers le plus petit indice ; la charge d'une file est sa longueur plus la charge du bloc suivant, celle d'un serveur son nombre en service, celle d'une porte fermée <math display="inline"><mrow><mo>∞</mo></mrow></math></td>
+</tr>
+<tr>
+<td>First available</td>
+<td>la première sortie qui peut accepter maintenant ; sinon attendre le prochain changement dans le réseau et réessayer</td>
+</tr>
+</tbody>
+</table></div>
+<p>JSQ est optimale parmi les règles indépendantes de l'état pour des serveurs exponentiels identiques (Winston 1977), et
+proche de l'optimum dans beaucoup d'autres cas. Elle équilibre des couloirs parallèles, ce que ni le tour à tour ni le
+partage aléatoire ne font. Partager un flux de Poisson au hasard avec des probabilités <math display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math> donne des flux de Poisson
+indépendants de débits <math display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mi>λ</mi></mrow></math>, base de l'analyse des réseaux de Jackson (Kleinrock, vol. 1, ch. 4).</p>
+<p><strong>Regroupement.</strong> Entity Batch forme un lot avec chaque groupe de <math display="inline"><mrow><mi>N</mi></mrow></math> arrivées consécutives. Le temps dans le système du
+lot compte depuis la création de son membre le plus ancien : il mesure donc un délai. Unbatch libère les membres dans
+leur ordre d'origine.</p>
+<h2 id="6-statistiques">6. Statistiques</h2>
+<p>Deux sortes de statistiques sont collectées, d'après Law (ch. 1) :</p>
+<p><strong>Persistantes dans le temps</strong> (un compte <math display="inline"><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> constant par morceaux : entités dans un bloc, unités occupées). Le noyau
+met à jour l'aire sous la courbe à chaque changement <math display="inline"><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></math> :</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mover><mi>n</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>T</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>n</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>T</mi></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mi>n</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mspace></mspace><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math></div>
+<p><strong>Comptages</strong> (une valeur par entité). Le temps moyen dans un bloc est <math display="inline"><mrow><mover><mi>W</mi><mo stretchy="true">¯</mo></mover><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></msubsup><mo stretchy="false">(</mo><msub><mi>d</mi><mi>j</mi></msub><mo>−</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></math>
+sur les <math display="inline"><mrow><mi>N</mi></mrow></math> entités sorties, d'arrivée <math display="inline"><mrow><msub><mi>a</mi><mi>j</mi></msub></mrow></math> et de départ <math display="inline"><mrow><msub><mi>d</mi><mi>j</mi></msub></mrow></math>. Le temps moyen dans le système à un terminateur utilise
+l'instant de création au lieu de <math display="inline"><mrow><msub><mi>a</mi><mi>j</mi></msub></mrow></math>.</p>
+<p>Le <strong>taux d'occupation</strong>, avec une capacité qui peut varier dans le temps, est le rapport de deux moyennes temporelles,</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>U</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mtext>busy</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>c</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow></mfrac><mo>,</mo></mrow></math></div>
+<p>qui se réduit à <math display="inline"><mrow><mover><mi>n</mi><mo stretchy="true">¯</mo></mover><mo>/</mo><mi>c</mi></mrow></math> pour une capacité constante. Les postes occupés incluent les postes bloqués, car ils sont
+pris. Le <strong>débit</strong> est <math display="inline"><mrow><mi>X</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>N</mi><mrow><mtext>out</mtext></mrow></msub><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>/</mo><mi>T</mi></mrow></math>.</p>
+<h3 id="loi-de-little">Loi de Little</h3>
+<p>Pour tout bloc ou sous-système où des entités entrent et sortent, sur une longue simulation,</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>L</mi><mo>=</mo><mi>λ</mi><mi>W</mi><mo>,</mo></mrow></math></div>
+<p>où <math display="inline"><mrow><mi>L</mi></mrow></math> est le nombre moyen à l'intérieur, <math display="inline"><mrow><mi>λ</mi></mrow></math> le débit et <math display="inline"><mrow><mi>W</mi></mrow></math> le temps moyen à l'intérieur (Little 1961). Elle vaut
+quelles que soient les lois d'arrivée et de service et la discipline. Le noyau calcule <math display="inline"><mrow><mi>L</mi></mrow></math> et <math display="inline"><mrow><mi>W</mi></mrow></math> indépendamment (aire
+contre comptage), donc la loi de Little vérifie à la fois un modèle et le noyau lui-même.
+<code>test_littles_law_and_conservation</code> la vérifie à 3 % près sur une file M/M/1. Une loi de conservation est vérifiée en
+même temps : créées = dans la file + en service + sorties.</p>
+<h2 id="7-analyse-des-résultats">7. Analyse des résultats</h2>
+<p>Une simulation d'un modèle stochastique donne une réalisation ; ses statistiques sont des variables aléatoires.</p>
+<p><strong>Biais initial.</strong> Les simulations partent à vide, donc les premières observations sont biaisées (<em>biais
+d'initialisation</em>). Pour des mesures en régime permanent, écartez une période de chauffe choisie, par exemple, avec la
+méthode graphique de Welch : tracez la moyenne mobile d'une statistique sur plusieurs réplications et coupez là où elle
+s'aplatit (Law, ch. 9). Les sorties statistiques sont des signaux, donc la chauffe peut être coupée dans le Data
+Inspector ou dans un test.</p>
+<p><strong>Réplications.</strong> Faites <math display="inline"><mrow><mi>R</mi></mrow></math> réplications indépendantes (différentes <code>des_seed</code>) donnant des estimations
+<math display="inline"><mrow><msub><mi>Y</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>Y</mi><mi>R</mi></msub></mrow></math>. Un intervalle de confiance à <math display="inline"><mrow><mn>100</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false">)</mo><mspace></mspace><mi>%</mi></mrow></math> pour la moyenne est</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mi>±</mi><msub><mi>t</mi><mrow><mi>R</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace></mspace><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace></mspace><mfrac><mrow><mi>S</mi></mrow><mrow><msqrt><mi>R</mi></msqrt></mrow></mfrac><mo>,</mo><mspace></mspace><msup><mi>S</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>R</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munder><mo>∑</mo><mi>r</mi></munder><mo stretchy="false">(</mo><msub><mi>Y</mi><mi>r</mi></msub><mo>−</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>.</mo></mrow></math></div>
+<p>Les réplications sont la méthode valide la plus simple car les <math display="inline"><mrow><msub><mi>Y</mi><mi>r</mi></msub></mrow></math> sont indépendants. L'alternative, les moyennes par
+lots, découpe une longue simulation en lots qui doivent être assez longs pour être presque indépendants. Pour comparer
+deux variantes, utilisez les mêmes graines pour les deux (CRN, section 2) et construisez l'intervalle sur les
+différences appariées (Law, ch. 10–11).</p>
+<h3 id="dans-simucraft--simucraftdesexperiment">Dans SimuCraft : <code>simucraft.des.experiment</code></h3>
+<p><code>replicate</code> calcule <math display="inline"><mrow><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover></mrow></math>, <math display="inline"><mrow><mi>S</mi></mrow></math> et la demi-largeur <math display="inline"><mrow><msub><mi>t</mi><mrow><mi>R</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>0.975</mn></mrow></msub><mspace></mspace><mi>S</mi><mo>/</mo><msqrt><mi>R</mi></msqrt></mrow></math> (quantiles de Student tabulés, interpolés
+en <math display="inline"><mrow><mn>1</mn><mo>/</mo><mtext>ddl</mtext></mrow></math>). <code>compare</code> exécute chaque configuration sur les mêmes graines et renvoie les statistiques des
+différences appariées <math display="inline"><mrow><msub><mi>D</mi><mi>r</mi></msub><mo>=</mo><msubsup><mi>Y</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>−</mo><msubsup><mi>Y</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow></math>, d'intervalle <math display="inline"><mrow><mover><mi>D</mi><mo stretchy="true">¯</mo></mover><mi>±</mi><msub><mi>t</mi><mrow><mi>R</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>0.975</mn></mrow></msub><mspace></mspace><msub><mi>S</mi><mi>D</mi></msub><mo>/</mo><msqrt><mi>R</mi></msqrt></mrow></math> ; avec des nombres
+aléatoires communs, <math display="inline"><mrow><msub><mi>S</mi><mi>D</mi></msub></mrow></math> est bien plus petit que le <math display="inline"><mrow><mi>S</mi></mrow></math> des moyennes séparées.</p>
+<p><strong>Optimisation par recuit simulé.</strong> <code>anneal</code> minimise un objectif <math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math> sur un espace de conception discret <math display="inline"><mrow><mi>x</mi></mrow></math> (chaque
+coordonnée est une liste ordonnée, par ex. nombres de chargeurs et puissances), où <math display="inline"><mrow><mi>f</mi></mrow></math> est estimé par simulation :</p>
+<ol>
+<li>évaluer <math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math> en la conception de départ (la moyenne sur <math display="inline"><mrow><mi>R</mi></mrow></math> graines fixes, combinée aux coûts par la fonction objectif) ;</li>
+<li>proposer un voisin <math display="inline"><mrow><msup><mi>x</mi><mi>′</mi></msup></mrow></math> : une coordonnée déplacée vers une valeur adjacente ;</li>
+<li>l'accepter avec la probabilité de Metropolis <math display="inline"><mrow><mo>min</mo><mo stretchy="false">{</mo><mn>1</mn><mo>,</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><msup><mi>x</mi><mi>′</mi></msup><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mi>T</mi></mrow></msup><mo stretchy="false">}</mo></mrow></math> ;</li>
+<li>refroidir, <math display="inline"><mrow><msub><mi>T</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>α</mi><msub><mi>T</mi><mi>k</mi></msub></mrow></math> (<math display="inline"><mrow><mi>α</mi><mo>=</mo><mn>0</mn><mrow><mo>,</mo></mrow><mn>9</mn></mrow></math>, <math display="inline"><mrow><msub><mi>T</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">|</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>/</mo><mn>10</mn></mrow></math>), et recommencer jusqu'à épuiser le budget.</li>
+</ol>
+<p>Accepter certains mouvements défavorables permet de sortir des minima locaux (Kirkpatrick, Gelatt &amp; Vecchi 1983). Comme
+chaque conception est évaluée sur les <strong>mêmes</strong> graines, <math display="inline"><mrow><mi>f</mi></mrow></math> est une fonction déterministe de <math display="inline"><mrow><mi>x</mi></mrow></math> pendant la recherche
+(approximation par moyenne d'échantillon) : le bruit ne fausse pas la comparaison des voisins, et chaque conception
+n'est simulée qu'une fois (cache). Le minimum de valeurs estimées est biaisé vers le bas (la <em>malédiction de
+l'optimiseur</em>, Smith &amp; Winkler 2006) : la meilleure conception doit donc être <strong>confirmée</strong> sur de nouvelles graines,
+comme le fait <code>des_bus_depot_optimize.py</code> (Fu 2015 présente l'optimisation par simulation).</p>
+<h2 id="8-vérification-par-la-théorie-des-files">8. Vérification par la théorie des files</h2>
+<p>Le noyau est testé par rapport à des résultats exacts (<code>python/tests/test_des.py</code>).</p>
+<p><strong>M/M/c (Erlang C).</strong> Arrivées de Poisson de débit <math display="inline"><mrow><mi>λ</mi></mrow></math>, <math display="inline"><mrow><mi>c</mi></mrow></math> serveurs exponentiels de taux <math display="inline"><mrow><mi>μ</mi></mrow></math>, charge offerte
+<math display="inline"><mrow><mi>a</mi><mo>=</mo><mi>λ</mi><mo>/</mo><mi>μ</mi></mrow></math>, taux d'occupation <math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mi>a</mi><mo>/</mo><mi>c</mi><mo>&lt;</mo><mn>1</mn></mrow></math>. La probabilité qu'une arrivée attende et l'attente moyenne en file
+sont</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mfrac><mrow><msup><mi>a</mi><mi>c</mi></msup></mrow><mrow><mi>c</mi><mo>!</mo></mrow></mfrac><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac></mrow><mrow><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>c</mi><mo>−</mo><mn>1</mn></mrow></msubsup><mfrac><mrow><msup><mi>a</mi><mi>k</mi></msup></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mi>a</mi><mi>c</mi></msup></mrow><mrow><mi>c</mi><mo>!</mo></mrow></mfrac><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>W</mi><mi>q</mi></msub><mo>=</mo><mfrac><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mrow><mi>c</mi><mi>μ</mi><mo>−</mo><mi>λ</mi></mrow></mfrac><mo>.</mo></mrow></math></div>
+<p>Pour <math display="inline"><mrow><mi>λ</mi><mo>=</mo><mn>0</mn><mrow><mo>,</mo></mrow><mn>5</mn></mrow></math>, <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>μ</mi><mo>=</mo><mn>3</mn></mrow></math>, <math display="inline"><mrow><mi>c</mi><mo>=</mo><mn>2</mn></mrow></math> (<math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn><mrow><mo>,</mo></mrow><mn>75</mn></mrow></math>), le test exige que <math display="inline"><mrow><msub><mi>W</mi><mi>q</mi></msub></mrow></math> simulé (moyenne de 3 réplications
+de 20 000 unités de temps) soit à moins de 12 % de <math display="inline"><mrow><mi>C</mi><mo>/</mo><mo stretchy="false">(</mo><mi>c</mi><mi>μ</mi><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>3</mn><mrow><mo>,</mo></mrow><mn>86</mn></mrow></math>, et le taux d'occupation à moins de
+0,02 de 0,75. Pendant le développement, 8 réplications à <math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn><mrow><mo>,</mo></mrow><mn>875</mn></mrow></math> ont donné <math display="inline"><mrow><msub><mi>W</mi><mi>q</mi></msub><mo>=</mo><mn>11</mn><mrow><mo>,</mo></mrow><mn>62</mn><mi>±</mi><mn>0</mn><mrow><mo>,</mo></mrow><mn>26</mn></mrow></math> contre
+11,43 exactement, et un taux d'occupation de 0,877 contre 0,875.</p>
+<p><strong>Approximations pour l'intuition.</strong> Pour un serveur unique avec arrivées et service quelconques (G/G/1), la formule de
+Kingman</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>W</mi><mi>q</mi></msub><mo>≈</mo><mfrac><mrow><mi>ρ</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac><mo>·</mo><mfrac><mrow><msubsup><mi>c</mi><mi>a</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>c</mi><mi>s</mi><mn>2</mn></msubsup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>·</mo><mi>E</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo></mrow></math></div>
+<p>(<math display="inline"><mrow><msub><mi>c</mi><mi>a</mi></msub></mrow></math>, <math display="inline"><mrow><msub><mi>c</mi><mi>s</mi></msub></mrow></math> = coefficients de variation) explique le comportement observé dans tous les exemples : l'attente croît comme
+<math display="inline"><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false">)</mo></mrow></math> quand le taux d'occupation approche 1, et proportionnellement à la variabilité (Kingman 1961 ; Hopp &amp;
+Spearman, ch. 8).</p>
+<p>D'autres tests vérifient le nombre d'arrivées d'un flux de Poisson variable par rapport à <math display="inline"><mrow><mo>∫</mo><mi>λ</mi><mspace></mspace><mi>d</mi><mi>t</mi></mrow></math>, les parts
+du routage probabiliste, l'ordre LIFO, le blocage avec un stock fini, le rejet, la disponibilité avec pannes, les comptes
+de lots et les ressources d'un SimPy Process. <code>test_codegen.py</code> vérifie que <strong>View Code</strong> (le programme généré)
+reproduit le moteur pour un modèle à événements discrets.</p>
+<h2 id="9-lanimation">9. L'animation</h2>
+<p>L'animation rejoue le journal d'événements ; elle ne re-simule pas. Pour chaque entité, les événements sont triés par
+date. À l'instant affiché <math display="inline"><mrow><mi>τ</mi></mrow></math>, une recherche dichotomique trouve le dernier événement au plus tard à <math display="inline"><mrow><mi>τ</mi></mrow></math>, ce qui
+donne le bloc et l'état de l'entité (<math display="inline"><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mi>m</mi><mo stretchy="false">)</mo></mrow></math> par entité). Dans un bloc :</p>
+<ul>
+<li>files et blocs Seize : le rang <math display="inline"><mrow><mi>r</mi></mrow></math> dans l'ordre du bloc (FIFO, LIFO ou priorité, comme en section 4) donne la
+<math display="inline"><mrow><mi>r</mi></mrow></math>-ième place de la file ;</li>
+<li>serveurs : un emplacement fixe, le plus petit libre à l'entrée, gardé jusqu'à la sortie ;</li>
+<li>délais : position sur le chemin de la scène à la fraction
+<math display="inline"><mrow><mi>f</mi><mo>=</mo><mo stretchy="false">(</mo><mi>τ</mi><mo>−</mo><msub><mi>t</mi><mrow><mtext>entrée</mtext></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mtext>fin</mtext></mrow></msub><mo>−</mo><msub><mi>t</mi><mrow><mtext>entrée</mtext></mrow></msub><mo stretchy="false">)</mo></mrow></math> de sa <strong>longueur d'arc</strong> ;</li>
+<li>unités de ressources : à côté de l'entité qui les détient pendant <math display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>t</mi><mrow><mtext>seize</mtext></mrow></msub><mo>,</mo><msub><mi>t</mi><mrow><mtext>release</mtext></mrow></msub><mo stretchy="false">)</mo></mrow></math>.</li>
+</ul>
+<p>Les passages d'un bloc à l'autre prennent un temps nul dans le modèle. Ils sont dessinés avec un lissage exponentiel en
+temps réel, <math display="inline"><mrow><mi>x</mi><mo>←</mo><mi>x</mi><mo>+</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mrow><mo>*</mo></mrow></msup><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo><mo>min</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>10</mn><mspace></mspace><mi>Δ</mi><mi>t</mi><mo stretchy="false">)</mo></mrow></math>, pour que les sauts se lisent comme des mouvements sans
+changer aucune date. Les graphiques utilisent les mêmes séries constantes par morceaux que les statistiques.
+L'histogramme du temps dans le système a 24 classes fixes sur <math display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mo>max</mo><mo stretchy="false">]</mo></mrow></math>.</p>
+<h2 id="références">Références</h2>
+<ul>
+<li>A. M. Law, <em>Simulation Modeling and Analysis</em>, 5e éd., McGraw-Hill, 2015 — ordonnancement des événements (ch. 1),
+lois d'entrée (ch. 6), nombres et variables aléatoires (ch. 7–8), analyse des résultats (ch. 9–11)</li>
+<li>J. Banks, J. S. Carson, B. L. Nelson, D. M. Nicol, <em>Discrete-Event System Simulation</em>, 5e éd., Pearson, 2010</li>
+<li>B. P. Zeigler, A. Muzy, E. Kofman, <em>Theory of Modeling and Simulation</em>, 3e éd., Academic Press, 2018 — DEVS et
+couplage hybride</li>
+<li>N. Matloff, <em>Introduction to Discrete-Event Simulation and the SimPy Language</em>, UC Davis, 2008 ; documentation SimPy,
+<a href="https://simpy.readthedocs.io" rel="nofollow ugc noopener noreferrer">https://simpy.readthedocs.io</a></li>
+<li>M. E. O'Neill, <em>PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number
+Generation</em>, HMC-CS-2014-0905, 2014 ; documentation NumPy random, <a href="https://numpy.org/doc/stable/reference/random/" rel="nofollow ugc noopener noreferrer">https://numpy.org/doc/stable/reference/random/</a></li>
+<li>P. L'Ecuyer, « History of uniform random number generation », <em>Proc. Winter Simulation Conference</em>, 2017</li>
+<li>S. M. Ross, <em>Introduction to Probability Models</em>, 12e éd., Academic Press, 2019 — processus de Poisson (ch. 5)</li>
+<li>P. A. W. Lewis, G. S. Shedler, « Simulation of nonhomogeneous Poisson processes by thinning », <em>Naval Research
+Logistics Quarterly</em> 26(3), 1979</li>
+<li>L. Kleinrock, <em>Queueing Systems</em>, vol. 1 (Theory, 1975) et vol. 2 (Computer Applications, 1976), Wiley</li>
+<li>H. G. Perros, <em>Queueing Networks with Blocking</em>, Oxford University Press, 1994</li>
+<li>W. J. Hopp, M. L. Spearman, <em>Factory Physics</em>, 3e éd., Waveland, 2011</li>
+<li>W. Winston, « Optimality of the shortest line discipline », <em>Journal of Applied Probability</em> 14(1), 1977</li>
+<li>J. D. C. Little, « A proof for the queuing formula L = λW », <em>Operations Research</em> 9(3), 1961</li>
+<li>J. F. C. Kingman, « The single server queue in heavy traffic », <em>Proc. Cambridge Philosophical Society</em> 57(4), 1961</li>
+<li>P. D. Welch, « The statistical analysis of simulation results », dans <em>Computer Performance Modeling Handbook</em>,
+Academic Press, 1983</li>
+<li>S. Kirkpatrick, C. D. Gelatt, M. P. Vecchi, "Optimization by simulated annealing", <em>Science</em> 220(4598), 1983</li>
+<li>J. E. Smith, R. L. Winkler, "The optimizer's curse", <em>Management Science</em> 52(3), 2006</li>
+<li>M. C. Fu, ed., <em>Handbook of Simulation Optimization</em>, Springer, 2015</li>
+</ul>
+</div>
+<nav aria-label="Autres guides dans Domaines" class="pager">
+<a class="button button-secondary" href="../discrete-event-simulation/" rel="prev">Précédent : Simulation à événements discrets</a><a class="button button-secondary" href="../des-animation-scenes/" rel="next">Suivant : Construire une scène d'animation</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/discrete-event-mathematics/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/discrete-event-mathematics/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/discrete-event-mathematics/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/discrete-event-mathematics/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

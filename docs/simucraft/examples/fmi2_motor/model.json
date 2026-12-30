@@ -1,0 +1,256 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "3",
+  "step": "1e-3",
+  "solver": "ode4"
+ },
+ "workspace": "# DC motor speed loop: the motor is an FMI 2.0 co-simulation FMU\nw_ref = 4.0    # rad/s\nT_load = 0.05  # N m at t = 1.5 s\nv_max = 12.0   # V\nKp = 5.0\nKi = 50.0\nh = 1e-3       # communication step (s)\nw_limit = 4.005 # rad/s: overspeed above this (just above the 4 rad/s reference)\n",
+ "description": "The DC motor speed loop of examples/cosim_protocols with the motor co-simulated over an FMI 2.0 co-simulation FMU (C source in fmi2_motor/motor_fmu2, built when the model runs). The FMU has Real, Integer and Boolean ports: besides speed and current it counts the rotor's whole turns (Integer) and flags overspeed (Boolean). Speed and current are bit-identical to the FMI 3.0 version.",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Step",
+   "name": "Speed reference",
+   "pos": [
+    53.0,
+    127.0
+   ],
+   "params": {
+    "step_time": "0.2",
+    "initial_value": "0",
+    "final_value": "w_ref"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Sum",
+   "name": "Error",
+   "pos": [
+    185.0,
+    105.0
+   ],
+   "params": {
+    "signs": "|+-"
+   }
+  },
+  {
+   "id": 3,
+   "type": "PID Controller",
+   "name": "Speed PI",
+   "pos": [
+    274.0,
+    65.0
+   ],
+   "params": {
+    "controller": "PI",
+    "P": "Kp",
+    "I": "Ki",
+    "D": "0",
+    "limit_output": "true",
+    "upper": "v_max",
+    "lower": "-v_max",
+    "anti_windup": "clamping"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Step",
+   "name": "Load torque",
+   "pos": [
+    40.0,
+    271.0
+   ],
+   "params": {
+    "step_time": "1.5",
+    "initial_value": "0",
+    "final_value": "T_load"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Co-Simulation",
+   "name": "DC motor",
+   "pos": [
+    404.0,
+    168.0
+   ],
+   "params": {
+    "protocol": "FMI 2.0",
+    "language": "C",
+    "source": "fmi2_motor/motor_fmu2",
+    "comm_step": "h",
+    "num_inputs": "2",
+    "num_outputs": "4",
+    "parameters": "R = 1.0\nL = 0.05\nK = 0.05\nJ = 0.01\nb = 0.1\nsubsteps = 10\nw_limit = w_limit"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Scope",
+   "name": "Speed",
+   "pos": [
+    584.0,
+    60.0
+   ],
+   "params": {
+    "num_inputs": "2",
+    "title": "Speed (rad/s): reference and motor"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Scope",
+   "name": "Current",
+   "pos": [
+    587.0,
+    162.0
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Armature current (A)"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Scope",
+   "name": "Revolutions",
+   "pos": [
+    600.0,
+    264.0
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Rotor revolutions (Integer output)"
+   }
+  },
+  {
+   "id": 9,
+   "type": "Scope",
+   "name": "Overspeed",
+   "pos": [
+    594.0,
+    366.0
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Overspeed flag (Boolean output)"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "w_ref"
+  },
+  {
+   "src": [
+    2,
+    0
+   ],
+   "dst": [
+    3,
+    0
+   ],
+   "name": "error"
+  },
+  {
+   "src": [
+    3,
+    0
+   ],
+   "dst": [
+    5,
+    0
+   ],
+   "name": "voltage",
+   "log": true
+  },
+  {
+   "src": [
+    4,
+    0
+   ],
+   "dst": [
+    5,
+    1
+   ],
+   "name": "load"
+  },
+  {
+   "src": [
+    5,
+    0
+   ],
+   "dst": [
+    2,
+    1
+   ],
+   "name": "speed",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    6,
+    0
+   ]
+  },
+  {
+   "src": [
+    5,
+    0
+   ],
+   "dst": [
+    6,
+    1
+   ]
+  },
+  {
+   "src": [
+    5,
+    1
+   ],
+   "dst": [
+    7,
+    0
+   ],
+   "name": "current",
+   "log": true
+  },
+  {
+   "src": [
+    5,
+    2
+   ],
+   "dst": [
+    8,
+    0
+   ],
+   "name": "revolutions",
+   "log": true
+  },
+  {
+   "src": [
+    5,
+    3
+   ],
+   "dst": [
+    9,
+    0
+   ],
+   "name": "overspeed",
+   "log": true
+  }
+ ]
+}

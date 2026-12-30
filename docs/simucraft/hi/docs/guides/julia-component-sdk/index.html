@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Julia में कंपोनेंट लिखना - SimuCraft गाइड</title>
+<meta content="Julia कंपोनेंट पैकेज SimuCraftComponents.jl से लिखा जाता है, Pkg.test से टेस्ट होता है, और उसी simucraft component कमांड से सत्यापित, चलाया और प्रकाशित होता है जिनसे Python कंपोनेंट।" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/julia-component-sdk" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/julia-component-sdk" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/julia-component-sdk" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/julia-component-sdk" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/julia-component-sdk" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/julia-component-sdk" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/julia-component-sdk" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Julia में कंपोनेंट लिखना - SimuCraft गाइड" property="og:title"/>
+<meta content="Julia कंपोनेंट पैकेज SimuCraftComponents.jl से लिखा जाता है, Pkg.test से टेस्ट होता है, और उसी simucraft component कमांड से सत्यापित, चलाया और प्रकाशित होता है जिनसे Python कंपोनेंट।" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/julia-component-sdk" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">उदाहरण</a>
+
+<a href="../../../languages/">भाषाएँ</a>
+<a aria-current="true" href="../../">दस्तावेज़</a>
+<a href="../../../about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रम्ब" class="breadcrumb">
+<ol>
+<li><a href="../../">दस्तावेज़</a></li>
+<li><a href="../../#group-extending-simucraft">SimuCraft का विस्तार</a></li>
+<li aria-current="page" lang="hi">Julia में कंपोनेंट लिखना</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">Julia में कंपोनेंट लिखना</h1>
+<p class="lead" lang="hi">Julia कंपोनेंट पैकेज SimuCraftComponents.jl से लिखा जाता है, Pkg.test से टेस्ट होता है, और उसी simucraft component कमांड से सत्यापित, चलाया और प्रकाशित होता है जिनसे Python कंपोनेंट।</p></header>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/julia-component-sdk/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/julia-component-sdk/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../../../../es/docs/guides/julia-component-sdk/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/julia-component-sdk/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>इस पेज पर</summary>
+<ul lang="hi">
+<li class="toc-2"><a href="#एक-कंपोनेंट-शुरू-करें">एक कंपोनेंट शुरू करें</a></li>
+<li class="toc-2"><a href="#एक-फ़ंक्शन">एक फ़ंक्शन</a></li>
+<li class="toc-2"><a href="#एक-struct">एक struct</a></li>
+<li class="toc-3"><a href="#component-के-विकल्प">@component के विकल्प</a></li>
+<li class="toc-2"><a href="#पैरामीटर-पोर्ट-और-units">पैरामीटर, पोर्ट और units</a></li>
+<li class="toc-3"><a href="#vectors-matrices-और-signals-के-अनुसार-आकार">Vectors, matrices और signals के अनुसार आकार</a></li>
+<li class="toc-2"><a href="#कंपोनेंट-कैसे-टेस्ट-होते-हैं">कंपोनेंट कैसे टेस्ट होते हैं</a></li>
+<li class="toc-2"><a href="#dependencies-और-pkg">Dependencies और Pkg</a></li>
+<li class="toc-2"><a href="#मॉडल-में-कंपोनेंट-का-इस्तेमाल">मॉडल में कंपोनेंट का इस्तेमाल</a></li>
+<li class="toc-2"><a href="#विज़ार्ड-और-एडिटर">विज़ार्ड और एडिटर</a></li>
+<li class="toc-2"><a href="#कमांड">कमांड</a></li>
+<li class="toc-2"><a href="#सुरक्षा">सुरक्षा</a></li>
+<li class="toc-2"><a href="#समस्याएँ">समस्याएँ</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="hi">
+<p>Julia कंपोनेंट पैकेज <code>SimuCraftComponents.jl</code> से लिखा जाता है, <code>Pkg.test</code> से टेस्ट होता है, और उसी <code>simucraft component</code> कमांड से सत्यापित, चलाया और प्रकाशित होता है जिनसे Python कंपोनेंट। Julia <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python कंपोनेंट SDK</a> की दूसरी भाषा है: मेनिफ़ेस्ट, वैलिडेटर, रेफ़रेंस डेटासेट और रजिस्ट्री वही हैं। वैलिडेटर एक ही है (Python), इसलिए Julia कंपोनेंट को वही फ़ैसला मिलता है जो <a href="../component-validation/" rel="nofollow ugc noopener noreferrer">कंपोनेंट सत्यापित करना</a> में बताया गया है।</p>
+<p>आपको Julia 1.11 या बाद का वर्शन चाहिए। नए कंपोनेंट Julia 1.13 (नवीनतम स्थिर रिलीज़) पर पिन होते हैं। <a href="https://github.com/JuliaLang/juliaup" rel="nofollow ugc noopener noreferrer">juliaup</a> के बिना SimuCraft वही <code>julia</code> इस्तेमाल करता है जो उसे मिलता है (या <code>SIMUCRAFT_JULIA</code>), और उसे तब स्वीकार करता है जब वह पिन किया हुआ वर्शन हो। गायब Julia के लिए इंस्टॉल कमांड, और Julia प्रोग्राम की Settings पंक्तियाँ, <a href="../environments/" rel="nofollow ugc noopener noreferrer">Julia, Rust और C के लिए एनवायरनमेंट</a> में हैं।</p>
+<p>कंपोनेंट लिखने और टेस्ट करने के लिए केवल Julia (<code>Pkg.test</code>) चाहिए। फ़ोल्डर बनाना, सत्यापित करना, लॉक करना और प्रकाशित करना <code>simucraft component</code> कमांड या IDE से होता है।</p>
+<p>Python की तरह यहाँ भी दो रूप हैं:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>रूप</th>
+<th>किसके लिए</th>
+<th>उदाहरण</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>एक फ़ंक्शन</td>
+<td>बिना स्मृति वाला सूत्र: आउटपुट केवल वर्तमान इनपुट पर निर्भर करता है</td>
+<td><code>examples/components/wind-chill-jl</code></td>
+</tr>
+<tr>
+<td>एक struct</td>
+<td>स्टेट वाला डिस्क्रीट-टाइम फ़िल्टर, कंट्रोलर या एस्टिमेटर</td>
+<td><code>examples/components/low-pass-jl</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="एक-कंपोनेंट-शुरू-करें">एक कंपोनेंट शुरू करें</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component init my-gain --language julia
+uv run python -m simucraft component validate my-gain
+uv run python -m simucraft component test my-gain
+</code></pre>
+<p><code>init</code> एक ऐसा फ़ोल्डर बनाता है जो दोनों जाँच तुरंत पास कर लेता है:</p>
+<pre tabindex="0"><code class="language-text">my-gain/
+  manifest.yaml
+  julia/Project.toml         # the Julia package MyGain, its dependencies and the path of SimuCraftComponents
+  julia/Manifest.toml        # the dependencies, pinned by Pkg
+  julia/src/MyGain.jl        # the code
+  julia/test/runtests.jl     # the component's own tests (Pkg.test)
+  references/cases.csv       # the expected outputs, written by running the code
+  docs/README.md             # generated from the manifest
+  .gitignore
+</code></pre>
+<p><code>component test</code> रेफ़रेंस डेटासेट चलाता है, फिर Julia प्रोजेक्ट का <code>Pkg.test()</code>:</p>
+<pre tabindex="0"><code class="language-text">  PASS cases (4 rows, version 1)
+  PASS julia/test/Pkg.test
+local/my-gain 0.1.0: tests passed (1 reference dataset, 1 test)
+</code></pre>
+<p>स्टेट वाले struct के लिए <code>--kind class</code> और कंपोनेंट id चुनने के लिए <code>--id org/name</code> इस्तेमाल करें। आप IDE में <strong>New Component</strong> विज़ार्ड भी इस्तेमाल कर सकते हैं और <em>Language</em> को Julia पर सेट कर सकते हैं (देखें "The wizard and the editor")।</p>
+<p>पहली बार चलाने पर पैकेज इंस्टॉल और precompile होते हैं। इसमें एक मिनट लग सकता है। बाद के रन नतीजा दोबारा इस्तेमाल करते हैं।</p>
+<h2 id="एक-फ़ंक्शन">एक फ़ंक्शन</h2>
+<pre tabindex="0"><code class="language-julia">module WindChill
+
+using SimuCraftComponents
+
+@component category="Weather" type_name="Wind Chill (Julia)" function wind_chill(
+        T::Input(u"°C", "Air temperature"), v::Input(u"km/hr", "Wind speed");
+        k::Param(help="Model coefficient of the T*v^0.16 term", min=0) = 0.3965)::Output(u"°C", "Perceived temperature")
+    "Perceived temperature of cold air that moves (Environment Canada formula, valid for T &lt;= 10 degC and v &gt;= 5 km/h): 13.12 + 0.6215*T - 11.37*v^0.16 + k*T*v^0.16."
+    13.12 + 0.6215T - 11.37v^0.16 + k*T*v^0.16
+end
+
+end
+</code></pre>
+<ul>
+<li>हर positional आर्गुमेंट एक इनपुट पोर्ट है, जिसका नाम आर्गुमेंट के नाम पर होता है: <code>T::Input(unit, description)</code>।</li>
+<li><code>;</code> के बाद के आर्गुमेंट पैरामीटर हैं: <code>k::Param(help=..., min=...) = default</code>। हर एक को डिफ़ॉल्ट और <code>help</code> चाहिए।</li>
+<li>रिटर्न annotation <code>::Output(unit, description)</code> आउटपुट पोर्ट है, जिसका नाम <code>y</code> है। कई आउटपुट के लिए <code>@component</code> को <code>outputs=(lo=Output(...), hi=Output(...))</code> दें और tuple लौटाएँ।</li>
+<li>बॉडी में पहली स्ट्रिंग विवरण है (मेनिफ़ेस्ट में वह summary बनती है)।</li>
+<li>मैक्रो एक सादा Julia फ़ंक्शन छोड़ता है। आप उसे अपने टेस्ट में बुला सकते हैं: <code>wind_chill(-10.0, 20.0; k=0.3965)</code>।</li>
+</ul>
+<h2 id="एक-struct">एक struct</h2>
+<pre tabindex="0"><code class="language-julia">module LowPass
+
+using SimuCraftComponents
+
+@component category="Filters" type_name="Low Pass (Julia)" sample_time=0.1 feedthrough=false states=1 description="First-order discrete low-pass filter: y[k+1] = y[k] + alpha*(u[k] - y[k])." inputs=(u=Input(u"m", "Signal to smooth"),) outputs=(y=Output(u"m", "Smoothed signal"),) struct LowPassFilter
+    alpha::Param(help="Smoothing factor: 1 passes the input on, 0 holds the output", min=0, max=1) = 0.2
+    x0::Param(help="Initial output", unit=u"m") = 0.0
+end
+
+SimuCraftComponents.init(p::LowPassFilter) = [p.x0]
+SimuCraftComponents.output(p::LowPassFilter, x, u, t) = x[1]
+SimuCraftComponents.step(p::LowPassFilter, x, u, t) = [x[1] + p.alpha*(u.u - x[1])]
+
+end
+</code></pre>
+<ul>
+<li>फ़ील्ड पैरामीटर हैं। struct एक keyword struct है: <code>LowPassFilter()</code> में डिफ़ॉल्ट हैं और <code>LowPassFilter(alpha=0.5)</code> एक बदलता है।</li>
+<li><code>init(p)</code> स्टेट <code>x</code> लौटाता है। <code>output(p, x, u, t)</code> आउटपुट लौटाता है। <code>step(p, x, u, t)</code> अगली स्टेट लौटाता है (डिस्क्रीट समय, <code>@component</code> में <code>sample_time=</code> चाहिए)। <code>derivative(p, x, u, t)</code> निरंतर समय के लिए है (<code>sample_time</code> नहीं)। <code>step</code> या <code>derivative</code> में से एक परिभाषित करें, दोनों नहीं।</li>
+<li><code>u</code> इनपुट का एक <code>NamedTuple</code> है: <code>u.u</code> और <code>u[1]</code> दोनों काम करते हैं।</li>
+<li><code>sample_time=0.1</code> पैरामीटर <code>sample_time</code> जोड़ता है (डिफ़ॉल्ट 0.1 s)। <code>p.sample_time</code> struct का एक फ़ील्ड है।</li>
+<li><code>feedthrough=false</code> बताता है कि आउटपुट इनपुट नहीं पढ़ता। <code>states=n</code> स्टेट का आकार देता है, जब <code>init</code> डिफ़ॉल्ट पर नहीं चल सकता।</li>
+</ul>
+<p>फ़ंक्शन मॉड्यूल <code>SimuCraftComponents</code> के ज़रिए बुलाए जाते हैं (<code>SimuCraftComponents.step</code>), क्योंकि Julia में पहले से एक <code>step</code> फ़ंक्शन है और आप पैकेज का अपना मेथड जोड़ते हैं।</p>
+<h3 id="component-के-विकल्प"><code>@component</code> के विकल्प</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>विकल्प</th>
+<th>अर्थ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>category</code></td>
+<td>Library की कैटेगरी (डिफ़ॉल्ट <code>Component</code>)</td>
+</tr>
+<tr>
+<td><code>type_name</code></td>
+<td>ब्लॉक का type name (डिफ़ॉल्ट: फ़ंक्शन का नाम शब्दों में, <code>wind_chill</code> "Wind Chill" है)</td>
+</tr>
+<tr>
+<td><code>sample_time</code></td>
+<td>सेकंड, 0 से अधिक: एक डिस्क्रीट कंपोनेंट (struct को <code>step</code> के साथ इसकी ज़रूरत है)</td>
+</tr>
+<tr>
+<td><code>feedthrough</code></td>
+<td><code>false</code> जब आउटपुट इनपुट न पढ़े (डिफ़ॉल्ट <code>true</code>)</td>
+</tr>
+<tr>
+<td><code>inputs</code>, <code>outputs</code></td>
+<td><code>Input</code> / <code>Output</code> का <code>NamedTuple</code>। struct के लिए ये पोर्ट हैं; फ़ंक्शन के लिए <code>outputs</code> कई आउटपुट देता है</td>
+</tr>
+<tr>
+<td><code>description</code>, <code>icon</code>, <code>label</code>, <code>size</code>, <code>states</code></td>
+<td>summary, कार्ड का icon और label, उसका आकार, स्टेट का आकार</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="पैरामीटर-पोर्ट-और-units">पैरामीटर, पोर्ट और units</h2>
+<p>डिफ़ॉल्ट मान पैरामीटर का प्रकार तय करता है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>डिफ़ॉल्ट</th>
+<th>मेनिफ़ेस्ट प्रकार</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.4</code> (<code>Float64</code>)</td>
+<td><code>real</code></td>
+</tr>
+<tr>
+<td><code>3</code> (<code>Int</code>)</td>
+<td><code>integer</code></td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td><code>boolean</code></td>
+</tr>
+<tr>
+<td><code>:fast</code> या <code>"fast"</code> <code>options=["fast", "slow"]</code> के साथ</td>
+<td><code>enum</code></td>
+</tr>
+<tr>
+<td><code>"text"</code></td>
+<td><code>string</code></td>
+</tr>
+<tr>
+<td><code>[1.0, 2.0]</code></td>
+<td><code>array</code> (एक vector)</td>
+</tr>
+<tr>
+<td><code>[1.0 0.0; 0.0 1.0]</code></td>
+<td><code>array</code> (एक matrix, उसकी पंक्तियों की सूची के रूप में लिखा)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Param</code> <code>unit</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>label</code>, <code>group</code>, <code>enabled_if</code> और <code>widget</code> भी लेता है। पोर्ट पर <code>shape=(3,)</code> (3 का vector), <code>shape=(:m, :k)</code> (एक matrix, नीचे देखें) और <code>dtype</code> हो सकते हैं।</p>
+<h3 id="vectors-matrices-और-signals-के-अनुसार-आकार">Vectors, matrices और signals के अनुसार आकार</h3>
+<p><strong>Matrix पैरामीटर।</strong> Julia matrix के रूप में लिखा डिफ़ॉल्ट एक matrix पैरामीटर है। मेनिफ़ेस्ट में यह एक <code>array</code> है जिसका डिफ़ॉल्ट पंक्तियों की nested सूची है, Python कंपोनेंट जैसा ही (<code>[[0.9, 0.1], [-0.4, 0.8]]</code>), और कोड को एक <code>Matrix{Float64}</code> मिलता है:</p>
+<pre tabindex="0"><code class="language-julia">A::Param(help="State matrix, n x n") = [0.9 0.1; -0.4 0.8]     # 2 x 2
+B::Param(help="Input matrix, n x m") = [0.0; 0.1;;]            # a column, 2 x 1 (note the closing ;;)
+C::Param(help="Output matrix, p x n") = [1.0 0.0]              # a row, 1 x 2
+D::Param(help="Feedthrough, p x m") = [0.0;;]                  # 1 x 1
+x0::Param(help="Initial state") = [0.0, 0.0]                   # a plain vector stays a Vector{Float64}
+</code></pre>
+<p>मॉडल, रेफ़रेंस डेटासेट या Properties पैनल में सेट किया गया matrix पैरामीटर nested सूची (पंक्तियाँ), सपाट सूची (एक पंक्ति) या एक संख्या (1 x 1) हो सकता है; असमान पंक्तियाँ एक त्रुटि हैं जो पैरामीटर का नाम बताती है। एक vector पैरामीटर nested सूचियों को सपाट करता है, जैसे numpy का <code>reshape(-1)</code> Python कंपोनेंट में करता है: <code>[[0], [0]]</code> बनता है <code>[0, 0]</code>। पंक्तियाँ row-major हैं, जैसे CSV कॉलम <code>u:A[0,1]</code> में। <code>[0.0; 0.1]</code> जैसा literal Julia में एक vector है, इसलिए कॉलम को <code>[0.0; 0.1;;]</code> लिखें।</p>
+<p><strong>Matrix पोर्ट और symbolic आकार।</strong> <code>shape=(:m, :k)</code> पोर्ट को एक matrix बनाता है। एक symbol इंटरफ़ेस का एक dimension है, जो <code>interface.dimensions</code> में न्यूनतम 1 के साथ लिखा जाता है, और दो पोर्ट पर वही symbol एक ही आकार का अर्थ रखता है:</p>
+<pre tabindex="0"><code class="language-julia">@component category="Numerical Methods" type_name="Matrix Multiply (Julia)" outputs=(C=Output(nothing, "A B"; shape=(:m, :n)),) function matmul(
+        A::Input(nothing, "Left matrix"; shape=(:m, :k)), B::Input(nothing, "Right matrix"; shape=(:k, :n)))
+    (A * B,)
+end
+</code></pre>
+<p>पोर्ट अधिकतम दो dimensions के होते हैं (rank-3 shape एक त्रुटि है)। दो dimensions वाला पोर्ट एक <code>Matrix{Float64}</code> देता है (JSON protocol उसे पंक्तियों की सूची के रूप में ले जाता है), और <code>Matrix</code> वाला आउटपुट पंक्तियों की सूची बनकर लौटता है। बाकी पोर्ट पहले जैसे हैं: vector पोर्ट एक <code>Vector{Float64}</code> देता है, स्केलर पोर्ट एक <code>Float64</code>। SDK यह जाँचता नहीं कि आकार मेल खाते हैं: यह कोड करता है, और एक त्रुटि संदेश जो दोनों आकार बताए, मदद करता है (<code>A is 2 x 3 but B is 2 x 3</code>)।</p>
+<p><strong>पोर्ट से तय होने वाली स्टेट।</strong> <code>states</code> dimensions पर एक व्यंजक लेता है, <code>states="n + n*n"</code> (पूर्णांक और घोषित symbols <code>+ - * ( )</code> के साथ), जब स्टेट का आकार डिफ़ॉल्ट पर नहीं, बल्कि मॉडल पर निर्भर हो। तब struct का <code>init(p)</code> वास्तविक आकार का एक vector लौटाता है।</p>
+<p>Matrix वाली स्टेट वापस आती है: प्रोसेस उसे कॉलर को <code>{"__matrix__": rows}</code> के रूप में भेजता है (कॉलर स्टेट को एक अपारदर्शी मान की तरह रखता है और उसे वापस भेजता है), और <code>Matrix</code> फिर बना देता है। nested vectors की सूची वाली स्टेट नहीं बदलती।</p>
+<p>इनमें से कुछ भी मेनिफ़ेस्ट का प्रारूप नहीं बदलता: matrix पैरामीटर, रैंक-2 पोर्ट और symbolic dimensions कंपोनेंट स्पेसिफ़िकेशन में पहले से हैं। पहले लिखे कंपोनेंट काम करते रहते हैं: vector डिफ़ॉल्ट एक vector ही रहता है, बिना रैंक-2 shape वाला पोर्ट पहले की तरह संकुचित होता है, और nested सूची वाली स्टेट अब भी <code>Vector{Any}</code> है। <a href="../component-collection/" rel="nofollow ugc noopener noreferrer">कंपोनेंट संग्रह</a> के आधिकारिक Julia जुड़वाँ (state-space, Kalman फ़िल्टर, FFT, matrix multiply) इन सबका उपयोग करते हैं।</p>
+<p>Units Unitful units (<code>u"km/hr"</code>) या SimuCraft की शब्दावली की स्ट्रिंग (<code>"km/h"</code>, <code>"dB"</code>) हैं। Unitful unit SimuCraft रूप में लिखी जाती है: <code>km/hr</code> बनता है <code>km/h</code>, <code>°C</code> बनता है <code>degC</code>, <code>μm</code> बनता है <code>um</code>, <code>Ω</code> बनता है <code>ohm</code>। जिस unit का SimuCraft नाम नहीं है, वह एक संदेश के साथ घोषणा रोक देती है जो बताता है कि उसकी जगह क्या लिखें; उसे एक स्ट्रिंग के रूप में दें (<code>unit="kg*m/s^2"</code>)। <code>dB</code> जैसी label units स्ट्रिंग हैं।</p>
+<p>मेनिफ़ेस्ट कंपोनेंट की पहचान का मालिक है (id, वर्शन, लाइसेंस)। कोड इंटरफ़ेस, पैरामीटर और execution का मालिक है। <code>component manifest --write</code> उन्हें कोड से ताज़ा करता है, और <code>component test</code> अंतर को ड्रिफ़्ट के रूप में रिपोर्ट करता है। यह <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python SDK</a> का नियम है।</p>
+<h2 id="कंपोनेंट-कैसे-टेस्ट-होते-हैं">कंपोनेंट कैसे टेस्ट होते हैं</h2>
+<p><code>component test</code> फ़ोल्डर को सत्यापित करता है, एक Julia प्रक्रिया शुरू करता है, जाँचता है कि मेनिफ़ेस्ट वही है जो कोड बताता है, हर रेफ़रेंस डेटासेट चलाता है, और फिर <code>Pkg.test()</code>।</p>
+<p>रेफ़रेंस डेटासेट सीधे गणित को बुलाते हैं: <code>output</code> और, हर sample hit पर, <code>step</code>, बिना co-simulation देरी के। इसलिए डेटासेट का अर्थ Julia और Python कंपोनेंट में एक ही है, और <code>component test --update</code> <code>y:</code> कॉलम को उसी तरह कोड से दोबारा लिखता है। नियम स्पेसिफ़िकेशन के हैं (<code>docs/marketplace/COMPONENT_SPEC.md</code>, सेक्शन 8)।</p>
+<p>दो Julia कंपोनेंट एक-दूसरे से, या एक Python कंपोनेंट से, <code>simucraft.component.testing</code> के <code>twin_failures</code> से तुलना किए जा सकते हैं: वह दोनों को हर रेफ़रेंस डेटासेट पर चलाता है और आउटपुट की तुलना करता है (संग्रह के Julia जुड़वाँ इसका उपयोग करते हैं, देखें <a href="../component-collection/" rel="nofollow ugc noopener noreferrer">कंपोनेंट संग्रह</a>)।</p>
+<p><code>julia/test/runtests.jl</code> का उदाहरण टेस्ट कंपोनेंट को स्पष्ट इनपुट के साथ बुलाता है। अपेक्षित संख्याएँ वही हैं जो फ़ाइल लिखते समय कोड ने गणना की थी। जब आप कोड बदलें, तो उन्हें संपादित करें।</p>
+<h2 id="dependencies-और-pkg">Dependencies और Pkg</h2>
+<p>Julia कंपोनेंट एक Julia पैकेज है। उसकी निर्भरताएँ <code>julia/Project.toml</code> में हैं (<code>[deps]</code> और <code>[compat]</code>) और <code>julia/Manifest.toml</code> में पिन हैं। मेनिफ़ेस्ट का <code>requires</code> उन्हें <code>Name</code> या <code>Name@compat</code> के रूप में दर्शाता है, <code>SimuCraftComponents</code> को छोड़कर (अंतर <code>C807</code> है; <code>Project.toml</code> के बिना सूची <code>C808</code> है)।</p>
+<p>एडिटर से, <code>component set-deps</code> से, या <code>Pkg.add</code> से पैकेज जोड़ें और फिर उसे <code>requires</code> में कॉपी करें। <code>component lock</code> <code>Pkg.resolve()</code> और <code>Pkg.instantiate()</code> चलाता है।</p>
+<p><code>SimuCraftComponents</code> SimuCraft के साथ आता है। <code>Project.toml</code> <code>[sources]</code> path के ज़रिए उस तक पहुँचता है:</p>
+<pre tabindex="0"><code class="language-toml">[sources]
+SimuCraftComponents = {path = "../../../../python/src/simucraft/component/julia/SimuCraftComponents"}
+</code></pre>
+<p>यह path मशीन और उस SimuCraft का है जिसने फ़ोल्डर बनाया। अगर आप फ़ोल्डर को हटाते हैं या किसी दूसरे SimuCraft से खोलते हैं, तो <code>simucraft component lock</code> चलाएँ: वह path को उस SimuCraft पर इंगित करता है जिसे आप चलाते हैं, और फिर से resolve करता है। पैकेज अभी General registry में नहीं है।</p>
+<h2 id="मॉडल-में-कंपोनेंट-का-इस्तेमाल">मॉडल में कंपोनेंट का इस्तेमाल</h2>
+<p>Julia कंपोनेंट एक मॉडल में <strong>Model Reference</strong> ब्लॉक के रूप में चलता है, <em>Execution</em> = <strong>Co-simulation</strong> के साथ। उसकी <em>Model file</em> कंपोनेंट फ़ोल्डर है।</p>
+<ul>
+<li>Library से कंपोनेंट खींचें। SimuCraft एक Model Reference रखता है, जिसमें फ़ोल्डर, पोर्ट की संख्या और communication step (कंपोनेंट का sample time) पहले से सेट होते हैं। कंपोनेंट के Model Reference में <em>Properties</em> कंपोनेंट की भाषा, वर्शन और पैरामीटर भी दिखाता है, और <em>Refresh ports</em> मेनिफ़ेस्ट पढ़ता है।</li>
+<li><em>Component parameters</em> <code>name = value</code> पंक्तियाँ हैं जो डिफ़ॉल्ट की जगह लेती हैं, जिनमें workspace variables की अनुमति है: <code>alpha = alpha_f</code>।</li>
+<li>कंपोनेंट SimuCraft के Julia co-simulation bridge के ज़रिए अपनी Julia प्रक्रिया में चलता है। मॉडल अब भी SimuCraft चलाता है: कोई नया ब्लॉक या नया runtime नहीं।</li>
+<li>उसके आउटपुट उसके इनपुट से एक communication step पीछे रहते हैं, जैसा हर co-simulated ब्लॉक के लिए होता है। एक डिस्क्रीट कंपोनेंट बिना feedthrough के, जिसकी communication step उसके sample time के बराबर है, अपने रेफ़रेंस डेटासेट की संख्याएँ ठीक वैसी ही देता है। बिना स्टेट वाला कंपोनेंट, जैसे wind chill, <code>f(u(t - h))</code> आउटपुट करता है। देखें <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">को-सिमुलेशन</a>।</li>
+</ul>
+<p>उदाहरण मॉडल <a href="../../../../examples/julia_components/hi/" rel="nofollow ugc noopener noreferrer">julia_components.json</a> है।</p>
+<p>कंपोनेंट का Model Reference अभी क्या नहीं करता: इनलाइन execution (कंपोनेंट कोई मॉडल फ़ाइल नहीं है), ऐसे पोर्ट और पैरामीटर जो स्केलर नहीं हैं (vectors, matrices, strings, choices), complex values, और निरंतर-समय कंपोनेंट। vector या matrix पोर्ट वाला कंपोनेंट फिर भी सत्यापित और टेस्ट होता है; उसे बस अभी मॉडल में रखा नहीं जा सकता।</p>
+<h2 id="विज़ार्ड-और-एडिटर">विज़ार्ड और एडिटर</h2>
+<p><strong>New Component</strong> विज़ार्ड के Kind सेक्शन में <em>Language</em> का विकल्प है। Julia के साथ वह Julia कोड, <code>Project.toml</code> और <code>runtests.jl</code> लिखता है, और उसका पूर्वावलोकन उन्हें दिखाता है। टेस्ट के पूर्वावलोकन की संख्याएँ फ़ोल्डर बनने के समय गणना होती हैं, क्योंकि पूर्वावलोकन Julia शुरू नहीं करता।</p>
+<p>कंपोनेंट एडिटर वही दिखाता है जो स्टेटस एक Julia कंपोनेंट के लिए कहता है: <em>Dependencies (Pkg)</em>, लॉक की पंक्ति (<code>in Project.toml / resolved in Manifest.toml</code>), <em>Edit in code</em> (<code>.jl</code> फ़ाइल खोलता है), नई टेस्ट फ़ाइलें (<code>julia/test/&lt;name&gt;.jl</code>, जो <code>runtests.jl</code> से शामिल होती हैं), और वही रेफ़रेंस पंक्तियाँ जो Python के लिए हैं।</p>
+<h2 id="कमांड">कमांड</h2>
+<p>कमांड वही हैं जो <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python में कंपोनेंट लिखना</a> में हैं। अंतर:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कमांड</th>
+<th>Julia के लिए</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component init DIR --language julia</code></td>
+<td>एक Julia कंपोनेंट (Julia चाहिए)</td>
+</tr>
+<tr>
+<td><code>component lock [PATH]</code></td>
+<td><code>julia/</code> में <code>Pkg.resolve</code> और <code>Pkg.instantiate</code></td>
+</tr>
+<tr>
+<td><code>component set-deps PATH --spec FILE|-</code></td>
+<td><code>Pkg.add</code>, <code>Pkg.rm</code> और <code>[compat]</code>, फिर <code>requires</code></td>
+</tr>
+<tr>
+<td><code>component add-test PATH [--name N]</code></td>
+<td><code>julia/test/&lt;name&gt;.jl</code>, जो <code>runtests.jl</code> से शामिल होती है</td>
+</tr>
+<tr>
+<td><code>component test PATH</code></td>
+<td>रेफ़रेंस डेटासेट, फिर <code>Pkg.test()</code></td>
+</tr>
+<tr>
+<td><code>component publish PATH --registry DIR</code></td>
+<td>फ़ोल्डर को, <code>Project.toml</code> और <code>Manifest.toml</code> सहित, <code>component.tar.gz</code> में पैक करता है</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>component manifest TARGET</code> (<code>module:object</code> या built-in ब्लॉक से मेनिफ़ेस्ट) केवल Python कोड के लिए है; <code>component manifest --write</code> दोनों भाषाओं के लिए काम करता है।</p>
+<h2 id="सुरक्षा">सुरक्षा</h2>
+<p>Julia कंपोनेंट कोड है। <code>validate</code>, <code>inspect</code> और <code>docs</code> उसे कभी नहीं चलाते। <code>test</code>, <code>publish</code> और कंपोनेंट इस्तेमाल करने वाला मॉडल एक Julia प्रक्रिया शुरू करते हैं जो उसे चलाती है। वह प्रक्रिया एक अलग प्रोग्राम है, जो component isolation (ADR 0016) की ओर एक कदम है, पर यह sandbox नहीं है: वह आपकी फ़ाइलें पढ़ और लिख सकती है। केवल उन कंपोनेंट को चलाएँ जिन पर आप भरोसा करते हैं।</p>
+<h2 id="समस्याएँ">समस्याएँ</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>संदेश</th>
+<th>कारण और क्या करें</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>the Julia project could not be set up</code></td>
+<td><code>Pkg</code> resolve या इंस्टॉल नहीं कर सका। आखिरी पंक्ति देखें: रजिस्ट्री में न मिलने वाला पैकेज नाम, या नए पैकेज के लिए नेटवर्क नहीं</td>
+</tr>
+<tr>
+<td><code>needs julia, which was not found</code></td>
+<td>Julia इंस्टॉल करें (<a href="https://julialang.org/downloads" rel="nofollow ugc noopener noreferrer">https://julialang.org/downloads</a>) या <code>SIMUCRAFT_JULIA</code> सेट करें</td>
+</tr>
+<tr>
+<td><code>asks for Julia 1.13 but ... is not juliaup</code></td>
+<td>मेनिफ़ेस्ट एक ऐसा वर्शन पिन करता है जो इंस्टॉल नहीं है। juliaup इंस्टॉल करें, या <code>language_version</code> बदलें</td>
+</tr>
+<tr>
+<td><code>has no SimuCraft name</code></td>
+<td>एक Unitful unit जो शब्दावली में नहीं है। उसे स्ट्रिंग के रूप में लिखें</td>
+</tr>
+<tr>
+<td><code>C807 requires disagrees with the project file's dependencies</code></td>
+<td><code>requires</code> और <code>Project.toml</code> अलग हैं। उन्हें एक ही सूची बनाएँ</td>
+</tr>
+<tr>
+<td><code>needs SimuCraftComponents.step ... sample_time</code></td>
+<td><code>step</code> वाले struct को <code>@component</code> में <code>sample_time=</code> चाहिए</td>
+</tr>
+<tr>
+<td><code>a Model Reference passes scalar signals</code></td>
+<td>एक पोर्ट vector है। कंपोनेंट को मॉडल में रखने के लिए स्केलर पोर्ट इस्तेमाल करें</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<nav aria-label="SimuCraft का विस्तार में और गाइड" class="pager">
+<a class="button button-secondary" href="../component-sdk/" rel="prev">पिछला: Python में कंपोनेंट लिखना</a><a class="button button-secondary" href="../rust-component-sdk/" rel="next">अगला: Rust में कंपोनेंट लिखना</a></nav>
+<p class="hint">यह गाइड SimuCraft के कमिट 6462bda के दस्तावेज़ीकरण का हिस्सा है। ऐप में यही गाइड सहायता, फिर दस्तावेज़ीकरण में मिलते हैं।</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/julia-component-sdk/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/julia-component-sdk/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../../../../es/docs/guides/julia-component-sdk/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/julia-component-sdk/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

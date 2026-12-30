@@ -1,0 +1,182 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "1",
+  "step": "1"
+ },
+ "workspace": "W_plate = 0.2      # m\nH_plate = 0.1      # m\nt_plate = 0.005    # m\nd_hole = 0.02      # m\nsigma_0 = 10e6     # Pa, the tension at the far end\n# Howland's stress concentration factor for d/W = 0.2 (gross section)\nkt_howland = 3.14\n",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Structural Mechanics",
+   "name": "Plate",
+   "pos": [
+    120,
+    120
+   ],
+   "params": {
+    "analysis": "static",
+    "geometry": "Rectangle(0, 0, W_plate, H_plate) - Circle(W_plate/2, H_plate/2, d_hole/2, name=\"hole\")",
+    "mesh_size": "H_plate/16",
+    "refine": "hole: d_hole/40",
+    "thickness": "t_plate",
+    "mode": "plane stress",
+    "materials": "all: E=70e9 nu=0.33 rho=2700   # aluminium",
+    "bcs": "left: displacement x=0\nwhere near(x, 0) and near(y, H_plate/2, H_plate/8): displacement y=0   # no rigid motion\nright: traction x=sigma_0",
+    "outputs": "peak = max(vonmises)\nKt = max(sxx)/sigma_0\nreaction = -reaction_x(left)\nstretch = ux(W_plate, H_plate/2)",
+    "image": "true",
+    "image_field": "vonmises",
+    "image_cmap": "rainbow",
+    "image_width": "360"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Display",
+   "name": "Peak von Mises (Pa)",
+   "pos": [
+    420,
+    40
+   ],
+   "params": {}
+  },
+  {
+   "id": 3,
+   "type": "Display",
+   "name": "Stress concentration Kt",
+   "pos": [
+    420,
+    100
+   ],
+   "params": {}
+  },
+  {
+   "id": 4,
+   "type": "Display",
+   "name": "Support reaction (N)",
+   "pos": [
+    420,
+    160
+   ],
+   "params": {}
+  },
+  {
+   "id": 5,
+   "type": "Display",
+   "name": "Stretch (m)",
+   "pos": [
+    420,
+    220
+   ],
+   "params": {}
+  },
+  {
+   "id": 6,
+   "type": "Image Viewer",
+   "name": "von Mises stress",
+   "pos": [
+    420,
+    290
+   ],
+   "params": {
+    "sample_time": "1",
+    "max_frames": "2",
+    "max_width": "360"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Constant",
+   "name": "Kt (Howland)",
+   "pos": [
+    120,
+    300
+   ],
+   "params": {
+    "value": "kt_howland"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Display",
+   "name": "Kt expected",
+   "pos": [
+    420,
+    400
+   ],
+   "params": {}
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "peak",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    1
+   ],
+   "dst": [
+    3,
+    0
+   ],
+   "name": "kt",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    2
+   ],
+   "dst": [
+    4,
+    0
+   ],
+   "name": "reaction",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    3
+   ],
+   "dst": [
+    5,
+    0
+   ],
+   "name": "stretch",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    4
+   ],
+   "dst": [
+    6,
+    0
+   ]
+  },
+  {
+   "src": [
+    7,
+    0
+   ],
+   "dst": [
+    8,
+    0
+   ],
+   "name": "kt_expected",
+   "log": true
+  }
+ ]
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>मापे गए डेटा से पैरामीटर आकलन - SimuCraft उदाहरण</title>
+<meta content="A heater raises a part's temperature; the model is a first-order lag $K/(\tau s + 1)$ with guessed values K = 1, tau = 10 s. data/heater_step_measured.csv holds a noisy measured step test (time, temperature rise)." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/estimate_parameters/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/estimate_parameters" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/estimate_parameters/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/estimate_parameters/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/estimate_parameters/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/estimate_parameters/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/estimate_parameters" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="मापे गए डेटा से पैरामीटर आकलन - SimuCraft उदाहरण" property="og:title"/>
+<meta content="A heater raises a part's temperature; the model is a first-order lag $K/(\tau s + 1)$ with guessed values K = 1, tau = 10 s. data/heater_step_measured.csv holds a noisy measured step test (time, temperature rise)." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/estimate_parameters/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-control-design">कंट्रोल डिज़ाइन</a></li>
+<li aria-current="page" lang="en">Parameter estimation from measured data</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">मापे गए डेटा से पैरामीटर आकलन</h1>
+<div class="lead" lang="hi"><p>एक हीटर किसी पुर्ज़े का तापमान बढ़ाता है; मॉडल एक प्रथम-कोटि लैग <math display="inline"><mrow><mi>K</mi><mo>/</mo><mo stretchy="false">(</mo><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> है, जिसके अनुमानित मान K = 1,
+tau = 10 s हैं। <code>data/heater_step_measured.csv</code> में एक शोरयुक्त मापा गया स्टेप परीक्षण (समय, तापमान वृद्धि) है।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-control-design">कंट्रोल डिज़ाइन</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Math Operations</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="estimate_parameters.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=estimate_parameters">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/estimate_parameters.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/estimate_parameters-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Parameter estimation from measured data" decoding="async" fetchpriority="high" height="256" loading="eager" src="../../../static/gallery/estimate_parameters-diagram-light.webp" width="1060"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/estimate_parameters-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/estimate_parameters-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">गणितीय आधार</h2>
+<p><strong>मॉडल।</strong> <math display="inline"><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>=</mo><mn>10</mn></mrow></math> s पर इकाई हीटर स्टेप के लिए तापमान वृद्धि है</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mi>;</mi><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mrow><mo fence="true" stretchy="true">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>/</mo><mi>τ</mi></mrow></msup><mo fence="true" stretchy="true">)</mo></mrow><mo>,</mo><mspace></mspace><mi>θ</mi><mo>=</mo><mo stretchy="false">(</mo><mi>K</mi><mo>,</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow></math></div>
+<p><math display="inline"><mrow><mi>K</mi></mrow></math> स्थैतिक गेन (प्रति इकाई शक्ति degC) है और <math display="inline"><mrow><mi>τ</mi></mrow></math> अंतिम वृद्धि के 63 % तक पहुँचने का समय।</p>
+<p><strong>न्यूनतम वर्ग।</strong> आकलन <math display="inline"><mrow><mi>θ</mi></mrow></math> को ऐसे चुनता है कि सिमुलेशन <math display="inline"><mrow><mi>N</mi></mrow></math> मापों <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></math> से मेल खाए, सामान्यीकृत वर्ग-त्रुटि योग
+को न्यूनतम करके</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>J</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo fence="true" stretchy="true">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mi>;</mi><mi>θ</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo fence="true" stretchy="true">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mo>var</mo><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
+<p>सिमुलेशन को माप के समयों पर इंटरपोलेट किया जाता है, इसलिए डेटा और मॉडल का समय ग्रिड एक होना ज़रूरी नहीं। <math display="inline"><mrow><mi>J</mi></mrow></math>, <math display="inline"><mrow><mi>τ</mi></mrow></math> में
+अरैखिक है, इसलिए इसे पुनरावृत्तीय रूप से न्यूनतम किया जाता है (Nelder-Mead, जैसा
+<a href="../../optimize_step_response/hi/" rel="nofollow ugc noopener noreferrer">प्रतिक्रिया अनुकूलन</a> में)।</p>
+<p><strong>फ़िट।</strong> परिणाम सामान्यीकृत RMS फ़िट के रूप में दिया जाता है</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>fit</mtext><mo>=</mo><mn>100</mn><mrow><mo fence="true" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mo>‖</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo stretchy="true">¯</mo></mover><mo>‖</mo></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow><mtext> </mtext><mi>%</mi></mrow></math></div>
+<p>100 % पूर्ण मेल है; 0 % डेटा के माध्य से बेहतर नहीं है। मापन शोर सही पैरामीटरों के साथ भी फ़िट को 100 % से नीचे रखता है।</p>
+<p><strong>ग्रे-बॉक्स पहचान।</strong> संरचना (एक प्रथम-कोटि ऊष्मीय लैग) भौतिकी से आती है और केवल संख्याएँ डेटा से, ब्लैक-बॉक्स मॉडल के
+विपरीत जिसकी संरचना भी फ़िट की जाती है। अच्छे प्रयोग गतिकी को उत्तेजित करते हैं: यहाँ स्टेप और कई समय स्थिरांकों जितना लंबा
+रिकॉर्ड <math display="inline"><mrow><mi>K</mi></mrow></math> और <math display="inline"><mrow><mi>τ</mi></mrow></math> दोनों को पहचानने योग्य बनाते हैं।</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">आज़माएँ</h2>
+<ol>
+<li>अनुमानित मानों के साथ मॉडल चलाएँ: डेटा की तुलना में सिमुलेट की गई वृद्धि बहुत कम और बहुत तेज़ है।</li>
+<li>Control Design &gt; <strong>Parameter Estimation</strong>: सिग्नल <em>temperature rise</em>, डेटा फ़ाइल <code>data/heater_step_measured.csv</code>
+(मॉडल के विवरण से भरी हुई), पैरामीटर K और tau।</li>
+<li><strong>Estimate</strong>: फ़िट K लगभग 2.4 degC प्रति इकाई शक्ति और tau लगभग 35 s पर पहुँचता है (वे मान जिनसे डेटा बनाया गया था),
+90 % से अधिक फ़िट के साथ।</li>
+<li><strong>Apply to workspace</strong> उन्हें रखता है; मॉडल चलाएँ और डेटा से तुलना करें।</li>
+<li>केवल tau का आकलन करें (K को 1 पर स्थिर रखकर): सबसे अच्छा फ़िट लगभग -85 % है, डेटा के माध्य पर एक सपाट रेखा से भी
+ख़राब। यदि इष्टतम पर भी फ़िट ख़राब रहे, तो मॉडल संरचना या कोई स्थिर मान ग़लत है।</li>
+</ol>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">सिमुलेशन रन के नतीजे</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/estimate_parameters-plot-dark.webp"/> <img alt="Parameter estimation from measured data के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="300" loading="lazy" src="../../../static/gallery/estimate_parameters-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (0.03 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">temperature rise</th><td>1</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">संदर्भ</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/System_identification" rel="nofollow ugc noopener noreferrer">System identification (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Grey_box_model" rel="nofollow ugc noopener noreferrer">Grey box model (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Non-linear_least_squares" rel="nofollow ugc noopener noreferrer">Nonlinear least squares (Wikipedia)</a></li>
+<li>L. Ljung, <em>System Identification: Theory for the User</em>, दूसरा संस्करण, Prentice Hall, 1999</li>
+<li>S. L. Brunton और J. N. Kutz, <em>Data-Driven Science and Engineering</em>, <a href="http://databookuw.com" rel="nofollow ugc noopener noreferrer">databookuw.com</a> पर मुफ़्त</li>
+</ul>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">वीडियो</h2>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=Z1QS6FsxrJI" rel="nofollow ugc noopener noreferrer">सिस्टम पहचान क्या है?</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Gain</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Step</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Transfer Fcn</a></li> </ul>
+</section>
+<nav aria-label="कंट्रोल डिज़ाइन में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../state_chart_battery_charger/hi/" rel="prev">पिछला: State chart battery charger</a><a class="button button-secondary" href="../../process_fopdt_estimation/hi/" rel="next">अगला: FOPDT parameter estimation with GEKKO</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

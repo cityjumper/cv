@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>行驶工况日志：从 Excel 到速度环，再到数据库 - SimuCraft 示例</title>
+<meta content="A drive cycle is kept in the Excel file data/drive_cycle.xlsx (sheet cycle): a speed reference speed_ref and a load torque load against time, 10 rows in all. A speed loop follows the reference. The run is logged back into a table, the tracking error is derived and summarised, and one row per run is written to a DuckDB file. The run summaries are kept in the table runs of out/drive_cycle_runs.duckdb, keyed by run." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="行驶工况日志：从 Excel 到速度环，再到数据库 - SimuCraft 示例" property="og:title"/>
+<meta content="A drive cycle is kept in the Excel file data/drive_cycle.xlsx (sheet cycle): a speed reference speed_ref and a load torque load against time, 10 rows in all. A speed loop follows the reference. The run is logged back into a table, the tracking error is derived and summarised, and one row per run is written to a DuckDB file. The run summaries are kept in the table runs of out/drive_cycle_runs.duckdb, keyed by run." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Drive cycle log: from Excel to a speed loop and back to a database</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">行驶工况日志：从 Excel 到速度环，再到数据库</h1>
+<div class="lead" lang="zh"><p>行驶工况保存在 Excel 文件 <code>data/drive_cycle.xlsx</code>（工作表 <code>cycle</code>）中：一个速度参考值 <code>speed_ref</code> 和一个负载转矩 <code>load</code>，均相对于 <code>time</code>，共 10 行。速度环跟随该参考值。运行结果被记录回一张表，计算并汇总跟踪误差，并将每次运行的一行写入 DuckDB 文件。运行汇总保存在 <code>out/drive_cycle_runs.duckdb</code> 的表 <code>runs</code> 中，以 <code>run</code> 为键。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-etl">ETL</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">ETL</span><span class="chip">Math Operations</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="etl_drive_cycle_log.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=etl_drive_cycle_log">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/etl_drive_cycle_log.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_drive_cycle_log-diagram-dark.webp"/> <img alt="模型的模块图：Drive cycle log: from Excel to a speed loop and back to a database" decoding="async" fetchpriority="high" height="242" loading="eager" src="../../../static/gallery/etl_drive_cycle_log-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/etl_drive_cycle_log-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/etl_drive_cycle_log-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Drive cycle</em>（Read Table）</td>
+<td><code>data/drive_cycle.xlsx</code>，工作表 <code>cycle</code></td>
+</tr>
+<tr>
+<td><em>Cycle signals</em>（Table To Signals）</td>
+<td>时间列 <code>time</code>；列 <code>speed_ref</code> 和 <code>load</code>，每一步插值</td>
+</tr>
+<tr>
+<td><em>Error</em>（Sum）</td>
+<td><code>speed_ref - speed</code></td>
+</tr>
+<tr>
+<td><em>Speed PI</em>（PID Controller）</td>
+<td><math display="inline"><mrow><mi>P</mi><mo>=</mo><mn>2</mn></mrow></math>，<math display="inline"><mrow><mi>I</mi><mo>=</mo><mn>4</mn></mrow></math>，<math display="inline"><mrow><mi>D</mi><mo>=</mo><mn>0</mn></mrow></math></td>
+</tr>
+<tr>
+<td><em>Torque</em>（Sum）</td>
+<td>PI 输出减去 <code>load</code></td>
+</tr>
+<tr>
+<td><em>Motor</em>（Transfer Fcn）</td>
+<td><math display="inline"><mrow><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mstyle></mrow></math>，其中 <code>tau = 0.6</code> s</td>
+</tr>
+<tr>
+<td><em>Run log</em>（Signals To Table）</td>
+<td>列 <code>speed_ref</code> 和 <code>speed</code>，时间列 <code>time</code>，采样时间 0.1 s</td>
+</tr>
+<tr>
+<td><em>Tracking error</em>（Derived Column）</td>
+<td><code>error = speed_ref - speed</code> 和 <code>run = $run_id</code></td>
+</tr>
+<tr>
+<td><em>Run summary</em>（Aggregate）</td>
+<td>按 <code>run</code> 分组；<code>samples = count(*)</code>、<code>rms_error = sqrt(avg(error * error))</code>、<code>max_abs_error = max(abs(error))</code></td>
+</tr>
+<tr>
+<td><em>Run database</em>（Write Table）</td>
+<td><code>out/drive_cycle_runs.duckdb</code>，表 <code>runs</code>，<em>If it exists</em> = <code>upsert</code>，键 <code>run</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>运行到 25 s，步长 0.01 s。工作区包含 <code>run_id = 1</code>（运行的键）和 <code>tau = 0.6</code>（电机时间常数）。Derived Column 中的 <code>$run_id</code> 作为查询参数绑定。若直接写 <code>run_id</code>，它会被当作列名，运行会以绑定错误（binder error）停止。</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学背景</h2>
+<p>电机是从转矩到转速的一阶惯性环节：<math display="inline"><mrow><mi>τ</mi><mover><mi>ω</mi><mo>˙</mo></mover><mo>+</mo><mi>ω</mi><mo>=</mo><mi>T</mi></mrow></math>，其中 <math display="inline"><mrow><mi>T</mi></mrow></math> 是减去负载后的转矩。速度环是对误差 <math display="inline"><mrow><mi>e</mi><mo>=</mo><mi>r</mi><mo>−</mo><mi>ω</mi></mrow></math> 的 PI 控制器：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mspace></mspace><mi>e</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>I</mi><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>e</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>τ</mi></mrow></math></div>
+<p>日志用于衡量整个运行过程中的跟踪质量。设 <math display="inline"><mrow><mi>N</mi></mrow></math> 个样本 <math display="inline"><mrow><msub><mi>e</mi><mi>k</mi></msub></mrow></math>（每 0.1 s 一个）：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>rms\_error</mtext><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msub><mo>∑</mo><mi>k</mi></msub><msubsup><mi>e</mi><mi>k</mi><mn>2</mn></msubsup></mrow></msqrt><mo>,</mo><mspace></mspace><mtext>max\_abs\_error</mtext><mo>=</mo><msub><mo>max</mo><mi>k</mi></msub><mo stretchy="false">|</mo><msub><mi>e</mi><mi>k</mi></msub><mo stretchy="false">|</mo></mrow></math></div>
+<p><code>Aggregate</code> 模块使用 SQL 计算这两个量，即 <code>sqrt(avg(error * error))</code> 和 <code>max(abs(error))</code>。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>运行</th>
+<th><code>tau</code></th>
+<th>样本数</th>
+<th>rms_error (rad/s)</th>
+<th>max_abs_error (rad/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.6 s</td>
+<td>251</td>
+<td>1.1516</td>
+<td>3.1490</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.8 s</td>
+<td>251</td>
+<td>1.2555</td>
+<td>3.4547</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些数值与对该运行信号（每 0.1 s 采样）进行的直接 NumPy 计算结果相等。依次运行 1、2 和再一次 1 之后，表 <code>runs</code> 恰好包含两行：第二次的运行 1 替换了第一次的运行 1。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_drive_cycle_log-plot-dark.webp"/> <img alt="Drive cycle log: from Excel to a speed loop and back to a database仿真运行的信号图" decoding="async" height="1440" loading="lazy" src="../../../static/gallery/etl_drive_cycle_log-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（1.02 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">speed_ref</th><td>10</td><td>0</td><td>30</td></tr>
+<tr><th scope="row">load</th><td>0</td><td>0</td><td>5</td></tr>
+<tr><th scope="row">speed</th><td>10</td><td>0</td><td>30.06</td></tr>
+<tr><th scope="row">Error:1</th><td>1.059e-05</td><td>-3.149</td><td>2.623</td></tr>
+<tr><th scope="row">Speed PI:1</th><td>10</td><td>0</td><td>36.75</td></tr>
+<tr><th scope="row">Torque:1</th><td>10</td><td>0</td><td>31.75</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">动手试试</h2>
+<ol>
+<li>运行模型并打开示波器。它显示参考值以及环路速度随时间的变化。</li>
+<li>用 DuckDB（或 Database Explorer）打开 <code>out/drive_cycle_runs.duckdb</code>，读取表 <code>runs</code>。首次运行后，它有一行，即运行 1。</li>
+<li>在工作区中设置 <code>run_id = 2</code> 和 <code>tau = 0.8</code>（较慢的电机），再次运行。表中现在有两行，且运行 2 的 <code>rms_error</code> 更大。</li>
+<li>使用 <code>run_id = 1</code> 和默认的 <code>tau</code> 再次运行。运行 1 的那一行会被替换而不是新增：<code>upsert</code> 的键是 <code>run</code>。</li>
+<li>改变速度 PI 增益（例如 <math display="inline"><mrow><mi>I</mi><mo>=</mo><mn>8</mn></mrow></math>），并以 <code>run_id = 3</code> 运行。出现第三行。再次以 <code>run_id = 1</code> 运行会替换第 1 行，因为键是运行编号。</li>
+<li>将 <em>Run database</em> 的 <em>If it exists</em> 改为 <code>append</code> 并运行两次。表每次增加一行。之后再改回 <code>upsert</code>。</li>
+</ol>
+<p><strong>测试：</strong> <code>examples/tests/test_etl_examples.py</code>。该测试将 DuckDB 中的值与 NumPy 进行比较，并检查上述 upsert 行为。</p>
+<p>另见 <a href="../../data_import_export/zh/" rel="nofollow ugc noopener noreferrer">数据导入与导出</a>，它使用相同的行驶工况和一组台架数据。</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">参考资料</h2>
+<ul>
+<li>K. J. Åström 和 R. M. Murray，<em>Feedback Systems: An Introduction for Scientists and Engineers</em>，Princeton University Press，2008：PI 控制与速度环</li>
+<li>R. Kimball 和 J. Caserta，<em>The Data Warehouse ETL Toolkit</em>，Wiley，2004：加载步骤与 upsert</li>
+<li><a href="https://duckdb.org/docs/" rel="nofollow ugc noopener noreferrer">DuckDB 文档</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Aggregate</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Derived Column</a></li><li><a class="chip" href="../../../zh/docs/#blocks">PID Controller</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Read Table</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Signals To Table</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Table To Signals</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Transfer Fcn</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Write Table</a></li> </ul>
+</section>
+<nav aria-label="ETL中的更多示例" class="pager">
+<a class="button button-secondary" href="../../etl_heater_measured_vs_model/zh/" rel="prev">上一个：Heater step test: measured data against a first-order model</a><a class="button button-secondary" href="../../etl_streaming_kpis/zh/" rel="next">下一个：Streaming sensor KPIs: windows, watermarks and a live database</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

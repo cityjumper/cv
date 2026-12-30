@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Programar diagramas de estados - guías de SimuCraft</title>
+<meta content="Esta guía trata del diseño de diagramas de estados: cómo convertir un requisito en estados y transiciones, los patrones que aparecen una y otra vez, cómo probar un diagrama y los errores que conviene evitar." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/state-chart-programming" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/state-chart-programming" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/state-chart-programming" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/state-chart-programming" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/state-chart-programming" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/state-chart-programming" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/state-chart-programming" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Programar diagramas de estados - guías de SimuCraft" property="og:title"/>
+<meta content="Esta guía trata del diseño de diagramas de estados: cómo convertir un requisito en estados y transiciones, los patrones que aparecen una y otra vez, cómo probar un diagrama y los errores que conviene evitar." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/state-chart-programming" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-modelling">Modelado</a></li>
+<li aria-current="page" lang="es">Programar diagramas de estados</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Programar diagramas de estados</h1>
+<p class="lead" lang="es">Esta guía trata del diseño de diagramas de estados: cómo convertir un requisito en estados y transiciones, los patrones que aparecen una y otra vez, cómo probar un diagrama y los errores que conviene evitar.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/state-chart-programming/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/state-chart-programming/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/state-chart-programming/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/state-chart-programming/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#de-un-requisito-a-un-diagrama">De un requisito a un diagrama</a></li>
+<li class="toc-2"><a href="#patrones">Patrones</a></li>
+<li class="toc-3"><a href="#histéresis-control-todonada">Histéresis (control todo/nada)</a></li>
+<li class="toc-3"><a href="#temporizadores-y-tiempos-límite">Temporizadores y tiempos límite</a></li>
+<li class="toc-3"><a href="#eliminar-rebotes-de-una-entrada">Eliminar rebotes de una entrada</a></li>
+<li class="toc-3"><a href="#memorizar-una-petición">Memorizar una petición</a></li>
+<li class="toc-3"><a href="#secuencias">Secuencias</a></li>
+<li class="toc-3"><a href="#pausa-y-reanudación">Pausa y reanudación</a></li>
+<li class="toc-3"><a href="#decisiones">Decisiones</a></li>
+<li class="toc-3"><a href="#supervisor-y-gestión-de-fallos">Supervisor y gestión de fallos</a></li>
+<li class="toc-3"><a href="#cálculos-en-funciones">Cálculos en funciones</a></li>
+<li class="toc-3"><a href="#contadores-y-modos-con-datos">Contadores y modos con datos</a></li>
+<li class="toc-2"><a href="#combinar-un-diagrama-con-el-resto-del-modelo">Combinar un diagrama con el resto del modelo</a></li>
+<li class="toc-2"><a href="#probar-un-diagrama">Probar un diagrama</a></li>
+<li class="toc-2"><a href="#errores-frecuentes">Errores frecuentes</a></li>
+<li class="toc-2"><a href="#referencias">Referencias</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>Esta guía trata del <strong>diseño</strong> de diagramas de estados: cómo convertir un requisito en estados y transiciones, los
+patrones que aparecen una y otra vez, cómo probar un diagrama y los errores que conviene evitar. El funcionamiento del
+editor y las reglas exactas de ejecución están en <a href="../state-charts/" rel="nofollow ugc noopener noreferrer">Diagramas de estados</a>.</p>
+<h2 id="de-un-requisito-a-un-diagrama">De un requisito a un diagrama</h2>
+<ol>
+<li><strong>Enumere los modos.</strong> Un modo es una situación en la que el sistema se comporta igual y espera algo: <em>apagado</em>,
+<em>calentando</em>, <em>puerta abierta</em>, <em>fallo</em>. Cada uno es un <strong>estado</strong>. Si dos «modos» solo se diferencian en un número,
+probablemente son un estado con datos locales.</li>
+<li><strong>Enumere los eventos que cambian el modo</strong> —un umbral superado, un botón pulsado, un tiempo agotado— y dibújelos como
+<strong>transiciones</strong> con condiciones. Pregunte para cada estado «¿qué lo hace salir?» y «¿y si ocurren dos cosas a la
+vez?» (eso decide las prioridades).</li>
+<li><strong>Ponga las salidas donde cambian.</strong> Una salida fijada en una acción <strong>entry</strong> se mantiene hasta que otro estado la
+cambie; una salida calculada en cada activación va en una acción <strong>during</strong>. Mantenga las acciones cortas: describen
+<em>qué cambia</em>, no cálculos largos.</li>
+<li><strong>Agrupe</strong> los estados que comparten comportamiento (una salida común, una forma común de salir) en un
+<strong>superestado</strong>, y ejecute máquinas independientes una junto a otra como estados <strong>paralelos</strong>.</li>
+<li><strong>Nombre</strong> los estados con sustantivos o adjetivos comprensibles (<code>Precharge</code>, <code>DoorOpen</code>), y los datos con sus
+unidades en el comentario de <em>Local data</em> o del espacio de trabajo.</li>
+</ol>
+<h2 id="patrones">Patrones</h2>
+<h3 id="histéresis-control-todonada">Histéresis (control todo/nada)</h3>
+<p>Dos estados y dos umbrales separados por una <em>banda</em>, para que la salida no oscile alrededor de un solo umbral:</p>
+<pre tabindex="0"><code>Off  --[T &lt; setpoint - band]--&gt;  On
+On   --[T &gt; setpoint + band]--&gt;  Off
+</code></pre>
+<p>Ejemplo: <a href="../../../../examples/state_chart_thermostat/es/" rel="nofollow ugc noopener noreferrer">termostato</a>.</p>
+<h3 id="temporizadores-y-tiempos-límite">Temporizadores y tiempos límite</h3>
+<p><code>after(n, sec)</code> mide el tiempo desde que se entró en el estado de <strong>origen</strong> de la transición, así que un estado es su
+propio temporizador:</p>
+<pre tabindex="0"><code>Boost --[after(1200, sec)]--&gt; Eco          # como mucho 20 minutos a plena potencia
+Wait  --[after(5, sec)]--&gt;    Fault        # un tiempo límite
+Wait  --[ack]--&gt;              Ready        # salvo que la respuesta llegue antes (dele prioridad 1)
+</code></pre>
+<p>Volver a entrar en un estado (un bucle) reinicia su temporizador. Para un temporizador que debe sobrevivir a un cambio de
+hijo, ponga el <code>after</code> en una transición del <strong>superestado</strong>.</p>
+<h3 id="eliminar-rebotes-de-una-entrada">Eliminar rebotes de una entrada</h3>
+<p>Acepte un cambio solo cuando haya durado un tiempo:</p>
+<pre tabindex="0"><code>Released --[button]--&gt;                 Bouncing
+Bouncing --[!button]--&gt;                Released
+Bouncing --[after(3, tick)]--&gt;         Pressed     # estable durante 3 activaciones
+Pressed  --[!button]--&gt;                Released
+</code></pre>
+<h3 id="memorizar-una-petición">Memorizar una petición</h3>
+<p>Un pulso corto no debe perderse mientras la máquina principal está ocupada: una pequeña región <strong>paralela</strong> lo recuerda
+en un dato local y la región principal lo consume:</p>
+<pre tabindex="0"><code>Región Button:  Idle --[button]--&gt; Pressed {entry: pending = 1};  Pressed --[!button]--&gt; Idle
+Región Lights:  Green --[after(min_green, sec)]--&gt; (unión) --[pending == 1]--&gt; Yellow
+entry de Red:   walk = 1 if pending else 0;  pending = 0
+</code></pre>
+<p>Ejemplo: <a href="../../../../examples/state_chart_traffic_light/es/" rel="nofollow ugc noopener noreferrer">semáforo</a>.</p>
+<h3 id="secuencias">Secuencias</h3>
+<p>Una secuencia fija de pasos es una cadena de estados con transiciones temporizadas —un diagrama de funciones
+secuenciales—. Póngala en un <strong>subdiagrama</strong> para que el nivel exterior solo muestre <em>Running</em>. Ejemplo: el programa de
+la <a href="../../../../examples/state_chart_washing_machine/es/" rel="nofollow ugc noopener noreferrer">lavadora</a>.</p>
+<h3 id="pausa-y-reanudación">Pausa y reanudación</h3>
+<p>Salga de un superestado en <em>pausa</em> y vuelva a él a través de una <strong>unión de historia</strong>: reanuda el paso en el que estaba
+en lugar de empezar de nuevo. El temporizador del paso se reinicia al volver a entrar; guarde el tiempo ya transcurrido
+en un dato local si debe continuar.</p>
+<h3 id="decisiones">Decisiones</h3>
+<p>Una <strong>unión conectiva</strong> con una transición por caso, por prioridad, y una última rama sin condición como <em>si no</em>, forma
+un árbol de decisión que se evalúa en una sola activación:</p>
+<pre tabindex="0"><code>Idle --[after(10, sec)]--&gt; (J)
+(J) --[v &lt; v_deep]--&gt; Precharge      prioridad 1
+(J) --[v &lt; v_cv]--&gt;   CC             prioridad 2
+(J) --&gt;               Float          prioridad 3 (si no)
+</code></pre>
+<p>Ejemplo: <a href="../../../../examples/state_chart_battery_charger/es/" rel="nofollow ugc noopener noreferrer">cargador de baterías</a>.</p>
+<h3 id="supervisor-y-gestión-de-fallos">Supervisor y gestión de fallos</h3>
+<p>Agrupe los estados de funcionamiento normal en un superestado <code>Operating</code> con una transición de salida hacia <code>Fault</code>:
+una flecha cubre todos los estados interiores, y las acciones exit de <code>Operating</code> llevan las salidas a un estado seguro.
+Dé prioridad 1 a la transición de fallo para que gane a cualquier otra transición del superestado.</p>
+<h3 id="cálculos-en-funciones">Cálculos en funciones</h3>
+<p>Un cálculo usado en varios sitios —un tiempo a partir de una carga, un paso de regulador limitado, una tabla— va en una
+<strong>función</strong> con una interfaz clara (<code>i_new = cv_current(v, i)</code>), no copiado en las acciones. Las funciones se leen
+fácilmente en View Code y se prueban fácilmente a mano. Una función es un <code>def</code> en el diagrama, así que su primera ejecución pide aprobar el código del diagrama (véase <a href="../state-charts/#código-y-aprobación" rel="nofollow ugc noopener noreferrer">Diagramas de estados</a>). Las acciones y condiciones que usan solo instrucciones simples se ejecutan sin preguntar.</p>
+<h3 id="contadores-y-modos-con-datos">Contadores y modos con datos</h3>
+<p>Los datos locales guardan contadores y memorias: <code>cycles += 1</code> en una acción entry cuenta cuántas veces se entró en un
+estado; <code>mode = 2</code> recuerda una elección para condiciones posteriores. Prefiera estados para el <em>comportamiento</em> y datos
+para las <em>cantidades</em>.</p>
+<h2 id="combinar-un-diagrama-con-el-resto-del-modelo">Combinar un diagrama con el resto del modelo</h2>
+<ul>
+<li><strong>Mantenga el diagrama discreto y la planta continua.</strong> El diagrama se activa cada <em>Sample time</em> y mantiene sus
+salidas entre medias; la planta (Transfer Fcn, Integrator, bloques físicos) se ejecuta de forma continua. Elija un
+periodo de muestreo mucho menor que las constantes de tiempo de la planta y que los temporizadores que necesite.</li>
+<li><strong>Bucles algebraicos.</strong> Las salidas de un diagrama dependen de sus entradas en la misma activación. Si una entrada
+depende directamente de una salida (una tensión en bornes que incluye la corriente que fija el diagrama), el modelo
+tiene un bucle algebraico: mida la entrada a través de un <strong>Unit Delay</strong> o un Zero-Order Hold, como haría el ADC de un
+controlador real.</li>
+<li><strong>Las entradas se mantienen</strong> durante la activación: todas las condiciones de una activación ven los mismos valores.</li>
+</ul>
+<h2 id="probar-un-diagrama">Probar un diagrama</h2>
+<ul>
+<li>Active <strong>Active state output</strong> y regístrela, u observe el diagrama abierto mientras se ejecuta el modelo; recorra una
+ejecución terminada con el instante de observación.</li>
+<li>Escriba <strong>requisitos</strong> sobre las salidas (Check Step Response, aserciones) y ejecútelos en un banco de pruebas.</li>
+<li><strong>Check</strong> (Update Diagram) informa de los estados que nunca pueden activarse y de los errores en condiciones y acciones
+antes de ejecutar.</li>
+<li><strong>View Code</strong> genera el diagrama como Python y una prueba <code>test_matches_engine</code>; la clase generada es además un buen
+sitio para leer exactamente lo que hace el diagrama.</li>
+<li>Pruebe a propósito los casos límite: dos condiciones verdaderas a la vez (prioridades), una entrada que cambia durante
+un temporizador, una pausa en cada paso.</li>
+</ul>
+<h2 id="errores-frecuentes">Errores frecuentes</h2>
+<ul>
+<li><strong>En la primera activación no ocurre nada</strong> salvo la entrada en los estados por defecto: una transición cuya condición
+ya es verdadera se dispara en la segunda activación.</li>
+<li><strong>Una transición por activación</strong> en una jerarquía exclusiva: una cadena A → B → C necesita dos activaciones. Use una
+unión cuando la decisión deba tomarse de inmediato.</li>
+<li><strong>El orden paralelo importa</strong>: una región posterior en el orden ve los datos escritos por una anterior en la misma
+activación. Las posiciones fijan el orden; compruebe los números de las esquinas.</li>
+<li><strong>Resolución de los temporizadores</strong>: <code>after(0.25, sec)</code> con un periodo de 0,1 s se cumple a los 0,3 s.</li>
+<li><strong>Condiciones solapadas</strong> sin prioridades son ambiguas para quien lee: dé a cada transición de un estado una prioridad
+distinta y haga que la última sea el caso general.</li>
+<li><strong>Estados inalcanzables</strong> suelen indicar una transición que falta o un estado por defecto erróneo; Check los lista.</li>
+</ul>
+<h2 id="referencias">Referencias</h2>
+<ul>
+<li>D. Harel, "Statecharts: a visual formalism for complex systems", <em>Science of Computer Programming</em> 8(3), 231–274, 1987</li>
+<li>D. Harel, M. Politi, <em>Modeling Reactive Systems with Statecharts: The STATEMATE Approach</em>, McGraw-Hill, 1998</li>
+<li>E. A. Lee, S. A. Seshia, <em>Introduction to Embedded Systems: A Cyber-Physical Systems Approach</em>, 2.ª ed., MIT Press,
+2017 — capítulos 3 a 6 (máquinas de estados finitos, composición, jerarquía, concurrencia)</li>
+<li>M. Samek, <em>Practical UML Statecharts in C/C++</em>, 2.ª ed., Newnes, 2008</li>
+<li>Object Management Group, <em>Unified Modeling Language</em> 2.5.1, 2017 — máquinas de estados (capítulo 14)</li>
+<li>W3C, <a href="https://www.w3.org/TR/scxml/" rel="nofollow ugc noopener noreferrer">State Chart XML (SCXML)</a>, 2015</li>
+<li>IEC 61131-3, <em>Autómatas programables — Parte 3: Lenguajes de programación</em> (Sequential Function Chart)</li>
+</ul>
+</div>
+<nav aria-label="Más guías en Modelado" class="pager">
+<a class="button button-secondary" href="../state-charts/" rel="prev">Anterior: Diagramas de estados</a><a class="button button-secondary" href="../physical-modeling/" rel="next">Siguiente: Modelado físico</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/state-chart-programming/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/state-chart-programming/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/state-chart-programming/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/state-chart-programming/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

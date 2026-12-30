@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "120",
+    "step": "0.5",
+    "solver": "ode4"
+  },
+  "workspace": "# Traffic light timing (s)\nred_time = 10\nmin_green = 8\nmax_green = 30\nyellow_time = 3\n",
+  "description": "A traffic light with a pedestrian button as a state chart with two parallel regions: Lights (Red, Green, Yellow, with a junction that ends Green early when a pedestrian is waiting) and Button (latches a press).",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Pulse Generator",
+      "name": "Pedestrian button",
+      "pos": [
+        40,
+        100
+      ],
+      "params": {
+        "amplitude": "1",
+        "period": "45",
+        "width": "2",
+        "delay": "12"
+      }
+    },
+    {
+      "id": 2,
+      "type": "State Chart",
+      "name": "Traffic light",
+      "pos": [
+        220,
+        90
+      ],
+      "params": {
+        "inputs": "button",
+        "outputs": "light, walk",
+        "locals": "pending = 0",
+        "sample_time": "0.5",
+        "state_output": "false",
+        "chart": "{\"decomposition\": \"parallel\", \"states\": [{\"id\": 1, \"name\": \"Lights\", \"x\": 20, \"y\": 20, \"w\": 620, \"h\": 360, \"parent\": 0, \"order\": 1}, {\"id\": 2, \"name\": \"Red\", \"x\": 50, \"y\": 90, \"w\": 150, \"h\": 80, \"parent\": 1, \"initial\": true, \"entry\": \"light = 0\\nwalk = 1 if pending else 0\\npending = 0\"}, {\"id\": 3, \"name\": \"Green\", \"x\": 270, \"y\": 90, \"w\": 150, \"h\": 80, \"parent\": 1, \"entry\": \"light = 1\\nwalk = 0\"}, {\"id\": 4, \"name\": \"Yellow\", \"x\": 270, \"y\": 260, \"w\": 150, \"h\": 80, \"parent\": 1, \"entry\": \"light = 2\"}, {\"id\": 5, \"name\": \"Button\", \"x\": 680, \"y\": 20, \"w\": 260, \"h\": 360, \"parent\": 0, \"order\": 2}, {\"id\": 6, \"name\": \"Idle\", \"x\": 720, \"y\": 90, \"w\": 150, \"h\": 70, \"parent\": 5, \"initial\": true}, {\"id\": 7, \"name\": \"Pressed\", \"x\": 720, \"y\": 250, \"w\": 150, \"h\": 70, \"parent\": 5, \"entry\": \"pending = 1\"}], \"junctions\": [{\"id\": 8, \"kind\": \"connective\", \"parent\": 1, \"x\": 520, \"y\": 200}], \"functions\": [], \"transitions\": [{\"id\": 9, \"src\": 2, \"dst\": 3, \"condition\": \"after(red_time, sec)\", \"action\": \"\", \"priority\": 1}, {\"id\": 10, \"src\": 3, \"dst\": 8, \"condition\": \"after(min_green, sec)\", \"action\": \"\", \"priority\": 1}, {\"id\": 11, \"src\": 8, \"dst\": 4, \"condition\": \"pending == 1\", \"action\": \"\", \"priority\": 1}, {\"id\": 12, \"src\": 8, \"dst\": 4, \"condition\": \"after(max_green, sec)\", \"action\": \"\", \"priority\": 2}, {\"id\": 13, \"src\": 4, \"dst\": 2, \"condition\": \"after(yellow_time, sec)\", \"action\": \"\", \"priority\": 1}, {\"id\": 14, \"src\": 6, \"dst\": 7, \"condition\": \"button > 0.5\", \"action\": \"\", \"priority\": 1}, {\"id\": 15, \"src\": 7, \"dst\": 6, \"condition\": \"button < 0.5\", \"action\": \"\", \"priority\": 1}]}"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Scope",
+      "name": "Signals",
+      "pos": [
+        460,
+        80
+      ],
+      "params": {
+        "num_inputs": "3",
+        "title": "Light (0 red, 1 green, 2 yellow), walk signal and button"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "button",
+      "log": true
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "light",
+      "log": true
+    },
+    {
+      "src": [
+        2,
+        1
+      ],
+      "dst": [
+        3,
+        1
+      ],
+      "name": "walk",
+      "log": true
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        3,
+        2
+      ]
+    }
+  ]
+}

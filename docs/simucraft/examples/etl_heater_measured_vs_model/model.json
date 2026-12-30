@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "description": "ETL: a measured heater step test (CSV) is cleaned with Filter Rows, given a Derived Column, turned into a signal by Table To Signals and compared with a first-order model K/(tau s + 1).",
+  "sim": {
+    "stop_time": "300",
+    "step": "0.5",
+    "solver": "ode4"
+  },
+  "workspace": "K = 2.4      # degC per unit heater power\ntau = 35.5   # s\n",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Read Table",
+      "name": "Measured step",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "file": "data/heater_step_measured.csv"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Filter Rows",
+      "name": "Valid samples",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "conditions": "temperature_rise_degC IS NOT NULL AND time_s <= 300",
+        "else_output": "false"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Derived Column",
+      "name": "Percent of final",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "columns": "rise_percent = 100 * temperature_rise_degC / $K"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Table To Signals",
+      "name": "Measured",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "time_column": "time_s",
+        "columns": "temperature_rise_degC, rise_percent"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Step",
+      "name": "Heater on",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "step_time": "10",
+        "final_value": "1"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Gain",
+      "name": "Gain K",
+      "pos": [
+        230,
+        190
+      ],
+      "params": {
+        "K": "K"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Transfer Fcn",
+      "name": "Thermal lag",
+      "pos": [
+        400,
+        190
+      ],
+      "params": {
+        "numerator": "[1]",
+        "denominator": "[tau 1]"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Scope",
+      "name": "Rise: model, measured",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Scope",
+      "name": "Rise percent",
+      "pos": [
+        740,
+        190
+      ],
+      "params": {}
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ],
+      "name": "model",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        9,
+        1
+      ],
+      "name": "measured",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        1
+      ],
+      "dst": [
+        10,
+        0
+      ],
+      "name": "rise_percent",
+      "log": true
+    }
+  ]
+}

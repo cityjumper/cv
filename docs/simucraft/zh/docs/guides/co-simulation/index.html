@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>联合仿真 - SimuCraft 指南</title>
+<meta content="联合仿真组件是一个独立的程序，可以用 Python、Julia、C、Rust 或其他语言编写。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/co-simulation" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/co-simulation" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/co-simulation" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="联合仿真 - SimuCraft 指南" property="og:title"/>
+<meta content="联合仿真组件是一个独立的程序，可以用 Python、Julia、C、Rust 或其他语言编写。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-integration">集成</a></li>
+<li aria-current="page" lang="zh">联合仿真</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">联合仿真</h1>
+<p class="lead" lang="zh">联合仿真组件是一个独立的程序，可以用 Python、Julia、C、Rust 或其他语言编写。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/co-simulation/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/co-simulation/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/co-simulation/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/co-simulation/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="章节" class="guide-chapters">
+<h2 class="guide-side-h">章节</h2>
+<ol>
+<li><span aria-current="page">联合仿真</span></li>
+<li><a href="01-basics-and-protocols/">基础与协议</a></li>
+<li><a href="02-writing-components/">组件的编写与环境</a></li>
+<li><a href="03-approving-and-testing/">批准与测试</a></li>
+<li><a href="04-fmu-and-ssp/">FMU 与 SSP</a></li>
+</ol>
+</nav>
+<div class="prose guide-prose" lang="zh">
+<p><strong>联合仿真组件</strong>是一个独立的程序，可以用 Python、Julia、C、Rust 或其他语言编写。它通过 <strong><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a></strong> 模块参与 SimuCraft 仿真。以下情况可以使用它：</p>
+<ul>
+<li>复用你已有的代码（C 语言的被控对象模型、Rust 的控制器、Julia 的估计器），无需把它们改写成模块；</li>
+<li>用它自己的编译器、运行时、库或 Python 版本运行模型的一部分；</li>
+<li>用仿真的被控对象来测试生产代码（即你将要部署的控制器）。</li>
+</ul>
+<p>要在联合仿真组件和 Python 模块之间做选择，请参阅 <a href="../creating-blocks/" rel="nofollow ugc noopener noreferrer">创建模块</a>。</p>
+<p>本指南说明组件如何连接、它必须遵守的规则，以及如何编写、检查和调试组件。精确的规范面向开发者和 AI 代码生成器编写，位于 <code>python/src/simucraft/cosim/PROTOCOL.md</code>；本指南与之保持一致。</p>
+<h2 id="章节">章节</h2>
+<ol>
+<li><a href="01-basics-and-protocols/" rel="nofollow ugc noopener noreferrer">基础与协议</a></li>
+<li><a href="02-writing-components/" rel="nofollow ugc noopener noreferrer">组件的编写与环境</a></li>
+<li><a href="03-approving-and-testing/" rel="nofollow ugc noopener noreferrer">批准与测试</a></li>
+<li><a href="04-fmu-and-ssp/" rel="nofollow ugc noopener noreferrer">FMU 与 SSP</a></li>
+</ol>
+<h2 id="小节">小节</h2>
+<ul>
+<li><span id="工作原理"></span><a href="01-basics-and-protocols/#工作原理" rel="nofollow ugc noopener noreferrer">工作原理</a></li>
+<li><span id="在模型中添加组件"></span><a href="01-basics-and-protocols/#在模型中添加组件" rel="nofollow ugc noopener noreferrer">在模型中添加组件</a></li>
+<li><span id="时序通信步长与单步延迟"></span><a href="01-basics-and-protocols/#时序通信步长与单步延迟" rel="nofollow ugc noopener noreferrer">时序：通信步长与单步延迟</a></li>
+<li><span id="协议"></span><a href="01-basics-and-protocols/#协议" rel="nofollow ugc noopener noreferrer">协议</a></li>
+<li><span id="协议textbinaryfmi-20fmi-30-和-dcp"></span><a href="01-basics-and-protocols/#协议textbinaryfmi-20fmi-30-和-dcp" rel="nofollow ugc noopener noreferrer">协议：Text、Binary、FMI 2.0、FMI 3.0 和 DCP</a></li>
+<li><span id="编写组件"></span><a href="02-writing-components/#编写组件" rel="nofollow ugc noopener noreferrer">编写组件</a></li>
+<li><span id="环境版本与容器"></span><a href="02-writing-components/#环境版本与容器" rel="nofollow ugc noopener noreferrer">环境、版本与容器</a></li>
+<li><span id="编译器环境与版本"></span><a href="02-writing-components/#编译器环境与版本" rel="nofollow ugc noopener noreferrer">编译器、环境与版本</a></li>
+<li><span id="批准模型启动的程序"></span><a href="03-approving-and-testing/#批准模型启动的程序" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a></li>
+<li><span id="测试和调试组件"></span><a href="03-approving-and-testing/#测试和调试组件" rel="nofollow ugc noopener noreferrer">测试和调试组件</a></li>
+<li><span id="用-ai-生成组件"></span><a href="03-approving-and-testing/#用-ai-生成组件" rel="nofollow ugc noopener noreferrer">用 AI 生成组件</a></li>
+<li><span id="将模型导出为-fmu"></span><a href="04-fmu-and-ssp/#将模型导出为-fmu" rel="nofollow ugc noopener noreferrer">将模型导出为 FMU</a> <span id="导出"></span> <span id="运行时"></span> <span id="变量"></span> <span id="实验与附带文件"></span> <span id="示例plantjson"></span> <span id="容器oci作为镜像的模型作为模块的镜像"></span></li>
+<li><span id="fmu-导出的限制"></span><a href="04-fmu-and-ssp/#fmu-导出的限制" rel="nofollow ugc noopener noreferrer">FMU 导出的限制</a></li>
+<li><span id="ssp一个文件中的-fmu-系统"></span><a href="04-fmu-and-ssp/#ssp一个文件中的-fmu-系统" rel="nofollow ugc noopener noreferrer">SSP：一个文件中的 FMU 系统</a></li>
+<li><span id="限制"></span><a href="04-fmu-and-ssp/#限制" rel="nofollow ugc noopener noreferrer">限制</a></li>
+</ul>
+</div>
+<nav aria-label="章节" class="pager">
+<a class="button button-secondary" href="01-basics-and-protocols/" rel="next">下一篇：基础与协议</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/co-simulation/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/co-simulation/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/co-simulation/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/co-simulation/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

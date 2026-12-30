@@ -1,0 +1,372 @@
+{
+  "version": 1,
+  "description": "Discretising a lead compensator for a position servo 8/(s(s+2)). Three identical loops: the continuous lead K(s+2)/(s+10), the same controller discretised with Tustin at Ts = 0.05 s, and with a zero-order hold at Ts = 0.15 s. The fast Tustin version matches the continuous loop; the slow ZOH version adds lag and overshoot. Use Control Design > Model Discretizer on the continuous Lead-Lag to make your own versions.",
+  "sim": {
+    "stop_time": "4",
+    "step": "1e-3",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Reference",
+      "pos": [
+        30,
+        170
+      ],
+      "params": {
+        "step_time": "0.2",
+        "final_value": "r_step"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Error 1",
+      "pos": [
+        140,
+        50
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Lead-Lag",
+      "name": "Lead (continuous)",
+      "pos": [
+        210,
+        40
+      ],
+      "params": {
+        "zero": "2",
+        "pole": "10",
+        "gain": "K"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Transfer Fcn",
+      "name": "Servo 1",
+      "pos": [
+        380,
+        40
+      ],
+      "params": {
+        "numerator": "[8]",
+        "denominator": "[1 2 0]"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Scope",
+      "name": "Positions",
+      "pos": [
+        600,
+        120
+      ],
+      "params": {
+        "num_inputs": "4",
+        "title": "Continuous vs discretised controllers"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Scope",
+      "name": "Controller outputs",
+      "pos": [
+        600,
+        260
+      ],
+      "params": {
+        "num_inputs": "3",
+        "title": "Control signals"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Sum",
+      "name": "Error 2",
+      "pos": [
+        140,
+        180
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Discrete Transfer Fcn",
+      "name": "Lead (Tustin Ts=0.05)",
+      "pos": [
+        210,
+        170
+      ],
+      "params": {
+        "numerator": "[5.376 -4.864]",
+        "denominator": "[1 -0.6]",
+        "sample_time": "0.05"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Transfer Fcn",
+      "name": "Servo 2",
+      "pos": [
+        380,
+        170
+      ],
+      "params": {
+        "numerator": "[8]",
+        "denominator": "[1 2 0]"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Sum",
+      "name": "Error 3",
+      "pos": [
+        140,
+        310
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Discrete Transfer Fcn",
+      "name": "Lead (ZOH Ts=0.15)",
+      "pos": [
+        210,
+        300
+      ],
+      "params": {
+        "numerator": "[6.4 -5.405606605]",
+        "denominator": "[1 -0.2231301601]",
+        "sample_time": "0.15"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Transfer Fcn",
+      "name": "Servo 3",
+      "pos": [
+        380,
+        300
+      ],
+      "params": {
+        "numerator": "[8]",
+        "denominator": "[1 2 0]"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "r"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "u1"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "y_continuous",
+      "log": true
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "r"
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ],
+      "name": "u2"
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        7,
+        1
+      ],
+      "name": "y_tustin",
+      "log": true
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        5,
+        2
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ],
+      "name": "r"
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ]
+    },
+    {
+      "src": [
+        11,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ],
+      "name": "u3"
+    },
+    {
+      "src": [
+        12,
+        0
+      ],
+      "dst": [
+        10,
+        1
+      ],
+      "name": "y_zoh",
+      "log": true
+    },
+    {
+      "src": [
+        12,
+        0
+      ],
+      "dst": [
+        5,
+        3
+      ]
+    },
+    {
+      "src": [
+        11,
+        0
+      ],
+      "dst": [
+        6,
+        2
+      ]
+    }
+  ],
+  "workspace": "K = 6.4      # lead gain\nr_step = 1   # position step"
+}

@@ -1,0 +1,152 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "1",
+  "step": "1"
+ },
+ "workspace": "L_beam = 0.5        # m\nb_beam = 0.04       # m (y)\nh_beam = 0.02       # m (z): bending about y is the softest\nE_steel = 210e9\nrho_steel = 7850\nI_y = b_beam*h_beam**3/12\nA_beam = b_beam*h_beam\nf1_eb = 1.875104**2/(2*pi)*sqrt(E_steel*I_y/(rho_steel*A_beam*L_beam**4))\nf2_eb = 4.694091**2/(2*pi)*sqrt(E_steel*I_y/(rho_steel*A_beam*L_beam**4))\n",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Structural Mechanics",
+   "name": "Beam",
+   "pos": [
+    120,
+    120
+   ],
+   "params": {
+    "analysis": "modal",
+    "geometry": "Box(0, 0, 0, L_beam, b_beam, h_beam)",
+    "mesh_size": "h_beam/2",
+    "materials": "all: E=E_steel nu=0.3 rho=rho_steel",
+    "bcs": "left: fixed",
+    "n_modes": "6",
+    "outputs": "freq(1)\nfreq(3)\nfreq(5)\nfreqs"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Display",
+   "name": "Mode 1 (Hz)",
+   "pos": [
+    420,
+    40
+   ],
+   "params": {}
+  },
+  {
+   "id": 3,
+   "type": "Display",
+   "name": "Mode 3 (Hz)",
+   "pos": [
+    420,
+    100
+   ],
+   "params": {}
+  },
+  {
+   "id": 4,
+   "type": "Display",
+   "name": "Mode 5 (Hz)",
+   "pos": [
+    420,
+    160
+   ],
+   "params": {}
+  },
+  {
+   "id": 5,
+   "type": "Display",
+   "name": "All modes (Hz)",
+   "pos": [
+    420,
+    220
+   ],
+   "params": {}
+  },
+  {
+   "id": 6,
+   "type": "Constant",
+   "name": "Euler-Bernoulli",
+   "pos": [
+    120,
+    300
+   ],
+   "params": {
+    "value": "[f1_eb, f2_eb]"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Display",
+   "name": "Beam theory: 1st, 2nd bending (Hz)",
+   "pos": [
+    420,
+    300
+   ],
+   "params": {}
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "f1",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    1
+   ],
+   "dst": [
+    3,
+    0
+   ],
+   "name": "f3",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    2
+   ],
+   "dst": [
+    4,
+    0
+   ],
+   "name": "f5",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    3
+   ],
+   "dst": [
+    5,
+    0
+   ],
+   "name": "freqs",
+   "log": true
+  },
+  {
+   "src": [
+    6,
+    0
+   ],
+   "dst": [
+    7,
+    0
+   ],
+   "name": "beam_theory",
+   "log": true
+  }
+ ]
+}

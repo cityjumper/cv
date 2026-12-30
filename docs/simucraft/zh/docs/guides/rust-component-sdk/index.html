@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>用 Rust 编写组件 - SimuCraft 指南</title>
+<meta content="Rust 组件是一个使用 crate simucraft-component 的 Cargo 包，通过 cargo test 进行测试，并且与 Python 或 Julia 组件一样，由同一组 simucraft component 命令进行检查、运行和发布。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/rust-component-sdk" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-component-sdk" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/rust-component-sdk" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/rust-component-sdk" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/rust-component-sdk" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/rust-component-sdk" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-component-sdk" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="用 Rust 编写组件 - SimuCraft 指南" property="og:title"/>
+<meta content="Rust 组件是一个使用 crate simucraft-component 的 Cargo 包，通过 cargo test 进行测试，并且与 Python 或 Julia 组件一样，由同一组 simucraft component 命令进行检查、运行和发布。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/rust-component-sdk" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">用 Rust 编写组件</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">用 Rust 编写组件</h1>
+<p class="lead" lang="zh">Rust 组件是一个使用 crate simucraft-component 的 Cargo 包，通过 cargo test 进行测试，并且与 Python 或 Julia 组件一样，由同一组 simucraft component 命令进行检查、运行和发布。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/rust-component-sdk/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/rust-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/rust-component-sdk/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/rust-component-sdk/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#创建组件">创建组件</a></li>
+<li class="toc-2"><a href="#无状态组件">无状态组件</a></li>
+<li class="toc-2"><a href="#离散组件">离散组件</a></li>
+<li class="toc-2"><a href="#选项分组和钩子">选项、分组和钩子</a></li>
+<li class="toc-3"><a href="#选项枚举">选项（枚举）</a></li>
+<li class="toc-3"><a href="#分组enabled_if-和-widget">分组、enabled_if 和 widget</a></li>
+<li class="toc-3"><a href="#check-钩子">check 钩子</a></li>
+<li class="toc-3"><a href="#states-钩子">states 钩子</a></li>
+<li class="toc-3"><a href="#作为模板的官方-rust-孪生组件">作为模板的官方 Rust 孪生组件</a></li>
+<li class="toc-2"><a href="#输出信息">输出信息</a></li>
+<li class="toc-2"><a href="#组件如何测试">组件如何测试</a></li>
+<li class="toc-2"><a href="#依赖与-cargo">依赖与 Cargo</a></li>
+<li class="toc-2"><a href="#在模型中使用组件">在模型中使用组件</a></li>
+<li class="toc-2"><a href="#向导和编辑器">向导和编辑器</a></li>
+<li class="toc-2"><a href="#命令">命令</a></li>
+<li class="toc-2"><a href="#安全">安全</a></li>
+<li class="toc-2"><a href="#问题排查">问题排查</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>Rust 组件是一个使用 crate <code>simucraft-component</code> 的 Cargo 包，通过 <code>cargo test</code> 进行测试，并且与 Python 或 Julia 组件一样，由同一组 <code>simucraft component</code> 命令进行检查、运行和发布。Rust 是 <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python 组件 SDK</a> 的第三种语言：清单、验证器、参考数据集和注册表都相同。验证器只有一个（Python 版），因此 Rust 组件得到的结论与 <a href="../component-validation/" rel="nofollow ugc noopener noreferrer">验证组件</a> 中描述的完全一致。</p>
+<p>你需要带有 <code>cargo</code> 的 Rust 工具链（<a href="https://rustup.rs" rel="nofollow ugc noopener noreferrer">https://rustup.rs</a>），版本 1.74 或更新。SimuCraft 使用它找到的 <code>cargo</code>（或 <code>SIMUCRAFT_CARGO</code>）。它不会替你选择工具链：组件所需的版本是<em>最低</em> Rust 版本（<code>Cargo.toml</code> 中的 <code>rust-version</code>，在清单中以 <code>language_version</code> 镜像），任何更新的工具链都能构建它。缺少工具链时，Environments 标签页（<strong>Tools &gt; Environments…</strong>）或 <code>simucraft env doctor</code> 会显示它，并附上 <code>rustup toolchain install</code> 命令；见 <a href="../environments/" rel="nofollow ugc noopener noreferrer">Julia、Rust 和 C 的 Environments</a>。</p>
+<p>编写和测试组件只需要 Cargo（<code>cargo test</code>）。创建文件夹、验证、锁定和发布则通过 <code>simucraft component</code> 命令或 IDE 完成。</p>
+<p>与其他语言一样，有两种形式：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>形式</th>
+<th>用于</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无状态</td>
+<td>没有记忆的公式：输出仅取决于当前输入</td>
+<td><code>examples/components/wind-chill-rs</code></td>
+</tr>
+<tr>
+<td>离散</td>
+<td>带状态的滤波器、控制器或估计器，每个采样时间推进一次</td>
+<td><code>examples/components/low-pass-rs</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="创建组件">创建组件</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component init my-gain --language rust
+uv run python -m simucraft component validate my-gain
+uv run python -m simucraft component test my-gain
+</code></pre>
+<p><code>init</code> 会创建一个立即通过这两项检查的文件夹：</p>
+<pre tabindex="0"><code class="language-text">my-gain/
+  manifest.yaml
+  rust/Cargo.toml            # the package my_gain, its dependencies and the path of the SDK crate
+  rust/Cargo.lock            # the dependencies, pinned by Cargo
+  rust/src/lib.rs            # the component
+  rust/src/main.rs           # two lines: the entry point of the program SimuCraft runs
+  rust/tests/component.rs    # the component's own tests (cargo test)
+  references/cases.csv       # the expected outputs, written by running the code
+  docs/README.md             # generated from the manifest
+  .gitignore
+</code></pre>
+<p><code>component test</code> 会运行参考数据集，然后对该包运行 <code>cargo test --locked</code>：</p>
+<pre tabindex="0"><code class="language-text">  PASS cases (4 rows, version 1)
+  PASS rust/tests/example_call
+local/my-gain 0.1.0: tests passed (1 reference dataset, 1 test)
+</code></pre>
+<p>使用 <code>--kind class</code> 创建有状态的离散组件，使用 <code>--id org/name</code> 选择组件 id。你也可以在 IDE 中使用 <strong>New Component</strong> 向导，并将 <em>Language</em> 设为 Rust（见 "向导和编辑器"）。</p>
+<p>第一次运行会编译 SDK crate 和你的代码，需要 10 到 20 秒。之后的运行会复用结果。所有构建产物都写入缓存文件夹（<code>~/.cache/simucraft/components/...</code>，对于模型则是模型的 <code>.simucraft/build</code> 文件夹），而不会写入组件本身，因此组件文件夹保持干净，并且可以是只读的。</p>
+<h2 id="无状态组件">无状态组件</h2>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::prelude::*;
+
+pub struct WindChill;
+
+impl Component for WindChill {
+    const SPEC: Spec = Spec {
+        type_name: "Wind Chill (Rust)",
+        category: "Weather",
+        description: "Perceived temperature of cold air that moves (Environment Canada formula, ...)",
+        inputs: &amp;[Port::new("T", "degC", "Air temperature"), Port::new("v", "km/h", "Wind speed")],
+        outputs: &amp;[Port::new("y", "degC", "Perceived temperature")],
+        params: &amp;[ParamSpec::real("k", 0.3965).help("Model coefficient of the T*v^0.16 term").min(0.0)],
+        execution: Execution::Stateless,
+    };
+
+    fn output(p: &amp;Params, _x: &amp;[f64], u: &amp;[f64], _t: f64) -&gt; Vec&lt;f64&gt; {
+        let w = u[1].powf(0.16);
+        vec![13.12 + 0.6215 * u[0] - 11.37 * w + p["k"] * u[0] * w]
+    }
+}
+</code></pre>
+<p>以及 <code>rust/src/main.rs</code>：</p>
+<pre tabindex="0"><code class="language-rust">simucraft_component::main!(wind_chill_rs::WindChill);
+</code></pre>
+<ul>
+<li>组件是实现了 <code>Component</code> 的类型。<code>SPEC</code> 是一个常量：端口、参数以及组件的运行方式。没有宏魔法，也没有代码生成：描述本身就是可以阅读的数据。</li>
+<li><code>Port::new(name, unit, description)</code>。单位是纯文本（<code>"degC"</code>、<code>"km/h"</code>，无单位则为 <code>""</code>）；验证器会将其与 SimuCraft 的单位词汇表进行核对（<code>C401</code>、<code>C402</code>）。</li>
+<li>参数是数值、整数或布尔值，通过 <code>ParamSpec::real(name, default)</code>、<code>::integer(name, default)</code> 和 <code>::boolean(name, default)</code> 构建，然后可链式调用 <code>.help(..)</code>（每个参数都必须有）、<code>.unit(..)</code>、<code>.min(..)</code>、<code>.max(..)</code>、<code>.step(..)</code> 和 <code>.label(..)</code>。</li>
+<li><code>output(p, x, u, t)</code> 按顺序为每个输出端口返回一个数值。<code>p["k"]</code> 是作为数值的参数，<code>p.int("n")</code> 是整数，<code>p.bool("on")</code> 是标志。请求组件未声明的名称会 panic：拼写错误会在第一次测试中暴露出来。</li>
+<li><code>u</code> 是按照 <code>inputs</code> 顺序排列的输入切片。这里 <code>x</code> 是状态（为空），<code>t</code> 是时间。</li>
+<li><code>main!</code> 中的 crate 名即 <code>Cargo.toml</code> 中的包名。同一路径会被记录为清单的 <code>entry</code>，格式为 <code>crate:Type</code>（<code>wind_chill_rs:WindChill</code>）。</li>
+</ul>
+<h2 id="离散组件">离散组件</h2>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::prelude::*;
+
+pub struct LowPass;
+
+impl Component for LowPass {
+    const SPEC: Spec = Spec {
+        type_name: "Low Pass (Rust)",
+        category: "Filters",
+        description: "First-order discrete low-pass filter: y[k+1] = y[k] + alpha*(u[k] - y[k]).",
+        inputs: &amp;[Port::new("u", "m", "Signal to smooth")],
+        outputs: &amp;[Port::new("y", "m", "Smoothed signal")],
+        params: &amp;[
+            ParamSpec::real("alpha", 0.2).help("Smoothing factor: 1 passes the input on, 0 holds the output").min(0.0).max(1.0),
+            ParamSpec::real("x0", 0.0).unit("m").help("Initial output"),
+        ],
+        execution: Execution::Discrete { sample_time: 0.1, states: 1, feedthrough: false },
+    };
+
+    fn init(p: &amp;Params) -&gt; Vec&lt;f64&gt; { vec![p["x0"]] }
+    fn output(_p: &amp;Params, x: &amp;[f64], _u: &amp;[f64], _t: f64) -&gt; Vec&lt;f64&gt; { vec![x[0]] }
+    fn step(p: &amp;Params, x: &amp;[f64], u: &amp;[f64], _t: f64) -&gt; Vec&lt;f64&gt; { vec![x[0] + p["alpha"] * (u[0] - x[0])] }
+}
+</code></pre>
+<ul>
+<li>状态是一个 <code>Vec&lt;f64&gt;</code>。<code>init(p)</code> 返回初始状态，<code>step(p, x, u, t)</code> 返回时刻 <code>t</code> 的采样之后的状态（每个采样时间调用一次），<code>output(p, x, u, t)</code> 返回输出。</li>
+<li><code>Execution::Discrete { sample_time, states, feedthrough }</code> 会添加参数 <code>sample_time</code>（不要自己声明它）。<code>states</code> 是状态的大小：当 <code>init</code> 返回另一个大小时，描述会被拒绝。<code>feedthrough: false</code> 表示 <code>output</code> 不读取 <code>u</code>。</li>
+<li><code>Execution::Continuous { states, feedthrough }</code> 搭配 <code>derivative(p, x, u, t)</code> 已有描述和测试，但目前还不能在模型中运行（与其他语言相同）。</li>
+<li><code>init</code>、<code>step</code> 和 <code>derivative</code> 都有默认实现（<code>init</code> 返回空状态，<code>step</code> 原样返回 <code>x</code>）。</li>
+</ul>
+<p>目前只支持标量端口（这也正是 Model Reference 无论如何能传递的类型）。参数是数值、整数、布尔值和选项（见下文）。文本参数、数组参数和向量端口目前尚不支持，将在之后提供。</p>
+<h2 id="选项分组和钩子">选项、分组和钩子</h2>
+<h3 id="选项枚举">选项（枚举）</h3>
+<p>选项是一种从一组具名选项中取值的参数：</p>
+<pre tabindex="0"><code class="language-rust">const ANTI_WINDUP: &amp;[&amp;str] = &amp;["conditional", "clamp"];
+
+params: &amp;[
+    ParamSpec::choice("anti_windup", ANTI_WINDUP, 0)     // the default is an index: 0, "conditional"
+        .help("What the integrator does while the output is saturated")
+        .group("Output saturation")
+        .enabled_if("limit_output"),
+],
+</code></pre>
+<ul>
+<li><code>ParamSpec::choice(name, options, default)</code>。默认值是列表中的一个<strong>索引</strong>。清单会显示名称（<code>default: conditional</code>）和列表（<code>options</code>）。</li>
+<li>组件看到的是<strong>从 0 开始的索引</strong>，即一个数字。用 <code>p.index("anti_windup")</code>（一个 <code>usize</code>）读取，并据此分支：<code>if p.index("anti_windup") == 1 { /* clamp */ }</code>。名称永远不会进入数学计算。</li>
+<li>该值来自两个地方之一，二者接受相同的含义：
+<ul>
+<li>JSON 行式 RPC（<code>component test</code> 测试框架和编辑器的预览）接受选项的<strong>名称</strong>（<code>"clamp"</code>）或范围内的整数<strong>索引</strong>（<code>1</code>）。其他任何值都会返回一条错误回复，并列出选项：
+<code>parameter anti_windup must be one of conditional, clamp, got "x"</code>；</li>
+<li>Model Reference（联合仿真）发送的是<strong>索引</strong>。文本协议只携带数字，因此 SimuCraft 会在程序启动前，将 <em>Component parameters</em> 中的名称（<code>anti_windup = "clamp"</code>）转换为其索引。列表之外的数字会使运行因错误而停止。</li>
+</ul>
+</li>
+<li><code>describe</code> 会拒绝没有选项的选项类型、重复出现的选项，或超出列表范围的默认值。</li>
+</ul>
+<h3 id="分组enabled_if-和-widget">分组、enabled_if 和 widget</h3>
+<p>有三个可选提示说明参数在 Properties 面板中的显示位置。除非你设置它们，否则都为空：</p>
+<ul>
+<li><code>.group("Gains")</code>：参数所在的分组。</li>
+<li><code>.enabled_if("limit_output")</code>：组件中一个布尔参数的名称。只有当它为开启时，该字段才可编辑。</li>
+<li><code>.widget("slider")</code>：编辑控件。省略时使用默认控件。</li>
+</ul>
+<p>它们会写入清单的参数条目（<code>group</code>、<code>enabled_if</code>、<code>widget</code>），漂移检查会像比较描述的其他部分一样比较它们。</p>
+<h3 id="check-钩子">check 钩子</h3>
+<p><code>check</code> 拒绝数学计算无法使用的参数值。其默认实现接受一切。</p>
+<pre tabindex="0"><code class="language-rust">fn check(p: &amp;Params) -&gt; Result&lt;(), String&gt; {
+    if p["N"] &lt; 1.0 {
+        return Err("N must be at least 1".to_string());
+    }
+    Ok(())
+}
+</code></pre>
+<p>它在 <code>init</code>、<code>output</code>、<code>step</code> 和 <code>derivative</code> 之前使用参数调用。在 RPC 回复中，该消息即为错误；在模型中，程序不会启动，并显示该消息。用它来表达 <code>min</code> 或 <code>max</code> 无法描述的规则，例如 <code>lower</code> 不得超过 <code>upper</code>，或截止频率低于奈奎斯特频率。</p>
+<h3 id="states-钩子">states 钩子</h3>
+<p>当状态数量取决于某个参数时，编写 <code>states</code>。其默认值是声明的 <code>states</code>。</p>
+<pre tabindex="0"><code class="language-rust">fn states(p: &amp;Params) -&gt; usize {
+    let order = p["order"] as usize;     // a value check refuses gives a size too, so the function is total
+    2 * order.div_ceil(2)                // two delays per second-order section
+}
+</code></pre>
+<p>对于调用时所用的参数，<code>init</code> 必须返回与 <code>states(p)</code> 给出的数量相同的数值，而 <code>step</code> 和 <code>derivative</code> 接收的也是同样数量。清单仍会在默认参数下声明大小（<code>Execution::Discrete</code> 中的 <code>states: 4</code>）。</p>
+<h3 id="作为模板的官方-rust-孪生组件">作为模板的官方 Rust 孪生组件</h3>
+<p><a href="../component-collection/" rel="nofollow ugc noopener noreferrer">组件集</a> 中有两个组件是用 Rust 编写的，并使用了本节介绍的功能：</p>
+<ul>
+<li><code>components/pid-rs</code>：一个离散 PID 控制器，具有 <code>anti_windup</code> 选项、<code>group</code>、<code>enabled_if</code>、滑块，以及一个 <code>check</code>，它会拒绝非有限的增益、小于 1 的 <code>N</code>，以及大于 <code>upper</code> 的 <code>lower</code>。</li>
+<li><code>components/butterworth-rs</code>：一个离散 Butterworth 低通滤波器，其 <code>states</code> 随 <code>order</code> 变化，并带有一个 <code>check</code>，用于检查阶数（1 到 10 的整数）以及低于奈奎斯特频率的截止频率。</li>
+</ul>
+<p>两者都没有 <code>unsafe</code> 代码。可以将它们复制为控制器或有状态滤波器的起点。</p>
+<h2 id="输出信息">输出信息</h2>
+<p>在模型中，程序的标准输出<strong>就是</strong>联合仿真协议，因此组件中的 <code>println!</code> 会破坏它。应使用 <code>log!</code> 输出，它会写入标准错误：</p>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::log;
+log!("alpha = {}, state = {:?}", p["alpha"], x);
+</code></pre>
+<p>SimuCraft 会显示组件写入标准错误的内容。（在 <code>component test</code> 下，偶然的 <code>println!</code> 是无害的，因为每个回复都带有标记，但不要依赖这一点。）</p>
+<h2 id="组件如何测试">组件如何测试</h2>
+<p><code>component test</code> 会验证文件夹，只构建一次程序（<code>cargo build --release --locked</code>），以其 <code>--rpc</code> 模式启动它，检查清单是否与代码描述一致，运行每个参考数据集，然后运行 <code>cargo test --locked</code>。</p>
+<p>参考数据集直接调用数学部分：<code>output</code>，以及在每个采样点调用的 <code>step</code>，不含联合仿真延迟。因此，同一个数据集在 Rust、Julia 和 Python 组件中的含义相同，<code>component test --update</code> 也会以同样的方式根据代码重写 <code>y:</code> 列。规则与规范相同（<code>docs/marketplace/COMPONENT_SPEC.md</code>，第 8 节）。文件夹的测试即 <code>rust/tests</code> 中的文件（<code>validation.tests: rust/tests</code>）。</p>
+<p><code>rust/tests/component.rs</code> 中的示例测试使用明确的输入调用组件。期望的数字是文件写入时代码计算出的结果。修改代码时需要同步编辑它们。<code>simucraft_component::testing</code> 提供了辅助函数：</p>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::{assert_close, testing};
+
+let p = testing::params::&lt;LowPass&gt;(&amp;[("alpha", 0.5)]);       // the others keep their defaults
+let x = testing::step::&lt;LowPass&gt;(&amp;p, &amp;testing::init::&lt;LowPass&gt;(&amp;p), &amp;[1.0], 0.0);
+assert_close!(x, [0.5]);                                       // numbers or slices; the tolerance defaults to 1e-9
+</code></pre>
+<p>失败的测试会显示为 <code>FAIL rust/tests/&lt;name&gt;</code> 并附带 panic 消息；编译错误则是一个失败的用例，并附带 cargo 的消息。SDK 有自己的测试（<code>cd python/src/simucraft/component/rust/simucraft-component &amp;&amp; cargo test</code>）。</p>
+<h2 id="依赖与-cargo">依赖与 Cargo</h2>
+<p>Rust 组件是一个 Cargo 包。其依赖写在 <code>rust/Cargo.toml</code>（<code>[dependencies]</code>）中，并固定在 <code>rust/Cargo.lock</code> 里。清单的 <code>requires</code> 以 <code>name</code> 或 <code>name@version</code> 的形式镜像它们，但不包括 <code>simucraft-component</code>（不一致时为 <code>C807</code>；没有 <code>Cargo.toml</code> 的列表则为 <code>C808</code>）。只能列出 crates.io 上的依赖：<code>path</code>、<code>git</code> 或其他注册表依赖会是 <code>C807</code>，以便已发布的组件可以在任何地方构建。<code>language_version</code> 是最低 Rust 版本，并镜像 <code>Cargo.toml</code> 中的 <code>rust-version</code>；若两者不同，验证器会发出警告（<code>C809</code>）。</p>
+<p>可以用编辑器添加 crate，使用 <code>component set-deps</code>，或使用 <code>cargo add</code> 后再复制到 <code>requires</code> 中。<code>component lock</code> 会运行 <code>cargo generate-lockfile</code>（或 <code>cargo update --workspace</code>，它会保留已固定的版本），并且每次构建都使用 <code>--locked</code>，因此组件运行时不会解析或写入任何内容：过时的 <code>Cargo.lock</code> 会是一个明确指出该问题的错误。</p>
+<p>SDK crate 随 SimuCraft 一同提供。<code>Cargo.toml</code> 通过路径依赖访问它：</p>
+<pre tabindex="0"><code class="language-toml">[dependencies]
+simucraft-component = { path = "../../../../python/src/simucraft/component/rust/simucraft-component" }
+</code></pre>
+<p>该路径与生成该文件夹的机器和 SimuCraft 相关。如果你移动了文件夹，或用另一个 SimuCraft 打开它，构建时会报告这一点，而 <code>simucraft component lock</code> 会把路径指向你正在运行的 SimuCraft。该 crate 目前尚未发布到 crates.io。</p>
+<h2 id="在模型中使用组件">在模型中使用组件</h2>
+<p>Rust 组件在模型中以 <em>Execution</em> = <strong>Co-simulation</strong> 的 <strong>Model Reference</strong> 模块运行。其 <em>Model file</em> 即组件文件夹。</p>
+<ul>
+<li>从 Library 中拖出组件。SimuCraft 会放置一个 Model Reference，并已设置好文件夹、端口数量和通信步长（即组件的采样时间）。<em>Component parameters</em> 是 <code>name = value</code> 行，用于替换默认值，并允许使用工作区变量：<code>alpha = alpha_f</code>。</li>
+<li>组件作为自己的程序运行，由 Cargo 构建到模型的 <code>.simucraft/build</code> 文件夹中，并通过 SimuCraft 的 Rust 联合仿真桥接器连接。模型仍由 SimuCraft 运行：没有新的模块，也没有新的运行时。它只在本机运行（不能在 Docker 或远程主机上运行），因为 SDK 是路径依赖。</li>
+<li>程序有三种模式：使用 <code>--rpc</code> 时，它提供 SimuCraft 工具所用的 JSON 行协议；不带参数时，它使用联合仿真文本协议（若设置了 <code>SIMUCRAFT_DCP_PORT</code>，则还使用 DCP）。<code>main!</code> 所做的就是这些。</li>
+<li>与所有联合仿真模块一样，其输出相对输入滞后一个通信步长。离散组件会处理上一个通信步长内落下的采样步，然后返回其输出；无状态组件则立即根据输入计算，因此输出 <code>f(u(t - h))</code>。当离散组件没有直通且通信步长等于其采样时间时，它给出的数值与其参考数据集完全一致。见 <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">联合仿真</a>。</li>
+</ul>
+<p>示例模型是 <a href="../../../../examples/rust_components/zh/" rel="nofollow ugc noopener noreferrer">rust_components.json</a>。</p>
+<p>Model Reference 以选项索引的形式发送选项参数（见上文 "选项"）。目前尚未支持的内容包括：内联执行（组件不是模型文件）、非标量端口、文本和数组参数、复数值，以及连续时间组件。</p>
+<h2 id="向导和编辑器">向导和编辑器</h2>
+<p><strong>New Component</strong> 向导在 Kind 部分有一个 <em>Language</em> 选项。选择 Rust 时，它会写入 Rust 代码、<code>Cargo.toml</code> 和 <code>tests/component.rs</code>，并在预览中显示它们。测试预览中的数字是在创建文件夹时计算的，因为预览不会启动 Cargo。向量端口或文本参数会被拒绝，并附带说明原因的消息。</p>
+<p>对于 Rust 组件，组件编辑器会显示状态所对应的信息：<em>Dependencies (cargo)</em>、锁定行（<code>in Cargo.toml / resolved in Cargo.lock</code>）、<em>Edit in code</em>（在 <code>impl Component</code> 处打开 <code>lib.rs</code>）、新的测试文件（<code>rust/tests/&lt;name&gt;.rs</code>，cargo 会自动找到它），以及与 Python 相同的参考行。</p>
+<h2 id="命令">命令</h2>
+<p>命令与 <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">用 Python 编写组件</a> 中的相同。区别如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>对于 Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component init DIR --language rust</code></td>
+<td>一个 Rust 组件（需要 cargo）。它始终会被锁定，因此忽略 <code>--no-lock</code></td>
+</tr>
+<tr>
+<td><code>component lock [PATH]</code></td>
+<td>将 SDK 路径指向本 SimuCraft，然后运行 <code>cargo generate-lockfile</code> 或 <code>cargo update --workspace</code></td>
+</tr>
+<tr>
+<td><code>component set-deps PATH --spec FILE|-</code></td>
+<td>运行 <code>cargo add</code> 和 <code>cargo remove</code>，然后更新 <code>requires</code></td>
+</tr>
+<tr>
+<td><code>component add-test PATH [--name N]</code></td>
+<td>带有 <code>#[test]</code> 骨架的 <code>rust/tests/&lt;name&gt;.rs</code></td>
+</tr>
+<tr>
+<td><code>component test PATH</code></td>
+<td>参考数据集，然后运行 <code>cargo test --locked</code></td>
+</tr>
+<tr>
+<td><code>component publish PATH --registry DIR</code></td>
+<td>打包文件夹，包括 <code>Cargo.toml</code> 和 <code>Cargo.lock</code>（不包括 <code>target/</code> 文件夹）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="安全">安全</h2>
+<p>Rust 组件是代码，它所依赖的每个 crate 也是代码。<code>validate</code>、<code>inspect</code> 和 <code>docs</code> 从不构建或运行它。<code>test</code>、<code>publish</code>、编辑器的状态显示以及使用该组件的模型会运行 <code>cargo build</code>，而<strong>依赖项的 <code>build.rs</code> 脚本和过程宏会在构建时运行</strong>；之后程序再运行。这是一个独立的程序，是迈向组件隔离（ADR 0016）的一步，但它不是沙箱：它可以读写你的文件。只运行你信任的组件，并检查你不信任的组件的 <code>Cargo.lock</code>。</p>
+<h2 id="问题排查">问题排查</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>消息</th>
+<th>原因及处理方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rust components needs `cargo`, which was not found</code></td>
+<td>安装 Rust（<a href="https://rustup.rs" rel="nofollow ugc noopener noreferrer">https://rustup.rs</a>）或设置 <code>SIMUCRAFT_CARGO</code></td>
+</tr>
+<tr>
+<td><code>has no Cargo.lock</code></td>
+<td>运行 <code>simucraft component lock</code></td>
+</tr>
+<tr>
+<td><code>the lock file ... needs to be updated but --locked was passed</code></td>
+<td>锁定之后 <code>Cargo.toml</code> 发生了变化。运行 <code>simucraft component lock</code></td>
+</tr>
+<tr>
+<td><code>the path of simucraft-component in Cargo.toml ... is not this SimuCraft's SDK</code></td>
+<td>文件夹被移动或在别处创建。运行 <code>simucraft component lock</code></td>
+</tr>
+<tr>
+<td><code>the execution declares 2 state(s) but init returned 1</code></td>
+<td><code>Execution::Discrete</code> 中的 <code>states</code> 与 <code>init</code> 返回向量的长度必须一致</td>
+</tr>
+<tr>
+<td><code>the component has no parameter "alpa"</code></td>
+<td><code>p["..."]</code> 或 <code>testing::params</code> 中的名称未在 <code>SPEC</code> 中声明</td>
+</tr>
+<tr>
+<td><code>parameter anti_windup must be one of conditional, clamp, got "x"</code></td>
+<td>选项被赋予了不在列表中的名称（或超出范围的索引）。请使用其中一个选项</td>
+</tr>
+<tr>
+<td><code>the choice "mode" lists "a" twice</code> / <code>the default of the choice "mode" is index 2 but there are 2 option(s)</code></td>
+<td>修正 <code>ParamSpec::choice</code> 的 <code>options</code> 列表或默认索引</td>
+</tr>
+<tr>
+<td><code>C807 requires disagrees with the project file's dependencies</code></td>
+<td><code>requires</code> 与 <code>Cargo.toml</code> 不一致，或某个依赖不来自 crates.io。使两者列表相同</td>
+</tr>
+<tr>
+<td><code>C809 language_version differs ...</code></td>
+<td>使 <code>language_version</code> 与 <code>Cargo.toml</code> 中的 <code>rust-version</code> 相同</td>
+</tr>
+<tr>
+<td><code>a Model Reference passes scalar signals</code></td>
+<td>某个端口是向量。请使用标量端口将组件放入模型中</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<nav aria-label="扩展 SimuCraft中的更多指南" class="pager">
+<a class="button button-secondary" href="../julia-component-sdk/" rel="prev">上一篇：用 Julia 编写组件</a><a class="button button-secondary" href="../c-component-sdk/" rel="next">下一篇：用 C 编写组件</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/rust-component-sdk/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/rust-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/rust-component-sdk/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/rust-component-sdk/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

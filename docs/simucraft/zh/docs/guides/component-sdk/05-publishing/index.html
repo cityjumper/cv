@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>发布 - 用 Python 编写组件 - SimuCraft 指南</title>
+<meta content="uv run python -m simucraft component publish my-gain --registry ./registry." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-sdk/05-publishing" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-sdk/05-publishing" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-sdk/05-publishing" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/component-sdk/05-publishing" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/component-sdk/05-publishing" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/component-sdk/05-publishing" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-sdk/05-publishing" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="发布 - 用 Python 编写组件 - SimuCraft 指南" property="og:title"/>
+<meta content="uv run python -m simucraft component publish my-gain --registry ./registry." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-sdk/05-publishing" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">示例</a>
+
+<a href="../../../../languages/">语言</a>
+<a aria-current="true" href="../../../">文档</a>
+<a href="../../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../../">文档</a></li>
+<li><a href="../../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li><a href="../">用 Python 编写组件</a></li>
+<li aria-current="page" lang="zh">发布</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">发布</h1>
+<p class="lead" lang="zh">uv run python -m simucraft component publish my-gain --registry ./registry.</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/component-sdk/05-publishing/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../../hi/docs/guides/component-sdk/05-publishing/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../../es/docs/guides/component-sdk/05-publishing/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../../fr/docs/guides/component-sdk/05-publishing/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="章节" class="guide-chapters">
+<h2 class="guide-side-h">章节</h2>
+<ol>
+<li><a href="../">用 Python 编写组件</a></li>
+<li><a href="../01-start-and-environments/">入门与环境</a></li>
+<li><a href="../02-wizard-and-editing/">向导与编辑</a></li>
+<li><a href="../03-functions-and-classes/">函数与类</a></li>
+<li><a href="../04-icons-datasets-commands/">图标、数据集与命令</a></li>
+<li><span aria-current="page" lang="zh">发布</span></li>
+</ol>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#发布到文件夹注册表">发布到文件夹注册表</a></li>
+<li class="toc-2"><a href="#发布到市场">发布到市场</a></li>
+<li class="toc-2"><a href="#发布组件包">发布组件包</a></li>
+<li class="toc-3"><a href="#bundleyaml">bundle.yaml</a></li>
+<li class="toc-3"><a href="#归档包含的内容">归档包含的内容</a></li>
+<li class="toc-3"><a href="#已测试的组合testedjson">已测试的组合（tested.json）</a></li>
+<li class="toc-3"><a href="#先测试再发布">先测试，再发布</a></li>
+<li class="toc-3"><a href="#图标">图标</a></li>
+<li class="toc-3"><a href="#命令">命令</a></li>
+<li class="toc-3"><a href="#组件包代码">组件包代码</a></li>
+<li class="toc-3"><a href="#组件包与-mcp-服务器">组件包与 MCP 服务器</a></li>
+<li class="toc-2"><a href="#安全">安全</a></li>
+<li class="toc-2"><a href="#问题排查">问题排查</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<h2 id="发布到文件夹注册表">发布到文件夹注册表</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component publish my-gain --registry ./registry
+</code></pre>
+<p>可以使用 <code>SIMUCRAFT_REGISTRY</code> 代替 <code>--registry</code>。发布会依次执行以下步骤，并在第一个失败处停止：</p>
+<ol>
+<li>严格验证。警告视同错误。如果你为某个实现添加了 <code>requires</code>，还需要锁文件。</li>
+<li><code>test</code>。</li>
+<li>在临时文件夹中构建包，并将其移动到正确位置：</li>
+</ol>
+<pre tabindex="0"><code class="language-text">registry/
+  index.json
+  local/my-gain/0.1.0/
+    manifest.yaml
+    component.tar.gz
+    SHA256SUMS
+</code></pre>
+<p>归档是确定性的：同一个文件夹总是得到相同的字节和相同的 SHA-256。条目已排序，时间为 0，所有者为 0，文件模式为 644 或 755。点文件、<code>__pycache__</code>、<code>*.pyc</code> 和 <code>.venv</code> 会被排除。包含链接的文件夹会被拒绝。</p>
+<p><code>publish</code> 命令和库函数 <code>publish_component</code> 都会先进行严格验证和测试。位于组件文件夹内部的注册表会被拒绝。</p>
+<p>已发布的版本永远不会改变。向文件夹重复发布同一版本会被拒绝。请提升清单中的 <code>version</code>。市场见下一节。</p>
+<h2 id="发布到市场">发布到市场</h2>
+<p>当 <code>NAME</code> 是市场类型的注册表时，<code>publish --registry NAME</code> 会上传到市场（见<a href="../../company-registries/" rel="nofollow ugc noopener noreferrer">公司注册表</a>）。你需要在组织中拥有维护者或所有者角色的账号，以及带有 <code>publish</code> 范围的令牌。登录一次，或在 CI 中设置 <code>SIMUCRAFT_REGISTRY_TOKEN_&lt;NAME&gt;</code>：</p>
+<pre tabindex="0"><code class="language-sh">simucraft component login --registry shop --scope publish
+simucraft component publish my-pid --registry shop
+</code></pre>
+<p>该命令先严格验证并测试，然后构建归档并连同其 sha256 一起上传。市场会再次检查该包。第一次运行会输出：</p>
+<pre tabindex="0"><code class="language-text">created: acme/pid 0.1.0 is published on shop
+sha256 42c41ea81889a301138d6ff955dc15e75c5fe905cfe2c8c52724a403b0514345  component.tar.gz
+</code></pre>
+<p>用同一个包再次运行同一命令是安全的：市场会回答 <code>unchanged</code>。</p>
+<pre tabindex="0"><code class="language-text">unchanged (the same package was already there): acme/pid 0.1.0 is published on shop
+sha256 42c41ea81889a301138d6ff955dc15e75c5fe905cfe2c8c52724a403b0514345  component.tar.gz
+</code></pre>
+<p>同一版本下内容不同的包会被拒绝（<code>version_conflict</code>）。请提升 <code>version</code>。</p>
+<p><code>--draft</code> 只上传而不发布。该版本作为草稿保存，你在市场网页上检查并发布它：</p>
+<pre tabindex="0"><code class="language-text">created: acme/pid 0.1.0 is a draft on shop; check it and publish it on the web
+sha256 42c41ea81889a301138d6ff955dc15e75c5fe905cfe2c8c52724a403b0514345  component.tar.gz
+</code></pre>
+<p><code>--json</code> 以 JSON 输出结果。退出码：0 已创建或未变，1 被拒绝或失败，2 用法错误（例如对文件夹注册表使用 <code>--draft</code>），3 组件的测试无法在此运行。</p>
+<p>如果未登录，则不会发送任何内容：</p>
+<pre tabindex="0"><code class="language-text">error: not signed in
+  sign in: simucraft component login --registry shop --scope publish
+  or set SIMUCRAFT_REGISTRY_TOKEN_SHOP to a token with the publish scope
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>市场的回答</th>
+<th>该怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未登录，或令牌已失效</td>
+<td>用 <code>--scope publish</code> 重新登录。</td>
+</tr>
+<tr>
+<td>forbidden</td>
+<td>令牌没有 <code>publish</code> 范围、你的角色是成员，或令牌限定在另一个组织或组件。</td>
+</tr>
+<tr>
+<td><code>version_conflict</code></td>
+<td>该版本已存在且内容不同。请提升 <code>version</code>。</td>
+</tr>
+<tr>
+<td><code>invalid_manifest</code></td>
+<td>会输出报告，每个问题带有代码、路径和提示。修正后重新运行。</td>
+</tr>
+<tr>
+<td><code>name_not_available</code></td>
+<td>新组件的名称不可用。请选择另一个 id。</td>
+</tr>
+<tr>
+<td><code>limit_exceeded</code></td>
+<td>包超出了某个限制（文件数、大小、文本）。会输出具体限制。</td>
+</tr>
+<tr>
+<td>请求过多</td>
+<td>等待输出的时间后再运行。</td>
+</tr>
+</tbody>
+</table></div>
+<p>其他任何拒绝都会输出市场自己的消息，并以 1 退出。</p>
+<p>令牌只发送到注册表自己的地址。上传从不跟随重定向：重定向会被报告为错误，且不会向新地址发送任何内容。<code>http://</code> 仅接受本机地址。如果在包发送之后连接中断，该版本可能已经保存。再次运行同一命令：这是安全的。</p>
+<h2 id="发布组件包">发布组件包</h2>
+<p><strong>组件包</strong>会把多个组件一起发布，使用户可以将它们作为一组来安装、更新和移除（见 <a href="../../marketplace-components/#安装组件包" rel="nofollow ugc noopener noreferrer">安装组件包</a>）。组件包本身不含代码。它按 id 和版本范围列出其成员，每个成员作为独立组件发布，拥有自己的归档、校验和与测试。成员保持独立；同一成员可以同时属于两个组件包。设计见 ADR 0059。</p>
+<p>典型的组件包由几个相互配套的组件组成，例如一个 Python 版本的 PID、它的 Julia 孪生版本以及 Rust 孪生版本，它们对应同一个模块。官方集合由四个这样的组件包组成（见 <a href="../../component-collection/" rel="nofollow ugc noopener noreferrer">官方组件集</a>）。</p>
+<p>具体步骤和命令如下：</p>
+<pre tabindex="0"><code class="language-bash">simucraft bundle new ./control --id acme/control --title "Control" --member acme/pid@^1.0.0
+simucraft bundle validate --strict ./control
+simucraft bundle test ./control
+simucraft bundle package ./control --out ./dist
+simucraft bundle publish ./control --registry ./registry
+</code></pre>
+<p><code>new</code> 会写入 <code>bundle.yaml</code>、<code>README.md</code> 和一个占位图标（版本 <code>0.1.0</code>）。<code>validate</code> 检查清单及其文件，并查找成员的源代码。<code>test</code> 运行每个成员自己的测试、每个变体组的孪生比较以及示例模型。<code>package</code> 解析每个成员，并写出 <code>&lt;name&gt;-&lt;version&gt;.bundle.tar.gz</code>。<code>publish</code> 先执行严格验证和测试，然后发布注册表中还没有的成员，最后发布组件包本身。</p>
+<h3 id="bundleyaml">bundle.yaml</h3>
+<p>清单由手工编写。下面是官方 Control 组件包的完整 <code>bundle.yaml</code>：</p>
+<pre tabindex="0"><code class="language-yaml"># The official collection's Control bundle (#409, ADR 0059). A bundle names components; their code stays in the
+# sibling folders of components/. `simucraft bundle collection --write` builds components/collection.json from these files.
+bundle_spec: '1'
+id: simucraft/control
+version: 1.0.0
+title: Control
+summary: PID, state-space and Kalman filter blocks with Julia, Rust and C twins
+readme: README.md
+license: MIT
+icon: assets/icon.svg
+categories: [Control]
+members:
+  - {id: simucraft/pid, version: "^1.0.0", variant: pid}
+  - {id: simucraft/pid-jl, version: "^1.0.0", variant: pid, optional: true}
+  - {id: simucraft/pid-rs, version: "^1.0.0", variant: pid, optional: true}
+  - {id: simucraft/pid-c, version: "^1.0.0", variant: pid, optional: true}
+  - {id: simucraft/state-space, version: "^1.0.0", variant: state-space}
+  - {id: simucraft/state-space-jl, version: "^1.0.0", variant: state-space, optional: true}
+  - {id: simucraft/kalman, version: "^1.0.0", variant: kalman}
+  - {id: simucraft/kalman-jl, version: "^1.0.0", variant: kalman, optional: true}
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bundle_spec</code></td>
+<td>是</td>
+<td><code>'1'</code>（唯一的版本）</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>是</td>
+<td><code>org/name</code>，与组件 id 的形式相同</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>是</td>
+<td>语义化版本，例如 <code>1.2.0</code></td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>是</td>
+<td>最多 80 个字符</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>否</td>
+<td>最多 300 个字符，显示在搜索和 Library 中</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>否</td>
+<td>最多 4000 个字符</td>
+</tr>
+<tr>
+<td><code>readme</code></td>
+<td>否</td>
+<td>组件包内的 <code>.md</code> 文件，例如 <code>README.md</code></td>
+</tr>
+<tr>
+<td><code>license</code></td>
+<td>否</td>
+<td>组件包自身文件（其 README、指南和示例）的许可证。成员的许可证单独显示</td>
+</tr>
+<tr>
+<td><code>icon</code></td>
+<td>否</td>
+<td>组件包内的 SVG 或 PNG，依据包图标策略进行检查（见 <a href="../04-icons-datasets-commands/#图标" rel="nofollow ugc noopener noreferrer">图标</a>）</td>
+</tr>
+<tr>
+<td><code>categories</code>、<code>domains</code>、<code>keywords</code></td>
+<td>否</td>
+<td>搜索所用的列表</td>
+</tr>
+<tr>
+<td><code>members</code></td>
+<td>是</td>
+<td>1 到 64 个成员，每个成员有 <code>id</code> 和 <code>version</code>（一个范围），并可选择 <code>variant</code> 和 <code>optional</code></td>
+</tr>
+<tr>
+<td><code>examples</code>、<code>guides</code></td>
+<td>否</td>
+<td>组件包内示例模型和 Markdown 指南的 <code>{path, title}</code> 对</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>成员版本</strong>是语义化版本范围，写法与组件 <code>dependencies</code> 相同：<code>^1.0.0</code>（1.x）、<code>~1.2</code>（1.2.x）、<code>&gt;=1.0.0 &lt;2.0.0</code>、<code>1.x</code>，或用 <code>||</code> 连接的两个备选项。
+<strong>变体</strong>把同一模块的各语言孪生版本归为一组。具有相同 <code>variant</code> 的成员互为孪生版本；组中列出的第一个是默认项，默认项不能设为 <code>optional</code>。Library 会把一个组显示为一行，每种语言一个徽标，拖放时放置的是默认项。<code>bundle validate --strict</code> 和 <code>bundle test</code> 会比较孪生版本的契约：端口、维度、参数（名称、顺序、类型、默认值、范围、选项）以及执行方式。差异会报告为 C989。</p>
+<p><strong><code>bundle.yaml</code> 中的路径</strong>相对于组件包文件夹。它们不能使用 <code>..</code>，不能是绝对路径，也不能是符号链接。</p>
+<p><strong>示例模型</strong>只能使用组件包的成员和只做计算的内置模块：读写文件、数据库、设备、图像或 URL 的模块（To Spreadsheet、Read Table、From Audio File、Camera 等）、Co-Simulation、FMU、Variant Model 和 Model Reference 模块、自行运行 Python 代码的模块（Python Fcn、Function of Time、State Chart、PDE 模块、离散事件模块（如 Entity Generator 和 Entity Server）、SimPy Process）、不是成员的组件，以及 <code>data_dictionary</code> 等顶层键都会被拒绝（C995）。示例不含代码：顶层或子系统内非空的 <code>workspace</code>（模型编译时会运行的 Python 代码）同样会被拒绝（C996）。请改为在模块参数中设置数值。</p>
+<h3 id="归档包含的内容">归档包含的内容</h3>
+<p><code>package</code> 只写入组件包所需的文件：<code>bundle.yaml</code>、README、图标、示例模型、指南，以及生成的 <code>tested.json</code>。对于 Control 组件包，归档包含：</p>
+<pre tabindex="0"><code class="language-text">README.md
+assets/icon.svg
+bundle.yaml
+tested.json
+</code></pre>
+<p>组件包归档不含代码。它只能包含 <code>.yaml</code>、<code>.md</code>、<code>.json</code>、<code>.svg</code>、<code>.png</code> 和 <code>.csv</code> 类型的文件，其他任何类型的文件都会被拒绝（C994）。<code>install</code> 会以同样的检查安全地解压它。 组件包中任何位置的符号链接（文件或文件夹）以及 <code>.git</code> 文件夹或文件，在验证、打包或安装时都会被拒绝（C994）；<code>.json</code> 文件不论扩展名大小写（如 <code>Model.JSON</code>）都会被检查，隐藏文件夹也不例外。</p>
+<h3 id="已测试的组合testedjson">已测试的组合（tested.json）</h3>
+<p><code>package</code> 和 <code>publish</code> 会解析范围内的每个成员，并将它们找到的确切版本，连同每个成员归档的 sha256，写入 <code>tested.json</code>：</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": 1,
+  "members": [
+    {"id": "simucraft/pid", "sha256": "18cfeffaf81b682f49629ff92af8e18d091e77e839627be186ca9331d2d259dc", "version": "1.0.0"},
+    {"id": "simucraft/pid-jl", "sha256": "5c3892ea4f9b93ae0453b05629f9ac32070792550b26639f2f2702f76abae23a", "version": "1.0.0"}
+  ]
+}
+</code></pre>
+<p>（这里仅显示真实文件中的两个成员；文件会列出每一个成员。）该文件会写入归档内，并同时写入注册表中归档旁边。<code>bundle.yaml</code> 永远不会被重写。用户默认安装这一组合，且每个成员的校验和必须与注册表中的一致（C991）。当某个成员重新发布时，请重新打包组件包，使已测试的组合随之更新。</p>
+<h3 id="先测试再发布">先测试，再发布</h3>
+<p><code>test</code> 在一切通过时退出码为 <code>0</code>，某项检查失败时为 <code>1</code>，当某个成员所需的工具链（Julia、cargo 或 C 编译器）在此缺失时为 <code>3</code>。<code>--no-members</code> 会跳过成员自己的测试。</p>
+<p><code>publish</code> 会写入文件夹或静态注册表。它先运行严格验证和所有测试，然后按依赖顺序发布注册表中尚没有的每个成员，最后发布组件包。注册表中已存在且内容相同的成员版本会被复用；内容不同则会被拒绝（C992）。组件包会被发布到注册表中的 <code>bundles/&lt;org&gt;/&lt;name&gt;/&lt;version&gt;/</code>，包含 <code>bundle.tar.gz</code>、<code>bundle.yaml</code>、<code>tested.json</code> 和 <code>SHA256SUMS</code>。<code>index.json</code> 中的 <code>bundles</code> 条目在 <a href="../../company-registries/#注册表中的组件包" rel="nofollow ugc noopener noreferrer">注册表中的组件包</a> 中有说明。</p>
+<p>官方市场尚不提供组件包。向它 <code>publish</code> 不会发布任何内容，并以退出码 <code>3</code> 及 C993 结束。在此之前，请发布到文件夹或静态注册表，或发布到你自己运行的注册表。</p>
+<p>使用 <code>--registry</code> 时可以指定已配置的注册表名称、文件夹或 <code>https</code> URL，或设置 <code>SIMUCRAFT_REGISTRY</code>。</p>
+<h3 id="图标">图标</h3>
+<p>组件包图标仅是<strong>包</strong>图标：即注册表和 Library 为该组件包显示的图片。组件包从不提供模块的图片。图标遵循 <a href="../04-icons-datasets-commands/#图标" rel="nofollow ugc noopener noreferrer">图标</a> 中的包图标策略，并依据 C987 进行检查。</p>
+<h3 id="命令">命令</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bundle new DIR --id org/name [--title T] [--member ID[@RANGE]]</code></td>
+<td>新建组件包文件夹</td>
+</tr>
+<tr>
+<td><code>bundle validate [DIR] [--strict]</code></td>
+<td>检查清单、文件、成员源码和变体组；<code>--strict</code> 也会因警告而失败</td>
+</tr>
+<tr>
+<td><code>bundle test [DIR] [--no-members] [--registry R]</code></td>
+<td>成员的测试、孪生比较和示例模型</td>
+</tr>
+<tr>
+<td><code>bundle package [DIR] [--out D] [--registry R]</code></td>
+<td>解析成员，并写出带 <code>tested.json</code> 的 <code>&lt;name&gt;-&lt;version&gt;.bundle.tar.gz</code></td>
+</tr>
+<tr>
+<td><code>bundle publish [DIR] [--registry R]</code></td>
+<td>验证、测试，然后将成员和组件包发布到文件夹或静态注册表</td>
+</tr>
+<tr>
+<td><code>bundle install SOURCE</code></td>
+<td>安装组件包（见 <a href="../../marketplace-components/#安装组件包" rel="nofollow ugc noopener noreferrer">安装组件包</a>）</td>
+</tr>
+<tr>
+<td><code>bundle uninstall ID</code></td>
+<td>移除组件包，以及其他任何内容都不再使用的成员</td>
+</tr>
+<tr>
+<td><code>bundle show SOURCE</code></td>
+<td>查看组件包的内容：成员、范围、已测试和已安装的版本</td>
+</tr>
+<tr>
+<td><code>bundle search [QUERY]</code>、<code>bundle outdated</code>、<code>bundle trust ID</code></td>
+<td>搜索注册表，列出有更新版本的已安装组件包，为成员记录信任</td>
+</tr>
+<tr>
+<td><code>bundle collection --write</code> 或 <code>--check</code></td>
+<td>写入或检查 <code>components/collection.json</code>（见 <a href="../../component-collection/#官方集合的组件包" rel="nofollow ugc noopener noreferrer">官方集合的组件包</a>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个命令都接受 <code>--json</code>。退出码：<code>0</code> 成功，<code>1</code> 某项检查失败，<code>2</code> 参数错误，<code>3</code> 此处不支持（工具链缺失、发布到官方市场）。</p>
+<h3 id="组件包代码">组件包代码</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>严重性</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C982</td>
+<td>错误</td>
+<td><code>bundle.yaml</code> 缺失、无法读取或不是映射</td>
+</tr>
+<tr>
+<td>C983</td>
+<td>错误</td>
+<td><code>bundle.yaml</code> 违反了模式</td>
+</tr>
+<tr>
+<td>C984</td>
+<td>错误</td>
+<td>成员列表有误</td>
+</tr>
+<tr>
+<td>C985</td>
+<td>错误</td>
+<td>变体组或某个成员的版本有误</td>
+</tr>
+<tr>
+<td>C986</td>
+<td>错误</td>
+<td><code>bundle.yaml</code> 中的某个路径不可用</td>
+</tr>
+<tr>
+<td>C987</td>
+<td>错误</td>
+<td>组件包图标违反图标策略</td>
+</tr>
+<tr>
+<td>C988</td>
+<td>警告</td>
+<td>在组件包旁边找不到某个成员的源码</td>
+</tr>
+<tr>
+<td>C989</td>
+<td>警告</td>
+<td>孪生变体的契约不同</td>
+</tr>
+<tr>
+<td>C990</td>
+<td>错误</td>
+<td>两个组件包要求同一组件的不同版本（见 <a href="../../marketplace-components/#冲突" rel="nofollow ugc noopener noreferrer">冲突</a>）</td>
+</tr>
+<tr>
+<td>C991</td>
+<td>错误</td>
+<td>某个成员与组件包的已测试组合不一致</td>
+</tr>
+<tr>
+<td>C992</td>
+<td>错误</td>
+<td>某个成员版本已存在，但内容不同</td>
+</tr>
+<tr>
+<td>C993</td>
+<td>错误</td>
+<td>注册表不提供组件包</td>
+</tr>
+<tr>
+<td>C994</td>
+<td>错误</td>
+<td>组件包归档中含有禁止类型的文件</td>
+</tr>
+<tr>
+<td>C995</td>
+<td>错误</td>
+<td>示例模型中含有禁止的模块</td>
+</tr>
+<tr>
+<td>C996</td>
+<td>错误</td>
+<td>示例模型中含有 workspace 代码（模型编译时会运行的 Python 代码）</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--strict</code> 会把警告 C988 和 C989 变为错误，<code>publish</code> 也是如此。</p>
+<h3 id="组件包与-mcp-服务器">组件包与 MCP 服务器</h3>
+<p><a href="../../claude-mcp-server/" rel="nofollow ugc noopener noreferrer">MCP 服务器</a> 提供具有相同规则的组件包工具：<code>new_bundle</code>、<code>validate_bundle</code>、<code>test_bundle</code>、<code>package_bundle</code>、<code>publish_bundle</code>、<code>describe_bundle</code> 和 <code>uninstall_bundle</code>。<code>install_bundle</code> 会与 IDE 一样，向用户询问一次，并列出成员、发布者和许可证（除非服务器是以 <code>SIMUCRAFT_MCP_INSTALL=1</code> 启动的）。它不会运行任何内容，也不会信任任何内容。</p>
+<h2 id="安全">安全</h2>
+<p><code>test</code>、<code>publish</code>、<code>init</code> 和 <code>manifest</code> 会运行组件的 Python 代码。这里没有沙箱。它们总是先运行 <code>validate</code>，如果验证失败就停止，但有效的清单并不能说明代码是否安全。只运行你信任的代码，就像对待任何 Python 脚本一样。<code>validate</code>、<code>inspect</code>、<code>docs</code> 和 <code>list</code> 从不导入代码。</p>
+<h2 id="问题排查">问题排查</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>消息</th>
+<th>原因与修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DRIFT parameters/k differs from the code</code></td>
+<td>代码已更改。运行 <code>manifest --write</code></td>
+</tr>
+<tr>
+<td><code>the block type 'Gain' already exists</code></td>
+<td>类型名已被占用。使用 <code>type_name=</code></td>
+</tr>
+<tr>
+<td><code>unknown unit</code></td>
+<td>使用 SimuCraft 单位文本，见 <a href="../../signals-and-dimensions/" rel="nofollow ugc noopener noreferrer">信号与单位</a></td>
+</tr>
+<tr>
+<td><code>the default must be a literal value</code></td>
+<td>使用数字、字符串、布尔值或数字列表</td>
+</tr>
+<tr>
+<td><code>a class with step() is discrete: give sample_time=</code></td>
+<td>在 <code>@component</code> 中添加 <code>sample_time=</code></td>
+</tr>
+<tr>
+<td><code>FAIL cases ... expected</code></td>
+<td>代码不再给出已存储的值。检查代码，然后运行 <code>test --update</code></td>
+</tr>
+<tr>
+<td><code>test</code> 返回退出码 3</td>
+<td>组件是连续的并且有时间序列。目前尚不支持</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<p><a href="../04-icons-datasets-commands/" rel="nofollow ugc noopener noreferrer">&lt;- 上一章: 图标、数据集与命令</a> · <a href="../" rel="nofollow ugc noopener noreferrer">概览</a></p>
+</div>
+<nav aria-label="章节" class="pager">
+<a class="button button-secondary" href="../04-icons-datasets-commands/" rel="prev">上一篇：图标、数据集与命令</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/component-sdk/05-publishing/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../../hi/docs/guides/component-sdk/05-publishing/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../../es/docs/guides/component-sdk/05-publishing/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../../fr/docs/guides/component-sdk/05-publishing/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

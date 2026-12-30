@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>रोबोट आर्म: कार्टीज़ियन पथ, inverse kinematics और कम्प्यूटेड टॉर्क - SimuCraft उदाहरण</title>
+<meta content="A planar two-link arm ($l_1 = 1$ m, $l_2 = 0.8$ m, $m_1 = 2$ kg, $m_2 = 1$ kg, the Two-Link Arm block) moves its tool along a straight line from $P_0 = (1.2, -0.4)$ m to $P_1 = (0.5, 1.0)$ m and back, resting at each end. The task is given in Cartesian space; the blocks of the Robotics family turn it into joint torques:" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="रोबोट आर्म: कार्टीज़ियन पथ, inverse kinematics और कम्प्यूटेड टॉर्क - SimuCraft उदाहरण" property="og:title"/>
+<meta content="A planar two-link arm ($l_1 = 1$ m, $l_2 = 0.8$ m, $m_1 = 2$ kg, $m_2 = 1$ kg, the Two-Link Arm block) moves its tool along a straight line from $P_0 = (1.2, -0.4)$ m to $P_1 = (0.5, 1.0)$ m and back, resting at each end. The task is given in Cartesian space; the blocks of the Robotics family turn it into joint torques:" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-physical-modelling">भौतिक मॉडलिंग</a></li>
+<li aria-current="page" lang="en">Robot arm: Cartesian path, inverse kinematics and computed torque</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">रोबोट आर्म: कार्टीज़ियन पथ, inverse kinematics और कम्प्यूटेड टॉर्क</h1>
+<div class="lead" lang="hi"><p>एक समतलीय दो-लिंक आर्म (<math display="inline"><mrow><msub><mi>l</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow></math> m, <math display="inline"><mrow><msub><mi>l</mi><mn>2</mn></msub><mo>=</mo><mn>0.8</mn></mrow></math> m, <math display="inline"><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn></mrow></math> kg, <math display="inline"><mrow><msub><mi>m</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow></math> kg, <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Two-Link Arm</a> ब्लॉक) अपने टूल को <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1.2</mn><mo>,</mo><mo>−</mo><mn>0.4</mn><mo stretchy="false">)</mo></mrow></math> m से <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0.5</mn><mo>,</mo><mn>1.0</mn><mo stretchy="false">)</mo></mrow></math> m तक एक सीधी रेखा पर ले जाता है और वापस लौटता है, हर सिरे पर रुकते हुए। कार्य कार्टीज़ियन स्पेस में दिया गया है; <em>Robotics</em> परिवार के ब्लॉक उसे जॉइंट टॉर्क में बदलते हैं:</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-physical-modelling">भौतिक मॉडलिंग</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Math Operations</span><span class="chip">Robotics</span><span class="chip">Signal Routing</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="robot_arm_ik_trajectory.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=robot_arm_ik_trajectory">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/robot_arm_ik_trajectory.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/robot_arm_ik_trajectory-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Robot arm: Cartesian path, inverse kinematics and computed torque" decoding="async" fetchpriority="high" height="533" loading="eager" src="../../../static/gallery/robot_arm_ik_trajectory-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/robot_arm_ik_trajectory-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/robot_arm_ik_trajectory-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<ol>
+<li><a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Joint Trajectory</a> ("Cartesian path") टूल की स्थिति <math display="inline"><mrow><mi>p</mi></mrow></math>, उसका वेग <math display="inline"><mrow><mover><mi>p</mi><mo>˙</mo></mover></mrow></math> और त्वरण <math display="inline"><mrow><mover><mi>p</mi><mo>¨</mo></mover></mrow></math> waypoints <math display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>P</mi><mn>0</mn></msub><mi>;</mi><msub><mi>P</mi><mn>1</mn></msub><mi>;</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false">]</mo></mrow></math> से होकर, समय <math display="inline"><mrow><mo stretchy="false">[</mo><mn>0.5</mn><mo>,</mo><mn>2.5</mn><mo>,</mo><mn>4.5</mn><mo stretchy="false">]</mo></mrow></math> s पर, quintic प्रोफ़ाइल के साथ योजनाबद्ध करता है (हर waypoint पर विराम)।</li>
+<li><a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Inverse Kinematics</a> ("IK", Joint rates चालू) हर <math display="inline"><mrow><mi>p</mi></mrow></math> के लिए damped least squares से जॉइंट पोज़िशन <math display="inline"><mrow><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> हल करता है, शुरुआती पोज़ से seed करके, और कार्य वेग और त्वरण को <math display="inline"><mrow><msub><mover><mi>q</mi><mo>˙</mo></mover><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> और <math display="inline"><mrow><msub><mover><mi>q</mi><mo>¨</mo></mover><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> में बदलता है।</li>
+<li><a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Inverse Dynamics</a> ("Computed torque") उस गति के लिए recursive Newton-Euler टॉर्क निकालता है, गुरुत्व सहित: feedforward <math display="inline"><mrow><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math>। इसके द्रव्यमान, center of mass और inertia वही समान छड़ें वर्णित करते हैं जो प्लांट हैं, इसलिए यह प्लांट का सटीक inverse है।</li>
+<li>दो <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Sum</a> (Position error, Velocity error), तत्व-वार <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Gain</a> Kp और Kd (<math display="inline"><mrow><mo stretchy="false">[</mo><mn>400</mn><mtext> </mtext><mn>150</mn><mo stretchy="false">]</mo></mrow></math> और <math display="inline"><mrow><mo stretchy="false">[</mo><mn>60</mn><mtext> </mtext><mn>25</mn><mo stretchy="false">]</mo></mrow></math>) तथा तीन इनपुट वाला एक Sum (Torque) एक जॉइंट PD पद जोड़ते हैं: <math display="inline"><mrow><mi>τ</mi><mo>=</mo><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mo stretchy="false">(</mo><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mo stretchy="false">(</mo><msub><mover><mi>q</mi><mo>˙</mo></mover><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>−</mo><mover><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo></mrow></math>।</li>
+<li>प्लांट के जॉइंट कोणों पर <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Forward Kinematics</a> XY Graph में बनने वाला टूल पथ देता है; <math display="inline"><mrow><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> पर <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Jacobian</a> manipulability <math display="inline"><mrow><mi>w</mi></mrow></math> देता है।</li>
+</ol>
+<p>शुरुआती पोज़ <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></math> के लिए बंद-रूप (closed-form) elbow-down हल है, जो workspace में गणना होता है:
+<math display="inline"><mrow><mi>cos</mi><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>−</mo><msubsup><mi>l</mi><mn>1</mn><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>l</mi><mn>2</mn><mn>2</mn></msubsup><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>l</mi><mn>1</mn></msub><msub><mi>l</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math>,
+<math display="inline"><mrow><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><mo></mo><mrow><mi>a</mi><mi>t</mi><mi>a</mi><mi>n</mi><mn>2</mn></mrow><mo stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mo></mo><mrow><mi>a</mi><mi>t</mi><mi>a</mi><mi>n</mi><mn>2</mn></mrow><mo stretchy="false">(</mo><msub><mi>l</mi><mn>2</mn></msub><mi>sin</mi><msub><mi>q</mi><mn>2</mn></msub><mo>,</mo><mtext> </mtext><msub><mi>l</mi><mn>1</mn></msub><mo>+</mo><msub><mi>l</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math>।</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">गणितीय पृष्ठभूमि</h2>
+<p><strong>कम्प्यूटेड टॉर्क।</strong> आर्म <math display="inline"><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mover><mi>q</mi><mo>¨</mo></mover><mo>+</mo><mi>C</mi><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mover><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo><mo>+</mo><mi>G</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mi>τ</mi></mrow></math> का पालन करता है। संदर्भ गति पर बाईं ओर का मान लेने से वह टॉर्क मिलता है जो ठीक वही गति उत्पन्न करता है, इसलिए फ़ीडबैक को केवल गड़बड़ियों और छोटी inverse-kinematics सहनशीलता को सुधारना होता है। सटीक feedforward और PD पद के साथ, त्रुटि <math display="inline"><mrow><mi>e</mi><mo>=</mo><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>−</mo><mi>q</mi></mrow></math> समीकरण <math display="inline"><mrow><mi>M</mi><mover><mi>e</mi><mo>¨</mo></mover><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mover><mi>e</mi><mo>˙</mo></mover><mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mi>e</mi><mo>=</mo><mn>0</mn></mrow></math> (सटीक मॉडल के लिए) का पालन करती है, जो धनात्मक <math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub></mrow></math> और <math display="inline"><mrow><msub><mi>K</mi><mi>d</mi></msub></mrow></math> के लिए स्थिर है।</p>
+<p><strong>अवकल गतिकी।</strong> टूल स्थिति के Jacobian <math display="inline"><mrow><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math> के साथ, <math display="inline"><mrow><mover><mi>p</mi><mo>˙</mo></mover><mo>=</mo><mi>J</mi><mover><mi>q</mi><mo>˙</mo></mover></mrow></math> और <math display="inline"><mrow><mover><mi>p</mi><mo>¨</mo></mover><mo>=</mo><mi>J</mi><mover><mi>q</mi><mo>¨</mo></mover><mo>+</mo><mover><mi>J</mi><mo>˙</mo></mover><mover><mi>q</mi><mo>˙</mo></mover></mrow></math>, इसलिए ब्लॉक चुने हुए अक्षों पर (मास्क <math display="inline"><mrow><mo stretchy="false">[</mo><mn>1</mn><mtext> </mtext><mn>1</mn><mtext> </mtext><mn>0</mn><mtext> </mtext><mn>0</mn><mtext> </mtext><mn>0</mn><mtext> </mtext><mn>0</mn><mo stretchy="false">]</mo></mrow></math>: <math display="inline"><mrow><mi>x</mi></mrow></math> और <math display="inline"><mrow><mi>y</mi></mrow></math>) <math display="inline"><mrow><mover><mi>q</mi><mo>˙</mo></mover><mo>=</mo><msup><mi>J</mi><mo>+</mo></msup><mover><mi>p</mi><mo>˙</mo></mover></mrow></math> और <math display="inline"><mrow><mover><mi>q</mi><mo>¨</mo></mover><mo>=</mo><msup><mi>J</mi><mo>+</mo></msup><mo stretchy="false">(</mo><mover><mi>p</mi><mo>¨</mo></mover><mo>−</mo><mover><mi>J</mi><mo>˙</mo></mover><mover><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo></mrow></math> हल करता है।</p>
+<p><strong>Manipulability।</strong> समतलीय स्थिति Jacobian का Yoshikawa माप <math display="inline"><mrow><mi>w</mi><mo>=</mo><msqrt><mrow><mo movablelimits="true">det</mo><mo stretchy="false">(</mo><mi>J</mi><msup><mi>J</mi><mi>T</mi></msup><mo stretchy="false">)</mo></mrow></msqrt></mrow></math> है, जो <math display="inline"><mrow><msub><mi>l</mi><mn>1</mn></msub><msub><mi>l</mi><mn>2</mn></msub><mo stretchy="false">|</mo><mi>sin</mi><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false">|</mo></mrow></math> के बराबर है: जब आर्म सीधा या मुड़ा हुआ होता है तो यह शून्य होता है और समकोण कोहनी पर सबसे बड़ा होता है।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">परिणाम</h2>
+<p>सभी मान एक सिमुलेशन से कॉपी किए गए हैं (ode4, step 1 ms, 5 s)।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मात्रा</th>
+<th>मान</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>शुरुआती पोज़ <math display="inline"><mrow><msub><mi>q</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>t</mi></mrow></msub></mrow></math> (elbow down)</td>
+<td><math display="inline"><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1.0062</mn><mo>,</mo><mn>1.5958</mn><mo stretchy="false">)</mo></mrow></math> rad</td>
+</tr>
+<tr>
+<td><math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math> पर पोज़ (t = 2.5 s)</td>
+<td><math display="inline"><mrow><mo stretchy="false">(</mo><mn>0.3402</mn><mo>,</mo><mn>1.8170</mn><mo stretchy="false">)</mo></mrow></math> rad</td>
+</tr>
+<tr>
+<td>पथ की लंबाई <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>→</mo><msub><mi>P</mi><mn>1</mn></msub></mrow></math></td>
+<td>1.565 m</td>
+</tr>
+<tr>
+<td>रेखा से टूल की सबसे बड़ी दूरी</td>
+<td>3.3e-7 m</td>
+</tr>
+<tr>
+<td><math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math> पर टूल त्रुटि (t = 2.5 s)</td>
+<td>5.7e-8 m</td>
+</tr>
+<tr>
+<td>अंत में टूल त्रुटि (वापस <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></math> पर)</td>
+<td>2.4e-7 m</td>
+</tr>
+<tr>
+<td>सबसे बड़ी जॉइंट त्रुटि <math display="inline"><mrow><mo>|</mo><mi>q</mi><mo>−</mo><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>|</mo></mrow></math></td>
+<td>1.1e-6 rad</td>
+</tr>
+<tr>
+<td>जॉइंट 1 का शिखर टॉर्क</td>
+<td>19.47 N m (जाने वाले चरण में t = 1.383 s, लौटने वाले में t = 3.617 s, शिखर समान)</td>
+</tr>
+<tr>
+<td>जॉइंट 2 का शिखर टॉर्क</td>
+<td>3.70 N m (जाने वाले चरण में t = 0.765 s, लौटने वाले में t = 4.235 s, शिखर समान)</td>
+</tr>
+<tr>
+<td>शुरुआत में होल्डिंग टॉर्क, जॉइंट 1 और 2</td>
+<td>13.76 N m, 3.26 N m</td>
+</tr>
+<tr>
+<td>सबसे बड़ा <math display="inline"><mrow><mo>|</mo><mi>τ</mi><mo>−</mo><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>|</mo></mrow></math> (फ़ीडबैक का हिस्सा)</td>
+<td>3.6e-4 N m</td>
+</tr>
+<tr>
+<td>Manipulability <math display="inline"><mrow><mi>w</mi></mrow></math>, न्यूनतम</td>
+<td>0.681 m^2 (t = 1.576 s)</td>
+</tr>
+<tr>
+<td>Manipulability <math display="inline"><mrow><mi>w</mi></mrow></math>, अधिकतम</td>
+<td>0.800 m^2</td>
+</tr>
+<tr>
+<td>Feedforward के बिना (केवल PD): सबसे बड़ी जॉइंट त्रुटि</td>
+<td>0.0467 rad</td>
+</tr>
+<tr>
+<td>Feedforward के बिना: रेखा से सबसे बड़ी दूरी</td>
+<td>0.0318 m</td>
+</tr>
+</tbody>
+</table></div>
+<p>लगभग सारा काम feedforward करता है: PD पद अधिकतम केवल 3.6e-4 N m देता है। Manipulability कभी ज़्यादा नहीं गिरती: कोहनी <math display="inline"><mrow><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mn>1.6</mn></mrow></math> और <math display="inline"><mrow><mn>1.8</mn></mrow></math> rad के बीच रहती है, लगभग समकोण पर, इसलिए पथ किसी सिंगुलैरिटी से दूर है।</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/robot_arm_ik_trajectory-plot-dark.webp"/> <img alt="Robot arm: Cartesian path, inverse kinematics and computed torque के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="528" loading="lazy" src="../../../static/gallery/robot_arm_ik_trajectory-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (25.93 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">J:2</th><td>0.7997</td><td>0.6809</td><td>0.7997</td></tr>
+<tr><th scope="row">tau[0]</th><td>13.76</td><td>13.11</td><td>19.47</td></tr>
+<tr><th scope="row">tau[1]</th><td>3.262</td><td>-2.171</td><td>3.698</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">इसे आज़माएँ</h2>
+<ol>
+<li>मॉडल चलाएँ और End-effector path खोलें: टूल वहाँ एक सीधी रेखा आगे-पीछे खींचता है।</li>
+<li>Joint torques खोलें: जॉइंट 1 का टॉर्क तब शिखर पर होता है जब टूल <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></math> से तेज़ होता है, और जब वह <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math> से पहले ब्रेक लगाता है।</li>
+<li>Computed torque और Torque के बीच <math display="inline"><mrow><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math> रेखा पर <code>K</code> = <code>0</code> वाला एक Gain रखें (बिना <math display="inline"><mrow><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math>) और चलाएँ: टूल रेखा से 0.0318 m तक दूर जाता है।</li>
+<li>Computed torque का <code>mass</code> <code>[m1 2]</code> करें, ताकि मॉडल कोहनी पर प्लांट से 1 kg भारी हो: अब फ़ीडबैक को अंतर पूरा करना होगा और सबसे बड़ी जॉइंट त्रुटि 1.1e-6 rad से बढ़कर 0.0245 rad हो जाती है।</li>
+</ol>
+<p><strong>टेस्ट:</strong> <code>examples/tests/test_robot_arm_ik_trajectory.py</code> पथ (रेखा से 1 mm के भीतर), 2.5 s पर <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math> पर पहुँचना, ट्रैकिंग त्रुटि, बंद-रूप Two-Link Arm टॉर्क से feedforward की तुलना और manipulability जाँचता है।</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">संदर्भ</h2>
+<ul>
+<li>M. W. Spong, S. Hutchinson and M. Vidyasagar, <em>Robot Modeling and Control</em>, 2nd ed., Wiley, 2020
+(inverse kinematics, computed-torque control)</li>
+<li>T. Yoshikawa, "Manipulability of robotic mechanisms", <em>The International Journal of Robotics
+Research</em> 4(2), 3-9, 1985</li>
+<li>K. M. Lynch and F. C. Park, <em>Modern Robotics</em>, Cambridge University Press, 2017, <a href="http://modernrobotics.org" rel="nofollow ugc noopener noreferrer">modernrobotics.org</a> पर मुफ़्त</li>
+<li><a href="https://en.wikipedia.org/wiki/Inverse_kinematics" rel="nofollow ugc noopener noreferrer">Inverse kinematics (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Robot_control" rel="nofollow ugc noopener noreferrer">Robot control (Wikipedia)</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Demux</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Forward Kinematics</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Gain</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Inverse Dynamics</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Inverse Kinematics</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Jacobian</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Joint Trajectory</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Mux</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Two-Link Arm</a></li><li><a class="chip" href="../../../hi/docs/#blocks">XY Graph</a></li> </ul>
+</section>
+<nav aria-label="भौतिक मॉडलिंग में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../urdf_robot_arm/" rel="prev">पिछला: Three-axis robot from URDF</a><a class="button button-secondary" href="../../rf_bandpass_cascade/hi/" rel="next">अगला: RF bandpass filter in a cascade</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

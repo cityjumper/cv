@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>PID कंट्रोलर कोड के रूप में - SimuCraft उदाहरण</title>
+<meta content="The PID loop of the PID step response, with its controller as a 100 Hz atomic subsystem. Only the controller is turned into code: it is generated as C and Rust, runs inside the original model as a co-simulation component, and a comparison model checks it block for block against the blocks it replaces. The plant stays in the simulator." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="PID कंट्रोलर कोड के रूप में - SimuCraft उदाहरण" property="og:title"/>
+<meta content="The PID loop of the PID step response, with its controller as a 100 Hz atomic subsystem. Only the controller is turned into code: it is generated as C and Rust, runs inside the original model as a co-simulation component, and a comparison model checks it block for block against the blocks it replaces. The plant stays in the simulator." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-control-design">कंट्रोल डिज़ाइन</a></li>
+<li aria-current="page" lang="en">PID controller as generated code</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">PID कंट्रोलर कोड के रूप में</h1>
+<div class="lead" lang="hi"><p>यह <a href="../../pid_step/hi/" rel="nofollow ugc noopener noreferrer">PID step response</a> का PID लूप है, जिसका कंट्रोलर 100 Hz का एक atomic subsystem है। केवल कंट्रोलर को कोड में बदला जाता है: उसे C और Rust में जनरेट किया जाता है, वह मूल मॉडल के भीतर एक को-सिमुलेशन कंपोनेंट के रूप में चलता है, और एक तुलना मॉडल उसे उन ब्लॉकों के विरुद्ध ब्लॉक-दर-ब्लॉक जाँचता है जिन्हें वह बदलता है। प्लांट सिमुलेटर में ही रहता है।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-control-design">कंट्रोल डिज़ाइन</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Discrete</span><span class="chip">Math Operations</span><span class="chip">Ports &amp; Subsystems</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div><div><dt>टैग</dt><dd class="chips" lang="en"><span class="chip">subsystems</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="pid_controller_codegen.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=pid_controller_codegen">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/pid_controller_codegen.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/pid_controller_codegen-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: PID controller as generated code" decoding="async" fetchpriority="high" height="456" loading="eager" src="../../../static/gallery/pid_controller_codegen-diagram-light.webp" width="880"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/pid_controller_codegen-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/pid_controller_codegen-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">गणितीय पृष्ठभूमि</h2>
+<p>प्लांट वही है जो PID step response में है:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>3</mn><mi>s</mi><mo>+</mo><mn>2</mn></mrow></mfrac></mrow></math></div>
+<p>कंट्रोलर एक discrete PID है जिसका sample time <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.01</mn></mrow></math> s (100 Hz) है। यह त्रुटि <math display="inline"><mrow><msub><mi>e</mi><mi>k</mi></msub><mo>=</mo><msub><mi>r</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub></mrow></math> देखता है, जिसे Sum ब्लॉक संदर्भ <math display="inline"><mrow><mi>r</mi></mrow></math> और मापे गए आउटपुट <math display="inline"><mrow><mi>y</mi></mrow></math> से निकालता है। <math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>10</mn></mrow></math>, <math display="inline"><mrow><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mn>8</mn></mrow></math>, <math display="inline"><mrow><msub><mi>K</mi><mi>d</mi></msub><mo>=</mo><mn>1.5</mn></mrow></math>, फ़िल्टर स्थिरांक <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>100</mn></mrow></math> और आउटपुट सीमाएँ <math display="inline"><mrow><mi>±</mi><mn>20</mn></mrow></math> के साथ यह गणना करता है</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>T</mi><mi>s</mi></msub><mspace></mspace><msub><mi>e</mi><mi>k</mi></msub><mo>,</mo><mspace></mspace><msub><mi>f</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>f</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>N</mi><msub><mi>T</mi><mi>s</mi></msub><mspace></mspace><msub><mi>e</mi><mi>k</mi></msub></mrow><mrow><mn>1</mn><mo>+</mo><mi>N</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></div>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>u</mi><mi>k</mi></msub><mo>=</mo><msub><mo>sat</mo><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>20</mn><mo>,</mo><mspace></mspace><mn>20</mn><mo stretchy="false">]</mo></mrow></msub><mspace></mspace><mo>(</mo><msub><mi>K</mi><mi>p</mi></msub><mspace></mspace><msub><mi>e</mi><mi>k</mi></msub><mo>+</mo><msub><mi>K</mi><mi>i</mi></msub><mspace></mspace><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mspace></mspace><mi>N</mi><mspace></mspace><mo stretchy="false">(</mo><msub><mi>e</mi><mi>k</mi></msub><mo>−</mo><msub><mi>f</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo>)</mo></mrow></math></div>
+<p>समाकलन स्टेट <math display="inline"><mrow><mi>x</mi></mrow></math> त्रुटि का आगे की ओर का योग है। फ़िल्टर स्टेट <math display="inline"><mrow><mi>f</mi></mrow></math> फ़िल्टर किए गए अवकलज <math display="inline"><mrow><mover><mi>f</mi><mo>˙</mo></mover><mo>=</mo><mi>N</mi><mo stretchy="false">(</mo><mi>e</mi><mo>−</mo><mi>f</mi><mo stretchy="false">)</mo></mrow></math> का backward-Euler विविक्तीकरण है, इसलिए अवकलज पद <math display="inline"><mrow><msub><mi>K</mi><mi>d</mi></msub><mi>N</mi><mo stretchy="false">(</mo><msub><mi>e</mi><mi>k</mi></msub><mo>−</mo><msub><mi>f</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></math> त्रुटि पर कार्य करने वाले सतत <math display="inline"><mrow><msub><mi>K</mi><mi>d</mi></msub><mspace></mspace><mfrac><mrow><mi>N</mi><mi>s</mi></mrow><mrow><mi>s</mi><mo>+</mo><mi>N</mi></mrow></mfrac></mrow></math> का अनुमान है। यहाँ <math display="inline"><mrow><mi>N</mi><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math> है, इसलिए फ़िल्टर हर सैंपल पर त्रुटि के स्टेप को आधा कर देता है। जब असीमित आउटपुट सीमाओं से बाहर होता है, तब इंटीग्रेटर रुक जाता है, जिससे संदर्भ स्टेप पर सैचुरेशन के दौरान वह wind up नहीं होता।</p>
+<p><strong>सैंपल क्यों करें।</strong> एम्बेडेड कोड एक निश्चित दर पर चलता है, इसलिए कंट्रोलर सैंपल किया जाता है। दो सैंपलों के बीच आउटपुट रोका जाता है (zero-order hold), और जनरेट किया गया कोड एक बार में एक सैंपल की गणना करता है। तुलना मॉडल दोनों पथों पर इनपुट रोकता है और आउटपुट को <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> से विलंबित करता है। चूँकि जनरेट किए गए कंपोनेंट में वही एक-सैंपल का विलंब है, दोनों बिल्कुल मेल खाते हैं, जो इस सेटिंग में एक सतत कंट्रोलर नहीं दे सकता था (देखें <a href="../../../hi/docs/guides/code-generation/" rel="nofollow ugc noopener noreferrer">कोड जनरेशन गाइड</a>, उसका scope सेक्शन)।</p>
+<p><strong>संदर्भ और सीमा।</strong> संदर्भ <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow></math> s पर 0 से 1 तक जाता है। कंट्रोल सिग्नल ऊपरी सीमा 20 तक पहुँचता है, इसलिए स्टेप पर आउटपुट सीमा सक्रिय है, और प्रतिक्रिया लगभग 13 % overshoot करके 1 पर स्थिर होती है।</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">इसे आज़माएँ</h2>
+<ol>
+<li>मॉडल खोलें और Run (Ctrl+T) दबाएँ। Scope में <math display="inline"><mrow><mi>y</mi></mrow></math>, 1 से ऊपर जाकर लगभग 1.13 तक overshoot करता है और 1 पर समाप्त होता है। कंट्रोल सिग्नल <math display="inline"><mrow><mi>u</mi></mrow></math> स्टेप पर अपनी सीमा 20 तक पहुँचता है।</li>
+<li><em>Controller</em> subsystem चुनें और उसका sample time (0.01 s) तथा उसके भीतर का Discrete PID Controller देखें। दोनों को 0.05 s पर बदलें, फिर से चलाएँ और प्रतिक्रिया की पहली बार वाली प्रतिक्रिया से तुलना करें।</li>
+<li>Run and Debug &gt; <strong>Generate Code…</strong>: <strong>C</strong> और <strong>Rust</strong> टिक करें, <strong>Scope</strong> को <em>Controller</em> पर सेट करें, <strong>Co-simulation component + comparison model</strong> टिक करें (सहनशीलता <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math>), और <strong>Generate</strong> दबाएँ। रिपोर्ट जनरेट की गई फ़ाइलें और तुलना मॉडल सूचीबद्ध करती है। वे <code>examples/codegen/</code> में लिखी जाती हैं, जिसे git ट्रैक नहीं करता।</li>
+<li>तुलना मॉडल <code>examples/codegen/controller_compare.json</code> खोलें और Run दबाएँ। <em>Original</em> और दोनों <em>Generated</em> subsystems साथ-साथ चलते हैं। हर अंतर Scope शून्य पर है और दोनों <em>Agreement</em> जाँचें पास होती हैं।</li>
+<li>जाँच को विफल करें: <code>examples/codegen/c/controller_cosim.c</code> में <code>y[i] = out.y[i];</code> को <code>y[i] = out.y[i] * 1.0001;</code> से बदलें, तुलना मॉडल फिर से चलाएँ, और देखें कि <em>Agreement (C)</em> जाँच विफल होती है। फिर रैपर को पुनर्स्थापित करने के लिए फ़ाइलें फिर से जनरेट करें।</li>
+</ol>
+<p><strong>कमांड लाइन से भी यही।</strong> मॉडल के <code>codegen</code> सेक्शन में पहले से scope, भाषाएँ और को-सिमुलेशन विकल्प हैं, इसलिए ये कमांड चरण 3 की फ़ाइलें लिखते हैं:</p>
+<pre tabindex="0"><code class="language-text">PYTHONPATH=python/src uv run --project python python -m simucraft irgen examples/pid_controller_codegen.json --list-scopes
+PYTHONPATH=python/src uv run --project python python -m simucraft irgen examples/pid_controller_codegen.json
+</code></pre>
+<p>पहली पंक्ति मॉडल के scopes सूचीबद्ध करती है (<code>Controller  subsystem  Ts=0.01  2 in, 1 out</code>)। दूसरी C और Rust प्रोग्राम, को-सिमुलेशन रैपर और <code>controller_compare.json</code> को <code>examples/codegen/</code> में लिखती है। ऐप के बिना तुलना मॉडल चलाने के लिए, MCP सर्वर का <code>simulate</code> टूल उसके सत्यापन परिणाम लौटाता है।</p>
+<p><strong>टेस्ट:</strong> <code>examples/tests/test_pid_controller_codegen.py</code> कंट्रोलर को एक अस्थायी फ़ोल्डर में जनरेट करता है, तुलना मॉडल को इंजन से चलाता है, और जाँचता है कि दोनों <em>Agreement</em> जाँचें पास होती हैं और अंतर <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math> से अधिक नहीं है। जिस भाषा का toolchain नहीं है, वह छोड़ दी जाती है।</p>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">जनरेट किया गया कोड क्या है</h2>
+<p>जनरेट किए गए कंट्रोलर के दो इनपुट (<code>r</code>, <code>y</code>) और एक आउटपुट (<code>u:1</code>) हैं। इसका स्टेप <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow></math> s है, जो subsystem का sample time है, हालाँकि मॉडल का अपना स्टेप <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></mrow></math> s है। <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></math> s तक इसके 1000 स्टेप हैं, और इसके intermediate representation में छह ops हैं (output section में पाँच और एक update)। कोड C और Rust के लिए जनरेट होता है, हर एक के साथ एक ड्राइवर और एक को-सिमुलेशन रैपर, सभी का प्रिफ़िक्स <code>controller</code> है।</p>
+<p>आपका अपना कोड जनरेट किए गए C कंट्रोलर को इस तरह कॉल करता है। <code>plant</code> वह फ़ंक्शन है जो आप अपने प्लांट के लिए लिखते हैं:</p>
+<pre tabindex="0"><code class="language-c">#include &lt;stdio.h&gt;
+#include "controller.h"
+
+int main(void)
+{
+    Controller_State s;
+    Controller_In in;
+    Controller_Out out;
+    controller_init(&amp;s);
+    double y = 0.0;                       /* measured output of your plant */
+    for (int n = 0; n &lt; CONTROLLER_STEPS; n++) {
+        in.u[0] = 1.0;                    /* r: the reference */
+        in.u[1] = y;                      /* y: the measured output */
+        controller_step(&amp;s, &amp;in, &amp;out);   /* outputs for these inputs, then one step */
+        double u = out.y[0];              /* u:1, the control signal at t = n h */
+        y = plant(u);                     /* your plant */
+    }
+    controller_terminate(&amp;s);
+    return 0;
+}
+</code></pre>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">तुलना मॉडल क्या दिखाता है</h2>
+<p>तुलना मॉडल में मूल मॉडल की तीन प्रतियाँ हैं, हर पथ के लिए एक:</p>
+<ul>
+<li><strong>Original:</strong> प्लांट और कंट्रोलर के ब्लॉक जैसे हैं, कंट्रोलर के हर इनपुट पर <math display="inline"><mrow><mi>h</mi></mrow></math> पर zero-order hold और उसके आउटपुट पर <math display="inline"><mrow><mi>h</mi></mrow></math> पर unit delay के साथ।</li>
+<li><strong>Generated (C)</strong> और <strong>Generated (Rust):</strong> वही मॉडल, जिसमें कंट्रोलर को एक को-सिमुलेशन ब्लॉक से बदला गया है जो जनरेट किया गया कंपोनेंट चलाता है।</li>
+</ul>
+<p>हर भाषा के लिए एक Sum, Original और Generated कंट्रोलर आउटपुट का अंतर लेता है, एक Scope उसे दिखाता है, और एक Check Tracking ब्लॉक तब पास होता है जब सबसे बड़ा अंतर <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math> के भीतर हो। कंपोनेंट का पहला स्टेप शून्य लौटाता है, और हर बाद का स्टेप पिछले स्टेप के इनपुट का आउटपुट लौटाता है। यही एक-स्टेप विलंब Original में भी है, इसलिए अंतर विलंब की त्रुटि नहीं है।</p>
+<p>परिणाम यह है कि जनरेट किए गए C और Rust कंट्रोलर पूरे रन में, हर रिकॉर्ड किए गए सैंपल पर, उन ब्लॉकों के बिल्कुल समान आउटपुट देते हैं जिन्हें वे बदलते हैं। यह कोड के बारे में कथन है, जिसे इंजन जाँचता है, न कि अकेले नियंत्रण नियम के बारे में।</p>
+<p>दो सीमाएँ लागू होती हैं। तुलना दोनों पथों पर एक ही एक-सैंपल विलंब जोड़ती है, इसलिए यह उस विलंब के <em>बिना</em> बंद लूप की जाँच नहीं करती; टारगेट पर लूप में ऐसा विलंब नहीं है। और यह केवल इस मॉडल के स्टेप स्टिमुलस की जाँच करती है, इसलिए अन्य इनपुटों के लिए परिणाम पर भरोसा करने से पहले एक अलग संदर्भ आज़माएँ (Step ब्लॉक बदलें)।</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">वास्तविक मान</h2>
+<p>ये मान इस संस्करण में मॉडल, जनरेटर और तुलना मॉडल चलाने से आए हैं (ऊपर का टेस्ट उन्हीं संख्याओं की जाँच करता है)।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मात्रा</th>
+<th>मान</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>कंट्रोलर एक scope के रूप में</td>
+<td>atomic, <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.01</mn></mrow></math> s, 2 इनपुट, 1 आउटपुट (<code>--list-scopes</code>)</td>
+</tr>
+<tr>
+<td>जनरेट किया गया स्टेप और स्टेप की संख्या</td>
+<td><math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow></math> s, <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></math> s तक 1000 स्टेप</td>
+</tr>
+<tr>
+<td>कंट्रोलर के IR ops</td>
+<td>5 output ops और 1 update op</td>
+</tr>
+<tr>
+<td><math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></math> s पर अंतिम आउटपुट <math display="inline"><mrow><mi>y</mi></mrow></math></td>
+<td>1.0000239609700556</td>
+</tr>
+<tr>
+<td>अधिकतम आउटपुट <math display="inline"><mrow><mi>y</mi></mrow></math></td>
+<td>1.1312890357448104 (लगभग 13.1 % overshoot)</td>
+</tr>
+<tr>
+<td>अधिकतम नियंत्रण <math display="inline"><mrow><mi>u</mi></mrow></math></td>
+<td>20.0 (स्टेप पर आउटपुट सीमा सक्रिय)</td>
+</tr>
+<tr>
+<td>तुलना में रिकॉर्ड किए गए सैंपल</td>
+<td>5001</td>
+</tr>
+<tr>
+<td>सबसे बड़ा अंतर, Original घटा Generated (C)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>सबसे बड़ा अंतर, Original घटा Generated (Rust)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Check Tracking (C) और (Rust), सहनशीलता <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math></td>
+<td>पास: "max error 0 (&lt;= 1e-09) after t=0"</td>
+</tr>
+<tr>
+<td>नकारात्मक नियंत्रण: C आउटपुट को 1.0001 से गुणा</td>
+<td>Agreement जाँच विफल</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">सिमुलेशन रन के नतीजे</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/pid_controller_codegen-plot-dark.webp"/> <img alt="PID controller as generated code के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="756" loading="lazy" src="../../../static/gallery/pid_controller_codegen-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (0.69 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">r</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">y</th><td>1</td><td>0</td><td>1.131</td></tr>
+<tr><th scope="row">u</th><td>2</td><td>0</td><td>20</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-6-h" id="section-6">
+<h2 id="section-6-h">संदर्भ</h2>
+<ul>
+<li><a href="../../../hi/docs/guides/code-generation/" rel="nofollow ugc noopener noreferrer">Code generation</a>, जिसमें scope और co-simulation सेक्शन हैं, और ADR 0009, <code>docs/adr/0009-scoped-generation-and-generated-co-simulation-components.md</code></li>
+<li><a href="../../../hi/docs/guides/co-simulation/" rel="nofollow ugc noopener noreferrer">Co-simulation</a>, उस प्रोटोकॉल के लिए जो रैपर बोलते हैं</li>
+<li><a href="https://en.wikipedia.org/wiki/PID_controller" rel="nofollow ugc noopener noreferrer">PID controller (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Zero-order_hold" rel="nofollow ugc noopener noreferrer">Zero-order hold (Wikipedia)</a></li>
+<li>G. F. Franklin, J. D. Powell और M. L. Workman, <em>Digital Control of Dynamic Systems</em>, 3rd ed., Addison-Wesley, 1998 (PID कंट्रोलरों का विविक्तीकरण और zero-order hold)</li>
+<li>K. J. Åström और T. Hägglund, <em>Advanced PID Control</em>, ISA, 2006 (digital PID और anti-windup)</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Discrete PID Controller</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Inport</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Outport</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Step</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Subsystem</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Transfer Fcn</a></li> </ul>
+</section>
+<nav aria-label="कंट्रोल डिज़ाइन में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../monte_carlo_robustness/hi/" rel="prev">पिछला: Monte Carlo robustness</a><a class="button button-secondary" href="../../process_mpc_fopdt/hi/" rel="next">अगला: FOPDT model predictive control with GEKKO</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

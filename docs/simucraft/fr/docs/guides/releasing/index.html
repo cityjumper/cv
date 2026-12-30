@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Publier une version de SimuCraft - guides SimuCraft</title>
+<meta content="Pour les mainteneurs." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/releasing" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/releasing" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/releasing" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/releasing" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/releasing" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/releasing" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/releasing" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Publier une version de SimuCraft - guides SimuCraft" property="og:title"/>
+<meta content="Pour les mainteneurs." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/releasing" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Exemples</a>
+
+<a href="../../../languages/">Langages</a>
+<a aria-current="true" href="../../">Documentation</a>
+<a href="../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentation</a></li>
+<li><a href="../../#group-extending-simucraft">Étendre SimuCraft</a></li>
+<li aria-current="page" lang="fr">Publier une version de SimuCraft</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Publier une version de SimuCraft</h1>
+<p class="lead" lang="fr">Pour les mainteneurs.</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/releasing/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/releasing/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/releasing/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/releasing/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#deux-façons-de-préparer-une-version">Deux façons de préparer une version</a></li>
+<li class="toc-2"><a href="#fusionner-la-pr-de-version">Fusionner la PR de version</a></li>
+<li class="toc-2"><a href="#qualification-de-la-version">Qualification de la version</a></li>
+<li class="toc-2"><a href="#les-notes">Les notes</a></li>
+<li class="toc-2"><a href="#garde-fous">Garde-fous</a></li>
+<li class="toc-2"><a href="#analyse-de-sécurité">Analyse de sécurité</a></li>
+<li class="toc-2"><a href="#les-chiffres">Les chiffres</a></li>
+<li class="toc-2"><a href="#performance">Performance</a></li>
+<li class="toc-2"><a href="#sbom">SBOM</a></li>
+<li class="toc-2"><a href="#licences">Licences</a></li>
+<li class="toc-2"><a href="#essai-à-blanc">Essai à blanc</a></li>
+<li class="toc-2"><a href="#mise-à-jour-du-site-web">Mise à jour du site web</a></li>
+<li class="toc-2"><a href="#signature">Signature</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>Pour les mainteneurs. Une seule commande prépare une PR de version avec le changement de numéro de version et les notes de version ; la fusion de la PR
+pose l'étiquette de la version et la compilation existante la publie. Rien n'est publié tant qu'une personne n'a pas relu les notes.</p>
+<h2 id="deux-façons-de-préparer-une-version">Deux façons de préparer une version</h2>
+<ul>
+<li><strong>Sur GitHub :</strong> Actions &gt; <strong>Prepare release</strong> &gt; Run workflow. Choisissez <code>bump</code> (patch, minor, major) ou saisissez une <code>version</code> explicite
+(<code>0.2.0</code>, ou <code>0.2.0-rc.1</code> pour une préversion). Cela ouvre la PR <strong>release: vX.Y.Z</strong>.</li>
+<li><strong>Sur votre machine :</strong> <code>scripts/release.sh --bump minor --pr</code> (ou <code>--version 0.2.0-rc.1</code>). Le script crée la branche <code>release/vX.Y.Z</code> et un commit ;
+avec <code>--pr</code>, il la pousse et ouvre la PR. Il faut <code>gh</code> et une copie propre d'un <code>main</code> à jour.</li>
+</ul>
+<p>La PR modifie la version dans <code>Cargo.toml</code>, <code>Cargo.lock</code>, <code>python/pyproject.toml</code>, <code>python/uv.lock</code> et <code>python/src/simucraft/__init__.py</code> (un test vérifie
+qu'elles concordent), ajoute les notes à <code>CHANGELOG.md</code> (le plus récent en premier) et écrit <code>docs/releases/vX.Y.Z.md</code> ainsi que l'index
+<code>docs/releases/README.md</code>. Modifiez les notes dans la PR comme vous voulez.</p>
+<h2 id="fusionner-la-pr-de-version">Fusionner la PR de version</h2>
+<p>À la fusion de la PR, <strong>Tag release</strong> pose l'étiquette <code>vX.Y.Z</code> sur le commit de fusion et lance <strong>Release</strong> sur cette étiquette (GitHub ne lance pas de
+workflow à partir d'une étiquette créée avec le jeton du workflow ; le workflow d'étiquetage le déclenche donc explicitement). <strong>Release</strong> compile toutes les
+plateformes et publie la release GitHub avec <code>docs/releases/vX.Y.Z.md</code> comme texte, ou avec les notes générées par GitHub si ce fichier manque. Une version
+contenant un <code>-</code>, comme <code>0.2.0-rc.1</code>, est publiée comme préversion.</p>
+<h2 id="qualification-de-la-version">Qualification de la version</h2>
+<p>Avant que <strong>Release</strong> ne publie quoi que ce soit, un test plus long s'exécute sous Windows, Linux et macOS. Un échec arrête la version et indique quel
+système d'exploitation et quelle suite ont échoué.</p>
+<p><strong>Ce qui s'exécute</strong> (workflow <code>release-test.yml</code>, appelé par <code>release.yml</code>, aussi lancé à la main et chaque dimanche à 03:00 UTC sur <code>main</code>) :</p>
+<ul>
+<li>par système, en même temps : toute la suite Rust (clippy et tous les tests, y compris ceux de l'interface), toute la suite Python (<code>python/tests</code>
+et <code>examples/tests</code>, tests lents compris) et les tests des SDK de composants (Python, Julia 1.13, Rust) ;</li>
+<li>par paquet construit (Linux sur ubuntu-22.04 et sur un Ubuntu plus récent, Windows, macOS Apple Silicon, macOS Intel sous Rosetta) :
+<code>scripts/qualify_package.py</code> décompresse le paquet dans un environnement propre (un dossier personnel temporaire, un <code>PATH</code> minimal, aucune copie du
+dépôt, un chemin d'espace de travail avec des espaces et des lettres non ASCII), vérifie l'initialisation de l'espace de travail au premier
+démarrage, simule <strong>chaque</strong> modèle d'exemple avec <code>simucraft --run</code>, compare les sorties à <code>scripts/qualify_expected.json</code> et exécute, avec l'uv
+intégré, l'exemple qui a besoin d'un paquet Python tiers. Vous pouvez le lancer vous-même : <code>python scripts/qualify_package.py &lt;paquet&gt; --json report.json</code>.</li>
+</ul>
+<p><strong>Durée attendue :</strong> une à deux heures par système (une estimation, tant que les premières exécutions ne sont pas mesurées) ; les systèmes et les suites
+s'exécutent en parallèle, donc la version attend la plus lente. Les caches (cargo, uv, le depot de Julia) raccourcissent les exécutions suivantes.</p>
+<p><strong>Lire les résultats :</strong> le résumé de l'exécution contient un tableau des suites par système avec la durée de chacune, et la première erreur de chaque suite
+en échec. Une étape en échec affiche une ligne <code>::error::</code>, par exemple <code>Rust UI tests 2/2 failed on windows: ...</code>. Les captures de l'interface de chaque
+système sont dans les artefacts <code>ui-shots-linux</code>, <code>ui-shots-windows</code> et <code>ui-shots-macos</code>. Le tableau du paquet liste chaque exemple avec PASS, FAIL ou SKIP
+(un exemple qui a besoin de Julia ou d'un autre outil absent de l'environnement propre est ignoré et nommé, jamais caché).</p>
+<p><strong>Échecs connus d'une plateforme :</strong> un test qui échoue sur un seul système et n'est pas encore corrigé figure dans <code>tests/platform-skips.toml</code> avec
+<code>runner</code> (<code>rust</code> ou <code>pytest</code>), <code>test</code>, <code>os</code> et <code>issue</code>. Rust reçoit <code>--skip</code> ; pytest marque le test comme ignoré avec le lien de l'issue comme
+motif, si bien que <code>pytest -ra</code> l'affiche. Une entrée sans issue fait échouer la première étape de l'exécution (<code>python/tests/test_platform_skips.py</code>
+vérifie aussi le fichier). Supprimez l'entrée quand l'issue est corrigée.</p>
+<p><strong>L'exécution hebdomadaire :</strong> un échec ouvre l'issue <strong>Release qualification failing on main</strong>, ou la met à jour si elle est ouverte ; la prochaine exécution
+réussie la ferme. N'étiquetez pas une version tant qu'elle est ouverte, sauf si vous savez pourquoi.</p>
+<p><strong>Pas encore couvert :</strong> le <code>.dmg</code> sous Gatekeeper (quarantaine), les composants C et la compilation d'ubuntu-22.04 sur des distributions plus anciennes.
+Si le runner n'a pas Rosetta, une exécution manuelle avertit seulement, mais une exécution d'étiquette échoue : une version n'est jamais publiée avec un paquet Intel qui n'a pas été lancé.</p>
+<p><strong>Exemples ignorés :</strong> les exemples qui ont besoin de Julia, de Rust ou de ffmpeg, d'un téléchargement de registre ou d'une image de conteneur sont ignorés dans la qualification du paquet (l'environnement propre n'en a aucun) et nommés dans le tableau avec le motif et le nombre. La suite des composants et leurs tests de modèle les couvrent. Une omission pour un motif que <code>scripts/qualify_expected.json</code> ne liste pas fait échouer l'exécution.</p>
+<h2 id="les-notes">Les notes</h2>
+<p>Elles sont écrites à partir des pull requests fusionnées depuis la dernière étiquette <code>v*</code>, sans étape d'IA : le <code>## Summary</code> de chaque PR (à défaut, son
+premier paragraphe) est condensé en une à trois phrases et regroupé selon le préfixe du titre (<code>feat</code>, <code>fix</code>, <code>docs</code> ; refactor/test/ci/chore/build/perf vont dans
+« Under the hood »). Les points forts sont les PR feat qui ferment un ticket, les descriptions les plus longues d'abord. Les notes de mise à jour sont les PR qui
+mentionnent breaking, renamed, « now requires » ou migration, ou qui portent le label <code>breaking</code>. Elles sont uniquement en anglais, comme les ADR, et s'affichent
+dans l'application sous Documentation &gt; Releases.</p>
+<h2 id="garde-fous">Garde-fous</h2>
+<p>La version est refusée, avec un message qui dit pourquoi, si l'étiquette existe déjà, si aucune PR n'a été fusionnée depuis la dernière étiquette, ou si la CI de
+<code>main</code> est rouge, encore en cours ou illisible. On contourne le garde-fou de la CI avec <code>--allow-red-ci</code> (script) ou l'entrée <code>allow_red_ci</code> (workflow) ; ne
+l'utilisez que si vous savez pourquoi la CI n'est pas verte, par exemple quand Actions est indisponible.</p>
+<h2 id="analyse-de-sécurité">Analyse de sécurité</h2>
+<p>Chaque version est analysée à la recherche d'avis connus (CVE, GHSA, RUSTSEC) avec <a href="https://google.github.io/osv-scanner/" rel="nofollow ugc noopener noreferrer">osv-scanner</a>
+(<code>scripts/security_scan.py</code> ; la base OSV inclut RustSec, les avis GitHub et PyPA). Il lit <code>Cargo.lock</code>, <code>python/uv.lock</code> et chaque
+<code>uv.lock</code> et <code>Cargo.lock</code> sous <code>examples/</code>, <code>components/</code> et <code>sdk/</code>. Les <code>Manifest.toml</code> Julia ne sont <strong>pas couverts</strong> (osv-scanner ne gère pas Julia) ; les notes et le
+résumé du job le disent. Le binaire <code>uv</code> embarqué n'est dans aucun lockfile, il n'est donc pas analysé. <code>cargo deny</code> (<code>deny.toml</code>) continue de vérifier les avis et les licences Rust sur chaque PR.</p>
+<p><strong>Ce qui bloque.</strong> Un avis <strong>critical</strong> (CVSS 9.0 ou plus) ou <strong>high</strong> (7.0 ou plus) non ignoré dans <code>Cargo.lock</code> ou <code>python/uv.lock</code>, les deux fichiers de ce qui part dans l'application et son moteur :</p>
+<ul>
+<li>le job <code>security</code> de <strong>Release</strong> échoue, nomme le paquet, la version, le lockfile et l'avis, et <code>release</code> en dépend : rien n'est publié ;</li>
+<li>une <strong>pull request</strong> n'échoue que pour un avis <em>nouveau</em> de ce type par rapport à <code>main</code> (le job <code>Security advisories</code> de la CI), pour qu'un avis ancien n'arrête pas toutes les PR sans rapport ; la liste complète est dans le résumé du job ;</li>
+<li>une analyse quotidienne de <code>main</code> (<code>security-scan.yml</code>) ouvre ou met à jour le ticket <strong>Security advisories on main</strong>, et le ferme quand l'analyse est de nouveau propre.</li>
+</ul>
+<p><strong>Ce qui est seulement signalé.</strong> La gravité moyenne, faible ou inconnue (les avis « unmaintained » et « unsound » de RustSec n'ont pas de score) et tous les avis des lockfiles d'exemples et de composants : ils ne sont pas dans le binaire de l'application,
+ce sont des modèles dont l'utilisateur résout les environnements, et la correction est une PR ordinaire. Ils figurent dans le résumé du job et dans les notes de version.</p>
+<p><strong>Avis sans score.</strong> Un avis sans score CVSS ni libellé de gravité est signalé comme « unknown » et ne bloque pas (dans les notes, le résumé du job et le ticket). Ceux de Rust
+sont en plus couverts par <code>cargo deny</code>, qui fait échouer chaque PR pour toute vulnérabilité RustSec. <code>security_scan.py scan --fail-on-unknown</code> (aussi pour <code>check</code>) fait bloquer aussi les unknown ; c'est désactivé par défaut.</p>
+<p><strong>Dépendances de développement.</strong> <code>python/uv.lock</code> inclut les dépendances de développement (pytest et consorts) : un avis qui les touche bloque donc aussi. C'est voulu : l'environnement de développement est celui qui construit et teste la version.</p>
+<p><strong>La liste d'exclusion</strong> est <code>.osv-scanner.toml</code> (format d'osv-scanner). Chaque entrée exige un <code>id</code> (ou un alias), un <code>reason</code> (pourquoi SimuCraft n'est pas concerné, ou ce qui atténue) et une date <code>ignoreUntil</code> au plus un an plus tard :</p>
+<pre tabindex="0"><code class="language-toml">[[IgnoredVulns]]
+id = "GHSA-xxxx-xxxx-xxxx"
+ignoreUntil = 2027-06-30
+reason = "The vulnerable function is never called: SimuCraft uses the crate only for ..."
+</code></pre>
+<p>Une raison ou une date manquante, une date dépassée ou un id répété font échouer l'analyse (et l'exécution quotidienne ouvre le ticket) : une exclusion ne peut donc pas être oubliée. Renouvelez une entrée avec une nouvelle raison après réexamen, ou corrigez la dépendance.
+Les avis ignorés restent dans les notes avec leur raison. <code>python3 scripts/security_scan.py ignores</code> valide le fichier sans analyseur.</p>
+<p><strong>La section Security des notes</strong> est ajoutée par <code>scripts/release.py</code> :</p>
+<ul>
+<li><strong>Fixed since vX.Y.Z :</strong> les avis présents dans les lockfiles de l'étiquette précédente (lus avec <code>git show</code>, sans checkout) et disparus, chacun avec le changement de dépendance (ancienne vers nouvelle version) et la PR qui l'a fait, quand l'historique git permet de la trouver ;</li>
+<li><strong>Known advisories, not fixed :</strong> tout ce qui est encore présent, avec la gravité, la version qui corrige et, s'il est ignoré, la raison et la date ; <em>New since the last release</em> marque un avis absent de l'étiquette précédente ;</li>
+<li><strong>Not covered :</strong> ce que l'analyse ne voit pas.</li>
+</ul>
+<p>La première version n'a rien à comparer : elle ne liste que les avis connus. Le texte d'un avis vient d'une base de données tierce : liens et HTML en sont retirés et il est assaini comme le texte des PR.
+<code>release.py</code> a besoin d'<code>osv-scanner</code> pour cette section : installez-le avec <code>brew install osv-scanner</code>, ou utilisez <code>--no-security</code> pour l'omettre. Sans l'analyseur, une exécution locale avertit et omet la section ; le workflow <strong>Prepare release</strong> installe l'analyseur épinglé et échoue s'il manque.
+En local, <code>python3 scripts/security_scan.py scan</code> montre ce qui bloquerait et <code>diff --base v0.1.0</code> ce qui est corrigé depuis une étiquette. L'analyseur de la CI est épinglé avec une somme de contrôle dans <code>scripts/install-osv-scanner.sh</code> (mettez à jour version et somme ensemble).</p>
+<h2 id="les-chiffres">Les chiffres</h2>
+<p>Les notes de la PR de version contiennent la section générée <strong>Les chiffres</strong> ("By the numbers", #406) : tests par langage, exemples, pages de documentation, blocs et lignes de code, chacun avec l'évolution depuis la version précédente (son <code>metrics.json</code> joint, trouvé comme avec <code>release_metrics.py render --previous auto</code>). Personne ne saisit un nombre à la main. <code>release.py</code> prend les comptes dans <code>--metrics FILE</code> (un fichier de <code>release_metrics.py collect</code>) ou les calcule lui-même sans lancer de suite ; le workflow <strong>Prepare release</strong> les calcule sur <code>main</code> et ajoute la couverture et la qualification de la dernière exécution réussie de <strong>Release metrics</strong> sur <code>main</code>, s'il y en a une (sinon le tableau indique que la couverture n'a pas été mesurée). La section indique le commit mesuré. Après le tag, les métriques complètes (mesurées sur le tag, avec couverture) sont jointes à la release GitHub et leur tableau remplace cette section sur la page ; ces chiffres font foi. <code>--no-metrics</code> omet la section. Une exécution locale qui ne peut pas les calculer avertit et l'omet ; avec <code>--github-commit</code> c'est une erreur.</p>
+<h2 id="performance">Performance</h2>
+<p>Les notes de version comportent aussi une section <strong>Performance</strong> (#404) : la nouvelle version face à la précédente, chronométrée sur le même runner dans le même job (<code>scripts/release_bench.py</code>, lancé seulement par le workflow des métriques, jamais sur les pull requests). Chaque cas est exécuté en alternance sur les deux versions après un échauffement et rapporté avec la médiane et une bande de bruit ; les notes ne listent que les changements supérieurs à la fois au seuil (5 %) et au bruit. Une régression est signalée par un symbole d'avertissement et n'arrête pas la version (les runners sont bruités), mais il faut l'expliquer dans les notes avant d'annoncer la version. Les résultats bruts sont joints à la version sous le nom <code>bench.json</code>. Sans version précédente, la section indique que rien n'a été comparé. Ajouter un cas : <code>docs/design/release-metrics.md</code>.</p>
+<h2 id="sbom">SBOM</h2>
+<p>Chaque paquet a une nomenclature logicielle au format CycloneDX 1.6 JSON, <code>simucraft-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.cdx.json</code> (Linux x86_64, Windows x86_64, macOS arm64 et x86_64), publiée comme ressource de la version à côté du paquet et citée dans les notes de version. Le job <code>build</code> de <code>release.yml</code> la produit avec <code>scripts/release_sbom.py</code> à partir du paquet terminé (après la notarisation), sur le runner qui l'a construit.</p>
+<p>Ce que contient chaque fichier :</p>
+<ul>
+<li><strong>L'application et uv :</strong> le binaire <code>simucraft</code> et le <code>uv</code> fourni, avec le SHA-256 des fichiers tels qu'ils sont dans le paquet, et <code>uv</code> avec son URL de paquet (<code>pkg:github/astral-sh/uv@&lt;version&gt;</code>). Le composant racine du SBOM porte le SHA-256 du fichier du paquet.</li>
+<li><strong>Crates Rust :</strong> les crates liés dans l'application pour cette cible (<code>cargo metadata --filter-platform</code>, avec les options de la compilation, donc la compilation Linux n'a pas les crates de WebKit) : nom, version, <code>pkg:cargo/...</code>, l'expression de licence déclarée par le crate, le SHA-256 de <code>Cargo.lock</code> et les dépendances. Les crates qui n'existent qu'à la compilation (scripts de compilation et leurs dépendances, proc-macro, dépendances de développement) sont exclus.</li>
+<li><strong>Paquets Python :</strong> ce que le moteur installe au premier démarrage, d'après <code>python/uv.lock</code> pour la plateforme et le Python de <code>python/.python-version</code> : <code>pkg:pypi/...</code>, les hachages des wheels de la plateforme (le sdist à défaut) et les dépendances. Ils ne sont pas dans le paquet : le <code>uv</code> fourni les télécharge, c'est donc la résolution du lock et non une liste de fichiers livrés. L'application installe aussi le groupe <code>dev</code> (elle lance <code>uv run</code> sans <code>--no-dev</code>), ces paquets sont donc requis et portent la propriété <code>simucraft:group = dev</code>. Le Python est celui de <code>python/.python-version</code> ; une version avec seulement le mineur compte comme <code>X.Y.0</code>, un marqueur sur le correctif est donc une approximation, et un marqueur avec une variable inconnue du générateur donne un avertissement et liste le paquet. Leurs licences ne sont pas listées : le lock n'en a pas et rien n'est deviné.</li>
+<li><strong>Ressources :</strong> <code>python</code>, <code>examples</code>, <code>docs</code> et <code>components</code> comme composants <code>data</code>, avec le nombre de fichiers, la taille et une empreinte de la liste des fichiers.</li>
+</ul>
+<p>La licence propre de SimuCraft n'est pas encore décidée : le composant racine n'en a donc aucune.</p>
+<p>La sortie est reproductible : pas d'horodatage sauf si <code>SOURCE_DATE_EPOCH</code> est défini (la version utilise l'heure du commit), et le numéro de série est dérivé du contenu. Pour en produire un en local : <code>python scripts/release_sbom.py dist/&lt;paquet&gt; --target &lt;rust-triple&gt;</code> depuis la copie qui a servi à construire le paquet (il refuse un <code>python/uv.lock</code> qui n'est pas celui du paquet).</p>
+<p><strong>Lecture et vérification.</strong> <code>jq '.components | length' &lt;fichier&gt;</code> compte les composants ; <code>jq -r '.components[] | select(.purl | startswith("pkg:cargo/")) | "\(.name) \(.version)"' &lt;fichier&gt;</code> liste les crates. Comparez <code>sha256sum &lt;paquet&gt;</code> avec le hachage de <code>metadata.component</code>. Lorsque l'attestation est disponible pour le dépôt, chaque SBOM est aussi attesté avec les attestations d'artefacts GitHub (job <code>attest</code>, builds de tag uniquement, sans bloquer la version) : <code>gh attestation verify &lt;paquet&gt; --repo &lt;owner&gt;/&lt;repo&gt; --predicate-type https://cyclonedx.org/bom</code>.</p>
+<h2 id="licences">Licences</h2>
+<p>La licence de SimuCraft lui-même n'est pas encore décidée (#694) ; cette section concerne les licences de ce qu'il utilise.</p>
+<p><strong>Politique.</strong> La liste des licences autorisées est <code>[licenses].allow</code> dans <code>deny.toml</code> : <code>cargo deny</code> l'applique aux crates Rust (job <code>cargo-deny</code>), et <code>scripts/licence_check.py</code> applique <strong>la même liste</strong> aux paquets Python (il lit <code>deny.toml</code>, il n'y a pas de seconde copie). Le copyleft (GPL, LGPL, AGPL) n'y figure pas. Une nouvelle licence est une décision : l'ajouter à <code>deny.toml</code> avec la crate qui en a besoin, jamais comme autorisation générale. Ce dont seul Python a besoin se trouve dans <code>licences-python.toml</code>, chaque entrée avec une <code>reason</code> qui nomme le paquet.</p>
+<p><strong>Le contrôle Python.</strong> <code>uv.lock</code> ne contient pas de licences ; le contrôle les lit donc dans les METADATA des paquets installés par <code>uv sync --frozen</code> dans <code>python/</code> (ce que l'application installe, groupe dev compris) : le champ <code>License-Expression</code>, sinon le champ <code>License</code> (une expression SPDX ou un nom connu comme « Apache 2.0 »), sinon les classifiers <code>License ::</code> ; <code>licences-python.toml</code> peut compléter un paquet dont les métadonnées n'indiquent rien d'utilisable. <code>A OR B</code> passe si un côté est autorisé, <code>A AND B</code> si les deux le sont. Le job <code>licences</code> de <code>ci.yml</code> l'exécute pour chaque pull request, et <code>release.yml</code> l'exécute avant la publication (<code>release</code> en dépend). Un échec nomme le paquet, sa licence et la façon dont il est tiré, par exemple <code>deep 0.5: GPL-3.0-only is not on the allow-list ...; pulled in by good -&gt; deep</code>. En local : <code>cd python &amp;&amp; uv sync --frozen &amp;&amp; cd .. &amp;&amp; python scripts/licence_check.py</code> (<code>--list</code> affiche chaque paquet).</p>
+<p><strong>Exceptions.</strong> Un paquet dont la licence n'est pas dans la liste est soit remplacé, soit doté d'une <code>[[exception]]</code> dans <code>licences-python.toml</code> avec <code>package</code>, <code>licence</code> et une <code>reason</code>. Une exception ne couvre que ce paquet et cette licence exacte : si une nouvelle version change de licence, le contrôle échoue de nouveau. Aujourd'hui, les exceptions sont des bibliothèques LGPL que l'<code>uv</code> de l'utilisateur installe depuis PyPI et que SimuCraft importe sans les modifier (<code>ase</code>, <code>casadi</code>, <code>psycopg</code>, <code>psycopg-binary</code>, <code>pymssql</code>, <code>simplekml</code>) ; à revoir quand la licence de SimuCraft sera décidée. Les exceptions, remplacements et ajouts inutilisés sont signalés comme avertissements : les supprimer.</p>
+<p><strong>Le fichier de mentions.</strong> Chaque paquet contient <code>THIRD_PARTY_LICENSES.txt</code> (à côté du binaire sous Linux et Windows, dans <code>SimuCraft.app/Contents/Resources</code> sous macOS), produit par <code>scripts/package.sh</code> avec <code>scripts/third_party_notices.py</code> ; il est généré, pas versionné. Il contient les textes de licence des crates Rust liées pour la cible (pris dans les sources des crates du registre cargo, donc la compilation passe d'abord ; une crate sans fichier de licence reçoit le texte standard MIT ou Apache-2.0 avec ses auteurs de <code>Cargo.toml</code>), des paquets Python (depuis l'environnement synchronisé : l'<code>uv</code> fourni en crée un avec <code>uv sync --frozen</code>, ou définir <code>SIMUCRAFT_NOTICES_VENV</code>), de l'<code>uv</code> fourni (<code>packaging/licences/</code>), des polices d'egui et des bibliothèques web sous <code>python/src/simucraft/des/viewer/vendor</code>. Les composants au texte identique partagent une seule copie, et l'ordre est fixe. <code>NOTICES_CARGO_FLAGS</code> porte les options cargo de la compilation (la release le définit comme l'étape SBOM).</p>
+<p><strong>Dans l'application.</strong> <strong>Aide &gt; À propos de SimuCraft &gt; Licences</strong> ouvre le fichier dans une fenêtre défilante en lecture seule (<strong>Copier</strong> copie tout). Une version de développement n'a pas ce fichier et le dit.</p>
+<h2 id="essai-à-blanc">Essai à blanc</h2>
+<p><code>scripts/release.sh --bump minor --dry-run</code> affiche la prochaine version et le brouillon des notes, sans rien modifier. Ajoutez <code>--json</code> pour la forme lisible
+par machine qu'utilise le workflow.</p>
+<h2 id="mise-à-jour-du-site-web">Mise à jour du site web</h2>
+<p>Après une version stable (pas une préversion), le job <code>notify-site</code> de <code>release.yml</code> attend les exécutions <code>site-gallery</code> et <code>site-videos</code> du tag, puis envoie un dispatch <code>simucraft-release</code> à <code>cityjumper/simucraft-marketplace</code>, qui ouvre la PR de mise à jour du site (ADR 0101). Définissez le secret de dépôt <code>SITE_DISPATCH_TOKEN</code> : un PAT à granularité fine ou un jeton d'App limité à ce dépôt, avec « Contents: Read and write » (ce dont <code>repository_dispatch</code> a besoin) et rien d'autre. Sans le secret, le job est ignoré avec une notice. Il ne bloque jamais la version et ne la fait jamais échouer ; en cas d'avertissement, lancez à la main le workflow de mise à jour du site avec le tag.</p>
+<h2 id="signature">Signature</h2>
+<p>Les commits ne sont jamais non signés. Le script fait un commit normal : votre propre configuration de signature git s'applique (si la signature échoue,
+corrigez-la, ne la désactivez pas). Le workflow n'utilise pas git pour committer : il crée la branche, le commit et la PR par l'API GitHub avec le jeton du
+workflow, et GitHub signe ce commit au nom du bot. L'étiquette est une simple référence au commit de fusion signé. Le réglage du dépôt « Allow GitHub Actions to
+create and approve pull requests » doit être activé, et la CI ne démarre pas seule sur une PR ouverte avec le jeton du workflow : <strong>fermez puis rouvrez la PR</strong> (ou poussez un commit vide) pour la lancer. Ou définissez le secret de dépôt <code>RELEASE_TOKEN</code> (un jeton d'accès personnel ou d'App) : le workflow l'utilise pour la branche et la PR, et la CI s'exécute aussitôt.</p>
+</div>
+<nav aria-label="Autres guides dans Étendre SimuCraft" class="pager">
+<a class="button button-secondary" href="../rust-extensions/" rel="prev">Précédent : Écrire une extension de code en Rust</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/releasing/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/releasing/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/releasing/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/releasing/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

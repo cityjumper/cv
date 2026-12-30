@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "28800",
+    "step": "10",
+    "solver": "ode4"
+  },
+  "workspace": "# Room thermostat: a state chart switches the heater of a room\nband = 0.5          # degC, hysteresis around the setpoint\nboost_time = 1200   # s, full power for 20 minutes, then eco\nT_out = 5.0         # degC, outdoor temperature\nK = 22.0            # degC above outdoor at full power (steady state)\ntau = 3600.0        # s, thermal time constant of the room\n",
+  "description": "A room thermostat as a state chart: Off and Heating (with the substates Boost and Eco), hysteresis around the setpoint and a 20-minute boost (after(boost_time, sec)), controlling a first-order room temperature model.",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Setpoint",
+      "pos": [
+        40,
+        60
+      ],
+      "params": {
+        "step_time": "14400",
+        "initial_value": "18",
+        "final_value": "21"
+      }
+    },
+    {
+      "id": 2,
+      "type": "State Chart",
+      "name": "Thermostat",
+      "pos": [
+        200,
+        80
+      ],
+      "params": {
+        "inputs": "T, setpoint",
+        "outputs": "heater",
+        "locals": "cycles = 0",
+        "sample_time": "10",
+        "state_output": "true",
+        "chart": "{\"states\": [{\"id\": 1, \"name\": \"Off\", \"parent\": 0, \"initial\": true, \"entry\": \"heater = 0\", \"during\": \"\", \"exit\": \"\", \"x\": 40, \"y\": 150, \"w\": 160, \"h\": 80}, {\"id\": 2, \"name\": \"Heating\", \"parent\": 0, \"initial\": false, \"entry\": \"cycles += 1\", \"during\": \"\", \"exit\": \"\", \"x\": 320, \"y\": 40, \"w\": 480, \"h\": 320}, {\"id\": 3, \"name\": \"Boost\", \"parent\": 2, \"initial\": true, \"entry\": \"heater = 1\", \"during\": \"\", \"exit\": \"\", \"x\": 350, \"y\": 110, \"w\": 140, \"h\": 70}, {\"id\": 4, \"name\": \"Eco\", \"parent\": 2, \"initial\": false, \"entry\": \"heater = 0.8\", \"during\": \"\", \"exit\": \"\", \"x\": 620, \"y\": 250, \"w\": 140, \"h\": 70}], \"transitions\": [{\"id\": 5, \"src\": 1, \"dst\": 2, \"condition\": \"T < setpoint - band\", \"action\": \"\", \"priority\": 1}, {\"id\": 6, \"src\": 2, \"dst\": 1, \"condition\": \"T > setpoint + band\", \"action\": \"\", \"priority\": 1}, {\"id\": 7, \"src\": 3, \"dst\": 4, \"condition\": \"after(boost_time, sec)\", \"action\": \"\", \"priority\": 1}, {\"id\": 8, \"src\": 4, \"dst\": 3, \"condition\": \"after(boost_time, sec) && T < setpoint - 3 * band\", \"action\": \"\", \"priority\": 1}]}"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Transfer Fcn",
+      "name": "Room",
+      "pos": [
+        400,
+        70
+      ],
+      "params": {
+        "numerator": "[K]",
+        "denominator": "[tau 1]"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Constant",
+      "name": "Outdoor",
+      "pos": [
+        400,
+        170
+      ],
+      "params": {
+        "value": "T_out"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Sum",
+      "name": "Room temperature",
+      "pos": [
+        560,
+        90
+      ],
+      "params": {
+        "signs": "|++"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Scope",
+      "name": "Temperature",
+      "pos": [
+        720,
+        40
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Room temperature and setpoint (degC)"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Scope",
+      "name": "Heater",
+      "pos": [
+        720,
+        200
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Heater power (0-1) and active state (1 Off, 3 Boost, 4 Eco)"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "setpoint"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "heater",
+      "log": true
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "T",
+      "log": true,
+      "points": [
+        [
+          660,
+          300
+        ],
+        [
+          170,
+          300
+        ]
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        1
+      ],
+      "dst": [
+        7,
+        1
+      ],
+      "name": "state",
+      "log": true
+    }
+  ]
+}

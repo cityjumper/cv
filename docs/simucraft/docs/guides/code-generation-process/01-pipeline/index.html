@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Pipeline - Code generation process: specification - SimuCraft guides</title>
+<meta content="There are three code generators in SimuCraft." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation-process/01-pipeline" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation-process/01-pipeline" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/code-generation-process/01-pipeline" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/code-generation-process/01-pipeline" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/code-generation-process/01-pipeline" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/code-generation-process/01-pipeline" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation-process/01-pipeline" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Pipeline - Code generation process: specification - SimuCraft guides" property="og:title"/>
+<meta content="There are three code generators in SimuCraft." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation-process/01-pipeline" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">Examples</a>
+
+<a href="../../../../languages/">Languages</a>
+<a aria-current="true" href="../../../">Docs</a>
+<a href="../../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../../">Docs</a></li>
+<li><a href="../../../#group-integration">Integration</a></li>
+<li><a href="../">Code generation process: specification</a></li>
+<li aria-current="page" lang="en">Pipeline</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Pipeline</h1>
+<p class="lead" lang="en">There are three code generators in SimuCraft.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../../zh/docs/guides/code-generation-process/01-pipeline/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/code-generation-process/01-pipeline/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/code-generation-process/01-pipeline/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/code-generation-process/01-pipeline/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="Chapters" class="guide-chapters">
+<h2 class="guide-side-h">Chapters</h2>
+<ol>
+<li><a href="../">Code generation process: specification</a></li>
+<li><span aria-current="page" lang="en">Pipeline</span></li>
+<li><a href="../02-semantics-and-verification/">Semantics and verification</a></li>
+<li><a href="../03-limitations/">Limitations</a></li>
+<li><a href="../04-extending-and-glossary/">Extending and glossary</a></li>
+</ol>
+</nav>
+<details class="guide-toc">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#1-overview">1. Overview</a></li>
+<li class="toc-2"><a href="#2-pipeline-stage-by-stage">2. Pipeline, stage by stage</a></li>
+<li class="toc-3"><a href="#21-load-and-validate-the-model">2.1 Load and validate the model</a></li>
+<li class="toc-3"><a href="#22-pick-the-scope">2.2 Pick the scope</a></li>
+<li class="toc-3"><a href="#23-flatten-subsystems-and-inline-references">2.3 Flatten subsystems and inline references</a></li>
+<li class="toc-3"><a href="#24-check-every-block-can-be-lowered">2.4 Check every block can be lowered</a></li>
+<li class="toc-3"><a href="#25-schedule-sample-times-and-ticks">2.5 Schedule, sample times and ticks</a></li>
+<li class="toc-3"><a href="#26-lowering-each-block-to-scir-ops">2.6 Lowering: each block to SCIR ops</a></li>
+<li class="toc-3"><a href="#27-the-scir-document">2.7 The SCIR document</a></li>
+<li class="toc-3"><a href="#28-expansion-to-the-kernel-ast">2.8 Expansion to the kernel AST</a></li>
+<li class="toc-3"><a href="#29-backend-printing">2.9 Backend printing</a></li>
+<li class="toc-3"><a href="#210-output-report-and-history">2.10 Output, report and history</a></li>
+<li class="toc-3"><a href="#211-co-simulation-component-and-comparison-model-optional">2.11 Co-simulation component and comparison model (optional)</a></li>
+<li class="toc-3"><a href="#212-hardware-backend-vhdl">2.12 Hardware backend: VHDL</a></li>
+<li class="toc-3"><a href="#213-verify-comparison-hdl-analysis-and-yosys-estimate-optional">2.13 Verify: comparison, HDL analysis and Yosys estimate (optional)</a></li>
+<li class="toc-3"><a href="#214-integer-c-for-fixed-point-models">2.14 Integer C for fixed-point models</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<h2 id="1-overview">1. Overview</h2>
+<p>There are three code generators in SimuCraft. They answer different questions, so they make different promises.</p>
+<ul>
+<li><strong>View Code</strong> (<code>simucraft/codegen.py</code>) writes the Python program that the engine itself runs. It needs SimuCraft.</li>
+<li><strong>Generate Code with AI</strong> (<code>simucraft/aicodegen.py</code>) asks a language model to write the program. Nothing is
+checked by the generator, and the same request can give different code.</li>
+<li><strong>Generate Code</strong> (the SimuCraft generator, <code>simucraft/irgen/</code>) lowers the model to SCIR, a typed intermediate
+representation, and prints it in C, C++, Python, Rust or Julia. The output needs no SimuCraft and is byte-identical
+for the same input. The hardware backends, VHDL and SystemVerilog, take fixed-point models only (section 2.12).</li>
+</ul>
+<p>The generator is a fixed pipeline with no language model in it. The first figure compares the three side by side:
+their inputs, their outputs and what each guarantees. Section 7.6 has the same comparison as a table. The second
+figure shows the eleven stages of section 2.</p>
+<p><img alt="The three ways to get code from a model: View Code, Generate Code and Generate Code with AI" decoding="async" height="400" loading="lazy" src="../../../../static/guides/codegen-generators.svg" width="1020"/></p>
+<p><em>Legend: three columns, one for each generator. Each column lists the input, the output and the guarantees. View Code
+writes the engine's own Python loop, and it is the same as Run by construction. The SimuCraft generator (labelled
+Generate Code) lowers supported blocks to SCIR and prints five languages, with the same bytes for the same input and
+outputs that match the engine. Generate Code with AI writes the program with a language model, so it is not
+deterministic and not checked against the engine.</em></p>
+<p><img alt="Pipeline from model JSON to output files, with the refusal points" decoding="async" height="420" loading="lazy" src="../../../../static/guides/codegen-pipeline.svg" width="1060"/></p>
+<p><em>Legend: each box is one stage of section 2, in the order the generator runs them, from the model JSON at the top to the
+files, report and harness at the end. Red labels mark the refusal points, each with its G-code range from section 7. A
+refusal stops generation, and nothing is written for it. A <code>.scir.json</code> skips the model stages and is validated on
+reading (G7xx).</em></p>
+<h2 id="2-pipeline-stage-by-stage">2. Pipeline, stage by stage</h2>
+<p>The table gives the summary. Each stage has its own section below.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Code</th>
+<th>Takes</th>
+<th>Produces</th>
+<th>Can refuse with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Load and options</td>
+<td><code>irgen/api.py</code>, <code>irgen/options.py</code></td>
+<td>model file, stdin model or <code>.scir.json</code></td>
+<td>model dict with its absolute path, merged options</td>
+<td>G1xx, G3xx</td>
+</tr>
+<tr>
+<td>2. Scope</td>
+<td><code>irgen/scope.py</code></td>
+<td>the <code>codegen.scope</code> setting</td>
+<td>a part (Subsystem or Model Reference) and a wrapper model</td>
+<td>G2xx</td>
+</tr>
+<tr>
+<td>3. Flatten and variants</td>
+<td>the engine's compile step</td>
+<td>the wrapper model</td>
+<td>the compiled graph</td>
+<td>none of its own</td>
+</tr>
+<tr>
+<td>4. Lowering check</td>
+<td><code>irgen/lower.py</code> (<code>lowering_check</code>)</td>
+<td>every block in the sorted order</td>
+<td>the list of blocks that cannot be lowered</td>
+<td>G401, G402, G412 to G417</td>
+</tr>
+<tr>
+<td>5. Schedule and rates</td>
+<td><code>irgen/lower.py</code> (<code>fixed_steps</code>, <code>LowerCtx</code>)</td>
+<td>the compiled order, sample times, step and stop time</td>
+<td>ticks per block, step count</td>
+<td>G301</td>
+</tr>
+<tr>
+<td>6. Lowering</td>
+<td>each block's <code>lower()</code></td>
+<td>the block, its inputs and parameters</td>
+<td>SCIR signals, states, parameters and ops</td>
+<td>G403 to G411, G501 to G522</td>
+</tr>
+<tr>
+<td>7. SCIR document</td>
+<td><code>irgen/ir.py</code></td>
+<td>the lowered IR</td>
+<td>the <code>.scir.json</code> text, validated on reading</td>
+<td>G701 to G717</td>
+</tr>
+<tr>
+<td>8. Expansion</td>
+<td><code>irgen/expand.py</code> (<code>build_program</code>)</td>
+<td>the IR</td>
+<td>the kernel AST and the program plan</td>
+<td>G107, G801 to G805</td>
+</tr>
+<tr>
+<td>9. Backend printing</td>
+<td><code>irgen/backends/*.py</code></td>
+<td>the program plan</td>
+<td>one text per generated file</td>
+<td>G801 to G807 (HDL checks: G307, G417, G518, G605)</td>
+</tr>
+<tr>
+<td>10. Output</td>
+<td><code>irgen/options.py</code> (<code>write_outputs</code>)</td>
+<td>the files, the IR, the folder</td>
+<td>files under the model's folder</td>
+<td>G103, G109</td>
+</tr>
+<tr>
+<td>11. Co-simulation (optional)</td>
+<td><code>irgen/cosim.py</code></td>
+<td>the scope, the generated files</td>
+<td>the wrappers and the comparison model</td>
+<td>G901 to G908</td>
+</tr>
+</tbody>
+</table></div>
+<p>The engine builds the blocks and evaluates the parameters in stage 1. The check in stage 4 looks at the classes only
+and starts nothing. Stage 6 starts a probe copy of the model once, to read the type and size of each output
+(<code>Lowerer.probe_desc</code>). A refusal at any stage stops the run before a file is written, unless <code>unsupported</code> is <code>stub</code>
+(see stage 4).</p>
+<h3 id="21-load-and-validate-the-model">2.1 Load and validate the model</h3>
+<ul>
+<li><strong>Input:</strong> a model file, a model on standard input (<code>-</code>), or a <code>.scir.json</code> file. A <code>.scir.json</code> skips to stage 7.</li>
+<li><strong>Output:</strong> the model dict, with its absolute <code>path</code> set. The path decides where the output folder is.</li>
+<li><strong>Code:</strong> <code>load_source</code> in <code>irgen/api.py</code>. Options are read from the model's <code>codegen</code> section and merged with
+the command line or MCP overrides by <code>parse_options</code> in <code>irgen/options.py</code>. When the section is a list of
+<a href="../../code-generation/02-settings-and-program/#named-targets" rel="nofollow ugc noopener noreferrer">named targets</a> (ADR 0076), <code>select_target</code> first picks the one named by
+<code>--target</code> (or <code>target</code>), else the first; a flat section is one target, <code>default</code>. A malformed list is G113 and an
+unknown name is G114.</li>
+<li><strong>Invariants:</strong> the output folder is a plain relative name inside the model's folder (G103); the prefix is an
+identifier (G107); a file or path outside the model's folder is refused (G109).</li>
+<li><strong>Refusals:</strong> a missing or unreadable file (G304), text that is not a model (G305), a model on stdin without an
+absolute path (G306), and bad option values (G101 to G114).</li>
+<li><strong>Workspace and parameters:</strong> <code>Lowerer.__init__</code> builds <code>engine.Simulation</code>, which runs the workspace code and
+evaluates every parameter expression once. An expression that fails gives G303.</li>
+<li><strong>Solver:</strong> a fixed-step solver is used as it is. A variable-step solver is replaced by <code>ode4</code> at the model's step,
+and the replacement is written to the report's <code>overrides</code>. An unknown solver gives G302.</li>
+</ul>
+<h3 id="22-pick-the-scope">2.2 Pick the scope</h3>
+<ul>
+<li><strong>Input:</strong> the <code>codegen.scope</code> setting, <code>model</code> or a block path such as <code>Controller</code> or <code>Outer/Inner</code>.</li>
+<li><strong>Output:</strong> a <code>Part</code> (kind <code>subsystem</code> or <code>model_reference</code>, its path, its sample time and whether it is virtual)
+and a wrapper model. <code>part_model</code> gives the wrapper one root Inport and one root Outport per port of the part,
+typed from the compiled parent. The normal lowering then compiles the wrapper. A port can be a scalar, a vector or a matrix of
+<code>double</code>, <code>boolean</code>, <code>int32</code> or fixed point, and it keeps its shape. The default of an array port is typed
+(<code>np.zeros(shape, np.int32)</code> or <code>np.zeros(shape, np.bool_)</code>, and for fixed point a zero cast to the <code>fixdt</code> type), so the generated
+input has the type of the signal in the parent.</li>
+<li><strong>Code:</strong> <code>resolve_scope</code>, <code>part_model</code> and <code>list_scopes</code> in <code>irgen/scope.py</code>. Path segments are only matched
+against block names, never against files.</li>
+<li><strong>Sample time:</strong> a sampled atomic part runs at its own rate. When no step is given, the generated step is the
+part's sample time.</li>
+<li><strong>Refusals:</strong> the scope names no block, or an ambiguous one (G209); it is not a Subsystem or Model Reference (G207);
+its sample time cannot be evaluated (G202); the model does not compile (G210); the scope has enable or trigger
+ports (G203, out of scope); a Model Reference inside an atomic subsystem with its own rate (G206); a port that carries opaque
+data such as an image, a table or an audio object (G211).</li>
+</ul>
+<p><img alt="Scoped generation: the selected part, its inputs and outputs, and the rest of the model" decoding="async" height="380" loading="lazy" src="../../../../static/guides/codegen-scope.svg" width="1040"/></p>
+<p><em>Legend: the model is drawn with one Subsystem or Model Reference selected by <code>codegen.scope</code>. The selected part is the
+one generated. It becomes a copy with one Inport for each input and one Outport for each output, typed like the signals
+of the parent. The rest of the model, such as the plant, the sources and the scopes, is not generated.</em></p>
+<h3 id="23-flatten-subsystems-and-inline-references">2.3 Flatten subsystems and inline references</h3>
+<p>The generator does not flatten anything itself. The engine's compile step does it, and the generator reads the
+result (<code>sim.order</code>, <code>sim.blocks</code> and <code>sim.inputs</code>):</p>
+<ul>
+<li>a virtual Subsystem is flattened into its blocks;</li>
+<li>an atomic Subsystem is flattened too, but its blocks are scheduled as one unit that has its own rate;</li>
+<li>a Model Reference and a Variant Model are inlined. The active choice of a Variant Model is the one the engine
+compiled (<code>sim.variants</code>).</li>
+</ul>
+<p>A block whose name is a path, such as <code>Controller/Sum</code>, keeps that path in the messages and in the traceability
+comments.</p>
+<h3 id="24-check-every-block-can-be-lowered">2.4 Check every block can be lowered</h3>
+<ul>
+<li><strong>Input:</strong> every block in the sorted order.</li>
+<li><strong>Output:</strong> the list of blocks with no code generation, with the reason and the code of each.</li>
+<li><strong>Code:</strong> <code>lowering_check</code> in <code>irgen/lower.py</code>. It looks at the class only, so no block runs. A class has code
+generation when a <code>lower</code> method is defined in the class or a base class, and no class below that one overrides
+<code>output</code>, <code>update</code> or <code>derivative</code>. A class that overrides one of those without its own <code>lower</code> is refused (G402).</li>
+<li><strong>With <code>unsupported: fail</code></strong> (the default) every unsupported block is listed in one result, with <code>ok</code> false and no
+file written. The check is <code>UnsupportedBlocks</code>, one error for all the blocks.</li>
+<li><strong>With <code>unsupported: stub</code></strong> the rest of the model is generated. Each unsupported block becomes a stub: its outputs
+are zero, the program has a <code>TODO</code> comment and the block is reported under <code>stubbed</code>. A stub is not a model of the
+block, so results downstream of it differ from the engine.</li>
+</ul>
+<h3 id="25-schedule-sample-times-and-ticks">2.5 Schedule, sample times and ticks</h3>
+<ul>
+<li><strong>Order:</strong> the blocks are lowered in <code>sim.order</code>, the engine's sorted execution order. A block that reads a value
+from a block that comes later in the order is given a forward reference, resolved after all blocks are lowered
+(<code>Lowerer.resolve</code>).</li>
+<li><strong>Ticks:</strong> a block with sample time <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> has <code>ticks = round(T_s / h)</code>, where <math display="inline"><mrow><mi>h</mi></mrow></math> is the base step (<code>LowerCtx.__init__</code>).
+The ops of a discrete block carry that <code>rate</code>, and the generated code runs them when the step count is a multiple of it.</li>
+<li><strong>Steps:</strong> the number of steps is the largest integer <math display="inline"><mrow><mi>n</mi></mrow></math> with <math display="inline"><mrow><mi>n</mi><mtext> </mtext><mi>h</mi><mo>≤</mo><msub><mi>T</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow></mrow></msub><mo>+</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup><mo>max</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><msub><mi>T</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow></mrow></msub><mo stretchy="false">)</mo></mrow></math>
+(<code>fixed_steps</code>). The engine's <code>advance_to</code> uses the same bound. A count of <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>31</mn></mrow></msup></mrow></math> or more gives G301.</li>
+<li><strong>Algebraic loops:</strong> the generator does not check loops itself. The engine's compile step does, and it stops with
+the message <code>algebraic loop detected: ...</code>. The result then has <code>ok</code> false, and its <code>code</code> is empty: the loop has
+no refusal code yet (planned, #553; see the note in section 7). The loop finder and rule SC105 of the linter list the loops; see
+<a href="../../algebraic-loops/" rel="nofollow ugc noopener noreferrer">Algebraic loops</a>.</li>
+</ul>
+<h3 id="26-lowering-each-block-to-scir-ops">2.6 Lowering: each block to SCIR ops</h3>
+<ul>
+<li><strong>Input:</strong> the compiled block, its input signals (<code>lx.inp(i)</code>) and its parameters.</li>
+<li><strong>Output:</strong> signals (<code>lx.out(i)</code>), continuous or discrete states (<code>lx.cstate</code>, <code>lx.dstate</code>), folded parameters
+(<code>lx.param</code>) and ops in one of the three sections <code>output</code>, <code>derivative</code> or <code>update</code> (<code>lx.emit</code>).</li>
+<li><strong>Code:</strong> each block class has a <code>lower(self, lx)</code> method, placed next to its <code>output()</code> (the pattern is in
+section 8).</li>
+<li><strong>Types:</strong> the engine's data types map to SCIR types: <code>double</code> to <code>f64</code>, <code>boolean</code> to <code>bool</code> and <code>int32</code> to <code>i32</code>.
+Dimensions come from the compiled model.</li>
+<li><strong>Numbers only:</strong> a parameter is evaluated once by the engine and stored as a flat list of numbers. No expression
+text reaches the IR.</li>
+<li><strong>Contract:</strong> <code>lower()</code> must declare exactly as many continuous states as the block has (G410), and must define
+every output (G410). If it raises, the ops, signals and states it added are removed again, and the block is
+reported (or stubbed) as in stage 4.</li>
+<li><strong>Refusals:</strong> an input that is not connected (G403); a bus on a block that does not take one (G404); an operand
+shape that does not broadcast to the output shape (G406); an output type that is not supported (G407); a bus output (G405); the
+size of an initial state that does not match (G409); the vector and matrix limits in section 7.</li>
+<li><strong>Observed signals:</strong> the outputs of the program. With <code>outputs: auto</code> they are the root Outports if the model has
+any, and otherwise the inputs of the recorded Scopes.</li>
+</ul>
+<h3 id="27-the-scir-document">2.7 The SCIR document</h3>
+<ul>
+<li><strong>Input:</strong> the lowered IR. <strong>Output:</strong> the <code>.scir.json</code> file, written next to the sources.</li>
+<li><strong>Code:</strong> <code>Ir.to_json</code> and <code>Ir.from_json</code> in <code>irgen/ir.py</code>. The text is <code>json.dumps</code> with sorted keys, one-space
+indent and <code>allow_nan=False</code>, so it is byte-deterministic.</li>
+<li><strong>Layout:</strong> <code>scir</code> (the version: 1, 2 when the model has tunables, a struct interface or typed ports, 3 when an element-wise op has a
+broadcast operand, 4 when a per-channel filter op has <code>ch</code> &gt; 1 (it runs once per element of an array signal), 5 when the model has units (<code>codegen.references = modules</code>: the root's <code>units</code>, one SCIR document for each referenced model file, and the <code>call</code> op that runs one instance of a unit); every other document keeps version 1 and its bytes), <code>model</code>, <code>solver</code> (name, <code>h</code>, <code>stop</code>, <code>steps</code> and <code>tableau</code>, which holds <code>c</code>, <code>A</code> and <code>b</code>),
+<code>signals</code>, <code>cstates</code>, <code>dstates</code>, <code>params</code>, <code>inputs</code>, <code>outputs</code>, <code>scope</code> and the three sections <code>output</code>,
+<code>derivative</code> and <code>update</code>.</li>
+<li><strong>Reading back:</strong> <code>Ir.from_json</code> validates the whole document (function <code>validate</code>). Versions 1, 2, 3, 4 and 5 (G702); a document that uses a later version's feature under an earlier version number is refused (G703). Every
+name that reaches the code is an identifier, not reserved (G707). Enumerated fields are in the allowed set. Numbers
+are finite (G704) and integers are in range (G705). Sizes are limited: 1 Mi elements for one signal, state or
+parameter, 4 Mi in all, and 256 Ki ops (G709, G712). Each op name has an expansion rule (G715). Each field name and
+value is checked (G716). Each operand of an element-wise op is a scalar, as large as the output or (Sum, Gain, Product, Bias,
+Switch, Relational and Logical Operator) broadcast to it, a <code>matmul</code> has matching sizes, and a per-channel filter op has <code>ch</code> elements in its input and output and <code>ch</code> times its per-channel size in each state (G717).</li>
+<li><strong>Fixed-point types:</strong> a signal, discrete state, parameter or port can have the dtype <code>fixdt(s,wl,fl)</code>, for
+example <code>fixdt(1,16,15)</code>, where <code>s</code> is 0 or 1, <math display="inline"><mrow><mn>1</mn><mo>≤</mo><mi>w</mi><mi>l</mi><mo>≤</mo><mn>64</mn></mrow></math> and <math display="inline"><mrow><mo stretchy="false">|</mo><mi>f</mi><mi>l</mi><mo stretchy="false">|</mo><mo>≤</mo><mn>256</mn></mrow></math>. Only this canonical text is
+accepted, with no spaces. Any other text is G713. A value of such a signal is its stored integer <math display="inline"><mrow><mi>n</mi></mrow></math>, written as a
+JSON integer. The real value <math display="inline"><mrow><mi>n</mi><mo>·</mo><msup><mn>2</mn><mrow><mo>−</mo><mi>f</mi><mi>l</mi></mrow></msup></mrow></math> is not stored. A boolean, a float or an integer outside the range of
+the type is refused (G705). Every fixed-point constant is a parameter of that dtype, and ops never carry raw
+integers. The <code>fxcast</code> op converts fixed point to fixed point, with the enums <code>fxround</code> and <code>overflow</code>
+(a bad value is G716). The version stays 1: a reader that does not know fixed point refuses it with G713.</li>
+</ul>
+<p>The real document for <a href="../../../../examples/pid_step/" rel="nofollow ugc noopener noreferrer">pid_step</a> (from <code>simucraft ir</code>) has 4 signals, 2 parameters, 2
+continuous states (<code>x4</code> and <code>x3</code>, two values each), no discrete states, 4 ops in <code>output</code>, 2 in <code>derivative</code> and none
+in <code>update</code>. Its solver is <code>ode4</code> with <code>h</code> = 0.001, <code>stop</code> = 10.0 and <code>steps</code> = 10000. The third op of the <code>output</code>
+section is the Sum (after <code>step</code> and <code>tf</code>, before <code>pid</code>). This excerpt is that op, as one complete JSON object:</p>
+<pre tabindex="0"><code class="language-json">{
+ "block": "2",
+ "ins": [
+  "s1_0",
+  "s4_0"
+ ],
+ "name": "Sum",
+ "op": "sum",
+ "out": "s2_0",
+ "signs": [
+  1.0,
+  -1.0
+ ],
+ "type": "Sum"
+}
+</code></pre>
+<h3 id="28-expansion-to-the-kernel-ast">2.8 Expansion to the kernel AST</h3>
+<ul>
+<li><strong>Input:</strong> the validated IR. <strong>Output:</strong> a <code>Program</code>, with its members (state and signals), its parameter tables
+and its functions.</li>
+<li><strong>Code:</strong> <code>build_program</code> in <code>irgen/expand.py</code>. Each op is turned into kernel AST by one of 98 rules registered with
+<code>@handles(section, name)</code> (the six rules of the robotics ops are in <code>irgen/robotics_ops.py</code>, and the fixed-point
+rules, including <code>fxcast</code>, are in <code>irgen/fxexpand.py</code>). The AST has a small set of expressions (constants, variables,
+indexed values, binary and unary operators, calls, selections and casts) and statements (assignments, declarations,
+<code>if</code>, constant-range <code>for</code>, calls and comments).</li>
+<li><strong>Integer nodes:</strong> fixed-point arithmetic adds six expressions that carry an integer dtype <math display="inline"><mrow><mi>s</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math> or
+<math display="inline"><mrow><mi>u</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math>, with <math display="inline"><mrow><mn>1</mn><mo>≤</mo><mi>W</mi><mo>≤</mo><mn>128</mn></mrow></math>: <code>Resize</code> (an exact extension, or a narrowing that fits), <code>Wrap</code> (two's
+complement wrap, the only node that loses bits), <code>Shl</code> and <code>Shr</code> (shifts by a constant of at least 1, where <code>Shr</code> is
+floor division), <code>Mask</code> (the low <math display="inline"><mrow><mi>n</mi></mrow></math> bits) and <code>IBin</code> (<code>+</code>, <code>-</code> or <code>*</code>). Each node's value is its exact integer.
+The width of a node is the smallest one that holds the exact interval of its value, which the expander tracks for
+every expression. Both operands of an <code>IBin</code> already have its dtype, so a printer needs no promotion rules. The
+requantisation and saturation steps are macros built from these nodes, following ADR-0068. A width above 128 bits
+is refused (G604), and an implicit conversion between types is refused (G802).</li>
+<li><strong>Step structure:</strong> the expander builds <code>sample</code> (the major outputs at <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub></mrow></math>), <code>advance</code> (the update, then the
+Runge-Kutta stages to <math display="inline"><mrow><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math> and <math display="inline"><mrow><mi>k</mi><mo>←</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></math>) and <code>step</code>, which runs <code>sample</code>, reads the outputs, then
+runs <code>advance</code>. The same order is used by every backend.</li>
+<li><strong>Refusals:</strong> a prefix that is not an identifier (G107); an internal error or an op with no printable form
+(G801 to G805); a fixed-point width above 128 bits (G604).</li>
+</ul>
+<h3 id="29-backend-printing">2.9 Backend printing</h3>
+<ul>
+<li><strong>Input:</strong> the program plan. <strong>Output:</strong> one text for each file of the language.</li>
+<li><strong>Code:</strong> <code>irgen/backends/&lt;language&gt;.py</code>. Each has a <code>generate(ir, prefix)</code> function and a <code>Dialect</code>, the printer of
+one language. The C and C++ backends share <code>backends/_cfamily.py</code>. <code>backends/_util.py</code> holds the helpers, such as
+<code>float_text</code>.</li>
+<li><strong>Literals:</strong> a finite number is written with <code>repr</code> (the shortest text that reads back to the same double). NaN and
+infinity use the language's constants: <code>math.nan</code> and <code>_inf</code> in Python, <code>NAN</code> and <code>INFINITY</code> in C and C++,
+<code>f64::NAN</code> and <code>f64::INFINITY</code> in Rust.</li>
+<li><strong>Names and text:</strong> identifiers come from the validated IR and must not be a reserved word (<code>RESERVED_IDS</code> in
+<code>ir.py</code>). Comments and strings are made with <code>safe_text</code>, which replaces quotes, backslashes, comment markers,
+braces and non-ASCII characters, so a block name cannot end a comment.</li>
+<li><strong>Traceability:</strong> each op is preceded by a comment with its number, name, type and block id, with the comment
+marker of the language. See the example below.</li>
+<li><strong>Files:</strong> the files of each language are listed in <a href="../../code-generation/#files-and-entry-points" rel="nofollow ugc noopener noreferrer">Files and entry points</a>.</li>
+<li><strong>Units (<code>codegen.references = modules</code>):</strong> the root program holds one member for each instance, and each unit is printed once from <code>build_unit</code> as <code>&lt;prefix&gt;_&lt;unit&gt;.&lt;ext&gt;</code> (C: <code>.h</code> and <code>.c</code>; C++: <code>.hpp</code>; Rust: <code>.rs</code> with a <code>mod</code> for each in <code>main.rs</code>; Julia: <code>.jl</code>, a submodule included callee first; Python: <code>.py</code>), with the helpers they share in <code>&lt;prefix&gt;_support.&lt;ext&gt;</code>. A call is <code>&lt;unit&gt;.outputs(k, t, X, xo, major)</code>, <code>derivative</code> or <code>update</code>: <code>X[xo + i]</code> is the instance's slice of the state vector. The HDL backends refuse units (G811). The layout is in the <a href="../../code-generation/02-settings-and-program/#referenced-models-as-modules" rel="nofollow ugc noopener noreferrer">guide</a> and ADR 0084.</li>
+<li><strong>Hardware:</strong> the VHDL and SystemVerilog printers are a different kind of backend, with their own checks before any
+text is printed. They are described in section 2.12.</li>
+</ul>
+<p><img alt="One block traced end to end: the PID step Sum block, as the SCIR op, as the kernel AST, then as C" decoding="async" height="479" loading="lazy" src="../../../../static/guides/codegen-trace.svg" width="1040"/></p>
+<p><em>Legend: the Sum block of <a href="../../../../examples/pid_step/" rel="nofollow ugc noopener noreferrer">pid_step</a> is followed from left to right. The first box is the
+block in the model with its id. The second is the SCIR op in the <code>output</code> section, with its two inputs and their signs.
+The third is the kernel AST for the op: an assignment that adds the two inputs with their signs. The last box is the C
+line printed for it, after the traceability comment that names the block.</em></p>
+<p>For <code>pid_step</code>, the C program prints this for the Sum block (the comment line and the assignment, from the real file):</p>
+<pre tabindex="0"><code class="language-c">    // 3. Sum (Sum) [block 2]
+    s-&gt;s2_0 = (0.0 + (1.0 * s-&gt;s1_0)) + ((-1.0) * s-&gt;s4_0);
+</code></pre>
+<p>The Python program prints the same operation as <code>self.s2_0 = ((0.0 + (1.0 * self.s1_0)) + ((-1.0) * self.s4_0))</code>. The
+numbers are the same, and only the syntax differs.</p>
+<p><strong>The <code>python</code> options.</strong> The <code>codegen.python</code> object of the model file (validated once by <code>PythonOptions.parse</code> in
+<code>irgen/backends/python.py</code>, as <code>HdlOptions.parse</code> does for <code>hdl</code>) has two keys: <code>arrays</code> (<code>none</code> or <code>numpy</code>) and <code>results</code>
+(<code>none</code>, <code>list</code>, <code>numpy</code>, <code>pandas</code>, <code>polars</code> or <code>pyarrow</code>). A value that is not an object, or an unknown key, is refused
+with G104, a bad value with G111, and <code>arrays = array-api</code> (reserved) with G117. The defaults print the file described
+above, byte for byte. The command line sets them with <code>--python-arrays</code> and <code>--python-results</code>, and the MCP tool
+<code>generate_code</code> with its <code>python</code> argument. <code>arrays = numpy</code> stores vector and matrix signals as NumPy arrays and
+vectorises plain element-wise loops; <code>results</code> adds a <code>run(steps, inputs, model)</code> helper that returns the trajectory in the
+chosen container, and a <code>requirements.txt</code> that names the library (the SBOM lists it too). The user guide has the details
+and real output: <a href="../../code-generation/02-settings-and-program/#numpy-and-data-frames-in-python-python" rel="nofollow ugc noopener noreferrer">NumPy and data frames in Python</a>.
+The design is ADR 0089 (<code>docs/adr/0089-python-codegen-options-arrays-and-results-run-and-requirements-txt.md</code>).</p>
+<p><strong>Type annotations.</strong> <code>python.annotations</code> (default <code>true</code>) writes type annotations: typed fields, signatures, helpers and locals, <code>Final</code> constants, a typed <code>In</code> and <code>Out</code> for the struct layout, and the type <code>run()</code> returns. They need no library (only the standard <code>typing</code> module; the types of NumPy, pandas, Polars and PyArrow are imported under <code>TYPE_CHECKING</code> only) and do not change a result, and the generated file passes <code>mypy --strict</code>. <code>false</code> writes the file as it was before the option. Set it with <code>--python-annotations on|off</code>, with the <strong>Type annotations</strong> checkbox of the Python group of the target tab, or with <code>annotations</code> in the <code>python</code> argument of the MCP tool <code>generate_code</code>.</p>
+<p><strong>Type check.</strong> <code>python.typecheck</code> (<code>off</code>, <code>mypy</code> or <code>pyright</code>; default <code>off</code>) runs a type checker on the generated Python files after they are written (<code>irgen/typecheck.py</code>): a child process in its own process group and a temporary folder, <code>-I -X utf8</code> for mypy, a 120 s limit and a 4 MB cap on its output, nothing passed through a shell. <code>pyright</code> is only used when it is on <code>PATH</code> (no <code>npx</code>, nothing is installed). The result is <code>report["typecheck"]</code> with the status <code>ok</code>, <code>errors</code>, <code>skipped</code> (the tool is not installed), <code>timeout</code> or <code>failed</code>, and the findings with file, line, column, severity, code and message (at most 200). Generation still succeeds when the checker finds errors. See <a href="../../code-generation/02-settings-and-program/#type-checking-generated-python" rel="nofollow ugc noopener noreferrer">Type checking generated Python</a>. It needs no approval: it only reads the text of the generated files and never runs them. Its environment is scrubbed (no <code>MYPYPATH</code>, <code>MYPY_*</code> or <code>PYRIGHT_PYTHON_*</code>), comment directives of the checkers are made inert in the copy it reads, a file it writes is limited to 16 MB on POSIX (no such limit on Windows) and a timeout stops its whole process tree on Windows; <code>pyright</code> is not taken from <code>PATH</code> entries that are empty, relative, the current folder or the model's folder.</p>
+<h3 id="210-output-report-and-history">2.10 Output, report and history</h3>
+<ul>
+<li><strong>Code:</strong> <code>write_outputs</code> and <code>safe_target</code> in <code>irgen/options.py</code>. Every file is written under
+<code>&lt;model folder&gt;/&lt;out_dir&gt;/&lt;language&gt;/</code>. A path that would leave the model's folder, through <code>..</code> or a symlink, is
+refused (G109). A file that already holds the same text is not written again (<code>write_text_if_changed</code>).</li>
+<li><strong>Result:</strong> <code>api.run</code> returns the result: the files, the traceability table (<code>blocks</code>, one entry per block id,
+name and type), the interface (inputs and outputs), the <code>unsupported</code> and <code>stubbed</code> lists with their codes, and the
+notes.</li>
+<li><strong>Report and history:</strong> the app stores each run under the project, so an earlier report can be shown again
+(ADR 0047 and the <a href="../../code-generation/#reopening-an-earlier-report-the-history" rel="nofollow ugc noopener noreferrer">history</a> section of the how-to guide).</li>
+</ul>
+<h3 id="211-co-simulation-component-and-comparison-model-optional">2.11 Co-simulation component and comparison model (optional)</h3>
+<ul>
+<li><strong>Input:</strong> a scope, and at least one of C, Rust or Python among the languages.</li>
+<li><strong>Output:</strong> a wrapper for each of those languages (<code>&lt;prefix&gt;_cosim</code>), and a comparison model
+<code>&lt;prefix&gt;_compare.json</code> in which the original part and the generated part run side by side with a check.</li>
+<li><strong>Code:</strong> <code>wrappers</code>, <code>harness</code> and <code>check_overwrite</code> in <code>irgen/cosim.py</code>. The wrapper is aligned: its first <code>step</code>
+replies zeros and each later <code>step</code> replies the value of one step earlier, as a Zero-Order Hold and a Unit Delay
+do in the original. The tolerance is <code>codegen.cosim.tolerance</code>, default <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math>.</li>
+<li><strong>Array ports:</strong> a vector or matrix port of the part is one port of the Co-Simulation block, which gets its shape
+from <code>in_dims</code> and <code>out_dims</code>. The generated structs already hold every element flat, row-major, so the wrapper
+only counts elements, and the comparison model compares the outputs after a Mux that flattens them in the same order.</li>
+<li><strong>Refusals:</strong> no scope (G908); no C, Rust or Python (G905); the scope is not at the top level (G902); a port is
+not a double (G904); the comparison needs the model and not a <code>.scir.json</code> (G907); a file
+that the generator did not write would be overwritten (G906); a relative path of a command cannot be moved (G901).</li>
+</ul>
+<p><img alt="Co-simulation comparison: the original model and the generated component, with the check" decoding="async" height="380" loading="lazy" src="../../../../static/guides/codegen-cosim.svg" width="1040"/></p>
+<p><em>Legend: one stimulus drives two branches. The "Original" branch is the part's own blocks, with a Zero-Order Hold on its
+inputs and a Unit Delay on its outputs. The "Generated" branch is a Co-Simulation block that runs the generated wrapper,
+one branch for each language. A Sum takes the difference between the two outputs, and a Check Tracking block with the
+tolerance (default <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math>) tests it. The Scope shows the difference.</em></p>
+<h3 id="212-hardware-backend-vhdl">2.12 Hardware backend: VHDL</h3>
+<p>This section covers both hardware description language backends, VHDL and SystemVerilog. They print a circuit and not
+a program. They form a separate group, <code>HDL_LANGUAGES</code> in <code>irgen/backends/__init__.py</code>, and they are not in the default
+software set. Select VHDL with <code>--languages vhdl</code> and SystemVerilog with <code>--languages verilog</code> (or <code>codegen.languages</code>).
+The design and the numeric rules they rely on are in ADR 0073 (<code>docs/adr/0073-hdl-generation-vhdl-and-verilog-from-scir.md</code>).
+The VHDL code is <code>irgen/backends/vhdl.py</code>, and the SystemVerilog code is <code>irgen/backends/verilog.py</code>. Both use the
+shared plan in <code>irgen/backends/_hdl.py</code>.</p>
+<p>The rules below hold for both languages:</p>
+<ul>
+<li><strong>Fixed-point models only.</strong> Every signal, state, parameter and port must be fixed-point or boolean. A double or
+int32 one is refused (G605).</li>
+<li><strong>Multi-rate models are generated.</strong> An op that runs every r-th base step gets a modulo-r counter <code>rc_&lt;r&gt;</code> and a flag
+<code>hit_&lt;r&gt;</code> (true on steps 0, r, 2r, ...); the counter advances only on a <code>ce</code> cycle and reset zeroes it. The outputs
+hold their last value between hits, and there is one result row per base step, so the rows are the same as the
+engine's.</li>
+<li><strong>Discrete models only.</strong> A model with continuous states is refused (G307). Discretise it first.</li>
+<li><strong>Only the blocks the printers take.</strong> A block with no HDL lowering is refused (G417), and a ROM that is too large
+is refused (G518). The printers do not print time, a float constant or a negation, so those are refused (G807).</li>
+<li><strong>Refusals come first.</strong> The plan checks G307, G417, G605 and G518 in that order, before any text is printed,
+so a refused model writes no file.</li>
+<li><strong>Ports and timing.</strong> The entity has the ports <code>clk</code>, a reset (<code>rst</code>, or <code>rst_n</code> when the reset is active low) and
+<code>ce</code>, then the inputs and outputs. By default the reset is synchronous and active high. When <code>ce</code> is 0 every register
+holds its value. The outputs are registered, so the latency is one <code>ce</code> cycle in both languages, and the generated
+header says so. Anything that reads the outputs must allow for that one cycle. The <code>hdl</code> options below change the
+reset, remove <code>ce</code>, or leave out the testbench.</li>
+</ul>
+<p><strong>The <code>hdl</code> options.</strong> The <code>codegen.hdl</code> object of the model file (it is validated by one function,
+<code>HdlOptions.parse</code> in <code>irgen/backends/_hdl.py</code>, which the options parser and both HDL backends call, so a direct API call
+is checked too). Keys are merged one by one: the options object of a call refines the model's section. The report echoes
+the effective values as <code>report["hdl"]</code> when an HDL language is generated. A value that is not an object, or an unknown
+key, is refused with G104. A bad value is refused with G111. The defaults print exactly the files described above. The command line sets them with <code>--hdl-reset</code>, <code>--hdl-reset-active</code>, <code>--hdl-ce</code>, <code>--hdl-testbench</code> and <code>--hdl-dialect</code>, and the MCP tool <code>generate_code</code> with its <code>hdl</code> argument.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Values</th>
+<th>Effect on the printed text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reset</code></td>
+<td><code>"sync"</code></td>
+<td><code>sync</code>, <code>async</code></td>
+<td><code>sync</code>: the reset is tested inside the clock edge. <code>async</code>: the reset is tested first and the process is also sensitive to it, so an asserted reset loads the initial state at once, without a clock edge (VHDL <code>process (clk, rst)</code> with <code>if rst = '1' then ... elsif rising_edge(clk) then</code>; SystemVerilog <code>always_ff @(posedge clk or posedge rst)</code>)</td>
+</tr>
+<tr>
+<td><code>reset_active</code></td>
+<td><code>"high"</code></td>
+<td><code>high</code>, <code>low</code></td>
+<td><code>high</code>: the port <code>rst</code>, asserted at 1. <code>low</code>: the port <code>rst_n</code>, asserted at 0 (<code>if rst_n = '0'</code>, SystemVerilog <code>if (!rst_n)</code> and <code>negedge rst_n</code> for an asynchronous reset). <code>rst_n</code> joins the reserved names</td>
+</tr>
+<tr>
+<td><code>ce</code></td>
+<td><code>true</code></td>
+<td><code>true</code>, <code>false</code></td>
+<td><code>false</code>: no <code>ce</code> port and no <code>ce</code> test. Every rising clock edge advances one step, the header says so, and the testbench has no <code>ce</code> signal</td>
+</tr>
+<tr>
+<td><code>testbench</code></td>
+<td><code>true</code></td>
+<td><code>true</code>, <code>false</code></td>
+<td><code>false</code>: only the design file is written, with no <code>_tb</code> file and no <code>_stim.csv</code></td>
+</tr>
+<tr>
+<td><code>dialect</code></td>
+<td><code>"systemverilog"</code></td>
+<td><code>systemverilog</code>, <code>verilog2005</code></td>
+<td><code>systemverilog</code>: SystemVerilog-2012, files <code>.sv</code>. <code>verilog2005</code>: plain Verilog (IEEE 1364-2005), files <code>.v</code>, for tools that read only Verilog. The ports, the behaviour and the numbers are the same (see the Verilog-2005 dialect below)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two reset styles differ only when the reset changes between two clock edges. A synchronous reset waits for the next
+edge. An asynchronous one acts when it is asserted (IEEE 1076-2008 14.7.3.4 and 11.3 for VHDL, where a process runs on an
+event on a signal of its sensitivity list; IEEE 1800-2017 9.4.2 for SystemVerilog, where <code>posedge rst</code> or <code>negedge rst_n</code>
+in the event control starts the block). Releasing an asynchronous reset runs nothing. The testbench holds the reset for
+two clock edges and then releases it between edges, in every variant. A design with an asynchronous reset should have its
+reset released synchronously by the surrounding logic, as usual for FPGA designs (reset removal close to a clock edge is
+a timing question that this tool does not analyse).</p>
+<h4 id="vhdl">VHDL</h4>
+<p>VHDL-2008, selected with <code>--languages vhdl</code>. The files go in <code>&lt;out_dir&gt;/vhdl/</code>, with <code>&lt;prefix&gt;</code> as the file prefix:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;prefix&gt;.vhd</code></td>
+<td>The entity: one clocked process that holds every signal, state and parameter</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_tb.vhd</code></td>
+<td>A self-timed testbench. It reads the stimulus file and drives the entity</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_stim.csv</code></td>
+<td>The stimulus: a header <code>k,&lt;inputs&gt;</code> and one row of the Inports' defaults. The testbench repeats the last row for each later sample, so edit this file to drive a longer run</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two checks test the printed text, and neither needs the testbench to run first:</p>
+<ul>
+<li><strong>The evaluator check always runs.</strong> A tool-free subset evaluator reads the printed VHDL and compares its result,
+bit for bit, with the oracle <code>irgen.fxref</code>, which interprets the same fixed-point program. It needs no simulator.</li>
+<li><strong>The NVC test runs the testbench.</strong> It compiles and runs the testbench with NVC and compares the result with the
+oracle and the evaluator. When <code>nvc</code> is not on the <code>PATH</code>, the test is skipped with a message that names it. ADR 0073
+plans for CI to install NVC on Linux.</li>
+</ul>
+<p>VHDL signals start at 0 from their declarations, so the design is defined before the first reset edge.</p>
+<h4 id="systemverilog">SystemVerilog</h4>
+<p>SystemVerilog-2012 (IEEE 1800-2012 or 1800-2017), selected with <code>--languages verilog</code>. The Verilog-2005 dialect is
+selected with the <code>dialect</code> option (see the Verilog-2005 dialect below). The files go in <code>&lt;out_dir&gt;/verilog/</code>, with <code>&lt;prefix&gt;</code> as the file prefix (<code>.sv</code>, or <code>.v</code> for Verilog-2005):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;prefix&gt;.sv</code></td>
+<td>The module: one <code>always_ff</code> block that holds every signal, state and parameter. It starts with <code>`timescale 1ns/1ps</code> and <code>`default_nettype none</code></td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_tb.sv</code></td>
+<td>A self-timed testbench. It reads the stimulus file, drives the module and writes the results</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_stim.csv</code></td>
+<td>The stimulus, in the same format as the VHDL file: a header <code>k,&lt;inputs&gt;</code> and one row of the Inports' defaults</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_hdl.csv</code></td>
+<td>Written by the testbench when it runs, not by code generation: the header <code>k,&lt;outputs&gt;</code> and STEPS + 1 rows, with stored integers in decimal</td>
+</tr>
+</tbody>
+</table></div>
+<p>The testbench reads the stimulus with <code>$fgets</code>, one line at a time, and converts each field with <code>sc_dec_read</code>. That
+is a 128 bit signed reader, so 64 bit values are read correctly. <code>$fscanf</code> is not used for them.</p>
+<p>The printer never leaves a width to the context, because Verilog sizes an expression from the expression around it. The
+printing rules are:</p>
+<ul>
+<li><strong>Explicit extension.</strong> Every operand is resized to the width of the result before the operator. A zero extension is
+printed as <code>{{n{1'b0}}, a}</code> and a sign extension as <code>{{n{a[W-1]}}, a}</code>, so the width and the sign are written out.</li>
+<li><strong>Multiply at 2W.</strong> A product is formed at twice the width. Both operands are extended into temporaries first, so the
+product of the extended values is the exact product of the originals.</li>
+<li><strong>Packed-vector ROM.</strong> A table is a packed vector. It is first copied into a module variable <code>&lt;rom&gt;_v</code> by a continuous
+assignment, because some tools mishandle a select on a constant. Each lookup is an indexed part-select of that copy.</li>
+<li><strong>Sized literals.</strong> Every constant is sized, for example <code>32'sd3</code> or <code>8'h2a</code>. An unsized literal would size the whole
+expression, so none is printed in an operator.</li>
+</ul>
+<p>The state is <code>x</code> in a 4-state simulator until the first reset edge, because the reset is synchronous and the registers
+have no declaration default. VHDL starts at 0 from its declarations, so the two differ before the first reset. Reset the
+module before reading its outputs.</p>
+<p>The checks:</p>
+<ul>
+<li><strong>The evaluator check always runs.</strong> <code>python/tests/sv_subset.py</code> is a tool-free subset evaluator. It reads the printed
+SystemVerilog and compares its result, bit for bit, with the oracle <code>irgen.fxref</code>. It needs no simulator.</li>
+<li><strong>The Icarus Verilog test runs the testbench.</strong> It compiles and runs the testbench with <code>iverilog</code> and <code>vvp</code>. When
+they are not on the <code>PATH</code>, the test is skipped with the reason "Icarus Verilog not installed (iverilog/vvp not on
+PATH): SystemVerilog testbench not run".</li>
+<li><strong>The Verilator test lints the module.</strong> It runs <code>verilator --lint-only</code>. When <code>verilator</code> is not on the <code>PATH</code>, the
+test is skipped with the reason "Verilator not installed (verilator not on PATH): SystemVerilog lint not run".</li>
+<li><strong>The Yosys test synthesises the module.</strong> It runs <code>yosys</code> on the Verilog-2005 output and on the SystemVerilog output
+(<code>read_verilog -sv</code>), for the eight option sets and the three models of the Icarus test: <code>proc</code>, <code>opt</code>,
+<code>synth -run begin:fine</code> and <code>check -assert</code>. It checks that an asynchronous reset infers <code>$adff</code> flip-flops and that a
+synchronous one does not. The gate-level <code>abc</code> step is not run (it takes minutes on the 64 bit multipliers). When <code>yosys</code>
+is not on the <code>PATH</code>, the test is skipped with the reason "Yosys not installed (yosys not on PATH): synthesis smoke
+test not run".</li>
+<li><strong>CI runs the simulator tests.</strong> The workflow installs Icarus Verilog, Verilator and Yosys. On a machine without them
+those tests are skipped, and the evaluator check is the proof that runs in every environment.</li>
+</ul>
+<h4 id="verilog-2005-dialect">Verilog-2005 dialect</h4>
+<p><code>"hdl": {"dialect": "verilog2005"}</code> prints the same design as plain Verilog (IEEE 1364-2005), for tools that read only
+Verilog. The files are <code>&lt;prefix&gt;.v</code> and <code>&lt;prefix&gt;_tb.v</code>, and the stimulus file is unchanged. The ports, the reset styles,
+the latency and the numbers are the same. It is the same printer, with these differences:</p>
+<ul>
+<li><code>logic</code> becomes <code>reg</code> (a variable or an output) or <code>wire</code> (an input, or the table copy <code>&lt;rom&gt;_v</code>), for example
+<code>reg signed [15:0]</code>.</li>
+<li><code>always_ff</code> becomes <code>always @(...)</code>.</li>
+<li><code>int</code> becomes <code>integer</code>, and a loop variable is an <code>integer</code> declared in the module, not inside the <code>for</code>.</li>
+<li><code>localparam logic [7:0] p</code> becomes <code>localparam [7:0] p</code> (<code>localparam signed [7:0] p</code> for a signed value).</li>
+<li>The testbench uses <code>reg</code> and <code>wire</code>, and <code>sc_dec_read</code> has <code>reg</code> locals.</li>
+</ul>
+<p>Sized literals, <code>$signed</code>, <code>+:</code> selects, <code>$fgets</code> and <code>$fwrite</code> are all in Verilog-2005, so they are not changed. An
+<code>integer</code> is a 4-state variable that starts as <code>x</code>, where an <code>int</code> starts at 0. The printer writes every variable before
+it reads it, so no result changes.</p>
+<p>The Icarus test also compiles this dialect with <code>iverilog -g2005</code>, which rejects SystemVerilog words, and compares its
+rows with the oracle. The evaluator reads this text too, and the Yosys test synthesises it.</p>
+<h4 id="timing-and-a-worked-example">Timing and a worked example</h4>
+<p>One sample step of the model is one rising clock edge with <code>ce = 1</code>. Drive <code>ce</code> with one pulse per sample period
+(for a model with a step of 0.01 s and a 100 MHz clock, one pulse every 1 000 000 clocks), or tie it to 1 and clock the
+design at the sample rate.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Inputs read</th>
+<th>Outputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reset (<code>rst</code> = 1 at an edge)</td>
+<td>none</td>
+<td>0; the registers load the initial state; the next sample step is k = 0</td>
+</tr>
+<tr>
+<td>The k-th rising edge with <code>ce</code> = 1</td>
+<td>row k of the stimulus</td>
+<td>after the edge: row k of the simulation (one cycle of latency)</td>
+</tr>
+<tr>
+<td>A rising edge with <code>ce</code> = 0</td>
+<td>none</td>
+<td>unchanged; every register holds</td>
+</tr>
+</tbody>
+</table></div>
+<p>The example <a href="../../../#example-fixed_point_hdl_controller" rel="nofollow ugc noopener noreferrer">Fixed-point controller as VHDL and Verilog</a> generates a fixed-point
+second-order low-pass and PID with output saturation (16-bit inputs, a 24-bit output). Its VHDL-2008, SystemVerilog and
+Verilog-2005 designs match the engine on 401 of 401 samples, in the tool-free evaluators, in NVC and in Icarus Verilog.
+Yosys reports 120 cells after <code>proc</code> and <code>opt</code> (5 <code>$mul</code>, 5 <code>$sdffe</code> flip-flops) and 198 after coarse synthesis. The page
+has the interface, the commands and every number from the run.</p>
+<h3 id="213-verify-comparison-hdl-analysis-and-yosys-estimate-optional">2.13 Verify: comparison, HDL analysis and Yosys estimate (optional)</h3>
+<ul>
+<li><strong>Input:</strong> a generated result and the request <code>--verify</code> (the <strong>Verify</strong> box in the app; the MCP tool ignores it with a
+note, because it runs the generated code and the HDL tools).</li>
+<li><strong>Output:</strong> <code>verify</code> (<code>ok</code> and a list of <code>checks</code>), <code>hdl_check</code>, <code>yosys</code>, and the status <code>check_passed</code> or
+<code>check_failed</code> (exit code 3 on the command line). The files are written in every case.</li>
+<li><strong>Code:</strong> <code>_Verify</code>, <code>_run_comparison</code>, <code>_hdl_check</code> and <code>_yosys</code> in <code>irgen/api.py</code>; <code>estimate</code> and <code>cell_counts</code> in
+<code>irgen/yosys.py</code>.</li>
+<li><strong>Comparison:</strong> with a scope and C, Rust or Python among the languages, the comparison model of 2.11 is made even when the
+target does not ask for co-simulation, and run through the engine; its Check Tracking blocks are the verdict. Without
+them the check is <em>not run</em>, with the reason.</li>
+<li><strong>HDL analysis:</strong> <code>aicodegen.check_hdl</code> on each HDL language (SystemVerilog files are analysed as SystemVerilog).</li>
+<li><strong>Yosys:</strong> <code>estimate(files, top)</code> writes the Verilog to a temporary folder and starts <code>yosys -q -p</code> with an argument list,
+no shell and a time limit. <code>synth -run begin:fine; stat -width</code> gives the flip-flop bits (the width is in the cell name,
+<code>$sdffe_24</code>), multipliers (<code>$mul</code>, <code>$macc</code>) and adders (<code>$alu</code>, <code>$add</code>, <code>$sub</code>). <code>synth; abc -lut 6; stat</code> gives the LUTs
+under a 60 s limit; on a time out the LUT count is <code>null</code> and the message says <em>LUTs not estimated: timed out</em>. A target
+with VHDL and no Verilog gets Verilog-2005 printed from the same SCIR (<code>testbench</code> off). No Yosys: <code>ok</code> is <code>null</code> with
+<em>Yosys not installed</em>, which is not a failure. A design Yosys cannot read or synthesise is <code>ok: false</code> and fails the check.</li>
+<li><strong>Python <code>run()</code>:</strong> for a Python target with <code>results</code> other than <code>none</code> (a scope is not needed), a child process (<code>python -I</code>) imports
+the generated module, calls <code>run()</code> and compares every value of the container with a reference made by stepping a fresh
+<code>Model</code> by hand, bit for bit (<code>_python_run_check</code> in <code>irgen/api.py</code>). A library that is not installed is <em>not run</em>, never a
+failure; the limit is 120 s. For <code>pid_step</code> with <code>--python-results pandas</code>: <em>Python run() (pandas): run() returned 10001
+rows and 3 columns equal to the stepped Model's, bit for bit</em>.</li>
+</ul>
+<p>For the example above, <code>irgen examples/fixed_point_hdl_controller.json --verify</code> reported 120 flip-flop bits, 8 multipliers,
+31 adders and 1756 LUT6 with Yosys 0.71. The LUT count and the cell types depend on the Yosys version.</p>
+<h3 id="214-integer-c-for-fixed-point-models">2.14 Integer C for fixed-point models</h3>
+<ul>
+<li><strong>Input:</strong> an IR with fixed-point signals, states or parameters, for the language C. <strong>Output:</strong> <code>&lt;p&gt;.h</code>, <code>&lt;p&gt;.c</code> and
+<code>&lt;p&gt;_main.c</code> as usual, but the step code is integer code with no floating point (ADR 0082, #474). The decision is
+recorded there; the numeric rules are those of ADR 0072.</li>
+<li><strong>Code:</strong> the expansion is the one of the HDL path (<code>fxexpand.py</code>, no second lowering). <code>expand.expr</code> dispatches the
+integer nodes of 2.8 to the dialect methods <code>resize</code>, <code>wrap</code>, <code>shl</code>, <code>shr</code>, <code>mask</code>, <code>ibin</code> and <code>ifloordiv</code>, which the
+base class refuses (G803) and <code>CDialect</code> prints as expressions. <code>irgen/backends/_cint.py</code> checks the model first. The
+helpers are in <code>irgen/backends/_support.py</code>.</li>
+<li><strong>Types and constants:</strong> a dtype <math display="inline"><mrow><mi>s</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math> or <math display="inline"><mrow><mi>u</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math> is the smallest of <code>int8_t</code> to <code>uint64_t</code> that
+holds <math display="inline"><mrow><mi>W</mi></mrow></math> bits. A constant is an exact integer literal for its container (<code>INT64_C</code>, <code>UINT64_C</code>; the minimum of a type is
+printed as <code>-N - 1</code> because its absolute value is not a constant of the type). A parameter table is
+<code>static const int16_t P[] = {stored integers}</code>. <code>ParamSym</code> has a <code>dtype</code> for this.</li>
+<li><strong>Operations:</strong> <code>Resize</code> is a cast. <code>IBin</code> is <code>(CT)(a op b)</code>; both operands already have the type, which the printer
+checks. <code>Shl</code> is a multiplication by the constant <math display="inline"><mrow><msup><mn>2</mn><mi>n</mi></msup></mrow></math> (shifting a negative value left is undefined in C). <code>Mask</code> is an
+AND in unsigned arithmetic. The rest are <code>static inline</code> helpers, printed only when the program uses them:
+<code>sc_shr_s64</code> (floor shift: <code>a &gt;= 0 ? a &gt;&gt; n : -1 - ((-1 - a) &gt;&gt; n)</code>, and 0 or -1 for <math display="inline"><mrow><mi>n</mi><mo>≥</mo><mn>64</mn></mrow></math>), <code>sc_shr_u64</code>,
+<code>sc_wrap_s64</code> and <code>sc_wrap_u64</code> (mask to <math display="inline"><mrow><mi>w</mi></mrow></math> bits, then a sign extension that never converts an out-of-range unsigned
+value to a signed type; <math display="inline"><mrow><mi>w</mi><mo>=</mo><mn>64</mn></mrow></math> is allowed) and <code>sc_fdiv_s64</code> (floor division by a divisor of at least 1). No operation
+shifts a negative value, so none is undefined behaviour.</li>
+<li><strong>No floating point:</strong> the bodies of <code>&lt;p&gt;_outputs</code> and <code>&lt;p&gt;_update</code> have no <code>double</code>, no <code>float</code>, no float literal and no
+<code>math.h</code> call. The time <code>t</code> (the <code>t0</code> declaration, the <code>t</code> argument and <code>out-&gt;t</code>) is the only double, and <code>X[1]</code> stays in the
+state. <code>&lt;math.h&gt;</code> is not included.</li>
+<li><strong>Ports:</strong> in the flat layout <code>In.u</code> and <code>Out.y</code> are <code>int64_t</code> arrays of stored integers and <code>&lt;p&gt;_input_defaults</code> is an
+<code>int64_t</code> table. In the struct layout a field without a code type has the container type of its signal, and a code type must
+be the signal's own <code>fixdt</code>, as in <code>_hdl_ports</code>. <code>&lt;p&gt;_main.c</code> prints stored integers with <code>PRId64</code> (<code>PRIu64</code> for a
+<code>ufix64</code> field of the struct layout), and <code>t</code> keeps <code>%.17g</code>. <code>&lt;p&gt;.h</code> has a comment for each column: <em>stored integer of
+fixdt(1,16,12); value = stored·2^-12</em>. In the report, a port row keeps <code>type</code> = the <code>fixdt</code> and <code>stored</code> = the real C type.</li>
+<li><strong>Mixed models (#591, ADR 0083):</strong> a double item next to fixed-point ones stays a double. <code>fxcast</code> converts double to fixdt (a
+<code>FromReal</code> node, printed as the <code>sc_q_fx...</code> quantiser of the code interface) and fixdt to double (a <code>ToReal</code> node, printed as
+<code>(double)s * 2^-fl</code>); the oracle evaluates them with the algorithm of <code>portconv</code> and <code>math.ldexp</code>. A NaN converts to 0 (the engine
+raises). The flat arrays are <code>int64_t</code> when every port is fixed point or boolean, else <code>double</code> with the real value of a
+fixed-point port (more than 53 bits: G607, use the struct layout). G601 is retired.</li>
+<li><strong>Other languages (#591, ADR 0083 amendment):</strong> C++, Rust, Julia and Python print the same kernel nodes and the same <code>FromReal</code> and <code>ToReal</code> boundary; the program, the checks (<code>_cint</code>: G607, G810) and the ports are the ones of C. C++ shares the C printers (<code>CFamilyDialect</code>, the <code>sc_*</code> helpers). Rust prints <code>as</code> casts, <code>&gt;&gt;</code> (a shift by the width or more is folded to 0 or -1), a wrap as a pair of shifts through <code>u64</code> and <code>i64</code>, <code>div_euclid</code> for a floor division and <code>wrapping_mul</code> for a left shift, with suffixed literals (<code>5i16</code>, <code>i64::MIN</code>); <code>+ - *</code> never overflow, so the code is the same under <code>-C overflow-checks=on</code>. Julia prints <code>x % T</code> for a resize (it never throws), <code>&gt;&gt;</code>, a wrap through <code>reinterpret</code>, <code>fld</code>, and typed constants (<code>Int16(5)</code>). Python uses plain integers: a resize prints nothing, a wrap is a mask with sign extension, a floor division is <code>//</code>. The ports hold stored integers in every language (a flat <code>int64</code> array, or one field of the container type per port), the driver prints them as integers, and the <code>stored</code> and <code>numerics</code> keys of the report are the same. <code>python/tests/test_irgen_fixedpoint_langs.py</code> runs the blocks and the boundary through each language against the engine, and Rust once more with <code>-C overflow-checks=on</code>.</li>
+<li><strong>Refusals:</strong> G810 for an integer type wider than 64 bits in any software language (the expander allows 128; the message names the block and the width). G607 for a code type other than the signal's own, or a ufix64 port in the flat layout. G812 for a conversion between fixed point and single (to and from int32 and boolean is generated as integer code). A fixed-point or mixed model has no co-simulation wrapper: the wrappers do not exchange stored integers (G904), so Verify has no comparison to run.</li>
+<li><strong>Verification:</strong> <code>python/tests/test_irgen_fixedpoint_blocks.py</code> feeds the stored integers that the engine saw at the
+ports of each block to the compiled C (<code>-std=c99 -O2 -Wall -Wextra</code>, no warning allowed, <code>python/tests/fixedpoint_c.py</code>)
+and compares the integers: every block, all six roundings, saturate and wrap, the corners first and then seeded random
+values. One build runs under UBSan with <code>-fno-sanitize-recover</code>. The Controller of the HDL example is compared too.
+A 64-bit type next to another type usually needs more than 64 bits for an intermediate and is refused (G810).</li>
+</ul>
+<hr/>
+<p><a href="../" rel="nofollow ugc noopener noreferrer">Overview</a> · <a href="../02-semantics-and-verification/" rel="nofollow ugc noopener noreferrer">Next: Semantics and verification -&gt;</a></p>
+</div>
+<nav aria-label="Chapters" class="pager">
+<a class="button button-secondary" href="../" rel="prev">Previous: Code generation process: specification</a><a class="button button-secondary" href="../02-semantics-and-verification/" rel="next">Next: Semantics and verification</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../../zh/docs/guides/code-generation-process/01-pipeline/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/code-generation-process/01-pipeline/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/code-generation-process/01-pipeline/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/code-generation-process/01-pipeline/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

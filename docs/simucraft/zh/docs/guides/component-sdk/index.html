@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>用 Python 编写组件 - SimuCraft 指南</title>
+<meta content="组件 SDK 可以把一个 Python 函数或类变成一个 SimuCraft 模块，同时也是遵循组件规范（docs/marketplace/COMPONENTSPEC.md）的组件。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-sdk" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-sdk" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-sdk" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/component-sdk" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/component-sdk" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/component-sdk" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-sdk" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="用 Python 编写组件 - SimuCraft 指南" property="og:title"/>
+<meta content="组件 SDK 可以把一个 Python 函数或类变成一个 SimuCraft 模块，同时也是遵循组件规范（docs/marketplace/COMPONENTSPEC.md）的组件。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-sdk" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">用 Python 编写组件</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">用 Python 编写组件</h1>
+<p class="lead" lang="zh">组件 SDK 可以把一个 Python 函数或类变成一个 SimuCraft 模块，同时也是遵循组件规范（docs/marketplace/COMPONENTSPEC.md）的组件。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/component-sdk/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/component-sdk/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/component-sdk/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="章节" class="guide-chapters">
+<h2 class="guide-side-h">章节</h2>
+<ol>
+<li><span aria-current="page">用 Python 编写组件</span></li>
+<li><a href="01-start-and-environments/">入门与环境</a></li>
+<li><a href="02-wizard-and-editing/">向导与编辑</a></li>
+<li><a href="03-functions-and-classes/">函数与类</a></li>
+<li><a href="04-icons-datasets-commands/">图标、数据集与命令</a></li>
+<li><a href="05-publishing/">发布</a></li>
+</ol>
+</nav>
+<div class="prose guide-prose" lang="zh">
+<p>组件 SDK 可以把一个 Python 函数或类变成一个 SimuCraft 模块，<strong>同时</strong>也是遵循组件规范（<code>docs/marketplace/COMPONENT_SPEC.md</code>）的组件。你只需用类型提示编写一次代码。SimuCraft 会读取这些提示，生成端口、参数和 Properties 面板，并为你写出清单（manifest）。</p>
+<p>有两种形式：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>形式</th>
+<th>用于</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>函数</td>
+<td>没有记忆的公式：输出仅取决于当前输入</td>
+<td><code>examples/components/wind-chill</code></td>
+</tr>
+<tr>
+<td>类</td>
+<td>带状态的离散时间滤波器、控制器或估计器</td>
+<td><code>examples/components/low-pass</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>命令见 "命令" 一节。验证组件的内容见 <a href="../component-validation/" rel="nofollow ugc noopener noreferrer">验证组件</a>。同样的命令也适用于用 Julia、Rust 和 C 编写的组件：见 <a href="../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">用 Julia 编写组件</a>、<a href="../rust-component-sdk/" rel="nofollow ugc noopener noreferrer">用 Rust 编写组件</a> 和 <a href="../c-component-sdk/" rel="nofollow ugc noopener noreferrer">用 C 编写组件</a>。这些语言所需的工具链、它们的状态以及如何安装或清理，见 <a href="../environments/" rel="nofollow ugc noopener noreferrer">Julia、Rust 和 C 的环境</a>。以同样方式编写的完整示例见 <a href="../component-collection/" rel="nofollow ugc noopener noreferrer">官方组件集</a>：十一个参考组件（PID、卡尔曼滤波器、FFT、Butterworth、RK4、最小二乘等），你可以把它们当作模块使用。</p>
+<h2 id="章节">章节</h2>
+<ol>
+<li><a href="01-start-and-environments/" rel="nofollow ugc noopener noreferrer">入门与环境</a></li>
+<li><a href="02-wizard-and-editing/" rel="nofollow ugc noopener noreferrer">向导与编辑</a></li>
+<li><a href="03-functions-and-classes/" rel="nofollow ugc noopener noreferrer">函数与类</a></li>
+<li><a href="04-icons-datasets-commands/" rel="nofollow ugc noopener noreferrer">图标、数据集与命令</a></li>
+<li><a href="05-publishing/" rel="nofollow ugc noopener noreferrer">发布</a></li>
+</ol>
+<h2 id="小节">小节</h2>
+<ul>
+<li><span id="创建组件"></span><a href="01-start-and-environments/#创建组件" rel="nofollow ugc noopener noreferrer">创建组件</a></li>
+<li><span id="编写组件说明"></span><a href="01-start-and-environments/#编写组件说明" rel="nofollow ugc noopener noreferrer">编写组件说明</a></li>
+<li><span id="组件如何测试"></span><a href="01-start-and-environments/#组件如何测试" rel="nofollow ugc noopener noreferrer">组件如何测试</a></li>
+<li><span id="依赖与-uv"></span><a href="01-start-and-environments/#依赖与-uv" rel="nofollow ugc noopener noreferrer">依赖与 uv</a></li>
+<li><span id="拥有自己环境的组件"></span><a href="01-start-and-environments/#拥有自己环境的组件" rel="nofollow ugc noopener noreferrer">拥有自己环境的组件</a></li>
+<li><span id="new-component-向导"></span><a href="02-wizard-and-editing/#new-component-向导" rel="nofollow ugc noopener noreferrer">New Component 向导</a> <span id="来自-ai-助手"></span></li>
+<li><span id="打开和编辑组件"></span><a href="02-wizard-and-editing/#打开和编辑组件" rel="nofollow ugc noopener noreferrer">打开和编辑组件</a></li>
+<li><span id="实时重新加载"></span><a href="02-wizard-and-editing/#实时重新加载" rel="nofollow ugc noopener noreferrer">实时重新加载</a></li>
+<li><span id="函数"></span><a href="03-functions-and-classes/#函数" rel="nofollow ugc noopener noreferrer">函数</a></li>
+<li><span id="类"></span><a href="03-functions-and-classes/#类" rel="nofollow ugc noopener noreferrer">类</a></li>
+<li><span id="提示的含义"></span><a href="03-functions-and-classes/#提示的含义" rel="nofollow ugc noopener noreferrer">提示的含义</a></li>
+<li><span id="清单与代码"></span><a href="03-functions-and-classes/#清单与代码" rel="nofollow ugc noopener noreferrer">清单与代码</a></li>
+<li><span id="图标"></span><a href="04-icons-datasets-commands/#图标" rel="nofollow ugc noopener noreferrer">图标</a> <span id="尺寸与格式"></span> <span id="模块图标的外观"></span> <span id="允许的-svg-子集"></span> <span id="生成的回退图标"></span> <span id="图标出现的位置"></span> <span id="设置图标"></span> <span id="占位图标不会阻止发布"></span> <span id="图标属于版本的一部分"></span></li>
+<li><span id="参考数据集"></span><a href="04-icons-datasets-commands/#参考数据集" rel="nofollow ugc noopener noreferrer">参考数据集</a></li>
+<li><span id="命令"></span><a href="04-icons-datasets-commands/#命令" rel="nofollow ugc noopener noreferrer">命令</a></li>
+<li><span id="导出内置模块"></span><a href="04-icons-datasets-commands/#导出内置模块" rel="nofollow ugc noopener noreferrer">导出内置模块</a></li>
+<li><span id="将组件用作模块"></span><a href="04-icons-datasets-commands/#将组件用作模块" rel="nofollow ugc noopener noreferrer">将组件用作模块</a></li>
+<li><span id="发布到文件夹注册表"></span><a href="05-publishing/#发布到文件夹注册表" rel="nofollow ugc noopener noreferrer">发布到文件夹注册表</a></li>
+<li><span id="发布组件包"></span><a href="05-publishing/#发布组件包" rel="nofollow ugc noopener noreferrer">发布组件包</a> <span id="bundleyaml"></span> <span id="归档包含的内容"></span> <span id="已测试的组合testedjson"></span> <span id="先测试再发布"></span> <span id="图标-1"></span> <span id="命令-1"></span> <span id="组件包代码"></span> <span id="组件包与-mcp-服务器"></span></li>
+<li><span id="安全"></span><a href="05-publishing/#安全" rel="nofollow ugc noopener noreferrer">安全</a></li>
+<li><span id="问题排查"></span><a href="05-publishing/#问题排查" rel="nofollow ugc noopener noreferrer">问题排查</a></li>
+</ul>
+</div>
+<nav aria-label="章节" class="pager">
+<a class="button button-secondary" href="01-start-and-environments/" rel="next">下一篇：入门与环境</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/component-sdk/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/component-sdk/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/component-sdk/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

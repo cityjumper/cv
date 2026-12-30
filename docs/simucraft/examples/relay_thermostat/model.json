@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "sim": { "stop_time": "600", "step": "0.01", "solver": "ode23", "max_step": "0.1" },
+  "blocks": [
+    { "id": 1, "type": "Constant", "name": "Setpoint", "pos": [40, 100], "params": { "value": "20" } },
+    { "id": 2, "type": "Sum", "name": "Sum", "pos": [130, 107], "params": { "signs": "|+-" } },
+    { "id": 3, "type": "Relay", "name": "Thermostat", "pos": [200, 100],
+      "params": { "on_point": "0.5", "off_point": "-0.5", "on_value": "100", "off_value": "0" } },
+    { "id": 4, "type": "Transfer Fcn", "name": "Room", "pos": [290, 95],
+      "params": { "numerator": "[0.01]", "denominator": "[1 0.02]" } },
+    { "id": 5, "type": "Mux", "name": "Mux", "pos": [450, 80], "params": { "num_inputs": "2" } },
+    { "id": 6, "type": "Scope", "name": "Temperature", "pos": [520, 85],
+      "params": { "num_inputs": "2", "layout": "Stacked", "title": "Bang-bang temperature control" } },
+    { "id": 7, "type": "Display", "name": "Final temperature", "pos": [520, 200], "params": {} }
+  ],
+  "lines": [
+    { "src": [1, 0], "dst": [2, 0] },
+    { "src": [2, 0], "dst": [3, 0] },
+    { "src": [3, 0], "dst": [4, 0], "name": "heater", "log": true },
+    { "src": [4, 0], "dst": [2, 1] },
+    { "src": [1, 0], "dst": [5, 0] },
+    { "src": [4, 0], "dst": [5, 1], "name": "temperature", "log": true },
+    { "src": [5, 0], "dst": [6, 0] },
+    { "src": [3, 0], "dst": [6, 1] },
+    { "src": [4, 0], "dst": [7, 0] }
+  ]
+}

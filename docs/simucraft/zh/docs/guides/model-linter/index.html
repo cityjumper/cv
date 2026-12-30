@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>模型 linter - SimuCraft 指南</title>
+<meta content="模型 linter 检查模型 JSON 的结构性问题：无人驱动的输入、未连接到任何东西的模块、同一系统中两个同名的模块。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/model-linter" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/model-linter" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/model-linter" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/model-linter" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/model-linter" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/model-linter" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/model-linter" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="模型 linter - SimuCraft 指南" property="og:title"/>
+<meta content="模型 linter 检查模型 JSON 的结构性问题：无人驱动的输入、未连接到任何东西的模块、同一系统中两个同名的模块。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/model-linter" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-verification">验证</a></li>
+<li aria-current="page" lang="zh">模型 linter</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">模型 linter</h1>
+<p class="lead" lang="zh">模型 linter 检查模型 JSON 的结构性问题：无人驱动的输入、未连接到任何东西的模块、同一系统中两个同名的模块。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/model-linter/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/model-linter/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/model-linter/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/model-linter/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#规则">规则</a></li>
+<li class="toc-2"><a href="#代数环sc105">代数环（SC105）</a></li>
+<li class="toc-2"><a href="#修复问题">修复问题</a></li>
+<li class="toc-2"><a href="#运行-linter">运行 linter</a></li>
+<li class="toc-3"><a href="#在-ide-中">在 IDE 中</a></li>
+<li class="toc-3"><a href="#在命令行中">在命令行中</a></li>
+<li class="toc-2"><a href="#配置simucraft-lintjson">配置：simucraft-lint.json</a></li>
+<li class="toc-2"><a href="#插件">插件</a></li>
+<li class="toc-3"><a href="#插件需要你明确启用">插件需要你明确启用</a></li>
+<li class="toc-2"><a href="#检查包与信任">检查包与信任</a></li>
+<li class="toc-3"><a href="#检查包及其清单">检查包及其清单</a></li>
+<li class="toc-3"><a href="#批准检查包">批准检查包</a></li>
+<li class="toc-3"><a href="#检查包在哪里运行">检查包在哪里运行</a></li>
+<li class="toc-3"><a href="#退出码与-ci">退出码与 CI</a></li>
+<li class="toc-2"><a href="#分享检查包">分享检查包</a></li>
+<li class="toc-2"><a href="#模型检查设置">模型检查设置</a></li>
+<li class="toc-3"><a href="#this-project-与-my-defaults">This project 与 My defaults</a></li>
+<li class="toc-3"><a href="#各个部分">各个部分</a></li>
+<li class="toc-3"><a href="#过滤分组与顺序">过滤、分组与顺序</a></li>
+<li class="toc-3"><a href="#在-ide-中批准检查包">在 IDE 中批准检查包</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>模型 linter 检查模型 JSON 的结构性问题：无人驱动的输入、未连接到任何东西的模块、同一系统中两个同名的模块。它不编译也不仿真模型。这意味着即使引擎会拒绝某个模型，linter 仍然可以工作，并且只需几分之一秒即可运行。</p>
+<p>问题会显示在 IDE 的 <strong>Problems</strong> 面板中，也可以通过命令行（<code>simucraft lint</code>）以及 Claude 通过 <a href="../claude-mcp-server/" rel="nofollow ugc noopener noreferrer">MCP 服务器</a>（<code>lint_model</code>）查看。三者适用相同的规则、级别和修复方式。</p>
+<p>对于快速的问题，请使用 linter：“我是否遗留了一个未连接的端口？”“哪个模块没有被使用？”对于只有编译才能回答的问题，例如端口尺寸、数据类型和采样率，请使用<a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">采样时间与检查</a>。</p>
+<h2 id="规则">规则</h2>
+<p>每个发现都有一个规则 id（<code>SC101</code>）、一个 kebab-case 名称（<code>unconnected-input</code>）和一个级别：<code>error</code>、<code>warning</code> 或 <code>info</code>。错误会首先显示在 Problems 面板中。<a href="../model-checks-reference/" rel="nofollow ugc noopener noreferrer">模型检查参考</a>列出了这些规则，以及编译器执行的检查（<code>MC</code> id）、运行时警告和其他代码，并为每一项提供示例和修复方法。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Id</th>
+<th>名称</th>
+<th>默认级别</th>
+<th>含义</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SC001</code></td>
+<td>malformed-model</td>
+<td>error</td>
+<td>模型 JSON 的一部分无法读取。该部分会被跳过并报告。</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>SC101</code></td>
+<td>unconnected-input</td>
+<td>error</td>
+<td>某个模块的输入端口没有连线。</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>SC102</code></td>
+<td>unconnected-output</td>
+<td>warning</td>
+<td>某个模块有输出，但没有任何一个输出驱动任何东西。不检查接收端（sink）。</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>SC103</code></td>
+<td>isolated-block</td>
+<td>warning</td>
+<td>带有端口的模块没有任何连线。<code>Inport</code> 和 <code>Outport</code> 模块从不被标记或删除，因为删除它们会改变其子系统的端口数量。</td>
+<td>删除该模块</td>
+</tr>
+<tr>
+<td><code>SC104</code></td>
+<td>no-observer</td>
+<td>info</td>
+<td>顶层没有来自 Sinks 类别的模块（例如 Scope），因此不会记录任何内容。</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>SC106</code></td>
+<td>missing-port</td>
+<td>error</td>
+<td>一条连线起于或止于模块并不具有的端口，例如只有一个输入的 Scope 的输入 2。端口数取模块参数求值之后的值；物理端口不检查。引擎同样会拒绝这样的模型。</td>
+<td>删除该连线</td>
+</tr>
+<tr>
+<td><code>SC201</code></td>
+<td>duplicate-name</td>
+<td>error</td>
+<td>同一系统中有两个模块共享一个名称。</td>
+<td>将后者重命名为 <code>name_2</code></td>
+</tr>
+<tr>
+<td><code>SC105</code></td>
+<td>algebraic-loop</td>
+<td>error（仅启动时的 FMU 环路为 info）</td>
+<td>引擎无法排序的直接前馈环路。除非你运行 <code>--loops</code>，或让 <code>lint_model</code> 使用 <code>loops: true</code>，否则不启用。</td>
+<td>无：请参阅环路记录中的建议</td>
+</tr>
+<tr>
+<td><code>SC301</code></td>
+<td>literal-parameter</td>
+<td>info，默认关闭</td>
+<td>某个参数使用裸数字（如 <code>2.5</code>），而不是工作区变量。</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>SC401</code></td>
+<td>cosim-unpinned-image</td>
+<td>info</td>
+<td>协同仿真模块运行在一个镜像（指定的镜像或该语言的默认镜像）没有 <code>@sha256:</code> 摘要的容器中。参见<a href="../containers/" rel="nofollow ugc noopener noreferrer">容器</a>。</td>
+<td>无：在 Properties 中使用 Pin image，或运行 <code>simucraft cosim pin</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>SC102</code> 和 <code>SC103</code> 会跳过按名称连接端口的模块：离散事件模块和 Physical 类别。它们的端口不是普通的信号线，因此这些规则会对它们报告错误的问题。
+参见<a href="../discrete-event-simulation/" rel="nofollow ugc noopener noreferrer">离散事件仿真</a>和<a href="../physical-modeling/" rel="nofollow ugc noopener noreferrer">物理建模</a>。</p>
+<p><code>SC301</code> 默认关闭。当你希望每个增益和限幅都来自工作区时，它很有用。请在配置文件中（见下文）开启它。</p>
+<h2 id="代数环sc105">代数环（SC105）</h2>
+<p><code>SC105</code> 会报告每一个<a href="../algebraic-loops/" rel="nofollow ugc noopener noreferrer">代数环</a>：即其中没有延迟的反馈环路，引擎无法对其排序。每个环路对应一个发现。它的消息会给出环路中的模块，例如 <code>algebraic loop detected: Ctrl/Sum -&gt; Ctrl/Gain -&gt; Ctrl/Sum</code>，其 <code>loop</code> 记录则包含这些模块、闭合的连线以及打破该环路的建议。只在起始时间存在的环路（即放弃初始前馈的 FMU）是一个 <code>info</code> 级别的发现，不会停止运行。</p>
+<p><code>SC105</code> 是<strong>可选启用的</strong>。查找环路需要编译后的图，而构建引擎会运行模型的工作区和模块的设置代码。linter 默认不这样做，因此打开或检查一个不可信的模型仍然是安全的：</p>
+<ul>
+<li>在命令行中：<code>simucraft lint model.json --loops</code>。</li>
+<li>通过 Claude：<code>lint_model</code> 并设置 <code>loops: true</code>。</li>
+<li>在 IDE 中，环路通过 <strong>Find Algebraic Loops</strong> 列出，它不属于本 linter。参见<a href="../algebraic-loops/#using-the-loop-finder" rel="nofollow ugc noopener noreferrer">代数环指南</a>。</li>
+</ul>
+<p>发现会以路径标明其模块，例如 <code>5/2</code> 表示 id 为 5 的子系统中的第 2 个模块。消息中还会给出该模块的名称和类型。</p>
+<h2 id="修复问题">修复问题</h2>
+<p>修复是对模型的自动更改。只有部分发现提供修复：<code>SC103</code> 删除一个模块，<code>SC201</code> 重命名一个重复项。修复从不被保存。linter 每次都会根据模型重新计算它们，因此修复不会应用到已经发生变化的模型上。</p>
+<ul>
+<li><strong>在 IDE 中</strong>：点击 Problems 面板中某一行上的 <strong>Fix</strong>。该行会在消息下方以 <code>Fix: &lt;title&gt;</code> 的形式显示修复的标题。修复会更改编辑器中的图表。像平常一样保存文件即可保留修改。</li>
+<li><strong>在命令行中</strong>：<code>simucraft lint model.json --fix all</code> 会打印修复后的模型以及所应用的修复。目标可以是 <code>all</code>、某条规则（<code>SC201</code>）或某一个发现（<code>SC103:3/2</code>），以逗号分隔。</li>
+<li><strong>通过 Claude</strong>：<code>lint_model</code> 并设置 <code>fix: ["all"]</code>，会应用修复并保存文件。</li>
+</ul>
+<p>修复一次应用一个。每次修复之后，规则都会重新运行，因此清除重复项的重命名不会对同一模块重命名两次。</p>
+<h2 id="运行-linter">运行 linter</h2>
+<h3 id="在-ide-中">在 IDE 中</h3>
+<p>每次编译图表时 linter 都会运行，其发现会与编译检查一起列在 <strong>Problems</strong> 面板中。标签页会以 <code>PROBLEMS (N)</code> 的形式显示问题数量。每一行显示级别（<code>error</code>、<code>warning</code> 或 <code>info</code>）、规则 id（<code>SC103</code>），然后是消息，例如 <code>Gain9 (Gain) is not connected to anything</code>。</p>
+<ul>
+<li>点击某一行即可转到其模块。</li>
+<li>点击某个发现的规则 id（例如 <code>SC103</code>），即可打开本指南。</li>
+<li>超过 300 个字符的消息会被截断并以 <code>…</code> 结尾。将鼠标悬停在该行上即可阅读完整消息。</li>
+<li>带有修复的发现会在右侧显示 <strong>Fix</strong>，并在消息下方显示 <code>Fix: &lt;title&gt;</code>。参见<a href="#修复问题" rel="nofollow ugc noopener noreferrer">修复问题</a>。</li>
+<li>失败的 lint 运行显示为一行，即 <code>Lint could not run: &lt;last line of the error&gt;</code>。将鼠标悬停在其上即可阅读完整错误。</li>
+<li>未获批准的检查包会给出一个带有右侧 <strong>Approve…</strong> 的 <code>SC801</code> 行。它会打开<a href="#模型检查设置" rel="nofollow ugc noopener noreferrer">模型检查设置</a>中描述的批准对话框。</li>
+<li>面板标题中 Clear 和 Close 旁边的 <strong>Set up checks</strong> 会打开 Settings &gt; Model checks。当所有检查都关闭且没有报告其他任何内容时，面板会显示 <code>No checks are on. Turn some on in Model checks.</code></li>
+</ul>
+<p>状态栏以 <code>Errors: N  Warnings: N</code> 的形式显示计数。</p>
+<h3 id="在命令行中">在命令行中</h3>
+<pre tabindex="0"><code class="language-bash">simucraft lint model.json
+simucraft lint model.json --fix all
+simucraft lint - &lt; model.json
+</code></pre>
+<p>添加 <code>--loops</code> 以包含 <code>SC105</code>。如上所述，这会构建引擎。</p>
+<p>不带 <code>--fix</code> 时，命令会打印 <code>{"findings": [...]}</code>。带 <code>--fix</code> 时，它会打印 <code>{"model", "applied", "findings"}</code>。
+每个发现都有 <code>rule</code>、<code>level</code>、<code>message</code>、<code>block</code>（路径键，对于整个模型则为 <code>null</code>）和 <code>fix</code>（修复的标题，或 <code>null</code>）。</p>
+<p>下面是一个三模块模型的输出：一个 Constant 连接到一个 Gain，第二个名为 <code>Constant1</code> 的 Gain 没有任何连线，并且没有 Scope。Constant 也被命名为 <code>Constant1</code>。第一个命令列出发现，第二个命令应用所有修复。</p>
+<pre tabindex="0"><code class="language-json">{"findings": [{"rule": "SC201", "level": "error", "message": "name 'Constant1' is used by more than one block here", "block": "2", "fix": "Rename to Constant1_2"}, {"rule": "SC102", "level": "warning", "message": "Constant1 (Gain): its output drives nothing", "block": "2", "fix": null}, {"rule": "SC103", "level": "warning", "message": "Gain9 (Gain) is not connected to anything", "block": "9", "fix": "Remove block Gain9"}, {"rule": "SC104", "level": "info", "message": "the model has no sink block, so no signal is shown or recorded", "block": null, "fix": null}]}
+</code></pre>
+<p><code>--fix all</code> 运行应用了 <code>SC201</code>（重命名为 <code>Constant1_2</code>）和 <code>SC103</code>（删除 <code>Gain9</code>）。它报告了剩下的内容：重命名后的 Gain 上的 <code>SC102</code>，以及 <code>SC104</code>，因为仍然没有接收端。</p>
+<h2 id="配置simucraft-lintjson">配置：<code>simucraft-lint.json</code></h2>
+<p>规则级别和插件在名为 <code>simucraft-lint.json</code> 的文件中设置。linter 使用最近的那个文件：它先查看模型所在的文件夹，然后逐级查看上层的每个文件夹，并在遇到包含 <code>.git</code> 的文件夹或你的主文件夹时停止。IDE 以同样的方式读取该文件，从打开的模型所在的文件夹开始。向上查找仅适用于规则级别。插件的要求更严格：启用插件时，命令行和 IDE 只接受位于模型文件自身文件夹中的配置，而从不接受上层文件夹中的配置。查找配置时不会跟随符号链接。参见<a href="#插件需要你明确启用" rel="nofollow ugc noopener noreferrer">插件需要你明确启用</a>。</p>
+<pre tabindex="0"><code class="language-json">{"rules": {"SC104": "off", "duplicate-name": "warning"}, "plugins": ["lint_rules/*.py"]}
+</code></pre>
+<ul>
+<li><code>rules</code> 将规则 id 或名称映射到 <code>off</code>、<code>info</code>、<code>warning</code> 或 <code>error</code>。使用 <code>off</code> 来静默某条规则，或使用更高的级别使其更严格。使用 <code>"literal-parameter": "info"</code> 开启 <code>SC301</code>。</li>
+<li><code>plugins</code> 是相对于配置文件的 glob 列表。参见下文的<a href="#插件" rel="nofollow ugc noopener noreferrer">插件</a>。</li>
+<li><code>packs</code> 列出检查包的文件夹，<code>options</code> 设置其规则的选项。参见<a href="#检查包与信任" rel="nofollow ugc noopener noreferrer">检查包与信任</a>。</li>
+</ul>
+<p>无法解析的配置，或使用了不存在的级别，都会是错误。它不会被忽略，因此拼写错误不会悄悄地关闭某条规则。</p>
+<h2 id="插件">插件</h2>
+<p>你可以用 Python 添加自己的规则。插件是一个使用 <code>@rule</code> 装饰器的 <code>.py</code> 文件。规则函数接收模型，并返回一个 <code>Finding</code> 对象的列表。</p>
+<p>下面的示例是来自 <code>python/tests/test_lint.py</code> 的测试插件。它会对每个 Gain 模块发出警告：</p>
+<pre tabindex="0"><code class="language-python">from simucraft.lint import Finding, rule
+
+@rule("XX001", "no-gain", "warning", "Gain blocks are banned here.")
+def no_gain(m):
+    return [Finding("XX001", "a Gain", k) for k, b, _ in m.blocks() if b["type"] == "Gain"]
+</code></pre>
+<p>试用方法：</p>
+<ol>
+<li>在模型旁边创建一个文件夹 <code>lint_rules</code>，并将上面的代码保存为 <code>lint_rules/no_gain.py</code>。</li>
+<li>在与模型相同的文件夹中创建 <code>simucraft-lint.json</code>，内容为 <code>{"plugins": ["lint_rules/*.py"]}</code>。</li>
+<li>启用插件运行 linter：<code>simucraft lint model.json --plugins</code>。在 IDE 中，保存模型，然后勾选 <strong>File &gt; Run Python lint rules from this folder</strong> 并确认。</li>
+<li>Gain 模块现在会显示为 <code>[XX001]</code> 警告。在 <code>rules</code> 下设置 <code>"no-gain": "off"</code> 即可再次关闭该规则。</li>
+</ol>
+<p><code>m.blocks()</code> 为每个模块（包括子系统内的模块）产生 <code>(path key, block dict, system dict)</code>。<code>@rule</code> 的参数依次为 id、名称、默认级别和一行摘要。规则可以在 <code>rules</code> 中通过其 id 或其名称使用。</p>
+<h3 id="插件需要你明确启用">插件需要你明确启用</h3>
+<p>插件是 Python 代码，并以完全权限运行。你下载的模型可能附带一个指定了插件的配置文件，因此 linter 从不自行导入插件。</p>
+<ul>
+<li>命令行只在使用 <code>--plugins</code> 时运行插件。它只从模型文件自身的文件夹中读取 <code>simucraft-lint.json</code>，并拒绝在上层文件夹中找到的配置。当模型通过 stdin 传入时，除非 <code>--model-path FILE</code> 指定了模型的文件，否则找不到配置。模型仍然从 stdin 读取；该路径只用于定位配置。IDE 以这种方式传递打开文件的路径。运行 <code>--plugins</code> 等同于运行项目的 Python 代码，因此只在你信任的项目上使用它。插件的修改会在下次运行时重新加载。</li>
+<li>IDE 只为你信任的文件夹运行它们。信任是按文件夹保存的，并且属于已保存的打开模型所在的文件夹。勾选 <strong>File &gt; Run Python lint rules from this folder</strong> 即可信任它。菜单会显示警告 "Executes the Python code in this folder. Enable only for folders you trust."。启用时会先在标题为 "Run this folder's Python lint rules?" 的对话框中询问。对话框会显示该文件夹的名称，你可以点击 <strong>Enable</strong> 确认，或点击 <strong>Cancel</strong> 退出。取消勾选即可停止信任该文件夹；这不会再次询问。对于尚未保存到文件的模型，该复选框被禁用，其提示为 "Save the file first to trust its folder"。</li>
+<li>IDE 不信任过于宽泛的文件夹：你的主文件夹、临时文件夹、文件系统根目录或 Downloads。对于这些文件夹，复选框保持禁用，菜单会显示 "This folder is too broad to trust; move the model into its own project folder"。将模型移动到它自己的项目文件夹中即可使用插件。</li>
+<li>只有当服务器以 <code>SIMUCRAFT_LINT_PLUGINS=1</code> 启动，并且调用传入 <code>plugins=true</code> 时，Claude 才会运行它们。没有该环境变量时，请求会被拒绝。</li>
+</ul>
+<p>插件的 glob 必须是相对路径，并且必须保持在配置文件的文件夹内。绝对路径、<code>..</code> 段，以及指向文件夹之外的符号链接都是错误，而不是被跳过的文件。当插件开启时，位于服务器根目录之外的配置会被拒绝。</p>
+<p>插件为何需要主动启用的设计决策记录在 <code>docs/adr/0005-model-linter-rules-and-plugins.md</code> 中。</p>
+<h2 id="检查包与信任">检查包与信任</h2>
+<p>检查包是你为某个项目保存、并与团队共享的规则文件夹。与插件不同，检查包是按其内容获得批准的：只要其中有一个字节发生变化，SimuCraft 就会再次询问。打开或检查项目永远不会自行运行检查包。要编写检查包，请参见<a href="../write-a-model-check/" rel="nofollow ugc noopener noreferrer">编写模型检查</a>。</p>
+<h3 id="检查包及其清单">检查包及其清单</h3>
+<p>将该文件夹添加到 <code>simucraft-lint.json</code> 的 <code>packs</code> 中。规则级别在 <code>rules</code> 中保持为普通字符串。规则的选项放在单独的 <code>options</code> 映射中：</p>
+<pre tabindex="0"><code class="language-json">{"rules": {"EX001": "error", "house-style/block-name-pattern": "warning"},
+ "options": {"EX001": {"pattern": "^[A-Z][A-Za-z0-9]*$"}},
+ "packs": ["checks/house-style"]}
+</code></pre>
+<p>检查包文件夹包含 <code>simucraft-pack.json</code> 以及其规则的 Python 文件：</p>
+<pre tabindex="0"><code class="language-json">{"format": "simucraft.check-pack/1", "name": "house-style", "version": "1.0.0", "prefix": "EX",
+ "title": "House style", "description": "Naming rules of our team.",
+ "rules": [{"id": "EX001", "name": "block-name-pattern", "level": "warning",
+            "file": "rules/naming.py", "summary": "Block names match a pattern.",
+            "options": {"pattern": "^[A-Z]"}}]}
+</code></pre>
+<pre tabindex="0"><code class="language-python">import re
+from simucraft.lint import Finding, rule
+
+@rule("EX001", "block-name-pattern", "warning", "Block names match a pattern.")
+def block_name_pattern(m):
+    pat = re.compile(m.options.get("pattern", "^[A-Z]"))
+    return [Finding("EX001", f"{b['name']} does not match {pat.pattern}", k)
+            for k, b, _ in m.blocks() if not pat.match(b["name"])]
+</code></pre>
+<ul>
+<li><code>name</code> 为 1 到 64 个小写字母、数字和 <code>-</code>。<code>prefix</code> 为 2 到 6 个大写字母，每个规则 id 都是该前缀加上 3 或 4 位数字。<code>SC</code>、<code>MC</code> 和 <code>RT</code> 属于 SimuCraft，同一项目的两个检查包不能共享同一前缀。</li>
+<li>在 <code>rules</code> 和 <code>options</code> 中，规则可以通过其 id（<code>EX001</code>）、<code>&lt;pack&gt;/&lt;rule name&gt;</code>（<code>house-style/block-name-pattern</code>），或者在没有其他规则使用该名称时通过其名称引用。没有针对整个检查包的键：要关闭某个检查包，请将其从 <code>packs</code> 中移除。</li>
+<li><code>options</code> 保存规则的默认值。规则从 <code>m.options</code> 读取它们，项目则在 <code>simucraft-lint.json</code> 的 <code>options</code> 映射中覆盖它们。规则未声明的选项会给出 <code>SC804</code>。</li>
+<li>检查包只包含 <code>.py</code>、<code>.json</code>、<code>.md</code> 和 <code>.txt</code> 文件，最多 2000 个文件和 16 MB，并且不能包含符号链接。编译文件（<code>__pycache__</code>、<code>*.pyc</code>、<code>*.so</code>、<code>*.pyd</code>）会给出 <code>SC802</code>：请将其删除。</li>
+<li>检查包只能导入它自己的文件和 Python 标准库。检查包中的 <code>simucraft.lint</code> 只提供 <code>rule</code>、<code>Finding</code> 和 <code>LintModel</code>，别无其他。检查包的发现永远不带修复。</li>
+<li>此版本不认识的键会被忽略，因此较旧的 SimuCraft 也能读取较新的文件。</li>
+<li>规则键可以是 <code>&lt;pack&gt;/&lt;rule name&gt;</code>、规则 id 或裸名称。按此顺序，第一个出现在 <code>rules</code> 或 <code>options</code> 中的键生效。两个规则共享的裸名称、与任何规则都不匹配的键，以及无法配置的检查（<code>SC801</code> 到 <code>SC807</code>）会给出 <code>SC806</code>（一个警告），而不会被静默忽略。</li>
+<li>名为 <code>.DS_Store</code>、<code>Thumbs.db</code> 和 <code>desktop.ini</code> 的文件会被忽略：它们不会被哈希，也不会被复制。</li>
+</ul>
+<h3 id="批准检查包">批准检查包</h3>
+<p>在 IDE 中，在 Settings &gt; Model checks 中的检查包上（或在 Problems 中其 <code>SC801</code> 行上）按下 <strong>Approve…</strong>。对话框会在任何内容运行之前显示你要批准的内容。在终端中，请使用下面的命令。</p>
+<pre tabindex="0"><code class="language-bash">simucraft checks list
+simucraft checks approve house-style
+simucraft checks revoke house-style
+</code></pre>
+<p><code>checks list --json</code> 是程序读取的格式。这三个命令都接受 <code>--project FOLDER</code>（默认：当前文件夹）。</p>
+<p><code>checks approve</code> 会在你的终端中显示检查包的代码，并且只有当你输入其中显示的随机代码时才会批准。脚本、CI 任务或没有终端的助手都无法批准，此时不会写入任何内容。批准记录的是检查包的摘要，即覆盖每个文件名和检查包每个字节的 SHA-256，因此任何文件被更改、添加或删除都会再次询问。它只保存在本机上的该项目文件夹中；同一检查包在另一个项目中会再次询问。</p>
+<p>未批准的检查包会给出 <code>SC801</code>（一个错误），并且不会运行。SimuCraft 自带示例文件夹中、带有 SimuCraft 所列摘要的检查包不需要批准。</p>
+<p>批准保护你免于运行你未选择运行的代码，但不能防御已经以你的身份运行的程序。拥有你账户下 shell 访问权限的程序可以像 IDE 一样启动 <code>simucraft checks approve</code>，而 IDE 自己的批准无法与之区分。这是一个已知的限制，与模型程序的批准相同。MCP 服务器没有批准检查包的工具。</p>
+<h3 id="检查包在哪里运行">检查包在哪里运行</h3>
+<ul>
+<li>在 IDE、CLI 和 MCP 工具 <code>lint_model</code> 中，<strong>打开时和每次编辑时</strong>，只有已批准的检查包会运行。任何其他检查包都会给出 <code>SC801</code>，并且不会有任何询问。</li>
+<li>检查包在其自己的 Python 进程中运行（<code>python -I -S -B</code>），运行在一个私有临时文件夹中已验证文件的副本上。运行的内容就是获批的内容，即使文件在运行期间发生变化也是如此。它的时间预算为 10 秒（包括解释器启动时间）；超时会停止它并给出 <code>SC805</code>。SimuCraft 自己会在每个发现上附加 <code>rule</code> 和 <code>source</code>（<code>pack:&lt;name&gt;</code>）。</li>
+<li>批准只是一种同意，而不是沙箱：已批准的检查包会以你的权限运行，就像你一样。只批准你读过的代码。</li>
+<li><code>lint_model</code> 有 <code>packs</code> 参数（默认为 true）。它从不批准检查包，也从不询问你。<code>simucraft lint --no-packs</code> 会跳过检查包。</li>
+<li>检查包的检查 <code>SC801</code> 到 <code>SC805</code> 不能在 <code>simucraft-lint.json</code> 中关闭。它们在<a href="../model-checks-reference/" rel="nofollow ugc noopener noreferrer">模型检查参考</a>中有说明。</li>
+</ul>
+<h3 id="退出码与-ci">退出码与 CI</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>退出码</th>
+<th>何时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>配置、用法或文件错误，包括无法解析的 <code>simucraft-lint.json</code>（之前为 1）</td>
+</tr>
+<tr>
+<td>1</td>
+<td>发现的级别达到或超过 <code>--fail-on</code></td>
+</tr>
+<tr>
+<td>0</td>
+<td>其他情况</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--fail-on</code> 可以是 <code>error</code>、<code>warning</code> 或 <code>never</code>。默认值是 <code>never</code>，因此 IDE 的行为不变，并且单独的 <code>SC801</code> 不会导致其失败。<code>--format text</code> 会为每个发现打印一行，而不是 JSON。</p>
+<p>CI 任务使用 <code>simucraft lint model.json --fail-on error</code>。未批准的检查包是错误 <code>SC801</code>，因此 CI 不会因为某个检查包没有运行而显示通过。要在 CI 中运行检查包，请为这一次运行指定一位审阅者审核过的摘要，并使用一个从 <code>checks list --json</code> 复制条目（<code>model</code>、<code>key</code>、<code>digest</code>）的文件：</p>
+<pre tabindex="0"><code class="language-bash">simucraft lint model.json --fail-on error --allow-launches allowed-packs.json
+</code></pre>
+<pre tabindex="0"><code class="language-json">{"format_version": 1, "entries": [{"kind": "check-pack", "model": "/work/repo", "key": "house-style", "digest": "&lt;64 hex digits&gt;"}]}
+</code></pre>
+<p>该文件仅在该次运行中读取，不会保存任何内容。请使用 <code>pull_request</code> 工作流，而不是 <code>pull_request_target</code>，并且不要使用任何机密信息。允许列表应取自基础分支或 CI 配置，而不是取自被测试的代码检出，这样一个拉取请求就无法批准它自己的代码。当该文件位于项目内部时，SimuCraft 会给出警告 <code>SC807</code>。</p>
+<p>要在带有 <code>--code</code> 的项目代码上运行 ruff、mypy、pyright、clippy 或 rustfmt，请参见<a href="../code-checks/" rel="nofollow ugc noopener noreferrer">代码检查</a>。代码工具是单独批准的，它们会给出 <code>SC901</code> 到 <code>SC904</code>。</p>
+<p>这些决策记录在 <code>docs/adr/0093-model-check-packs-check-catalogue-and-code-check-runner.md</code> 中。</p>
+<h2 id="分享检查包">分享检查包</h2>
+<p>检查包是一个文件夹，因此你可以将其作为文件夹、<code>.zip</code> 文件或 git 仓库来分享。导入和导出是供终端前的人员使用的命令。MCP 服务器没有相应的工具。</p>
+<pre tabindex="0"><code class="language-bash">simucraft checks import ../shared/house-style
+simucraft checks import house-style.zip
+simucraft checks import https://example.org/team/house-style.git
+simucraft checks export house-style --to house-style.zip
+simucraft checks export --config enabled-checks.json
+</code></pre>
+<p><code>checks import SOURCE</code> 会将检查包写入项目的 <code>checks/&lt;name&gt;/</code>，并将 <code>checks/&lt;name&gt;</code> 添加到 <code>simucraft-lint.json</code> 的 <code>packs</code> 中。如果文件不存在，它会创建该文件，并保留其中所有不认识的键。<code>--project FOLDER</code> 指定项目（默认：当前文件夹），<code>--name</code> 可以为 <code>checks/</code> 下选择另一个文件夹名。清单中的 <code>name</code> 为 1 到 64 个小写字母、数字和 <code>-</code>，并且 <code>checks/&lt;name&gt;/</code> 文件夹必须尚不存在：导入从不覆盖。项目文件夹必须存在。当在其上层找到 <code>simucraft-lint.json</code> 时，命令会显示 <code>using &lt;file&gt; (found above the project)</code> 并使用该文件。该文件会以 2 个空格缩进的普通 JSON 格式写回，并保留所有键；它不能包含注释，包含注释的文件会被拒绝。</p>
+<p><strong>导入从不批准。</strong> 它会打印写入后文件的摘要，而不是源文件的摘要，并提示你阅读检查包，然后在自己的终端中运行 <code>simucraft checks approve &lt;name&gt;</code>。在此之前，该检查包会给出 <code>SC801</code>，并且不会运行。</p>
+<p>导入会拒绝以下内容，且不写入任何东西：</p>
+<ul>
+<li>违反检查包规则的源：除 <code>.py</code>、<code>.json</code>、<code>.md</code> 和 <code>.txt</code> 之外的文件类型、编译文件、符号链接、超过 2000 个文件或 16 MB。<code>.DS_Store</code> 等文件会被忽略。</li>
+<li>在 <code>.zip</code> 中：绝对路径、<code>..</code>、反斜杠、链接、加密的条目、除 stored 和 deflate 之外的压缩方法、在大小写折叠和 Unicode 规范化后相同的两个名称、超过 4000 个条目、大于 4 MB 的文件、长度超过 240 个字符或深度超过 12 层文件夹的路径，以及 Windows 无法容纳的名称（<code>: &lt; &gt; " | ? *</code>、<code>con</code> 或 <code>nul</code> 等设备名、末尾的点或空格）。大小是在读取归档时计算的，因此归档虚报的大小并无帮助。归档工具和 GitHub 的 "Download ZIP" 制作的围绕检查包的单一文件夹会被接受，并首先被移除；其旁边的 README 和 LICENSE 文件会被丢弃，而其他任何位于其旁边的文件都会被拒绝（"zip the folder's contents"）。</li>
+<li>在 git URL 中：除 <code>https</code> 之外的任何协议、URL 中的用户名或密码，以及超过 64 MB 的仓库或耗时超过 2 分钟的克隆。克隆不包含子模块、钩子、大文件过滤器、重定向、凭据（它使用空的主文件夹，因此没有 <code>.netrc</code>）以及你自己的 git 配置，并且仓库中的符号链接不会被跟随。<code>.git</code>、<code>.gitignore</code>、<code>.gitattributes</code>、<code>.gitmodules</code> 和 <code>.github</code> 会被排除。当 git 失败时，会显示其消息的最后几行（URL 中的凭据已被删除），并附带针对已移动、缺失或私有仓库、TLS 错误或未安装 git 的提示（安装 git，或将仓库下载为 <code>.zip</code>）。</li>
+</ul>
+<p><code>checks export PACK --to TARGET</code> 会将检查包写入一个新的 <code>.zip</code> 文件（以 <code>.zip</code> 结尾的目标）或一个新文件夹，并且从不覆盖。导出检查包的摘要就是重新导入时得到的摘要。<code>checks export --config FILE</code> 会写入一个 <code>simucraft-lint.json</code>，其中只包含处于开启状态（至少一条规则不为 <code>off</code>）的检查包及其规则。这些检查包的每条规则都会以 <code>&lt;pack&gt;/&lt;rule&gt;</code> 的形式连同其级别一起写入，包括处于 <code>off</code> 的规则，因此它保持关闭；选项也会一并写入。添加检查包名称即可只导出该检查包（未知名称是错误）。它不会复制检查包。</p>
+<p>在 CI 中，请在由人员控制的步骤中导入和批准，或将检查包提交到仓库，并在上述允许列表中列出其摘要。不要让检查拉取请求的任务导入并批准该拉取请求所带来的检查包。</p>
+<h2 id="模型检查设置">模型检查设置</h2>
+<p><strong>Settings &gt; Model checks</strong> 是决定检查模型时运行哪些内容的唯一页面。可以通过 Problems 面板标题中的 <strong>Set up checks</strong> 打开它，或在设置中搜索 "checks"。</p>
+<h3 id="this-project-与-my-defaults">This project 与 My defaults</h3>
+<ul>
+<li><strong>This project</strong> 修改 <code>simucraft-lint.json</code>：即打开的模型上方最近的那个文件，如果没有则在模型旁边新建一个。该页面会显示文件名（或其相对模型的位置）；将鼠标悬停即可查看完整路径。页面不认识的键会连同其值保留在文件中，并且每个级别都会以字符串形式写入。保存会重新写入整个文件，并按排序顺序排列其键，因此你手动排序的文件会被重新排序。作为符号链接的文件永远不会被写入。在打开已保存的模型之前，此标签页处于关闭状态，并以文字说明原因。如果文件不是有效的 JSON，或某个级别不是 <code>off</code>、<code>info</code>、<code>warning</code> 和 <code>error</code>（小写）之一，页面会指出该情况，且不做任何更改。</li>
+<li><strong>My defaults</strong> 只为你保存级别，适用于所有未自行设置该检查的项目。它无需项目即可工作。它只保存级别，从不保存代码：检查包按项目批准。默认值可以关闭某条规则或更改其级别，但仅适用于 <code>SC1xx</code> 到 <code>SC7xx</code> 的规则；始终开启的检查以及检查包的 id 在此会被忽略。要开启一条默认关闭、除非项目要求否则不开启的规则，请使用 This project。</li>
+</ul>
+<p>在 This project 中，每一行都会说明其级别的来源：<code>default</code>、<code>from your defaults</code> 或 <code>overridden here</code>。项目的文件可以通过 id 或名称指定规则；页面两者都会读取，当两者都给出时以 id 为准。</p>
+<h3 id="各个部分">各个部分</h3>
+<ul>
+<li><strong>Built-in checks。</strong> linter 的规则，每条一行，其级别由一个控件控制：一个级别框，其中包含 <code>off</code> 作为其中一个级别。没有单独的 On 框。级别和状态都以文字显示（<code>On, overridden here</code>、<code>Off, from your defaults</code>），而不仅仅依靠颜色。在级别框中选择 <strong>Use default</strong> 即可移除该键。<strong>Turn all on</strong> 会恢复每条规则原有的级别。</li>
+<li><strong>Check packs。</strong> 每个检查包一行，其状态以文字显示：<code>Approved</code>、<code>Not approved</code>（使用警告颜色）、<code>Changed since approval</code> 或 <code>Shipped with SimuCraft</code>。展开一行即可查看其规则，并可使用 <strong>Details</strong>（显示摘要的前 12 位数字、文件夹）和 <strong>Export…</strong>。<strong>Approve…</strong> 仅对未批准或已更改的检查包显示。未批准的检查包的规则无法更改，该行会显示 <code>Not approved</code>。<strong>Remove</strong> 会先询问，然后将其从 <code>packs</code> 中移除；你的文件仍保留在磁盘上。<strong>Import…</strong> 接受文件夹、.zip 文件或 https git URL，并且从不批准导入的内容。你为检查包规则设置的级别会写为 <code>&lt;pack&gt;/&lt;rule id&gt;</code>。</li>
+<li><strong>Extension rules。</strong> 代码扩展声明的规则（<code>&lt;extension&gt;/&lt;rule&gt;</code>）。它们在 <code>simucraft-lint.json</code> 中的级别（<code>"acme.x/no-foo": "off"</code>）或在 My defaults 中的级别，会应用于它们在 Problems 中的发现：关闭的规则会从面板中消失，另一个级别会替代扩展报告的级别。项目的文件优先于 My defaults。</li>
+<li><strong>Code checks。</strong> 项目的代码工具（<a href="../code-checks/" rel="nofollow ugc noopener noreferrer">代码检查</a>）：每种语言（Python、Rust、C / C++、Julia）一个开关，它会在 <code>simucraft-lint.json</code> 中写入 <code>code.languages</code>；在已开启的语言下，每个工具一行（其名称和版本，然后是其状态的文字以及程序的路径）：<code>Approved</code>、<code>Not approved</code>、<code>Changed since approval</code>、<code>Tool missing</code>（附带安装提示和 <strong>Install page</strong> 按钮）或 <code>Tool too old</code>。<strong>Approve…</strong> 会打开检查包的批准对话框，显示工具、其版本、其时间限制以及它所读取的配置文件（每个都带有 <strong>View</strong>），并说明 <code>The whole project</code>，即任何文件的更改都会再次询问。<strong>Revoke</strong> 会撤销批准。该部分仅适用于 This project：工具是按项目批准的。<strong>Run code checks</strong> 会在后台运行已批准的工具，其 <strong>Stop</strong> 按钮可在任何标签页中使用。它们从不在编辑时运行。关闭后再次开启的语言会恢复其之前的工具；关闭最后一个工具会从文件中移除空的 <code>code</code> 对象。</li>
+<li><strong>Always on。</strong> SimuCraft 自己的检查（编译时的 <code>MC</code>、模型运行时的 <code>RT</code>、信任代码以及检查包检查 <code>SC8xx</code>）。它们列在这里以便你找到它们，且没有任何文件能将其关闭。<a href="../model-checks-reference/" rel="nofollow ugc noopener noreferrer">模型检查参考</a>描述了每一项。</li>
+</ul>
+<h3 id="过滤分组与顺序">过滤、分组与顺序</h3>
+<p>范围标签页和过滤框会在下方列表滚动时保持不动。过滤器匹配 id、名称和级别（<code>SC10</code>、<code>gain</code>、<code>error</code>、<code>off</code>）。当没有任何匹配时，空的分组会被隐藏，并且页面会在过滤器下方一次性显示 <code>No checks match "&lt;text&gt;"</code>；过滤框旁边的 <strong>Clear</strong> 会将其清空。在 This project 与 My defaults 之间切换时，文本会保留。每个分组标题都会显示其计数（过滤时显示 <code>3 of 9</code>），以及针对所显示行的 <strong>Turn all on</strong> 和 <strong>Turn all off</strong>。行按 id 排序，然后按名称排序，并且每行高度相同。指针移动时没有任何内容会移动。</p>
+<h3 id="在-ide-中批准检查包">在 IDE 中批准检查包</h3>
+<p>检查包是 Python 代码：它以你的身份运行，并且可以读取和写入你能访问的任何文件。<strong>Approve…</strong> 会在任何内容运行之前打开一个对话框：</p>
+<ul>
+<li>标题为 <code>Approve check pack "name"</code>，或 <code>Check pack "name" changed since you approved it</code>。当你连续批准多个检查包时，右侧会显示 <code>2 of 10</code>，并且只有在那时才会显示"拒绝某个检查包不会停止其他检查包"这一行。</li>
+<li><strong>Rules (N)</strong> 列出前 20 条规则，更多的则使用 <strong>Show all</strong>。<strong>Files (N)</strong> 列出每个文件，显示其 SHA-256 的前 12 位十六进制数字以及 <strong>View</strong> 按钮。<strong>View</strong> 在对话框中以只读的等宽字体显示文件的文本，<strong>Back to the lists</strong> 可返回。它只显示检查包文件夹内的普通文件（从不显示链接），最多显示前 600 行，并且仅当该文件仍然是摘要所覆盖的那个文件时才显示；控制字符和双向字符会被移除。<strong>Open folder</strong> 会在你的文件管理器中显示检查包的文件夹。在批准之前请阅读代码。长名称和路径会在中间被截断；将鼠标悬停即可完整阅读。列表可以滚动，按钮保持在底部；从一个检查包到下一个检查包，对话框保持其大小。</li>
+<li>当检查包在你批准之后发生了更改时，对话框会列出被更改、添加和删除的文件，其标签位于单独的一列中。为了显示而去掉了字符的名称会被标记为 <code>(name altered)</code>，因此两个外观相似的名称永远不会被当作同一个。</li>
+<li><strong>Cancel</strong> 获得焦点，因此按 Enter 不会批准。按 Escape 取消。</li>
+<li><strong>Approve</strong> 会记录对话框所显示的确切摘要。如果文件在你查看之后发生了更改，批准会被拒绝，并且不会批准任何内容。</li>
+</ul>
+<p>代码检查的对话框具有相同的按钮和规则，但显示的是工具而不是规则（参见<a href="../code-checks/#in-the-ide" rel="nofollow ugc noopener noreferrer">代码检查</a>）。在 Approve、Revoke、Remove、Import 和 Export 之后，会出现一条提示以及过滤器下方的一行文字来告诉你发生了什么，失败也会以文字说明。</p>
+<h2 id="限制">限制</h2>
+<ul>
+<li>linter 读取 JSON。它不知道工作区变量的值，因此无法判断端口的尺寸或类型是否正确。为此请使用 <code>check_model</code> 或编译。</li>
+<li><code>SC102</code> 和 <code>SC103</code> 不涵盖离散事件和物理模块（见上文）。</li>
+<li>除非你要求，否则不运行 <code>SC105</code>。它需要模型能够构建：使用 <code>--loops</code> 或 <code>loops: true</code> 时，无法构建的模型会以构建错误失败。<code>check_model</code> 报告相同的错误。</li>
+<li>插件没有沙箱。开启插件即信任项目的代码。</li>
+<li>嵌套过深的模型会以 <code>SC001</code> 报告，而不会被遍历到底。</li>
+</ul>
+</div>
+<nav aria-label="验证中的更多指南" class="pager">
+<a class="button button-secondary" href="../architecture/" rel="prev">上一篇：架构：部件、接口、分配与硬件</a><a class="button button-secondary" href="../write-a-model-check/" rel="next">下一篇：编写模型检查</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/model-linter/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/model-linter/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/model-linter/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/model-linter/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

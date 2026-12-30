@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "description": "ETL: factory sensor data from SQLite is quality-checked (rows without a temperature are rejected), joined with the machine list, aggregated per machine and written to CSV; the rejects go to their own file.",
+  "sim": {
+    "stop_time": "1",
+    "step": "1"
+  },
+  "workspace": "",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Query Table",
+      "name": "Measurements",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "database": "data/factory.db",
+        "query": "SELECT machine_id, t, load_kw, temperature_c, vibration_mm_s FROM measurements ORDER BY machine_id, t"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Data Quality",
+      "name": "Check temperature",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "rules": "not_null(temperature_c)",
+        "reject_output": "true",
+        "counts_output": "true"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Query Table",
+      "name": "Machines",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "database": "data/factory.db",
+        "query": "SELECT id, name, kind FROM machines"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Join",
+      "name": "Add machine",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "keys": "machine_id = id",
+        "how": "left"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Aggregate",
+      "name": "Per machine",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "group_by": "name",
+        "aggregates": "samples = count(*)\nmean_temperature_c = round(avg(temperature_c), 2)\nmax_temperature_c = max(temperature_c)\nmax_vibration_mm_s = max(vibration_mm_s)"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Write Table",
+      "name": "Summary CSV",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {
+        "file": "out/factory_quality_summary.csv"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Write Table",
+      "name": "Rejects CSV",
+      "pos": [
+        400,
+        190
+      ],
+      "params": {
+        "file": "out/factory_quality_rejects.csv"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Display",
+      "name": "Passed / rejected",
+      "pos": [
+        740,
+        190
+      ],
+      "params": {}
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        1
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        1
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        2
+      ],
+      "dst": [
+        8,
+        0
+      ],
+      "name": "counts"
+    }
+  ]
+}

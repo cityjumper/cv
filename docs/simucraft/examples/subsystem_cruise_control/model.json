@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "sim": { "stop_time": "40", "step": "1e-3", "solver": "ode4" },
+  "workspace": "m = 1200      # vehicle mass [kg]\nb = 60        # linear drag coefficient [N s/m]\nKp = 1500     # proportional gain [N/(m/s)]\nKi = 150      # integral gain [N/m]\nTs = 0.05     # controller sample time [s]\nF_max = 4000  # engine force limit [N]\n",
+  "description": "Cruise control built from subsystems. 'Controller' is an atomic subsystem with its own sample time (Ts): its PI controller and force limit run as one unit at 20 Hz. 'Vehicle' is a virtual subsystem (pure grouping) that contains a nested 'Aero Drag' subsystem. Double-click a subsystem to open it; use the breadcrumb or Esc to go back up.",
+  "blocks": [
+    { "id": 1, "type": "Step", "name": "Set Speed", "pos": [40, 132],
+      "params": { "step_time": "1", "initial_value": "0", "final_value": "25" } },
+    { "id": 2, "type": "Sum", "name": "Error", "pos": [140, 139], "params": { "signs": "|+-" } },
+    { "id": 3, "type": "Subsystem", "name": "Controller", "pos": [230, 125],
+      "params": { "atomic": "true", "sample_time": "Ts", "num_inputs": "1", "num_outputs": "1" },
+      "subsystem": {
+        "blocks": [
+          { "id": 1, "type": "Inport", "name": "error", "pos": [40, 63], "params": { "port": "1" } },
+          { "id": 2, "type": "Discrete PID Controller", "name": "PI", "pos": [130, 50],
+            "params": { "P": "Kp", "I": "Ki", "D": "0", "N": "20", "limit_output": "true", "upper": "F_max", "lower": "-F_max/2", "sample_time": "Ts" } },
+          { "id": 3, "type": "Saturation", "name": "Engine Limit", "pos": [260, 54],
+            "params": { "upper": "F_max", "lower": "-F_max/2" } },
+          { "id": 4, "type": "Outport", "name": "force", "pos": [370, 63], "params": { "port": "1" } }
+        ],
+        "lines": [
+          { "src": [1, 0], "dst": [2, 0] },
+          { "src": [2, 0], "dst": [3, 0], "name": "demand" },
+          { "src": [3, 0], "dst": [4, 0] }
+        ]
+      } },
+    { "id": 4, "type": "Subsystem", "name": "Vehicle", "pos": [440, 125],
+      "params": { "atomic": "false", "sample_time": "-1", "num_inputs": "1", "num_outputs": "1" },
+      "subsystem": {
+        "blocks": [
+          { "id": 1, "type": "Inport", "name": "force", "pos": [40, 63], "params": { "port": "1" } },
+          { "id": 2, "type": "Sum", "name": "Net Force", "pos": [130, 59], "params": { "signs": "|+-" } },
+          { "id": 3, "type": "Gain", "name": "1/m", "pos": [200, 52], "params": { "K": "1/m" } },
+          { "id": 4, "type": "Integrator", "name": "Speed", "pos": [300, 52], "params": {} },
+          { "id": 5, "type": "Outport", "name": "speed", "pos": [440, 63], "params": { "port": "1" } },
+          { "id": 6, "type": "Subsystem", "name": "Aero Drag", "pos": [200, 170],
+            "params": { "atomic": "false", "sample_time": "-1", "num_inputs": "1", "num_outputs": "1" },
+            "subsystem": {
+              "blocks": [
+                { "id": 1, "type": "Inport", "name": "v", "pos": [40, 63], "params": { "port": "1" } },
+                { "id": 2, "type": "Gain", "name": "b", "pos": [140, 52], "params": { "K": "b" } },
+                { "id": 3, "type": "Outport", "name": "drag", "pos": [260, 63], "params": { "port": "1" } }
+              ],
+              "lines": [
+                { "src": [1, 0], "dst": [2, 0] },
+                { "src": [2, 0], "dst": [3, 0] }
+              ]
+            } }
+        ],
+        "lines": [
+          { "src": [1, 0], "dst": [2, 0] },
+          { "src": [2, 0], "dst": [3, 0] },
+          { "src": [3, 0], "dst": [4, 0], "name": "accel" },
+          { "src": [4, 0], "dst": [5, 0] },
+          { "src": [4, 0], "dst": [6, 0] },
+          { "src": [6, 0], "dst": [2, 1], "name": "drag" }
+        ]
+      } },
+    { "id": 5, "type": "Mux", "name": "Mux", "pos": [660, 105], "params": { "num_inputs": "2" } },
+    { "id": 6, "type": "Scope", "name": "Speed & Force", "pos": [740, 115],
+      "params": { "num_inputs": "2", "layout": "Stacked", "title": "Cruise control" } }
+  ],
+  "lines": [
+    { "src": [1, 0], "dst": [2, 0], "name": "setpoint" },
+    { "src": [2, 0], "dst": [3, 0], "name": "error" },
+    { "src": [3, 0], "dst": [4, 0], "name": "force", "log": true },
+    { "src": [4, 0], "dst": [2, 1], "name": "speed", "log": true },
+    { "src": [4, 0], "dst": [5, 1], "name": "speed", "log": true },
+    { "src": [1, 0], "dst": [5, 0], "name": "setpoint" },
+    { "src": [5, 0], "dst": [6, 0] },
+    { "src": [3, 0], "dst": [6, 1], "name": "force", "log": true }
+  ]
+}

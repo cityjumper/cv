@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>कंटेनर (OCI): Docker, Podman और nerdctl - SimuCraft गाइड</title>
+<meta content="OCI कंटेनर (Open Container Initiative: इमेज, वितरण और रनटाइम विनिर्देश) एक पैक किया हुआ, दोहराने योग्य सिस्टम है।" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/containers" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/containers" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/containers" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/containers" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/containers" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/containers" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/containers" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="कंटेनर (OCI): Docker, Podman और nerdctl - SimuCraft गाइड" property="og:title"/>
+<meta content="OCI कंटेनर (Open Container Initiative: इमेज, वितरण और रनटाइम विनिर्देश) एक पैक किया हुआ, दोहराने योग्य सिस्टम है।" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/containers" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">उदाहरण</a>
+
+<a href="../../../languages/">भाषाएँ</a>
+<a aria-current="true" href="../../">दस्तावेज़</a>
+<a href="../../../about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रम्ब" class="breadcrumb">
+<ol>
+<li><a href="../../">दस्तावेज़</a></li>
+<li><a href="../../#group-integration">इंटीग्रेशन</a></li>
+<li aria-current="page" lang="hi">कंटेनर (OCI): Docker, Podman और nerdctl</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">कंटेनर (OCI): Docker, Podman और nerdctl</h1>
+<p class="lead" lang="hi">OCI कंटेनर (Open Container Initiative: इमेज, वितरण और रनटाइम विनिर्देश) एक पैक किया हुआ, दोहराने योग्य सिस्टम है।</p></header>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/containers/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/containers/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../../../../es/docs/guides/containers/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/containers/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>इस पेज पर</summary>
+<ul lang="hi">
+<li class="toc-2"><a href="#इंजन">इंजन</a></li>
+<li class="toc-2"><a href="#runs-in-container">Runs in: Container</a></li>
+<li class="toc-3"><a href="#कंटेनर-को-क्या-मिलता-है">कंटेनर को क्या मिलता है</a></li>
+<li class="toc-2"><a href="#इमेज-को-डाइजेस्ट-पर-पिन-करना">इमेज को डाइजेस्ट पर पिन करना</a></li>
+<li class="toc-2"><a href="#मॉडल-को-oci-इमेज-के-रूप-में-एक्सपोर्ट-करना">मॉडल को OCI इमेज के रूप में एक्सपोर्ट करना</a></li>
+<li class="toc-2"><a href="#इमेज-चलाना-language-image">इमेज चलाना: Language Image</a></li>
+<li class="toc-2"><a href="#मंज़ूरी">मंज़ूरी</a></li>
+<li class="toc-2"><a href="#सुरक्षा">सुरक्षा</a></li>
+<li class="toc-2"><a href="#सीमाएँ">सीमाएँ</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="hi">
+<p><strong>OCI कंटेनर</strong> (Open Container Initiative: इमेज, वितरण और रनटाइम विनिर्देश) एक पैक किया हुआ, दोहराने योग्य सिस्टम है। OCI एक पैकेजिंग और रनटाइम फ़ॉर्मेट है, वायर प्रोटोकॉल नहीं: SimuCraft कंटेनर से बात करने का कोई नया तरीका नहीं बनाता। कंटेनर एक <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">को-सिमुलेशन</a> कंपोनेंट चलाता है, मास्टर (SimuCraft इंजन) उसके साथ वे प्रोटोकॉल इस्तेमाल करता है जो उसके पास पहले से हैं (मानक इनपुट और आउटपुट पर Text और Binary, UDP पर DCP, ब्रिज के ज़रिए FMI 3.0), और <strong>Docker, Podman और nerdctl</strong> उसे शुरू करने के आपस में बदले जा सकने वाले तरीके हैं।</p>
+<p>इस गाइड में इंजन, कंटेनर को क्या मिलता है, इमेज को डाइजेस्ट पर पिन करना, मॉडल को इमेज के रूप में एक्सपोर्ट करना, इमेज को ब्लॉक के रूप में चलाना, कौन किससे बात करता है, और सुरक्षा की सीमाएँ, सब कुछ शामिल है।</p>
+<h2 id="इंजन">इंजन</h2>
+<p>SimuCraft <strong>docker, podman और nerdctl</strong> में से पहला इंजन इस्तेमाल करता है जो <code>version</code> का जवाब दे। चुनने के लिए <code>SIMUCRAFT_CONTAINER_ENGINE</code> को किसी नाम (<code>podman</code>) या प्रोग्राम के पाथ पर सेट करें। इंजन मशीन की विशेषता है, मॉडल की नहीं, इसलिए जो मॉडल काम पर Docker से चलता है, वह घर पर Podman से भी चलता है। ब्लॉक का <em>Runs in</em> दिखाता है कि कौन सा इंजन मिला और उसका संस्करण क्या है; कोई न मिले तो बताता है कि इंस्टॉल कैसे करें।</p>
+<p>चुनाव <strong>Settings &gt; Python &amp; environments &gt; Container engine</strong> में भी किया जा सकता है: <strong>Automatic</strong> (डिफ़ॉल्ट), <strong>Docker</strong> या <strong>Podman</strong>। एनवायरनमेंट वेरिएबल सेटिंग से ऊपर रहता है। सेटिंग nerdctl नहीं देती, इसलिए nerdctl चुनने के लिए वेरिएबल का उपयोग करें। Environments टैब उस इंजन की सूची देता है जो मिला और, अगर कोई न मिला, तो क्या इंस्टॉल करना है: देखें <a href="../environments/" rel="nofollow ugc noopener noreferrer">Julia, Rust और C के लिए Environments</a>।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>प्लेटफ़ॉर्म</th>
+<th>क्या इंस्टॉल करें</th>
+<th>टिप्पणी</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td>Docker Desktop, या Podman (<code>brew install podman</code>, फिर <code>podman machine init</code> और <code>podman machine start</code>)</td>
+<td>कंटेनर एक Linux वर्चुअल मशीन में चलते हैं; मॉडल का फ़ोल्डर उस फ़ोल्डर के अंदर होना चाहिए जो मशीन के साथ साझा है (आपका होम फ़ोल्डर होता है)</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>Docker Desktop, या Podman (<code>winget install RedHat.Podman</code>, <code>podman machine init</code>, <code>podman machine start</code>)</td>
+<td>bind mounts मशीन की पाथ शैली इस्तेमाल करते हैं; मॉडल अपने यूज़र फ़ोल्डर के अंदर रखें</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Docker Engine, या आपके डिस्ट्रीब्यूशन का Podman</td>
+<td>Podman rootless चलता है (कोई daemon नहीं, root नहीं): SimuCraft वर्शन के बगल में <code>(rootless)</code> दिखाता है। SELinux वाले होस्ट पर Podman के bind mounts को <code>:z</code> मिलता है ताकि कंटेनर मॉडल का फ़ोल्डर पढ़ सके</td>
+</tr>
+</tbody>
+</table></div>
+<p>जब <code>docker</code> PATH पर न हो, तब भी SimuCraft Docker Desktop का <code>docker</code> <code>/Applications/Docker.app</code> में ढूँढ लेता है, और पहले की तरह <code>SIMUCRAFT_DOCKER</code> का सम्मान करता है।</p>
+<h2 id="runs-in-container">Runs in: Container</h2>
+<p>को-सिमुलेशन ब्लॉक का <em>Runs in</em> <strong>Local</strong> या <strong>Container</strong> होता है। इस बदलाव से पहले बने मॉडल <code>Docker</code> लिखते हैं: यह Container का एक उपनाम (alias) है जो हमेशा स्वीकार किया जाता है और कभी बदला नहीं जाता, इसलिए पुराने मॉडल काम करते रहते हैं और उनकी फ़ाइलें नहीं बदलतीं।</p>
+<p>Properties में Container ब्लॉक के पास ये होते हैं:</p>
+<ul>
+<li><strong>Image</strong>: एक OCI रेफ़रेंस (<code>python:3.13-slim</code>, <code>ghcr.io/astral-sh/uv:python3.13-bookworm-slim</code>, <code>localhost/motor@sha256:…</code>)। खाली होने पर भाषा का डिफ़ॉल्ट इमेज चलता है, या वह इमेज जो एनवायरनमेंट फ़ोल्डर की <code>Dockerfile</code> से बनी हो। इसके बगल का <strong>Pin</strong> इमेज को पिन करता है (नीचे देखें)।</li>
+<li><strong>Network</strong>: वह यूज़र नेटवर्क जिससे कंटेनर जुड़ता है (डिफ़ॉल्ट <code>simucraft</code>, न हो तो बनाया जाता है)। <code>none</code> कंटेनर को बिल्कुल नेटवर्क नहीं देता।</li>
+<li><strong>Memory</strong> और <strong>CPUs</strong>: <code>512m</code>, <code>1g</code>, <code>0.5</code>, <code>2</code> जैसी सीमाएँ; खाली होने पर इंजन का डिफ़ॉल्ट।</li>
+</ul>
+<p>एक मॉडल में कई Container ब्लॉक पहले से ही compose जैसा मल्टी-कंटेनर रन हैं: हर कंटेनर मास्टर से बात करता है, और DCP कंपोनेंट साझा नेटवर्क पर एक-दूसरे को भी देखते हैं।</p>
+<h3 id="कंटेनर-को-क्या-मिलता-है">कंटेनर को क्या मिलता है</h3>
+<p>हर कंपोनेंट कंटेनर हर इंजन पर एक ही फ़्लैग के साथ शुरू होता है:</p>
+<ul>
+<li><code>--security-opt no-new-privileges</code>: कोई प्रोसेस विशेषाधिकार हासिल नहीं कर सकती, उदाहरण के लिए set-uid प्रोग्राम से;</li>
+<li><code>--pids-limit 512</code> (C और Rust के बिल्ड स्टेप के लिए 4096, क्योंकि वे कई कंपाइलर प्रोसेस शुरू करते हैं): फ़ोर्क बम वहीं रुक जाता है। दोनों को बदलने के लिए <code>SIMUCRAFT_PIDS_LIMIT</code> को कोई दूसरी संख्या पर सेट करें;</li>
+<li><code>--cap-drop ALL</code>, फिर केवल <code>CHOWN</code>, <code>DAC_OVERRIDE</code>, <code>FOWNER</code>, <code>SETUID</code> और <code>SETGID</code> वापस जोड़े जाते हैं (जो पैकेज मैनेजर या मॉडल के फ़ोल्डर में लिखने वाले बिल्ड को चाहिए);</li>
+<li>ब्लॉक द्वारा सेट होने पर <code>--memory</code> और <code>--cpus</code>;</li>
+<li><strong>Image</strong> ब्लॉक को कोई भी क्षमता वापस नहीं दी जाती (केवल <code>--cap-drop ALL</code>), और रूट फ़ाइल सिस्टम केवल-पढ़ने योग्य होता है, जिसमें मेमोरी में एक <code>/tmp</code> होता है (<code>--read-only --tmpfs /tmp</code>);</li>
+<li>ब्लॉक का Network <code>none</code> होने पर <code>--network none</code>। Text, Binary और FMI 3.0 को केवल मानक इनपुट और आउटपुट चाहिए, इसलिए वे बिना नेटवर्क के काम करते हैं। डिफ़ॉल्ट <code>simucraft</code> ही रहता है, क्योंकि Julia का <code>Pkg.instantiate</code> और uv पहली बार चलने पर पैकेज डाउनलोड करते हैं।</li>
+</ul>
+<p><strong>पुराने मॉडल माइग्रेट करना।</strong> इस बदलाव से पहले कंटेनर इंजन की डिफ़ॉल्ट सेटिंग्स के साथ चलता था। जो कंपोनेंट अधिक क्षमताओं पर निर्भर था (1024 से नीचे का पोर्ट बाइंड करना, दूसरे यूज़र की फ़ाइलों पर <code>chown</code>, raw sockets), set-uid helper पर, या 512 से अधिक प्रोसेस पर, वह अब permission error के साथ विफल होता है: इमेज में निर्भरता जोड़ें, या किसी यूज़र-स्तर के समकक्ष विकल्प पर जाएँ। SimuCraft helpers से बना कंपोनेंट प्रभावित नहीं होता।</p>
+<p><strong>स्वीकृत मान।</strong> <em>Image</em> एक OCI reference होना चाहिए: अक्षर, अंक और <code>. _ - / : @</code>, और <code>-</code> से शुरू नहीं होना चाहिए (अन्यथा इंजन उसे flag समझेगा); SimuCraft उसके पहले <code>--</code> भी जोड़ता है। <em>Network</em> <code>none</code>, <code>simucraft</code> या सादा user network नाम होना चाहिए (छोटे अक्षर, अंक, <code>. _ -</code>); <code>host</code> और <code>container:&lt;id&gt;</code> अस्वीकृत हैं, क्योंकि वे होस्ट या किसी दूसरे कंटेनर का नेटवर्क साझा करते हैं। <em>Memory</em> और <em>CPUs</em> संख्याएँ होनी चाहिए (<code>512m</code>, <code>1g</code>, <code>0.5</code>)। जिस ब्लॉक का मान स्वीकृत नहीं है, वह Properties में कारण बताता है और नहीं चलता।</p>
+<h2 id="इमेज-को-डाइजेस्ट-पर-पिन-करना">इमेज को डाइजेस्ट पर पिन करना</h2>
+<p><code>python:3.13-slim</code> जैसा टैग एक चलता हुआ लक्ष्य है: वही नाम कल एक अलग इमेज हो सकता है। <strong>डाइजेस्ट</strong> (<code>@sha256:…</code>) बिल्कुल सही बाइट्स का नाम है। ब्लॉक चुनें और <em>Image</em> के बगल में <strong>Pin</strong> पर क्लिक करें (या <code>simucraft cosim pin &lt;model.json&gt; &lt;block&gt;</code> चलाएँ): SimuCraft इंजन से इमेज रिज़ॉल्व करता है (गायब हो तो उसे पहले खींचता है) और <code>name:tag@sha256:…</code> को <em>Image</em> में लिखता है। <code>--check</code> मॉडल लिखे बिना केवल डाइजेस्ट दिखाता है। मॉडल लिंटर उन Container ब्लॉकों की सूचना देता है जिनकी इमेज में डाइजेस्ट नहीं है, इन्फ़ो नियम <code>SC401</code> (<code>cosim-unpinned-image</code>, देखें <a href="../model-linter/" rel="nofollow ugc noopener noreferrer">मॉडल लिंटर</a>); <code>Dockerfile</code> से बना ब्लॉक उस Dockerfile में पिन होता है (<code>FROM name@sha256:…</code>)।</p>
+<p>जो लोकल इमेज registry डाइजेस्ट के बिना है (जिसे आपने खुद बनाया), उसे उसकी image id (<code>sha256:…</code>) से पिन किया जाता है, और उसे भी पिन माना जाता है। Pinning वही रिकॉर्ड करती है जो टैग ने पिन करते समय अर्थ रखता था: इस मशीन पर जो टैग पुराना था, वह पुराना ही पिन होता है, इसलिए यदि आपको सबसे नई इमेज चाहिए तो पहले pull करें। Signatures (cosign, notation) और provenance attestations अभी जाँचे नहीं जाते: इस संस्करण में डाइजेस्ट ही अखंडता की गारंटी है।</p>
+<p>पिन करने से <em>Image</em> फ़ील्ड बदलता है, इसलिए जिस मॉडल को किसी टैग के तहत मंज़ूरी मिली थी, वह आपके पिन करने के बाद एक बार फिर पूछेगा (देखें <a href="../co-simulation/#मॉडल-के-शुरू-किए-प्रोग्राम-मंज़ूर-करना" rel="nofollow ugc noopener noreferrer">मॉडल के शुरू किए प्रोग्राम मंज़ूर करना</a>)।</p>
+<p><strong>Pin</strong> और <strong>Set up</strong> पृष्ठभूमि में चलते हैं और एक सूचना में रिपोर्ट करते हैं। काम के दौरान चरण-पंक्ति <em>Pinning the image to its digest…</em> पढ़ती है, या सेटअप के लिए <em>Pulling the container image…</em> और <em>Checking the container image…</em>। सफल पिन <strong>Image pinned</strong> और छोटा डाइजेस्ट (<code>sha256:</code> और 12 अक्षर) कहता है। सफल सेटअप इमेज रेफ़रेंस के साथ <strong>Container image ready</strong> कहता है। विफल पिन <em>Couldn't pin the container image</em> कहता है, और विफल सेटअप <em>Couldn't set up the co-simulation environment</em>; दोनों में कारण, <strong>Show block</strong> और <strong>Show log</strong> (<em>Environments</em>) होते हैं।</p>
+<h2 id="मॉडल-को-oci-इमेज-के-रूप-में-एक्सपोर्ट-करना">मॉडल को OCI इमेज के रूप में एक्सपोर्ट करना</h2>
+<pre tabindex="0"><code class="language-text">simucraft export-oci &lt;model.json&gt; &lt;out&gt; [--build] [--tag NAME] [--format context|oci-archive] [--base REF] [--step h] [--params a,b]
+</code></pre>
+<p>मॉडल के सबसे ऊपरी स्तर के Inport और Outport ब्लॉक कंपोनेंट के इनपुट और आउटपुट बनते हैं (अनूठे नामों वाले scalar double पोर्ट, वही नियम जो <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">export-fmu</a> के हैं), और उसके संख्यात्मक workspace वेरिएबल पैरामीटर बनते हैं।</p>
+<ul>
+<li><strong><code>context</code></strong> (डिफ़ॉल्ट, किसी इंजन की ज़रूरत नहीं) <code>&lt;out&gt;</code> में एक बिल्ड कॉन्टेक्स्ट लिखता है: <code>Containerfile</code>, <code>model/</code> (मॉडल और वे फ़ाइलें जो वह संदर्भित करता है), <code>python/simucraft/</code> (इस पैकेज की एक प्रति), <code>requirements.txt</code> (हैश के साथ numpy, जो <code>pip --require-hashes</code> से इंस्टॉल होता है) और <code>.containerignore</code>। कोई भी OCI बिल्डर इसे बना सकता है: <code>docker build</code>, <code>podman build</code>, buildah, kaniko, BuildKit। बेस इमेज <code>python:&lt;आपका संस्करण&gt;-slim</code> है, <strong>डाइजेस्ट द्वारा पिन</strong> की हुई; इमेज यूज़र 65532 के रूप में, non-root, चलती है और उसका entrypoint <code>python -m simucraft fmu-slave /model/&lt;model&gt;.json</code> है।</li>
+<li><strong><code>--build</code></strong> इमेज को मिले इंजन से बनाता और टैग भी करता है (<code>--tag</code>, डिफ़ॉल्ट <code>simucraft/&lt;model&gt;:latest</code>)।</li>
+<li><strong><code>--format oci-archive</code></strong> इमेज बनाकर <code>&lt;out&gt;/&lt;model&gt;.oci.tar</code> में सहेजता है, एक OCI इमेज लेआउट जिसे आप दूसरी मशीन पर कॉपी कर सकते हैं (<code>import-oci</code> इसे पढ़ता है)।</li>
+</ul>
+<p>एक ही मॉडल के दो एक्सपोर्ट बाइट-दर-बाइट समान होते हैं, जब मॉडल फ़ाइलें, SimuCraft संस्करण और Python संस्करण एक जैसे हों: इमेज की तारीख <code>SOURCE_DATE_EPOCH</code> या मॉडल के संशोधन समय से आती है (हर मशीन पर एक ही तारीख के लिए <code>SOURCE_DATE_EPOCH</code> सेट करें, और ध्यान दें कि कॉपी की गई फ़ाइल को नया संशोधन समय मिलता है), और <code>--base</code> के बिना बेस इमेज का डाइजेस्ट SimuCraft के साथ आने वाली एक तालिका से लिया जाता है, इंजन से कभी नहीं। <code>requirements.txt</code> के हैश PyPI से आते हैं (<code>--hashes require</code> तब विफल होता है जब PyPI तक पहुँच न हो, <code>off</code> उन्हें छोड़ देता है; डिफ़ॉल्ट केवल वर्शन पिन लिखता है और चेतावनी देता है)। इमेज में केवल मॉडल के फ़ोल्डर के नीचे की फ़ाइलें जाती हैं: जो मॉडल किसी फ़ाइल को बाहर से संदर्भित करता है, उसे फ़ाइल के नाम के साथ अस्वीकार किया जाता है, और <code>.containerignore</code> का सम्मान किया जाता है। कमांड एक JSON सारांश छापता है: इमेज, उसका डाइजेस्ट, इनपुट, आउटपुट और पैरामीटर, आर्काइव और कोई चेतावनियाँ।</p>
+<p>इमेज में <strong>labels</strong> होते हैं, वह अनुबंध जिसे इंपोर्ट पढ़ता है (पूरी सूची प्रोटोकॉल के सेक्शन 7 में है, को-सिमुलेशन प्रोटोकॉल <code>python/src/simucraft/cosim/PROTOCOL.md</code>): मानक <code>org.opencontainers.image.title</code>, <code>.version</code>, <code>.created</code> और <code>.source</code>, तथा <code>io.simucraft.cosim.version</code>, <code>.protocols</code>, <code>.inputs</code>, <code>.outputs</code>, <code>.step</code> और <code>.parameters</code>। जो भी ये labels लिखता है और मानक इनपुट और आउटपुट पर प्रोटोकॉल बोलता है, वह एक कंपोनेंट है।</p>
+<h2 id="इमेज-चलाना-language-image">इमेज चलाना: Language Image</h2>
+<p>Co-Simulation ब्लॉक पर <em>Language</em> = <strong>Image</strong> चुनें: कंपोनेंट इमेज का अपना <code>ENTRYPOINT</code> है। कोई सोर्स नहीं और कोई बिल्ड स्टेप नहीं, मॉडल का फ़ोल्डर <strong>माउंट नहीं</strong> होता (सबसे छोटी attack surface), और Text या Binary कंपोनेंट को, जब तक ब्लॉक कोई नेटवर्क न दे, <code>--network none</code> मिलता है। <em>Runs in</em> हमेशा Container होता है। जो इमेज मौजूद नहीं है, उसे कभी अपने-आप नहीं खींचा जाता: <strong>Set up</strong> (या <code>import-oci --pull</code>) उसे लाता है।</p>
+<pre tabindex="0"><code class="language-text">simucraft import-oci &lt;ref | oci-layout-dir | archive.tar&gt; [--into model.json] [--name NAME] [--pull] [--inputs N --outputs M]
+</code></pre>
+<p><code>import-oci</code> एक आर्काइव या OCI लेआउट फ़ोल्डर को इंजन में लोड करता है (रेफ़रेंस केवल <code>--pull</code> के साथ खींचा जाता है), <strong>उसे <code>localhost/imported/&lt;short id&gt;</code> के रूप में रीटैग करता है</strong> (आर्काइव के भीतर के नामों पर भरोसा नहीं किया जाता, और जिस आर्काइव का नाम पहले से एक लोकल इमेज है, उसे अस्वीकार किया जाता है ताकि वह उसे बदल न सके), <strong>उसे उसके डाइजेस्ट पर पिन करता है</strong>, labels पढ़ता है (जाँच के साथ: पैरामीटर नाम पहचानकर्ता होने चाहिए और मान परिमित संख्याएँ, जिनकी संख्या और आकार पर सीमाएँ हैं) और ब्लॉक पैरामीटर छापता है: <code>protocol</code> Text, <code>language</code> Image, <code>runtime</code> Container, <code>image</code> <code>name@sha256:…</code>, <code>network</code> none, <code>num_inputs</code>, <code>num_outputs</code>, <code>parameters</code> (<code>Kp = 5.0</code> वाली लाइनें) और <code>comm_step</code>। <code>--into model.json</code> के साथ वह उस मॉडल में Co-Simulation ब्लॉक जोड़ता है। <code>io.simucraft.cosim.*</code> labels के बिना इमेज एक त्रुटि है जो इंटरफ़ेस माँगती है: <code>--inputs</code> और <code>--outputs</code> (ब्लॉक के <em>Inputs</em> और <em>Outputs</em>) दें, और सुनिश्चित करें कि इमेज प्रोटोकॉल बोलती है।</p>
+<p>उदाहरण <a href="../../../../examples/oci_dc_motor/hi/" rel="nofollow ugc noopener noreferrer">oci_dc_motor</a> पूरा रास्ता दिखाता है: मोटर मॉडल एक्सपोर्ट करें, उसे बनाएँ, Image ब्लॉक के रूप में चलाएँ, और वही परिणाम पाएँ जो वही मॉडल इनलाइन रेफ़रेंस करने पर मिलता है, बिट-दर-बिट।</p>
+<h2 id="मंज़ूरी">मंज़ूरी</h2>
+<p>कंटेनर ब्लॉक एक प्रोग्राम शुरू करता है, इसलिए SimuCraft लोकल ब्लॉक की तरह उसके पहले रन से पहले पूछता है (<code>C866</code>; देखें <a href="../co-simulation/#मॉडल-के-शुरू-किए-प्रोग्राम-मंज़ूर-करना" rel="nofollow ugc noopener noreferrer">मॉडल के शुरू किए प्रोग्राम मंज़ूर करना</a>)। <strong>Language Image</strong> ब्लॉक हमेशा पूछता है, और उसे कभी शिप किया गया उदाहरण नहीं माना जाता: इमेज की सामग्री मंज़ूर की गई चीज़ का हिस्सा नहीं है। मंज़ूरी इमेज के नाम और ब्लॉक की नेटवर्क, मेमोरी और CPU सेटिंग्स को कवर करती है। एक ही नाम से दोबारा बनी इमेज फिर नहीं पूछती; नाम, डाइजेस्ट या किसी सेटिंग के बदलने पर पूछती है। कंटेनर में Python, Julia, C या Rust ब्लॉक उसी तरह मंज़ूर होता है जैसे लोकल ब्लॉक, उसके स्क्रिप्ट फ़ोल्डर और एनवायरनमेंट के साथ डाइजेस्ट में।</p>
+<h2 id="सुरक्षा">सुरक्षा</h2>
+<p>यहाँ कंटेनर <strong>सुरक्षा की सीमा नहीं</strong> है। ऊपर के फ़्लैग किसी कंपोनेंट की क्षमताएँ घटाते हैं, पर मॉडल का फ़ोल्डर लिखने योग्य रूप से माउंट होता है (Image ब्लॉक को छोड़कर, जो कुछ भी माउंट नहीं करते), कंटेनर root के रूप में चलता है जब तक इमेज इसके अलावा न कहे, और कैश वॉल्यूम मॉडल के कंपोनेंट्स में साझा होते हैं। केवल वे कंपोनेंट चलाएँ जिन पर आपको भरोसा है, और डाइजेस्ट पर पिन की हुई इमेज को प्राथमिकता दें। केवल-पढ़ने वाले माउंट, non-root यूज़र और प्रति-कंपोनेंट वॉल्यूम योजना में हैं; देखें ADR 0016 और ADR 0034।</p>
+<h2 id="सीमाएँ">सीमाएँ</h2>
+<ul>
+<li>एक्सपोर्ट की गई इमेज केवल <code>linux/&lt;इस मशीन का आर्किटेक्चर&gt;</code> के लिए होती हैं।</li>
+<li>numpy के अलावा अन्य पैकेज चाहने वाले मॉडल को हाथ से संपादित बिल्ड कॉन्टेक्स्ट चाहिए (<code>requirements.txt</code> संपादित करें)।</li>
+<li>कंटेनर आपस में सीधे कुछ नहीं बाँटते; मास्टर उनके बीच रहता है।</li>
+<li>मास्टर स्वयं अभी कंटेनर में नहीं चलता, और compose या Kubernetes मैनिफ़ेस्ट जनरेटर भी नहीं है।</li>
+</ul>
+</div>
+<nav aria-label="इंटीग्रेशन में और गाइड" class="pager">
+<a class="button button-secondary" href="../environments/" rel="prev">पिछला: Julia, Rust और C के लिए एनवायरनमेंट</a><a class="button button-secondary" href="../ssp/" rel="next">अगला: SSP: सिस्टम स्ट्रक्चर और पैरामीटराइज़ेशन</a></nav>
+<p class="hint">यह गाइड SimuCraft के कमिट 6462bda के दस्तावेज़ीकरण का हिस्सा है। ऐप में यही गाइड सहायता, फिर दस्तावेज़ीकरण में मिलते हैं।</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/containers/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/containers/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../../../../es/docs/guides/containers/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/containers/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>医学CT流程：加窗、分割与配准 - SimuCraft 示例</title>
+<meta content="A synthetic head CT, 48 x 48 x 48 voxels of 1 mm, made by a Medical Phantom (Shepp-Logan 3D) with 10 HU of noise. The model windows it, smooths it, segments the brain and measures the segment. A second, rotated and shifted copy of the head is then registered back onto the first." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/medical_ct_pipeline/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/medical_ct_pipeline" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/medical_ct_pipeline/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/medical_ct_pipeline/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/medical_ct_pipeline/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/medical_ct_pipeline/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/medical_ct_pipeline" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="医学CT流程：加窗、分割与配准 - SimuCraft 示例" property="og:title"/>
+<meta content="A synthetic head CT, 48 x 48 x 48 voxels of 1 mm, made by a Medical Phantom (Shepp-Logan 3D) with 10 HU of noise. The model windows it, smooths it, segments the brain and measures the segment. A second, rotated and shifted copy of the head is then registered back onto the first." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/medical_ct_pipeline/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-medical-imaging">医学成像</a></li>
+<li aria-current="page" lang="en">Medical CT pipeline: window, segment and register</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">医学CT流程：加窗、分割与配准</h1>
+<div class="lead" lang="zh"><p>一个合成的头部CT，48 x 48 x 48 个体素，每个体素 1 mm，由 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Medical Phantom</a>（Shepp-Logan 3D）生成，并加入 10 HU 的噪声。模型对其加窗、平滑、分割出脑部，并测量该分割区域。随后，将头部的第二个副本（经过旋转和平移）配准回第一个。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-medical-imaging">医学成像</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Image Processing</span><span class="chip">Medical Imaging</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="medical_ct_pipeline.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=medical_ct_pipeline">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/medical_ct_pipeline.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/medical_ct_pipeline-diagram-dark.webp"/> <img alt="模型的模块图：Medical CT pipeline: window, segment and register" decoding="async" fetchpriority="high" height="864" loading="eager" src="../../../static/gallery/medical_ct_pipeline-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/medical_ct_pipeline-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/medical_ct_pipeline-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<p>流程从左到右依次为：</p>
+<ol>
+<li><strong>Fixed CT</strong> 生成以亨氏单位（HU）表示的头部。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Intensity Window</a> 将 HU 映射到 0 到 1 的范围，以便显示。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Volume Filter</a>（Gaussian，尺寸为 1）对加窗后的体数据进行平滑。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Volume Threshold</a> 保留某一区间内的体素，并清理掩膜（保留最大连通块，填充孔洞）。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">ROI Statistics</a> 测量掩膜内的原始 HU：体素数、体积、均值、标准差、最小值和最大值。</li>
+<li><strong>Moving CT</strong> 是同一个头部，旋转 +6 度并平移 [0 3 -2] 个体素。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Rigid Registration</a> 求出使运动头部与固定头部对齐的旋转和平移，以归一化互相关（NCC）作为度量。</li>
+</ol>
+<p>三个 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Volume Slice</a> 模块和三个 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Image Viewer</a> 用于显示加窗、分割和配准后的切片。每个查看器每 0.1 s 记录一帧，因此共有三帧，分别位于 t = 0、0.1 和 0.2 s。</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学基础</h2>
+<p><strong>加窗。</strong> 窗位为 <math display="inline"><mrow><mi>c</mi></mrow></math>、窗宽为 <math display="inline"><mrow><mi>w</mi></mrow></math> 的 CT 窗将 HU <math display="inline"><mrow><mi>x</mi></mrow></math> 映射为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>y</mi><mo>=</mo><mo>clip</mo><mrow><mo fence="true" stretchy="true">(</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mo stretchy="false">(</mo><mi>c</mi><mo>−</mo><mi>w</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><mrow><mi>w</mi></mrow></mfrac><mo>,</mo><mtext> </mtext><mn>0</mn><mo>,</mo><mtext> </mtext><mn>1</mn><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>本例使用软组织预设，<math display="inline"><mrow><mi>c</mi><mo>=</mo><mn>40</mn></mrow></math> 且 <math display="inline"><mrow><mi>w</mi><mo>=</mo><mn>400</mn></mrow></math> HU，因此窗口范围为 <math display="inline"><mrow><mo>−</mo><mn>160</mn></mrow></math> HU 到 <math display="inline"><mrow><mn>240</mn></mrow></math> HU。</p>
+<p><strong>掩膜。</strong> 阈值保留平滑后的窗值 <math display="inline"><mrow><mi>y</mi></mrow></math> 位于 0.425 与 0.55 之间的体素。换算为 HU，即从 <math display="inline"><mrow><mo>−</mo><mn>160</mn><mo>+</mo><mn>0.425</mn><mo>×</mo><mn>400</mn><mo>=</mo><mn>10</mn></mrow></math> HU 到 <math display="inline"><mrow><mo>−</mo><mn>160</mn><mo>+</mo><mn>0.55</mn><mo>×</mo><mn>400</mn><mo>=</mo><mn>60</mn></mrow></math> HU 的区间。仅保留最大的连通块，并填充其内部的孔洞。</p>
+<p><strong>体积。</strong> 体素为 1 mm 时，每个体素为 1 mm<math display="inline"><mrow><msup><mi></mi><mn>3</mn></msup></mrow></math> = 0.001 mL。因此，ROI 的体素数等于以毫升为单位的体积乘以 1000。</p>
+<p><strong>解析脑模型。</strong> 脑部是一个椭球体，其半轴 <math display="inline"><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>=</mo><mn>0.6624</mn><mo>,</mo><mtext> </mtext><mn>0.874</mn><mo>,</mo><mtext> </mtext><mn>0.78</mn></mrow></math> 乘以半个网格（23.5 个体素）。其体积为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>V</mi><mo>=</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mi>π</mi><mspace></mspace><mi>a</mi><mi>b</mi><mi>c</mi><mo>·</mo><msup><mn>23.5</mn><mn>3</mn></msup><mo>·</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1000</mn></mrow></mfrac><mtext> </mtext><mtext>mL</mtext></mrow></math></div>
+<p><strong>NCC。</strong> 配准度量在变换之后比较固定图像 <math display="inline"><mrow><mi>f</mi></mrow></math> 与运动图像 <math display="inline"><mrow><mi>m</mi></mrow></math>，两者各自减去其均值：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mo>NCC</mo><mo>=</mo><mfrac><mrow><mo>∑</mo><mo stretchy="false">(</mo><mi>f</mi><mo>−</mo><mover><mi>f</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mover><mi>m</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow><mrow><msqrt><mrow><mo>∑</mo><mo stretchy="false">(</mo><mi>f</mi><mo>−</mo><mover><mi>f</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>∑</mo><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mover><mi>m</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></mfrac></mrow></math></div>
+<p>当两幅图像在相差一个比例和一个偏移量的意义上一致时，NCC 为 1；当两者不相关时，NCC 接近 0。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>这些数值来自运行模型（约 6 s）的结果。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ROI 体素数</td>
+<td>24579</td>
+</tr>
+<tr>
+<td>ROI 体积</td>
+<td>24.579 mL</td>
+</tr>
+<tr>
+<td>解析脑椭球体积</td>
+<td>24.548 mL（ROI 比它高 0.13 %）</td>
+</tr>
+<tr>
+<td>ROI 均值</td>
+<td>78.38 HU</td>
+</tr>
+<tr>
+<td>ROI 标准差</td>
+<td>177.79 HU</td>
+</tr>
+<tr>
+<td>ROI 最小值 / 最大值</td>
+<td>-25.70 / 829.72 HU</td>
+</tr>
+<tr>
+<td>同一掩膜体素上无噪声体模的均值</td>
+<td>78.46 HU</td>
+</tr>
+<tr>
+<td>配准参数 <math display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>t</mi><mi>z</mi></msub><mtext> </mtext><msub><mi>t</mi><mi>y</mi></msub><mtext> </mtext><msub><mi>t</mi><mi>x</mi></msub><mtext> </mtext><msub><mi>r</mi><mi>z</mi></msub><mtext> </mtext><msub><mi>r</mi><mi>y</mi></msub><mtext> </mtext><msub><mi>r</mi><mi>x</mi></msub><mo stretchy="false">]</mo></mrow></math></td>
+<td>[0.010, 2.996, -1.994, -6.035, 0.083, -0.338]（体素，度）</td>
+</tr>
+<tr>
+<td>未配准的 NCC</td>
+<td>0.6981</td>
+</tr>
+<tr>
+<td>配准后的 NCC</td>
+<td>0.9474</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>为什么 ROI 均值不是 35 HU。</strong> 体模中脑部为 35 HU，但 ROI 中的均值为 78.38 HU。掩膜并不只包含脑部，它取的是 10 到 60 HU 的区间，因此也会纳入颅骨边缘的一些体素（800 HU 的颅骨经高斯平滑后变得模糊）、一些脑脊液体素以及小的 70 HU 病灶。在相同体素上，无噪声体模的均值为 78.46 HU，因此差距来自掩膜，而不是噪声。</p>
+<p>配准恢复了这一错位：<math display="inline"><mrow><msub><mi>t</mi><mi>y</mi></msub><mo>≈</mo><mn>3.0</mn></mrow></math> 个体素、<math display="inline"><mrow><msub><mi>t</mi><mi>x</mi></msub><mo>≈</mo><mo>−</mo><mn>2.0</mn></mrow></math> 个体素，以及 <math display="inline"><mrow><msub><mi>r</mi><mi>z</mi></msub><mo>≈</mo><mo>−</mo><mn>6.0</mn></mrow></math> 度。该角度的符号与 +6 度的旋转相反，因为模块中的角度是重采样角度（参见 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Rigid Registration</a>）。平移保持位移的符号。另外两个角度并不精确为零：<math display="inline"><mrow><msub><mi>r</mi><mi>y</mi></msub><mo>≈</mo><mn>0.1</mn></mrow></math> 和 <math display="inline"><mrow><msub><mi>r</mi><mi>x</mi></msub><mo>≈</mo><mo>−</mo><mn>0.34</mn></mrow></math> 度。这是插值和离散化误差，即使没有噪声也存在。两者都远在 0.5 度的测试容差之内。NCC 从 0.6981 升至 0.9474。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/medical_ct_pipeline-plot-dark.webp"/> <img alt="Medical CT pipeline: window, segment and register仿真运行的信号图" decoding="async" height="1212" loading="lazy" src="../../../static/gallery/medical_ct_pipeline-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.42 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">spacing[0]</th><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">spacing[1]</th><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">spacing[2]</th><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">roi[0]</th><td>2.458e+04</td><td>2.458e+04</td><td>2.458e+04</td></tr>
+<tr><th scope="row">roi[1]</th><td>24.58</td><td>24.58</td><td>24.58</td></tr>
+<tr><th scope="row">roi[2]</th><td>78.38</td><td>78.38</td><td>78.38</td></tr>
+<tr><th scope="row">Moving CT:2[0]</th><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">Moving CT:2[1]</th><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">Moving CT:2[2]</th><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">params[0]</th><td>0.009515</td><td>0.009515</td><td>0.009515</td></tr>
+<tr><th scope="row">params[1]</th><td>2.996</td><td>2.996</td><td>2.996</td></tr>
+<tr><th scope="row">params[2]</th><td>-1.994</td><td>-1.994</td><td>-1.994</td></tr>
+<tr><th scope="row">metric</th><td>0.9474</td><td>0.9474</td><td>0.9474</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">动手试试</h2>
+<ol>
+<li>运行模型，比较 ROI 体积与解析脑椭球体积。然后将 ROI 均值分别与 35 HU 和无噪声均值进行比较。</li>
+<li>打开 <strong>Windowed</strong>、<strong>Segmentation</strong> 和 <strong>Registered</strong> 查看器。分割视图显示掩膜切片：观察除脑部之外，它还纳入了哪些结构。</li>
+<li>点击图表下方播放栏中的 <strong>Play</strong>。整个运行在 10 秒内播放完毕，并在 0.2 s 处停止。三个查看器同步移动，且各自显示自己的时间戳。查看器仅在其帧时间 t = 0、0.1 和 0.2 s 处更新，因此两帧之间画面保持不变。本模型是静态的：头部不随时间变化。变化的只是显示的时间，画面和数值保持不变。</li>
+<li>将 <strong>Segment</strong> <em>upper</em> 从 0.55 改为较小的值。先预测体积是增大还是减小，然后运行并比较。</li>
+<li>将 <strong>Fixed CT</strong> 的噪声设为 0 并再次运行。将 ROI 标准差与表中的数值比较。</li>
+<li>将 <strong>Moving CT</strong> 的 <em>rotation</em> 设为 0，<em>shift</em> 设为 <code>[0 0 0]</code>。配准参数应接近于零，但并非精确为零：插值误差会使 <math display="inline"><mrow><msub><mi>r</mi><mi>y</mi></msub></mrow></math> 和 <math display="inline"><mrow><msub><mi>r</mi><mi>x</mi></msub></mrow></math> 保留小的数值。请检查它们是否足够小。</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">测试</h2>
+<p><code>examples/tests/test_medical_ct_pipeline.py</code> 检查以下内容：</p>
+<ul>
+<li>ROI 体积与解析脑椭球体积的偏差在 5 % 以内，且等于以毫升计的体素数；</li>
+<li>ROI 均值与同一掩膜体素上无噪声体模均值的偏差在 5 HU 以内；</li>
+<li>软组织窗将体模映射到 0 到 1 的范围内；</li>
+<li>配准找到的平移误差在 0.5 个体素以内，旋转误差在 0.5 度以内，且 NCC 至少提高 0.1；</li>
+<li>三个图像查看器各自在运行的每个采样时间（0、0.1 和 0.2 s）记录一帧。</li>
+</ul>
+<p>配准测试标记为 <code>slow</code>。</p>
+</section>
+<section aria-labelledby="section-6-h" id="section-6">
+<h2 id="section-6-h">参考资料</h2>
+<ul>
+<li>Shepp 和 Logan，<em>The Fourier Reconstruction of a Head Section</em> (1974)。
+<a href="https://doi.org/10.1109/TNS.1974.6499235" rel="nofollow ugc noopener noreferrer">doi:10.1109/TNS.1974.6499235</a></li>
+<li>Viola 和 Wells，<em>Alignment by Maximization of Mutual Information</em> (1997)。
+<a href="https://doi.org/10.1023/A:1007958904918" rel="nofollow ugc noopener noreferrer">doi:10.1023/A:1007958904918</a></li>
+<li>DICOM 标准，PS3: Information Objects，关于亨氏单位以及窗位和窗宽的定义。
+<a href="https://dicom.nema.org/medical/dicom/current/output/html/part03.html" rel="nofollow ugc noopener noreferrer">dicom.nema.org</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Display</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Image Viewer</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Intensity Window</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Medical Phantom</a></li><li><a class="chip" href="../../../zh/docs/#blocks">ROI Statistics</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Rigid Registration</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Volume Filter</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Volume Slice</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Volume Threshold</a></li> </ul>
+</section>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

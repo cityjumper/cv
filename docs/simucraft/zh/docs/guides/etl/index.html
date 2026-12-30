@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>ETL：表格、转换与加载 - SimuCraft 指南</title>
+<meta content="ETL 库以整张表格为单位工作：读取文件或数据库，清理并重塑各行，然后写出结果。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/etl" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/etl" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/etl" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/etl" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/etl" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/etl" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/etl" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="ETL：表格、转换与加载 - SimuCraft 指南" property="og:title"/>
+<meta content="ETL 库以整张表格为单位工作：读取文件或数据库，清理并重塑各行，然后写出结果。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/etl" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-domains">应用领域</a></li>
+<li aria-current="page" lang="zh">ETL：表格、转换与加载</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">ETL：表格、转换与加载</h1>
+<p class="lead" lang="zh">ETL 库以整张表格为单位工作：读取文件或数据库，清理并重塑各行，然后写出结果。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/etl/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/etl/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/etl/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/etl/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#概念">概念</a></li>
+<li class="toc-3"><a href="#抽取转换加载">抽取、转换、加载</a></li>
+<li class="toc-3"><a href="#线上的表格只构建一次在-t--0-时">线上的表格只构建一次，在 t = 0 时</a></li>
+<li class="toc-3"><a href="#加载只在运行之后写入">加载只在运行之后写入</a></li>
+<li class="toc-3"><a href="#check-model-从不写入">Check Model 从不写入</a></li>
+<li class="toc-3"><a href="#sql-沙箱没有文件访问权限">SQL 沙箱没有文件访问权限</a></li>
+<li class="toc-3"><a href="#端口类型信号或表格">端口类型：信号或表格</a></li>
+<li class="toc-3"><a href="#通往时间信号的桥接">通往时间信号的桥接</a></li>
+<li class="toc-3"><a href="#射频网络在线路上">射频网络在线路上</a></li>
+<li class="toc-2"><a href="#演练清理日志并写入">演练：清理日志并写入</a></li>
+<li class="toc-2"><a href="#流式处理streaming">流式处理（Streaming）</a></li>
+<li class="toc-3"><a href="#处理时间事件时间与水位线">处理时间、事件时间与水位线</a></li>
+<li class="toc-3"><a href="#流不是表格或信号">流不是表格或信号</a></li>
+<li class="toc-3"><a href="#运行时同步写入">运行时同步写入</a></li>
+<li class="toc-3"><a href="#限制">限制</a></li>
+<li class="toc-2"><a href="#gis空间-etl">GIS：空间 ETL</a></li>
+<li class="toc-3"><a href="#栅格">栅格</a></li>
+<li class="toc-2"><a href="#厂商概念">厂商概念</a></li>
+<li class="toc-2"><a href="#示例">示例</a></li>
+<li class="toc-2"><a href="#参考资料">参考资料</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>ETL</strong> 库以整张表格为单位工作：读取文件或数据库，清理并重塑各行，然后写出结果。它与信号模块并列存在。通过两个桥接模块，表格可以进入模型的信号部分，信号也可以记录到表格中。</p>
+<p>ETL 模块遵循常见的数据仓库模式 <strong>Extract, Transform, Load</strong>（抽取、转换、加载）。该库共有 14 个模块，另有 <strong>Streaming</strong> 库的 9 个模块，用于沿仿真时间到达的记录（见下文的流式处理一节）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>模块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extract（抽取）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Read Table</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Query Table</a></td>
+</tr>
+<tr>
+<td>Transform（转换）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Filter Rows</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Derived Column</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Select Columns</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Join</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Aggregate</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Sort</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Deduplicate</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Union</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Quality</a></td>
+</tr>
+<tr>
+<td>Load（加载）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Write Table</a></td>
+</tr>
+<tr>
+<td>Bridges（桥接）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Table To Signals</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Signals To Table</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="概念">概念</h2>
+<h3 id="抽取转换加载">抽取、转换、加载</h3>
+<ul>
+<li><strong>Extract（抽取）</strong> 从文件（CSV、TSV、Excel、Parquet、JSON）或 SQLite 或 DuckDB 数据库的查询中读取表格。</li>
+<li><strong>Transform（转换）</strong> 模块接收一张表格，输出一张表格。其设置为 SQL：过滤是 <code>WHERE</code> 条件，派生列是表达式，连接是键的匹配。SQL 采用 DuckDB 方言。</li>
+<li><strong>Load（加载）</strong> 将表格写入文件或数据库。Write Table 是本指南中唯一在运行结束时写入文件的模块。</li>
+</ul>
+<p>像连接信号模块一样用线将它们串起来。从一个模块到下一个模块的线携带的是整张表格。</p>
+<h3 id="线上的表格只构建一次在-t--0-时">线上的表格只构建一次，在 t = 0 时</h3>
+<p>携带表格的线不是信号。它在内存中保存整张表格，而 ETL 模块是恒定的：每个模块只在第一个求解器步之前运行一次，顺序由线决定。模型不会在每一步重新运行转换。</p>
+<p>这也意味着表格会被完整保存在内存中：无法放入内存的表格不能使用。沿仿真时间以小批量到达的记录，由下文的流式模块处理。</p>
+<h3 id="加载只在运行之后写入">加载只在运行之后写入</h3>
+<p>Write Table 在运行结束时（即最后一步之后）写入其文件。这一步不需要模型的信号，因此数据只在最后一次性地从完成的表格写出。</p>
+<p>从未启动的运行不会写入任何内容。</p>
+<h3 id="check-model-从不写入">Check Model 从不写入</h3>
+<p>Check Model（参见 <a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">采样时间与模型检查</a>）编译模型，并检查其端口类型、尺寸和采样时间。它从不运行模型，也从不调用写入步骤。使用 Write Table、To Spreadsheet 或 To Database 检查模型不会留下任何文件，也不会请求批准项目之外的文件；它只会拒绝这些文件。只有运行才会写入。</p>
+<h3 id="sql-沙箱没有文件访问权限">SQL 沙箱没有文件访问权限</h3>
+<p>转换模块在一个被锁定的 DuckDB 连接中运行其 SQL。该连接无法读取或写入文件、加载扩展或更改自身设置。试图执行 <code>read_csv('secret.csv')</code> 或 <code>FROM 'data.parquet'</code> 的转换 SQL 会以错误停止运行。</p>
+<p>只有抽取模块、加载模块，以及流式、GIS 和栅格模块会访问文件。它们将每个路径都限制在模型的项目内（参见<a href="../data-import-export/#文件位置" rel="nofollow ugc noopener noreferrer">文件位置</a>），项目之外的文件需要你的批准。因此模型可以连同其数据一起移动，而转换无法访问项目之外的内容。读取数据库的查询模块在一个单独的、加锁的进程中运行其 DuckDB 查询，该进程无法访问项目之外的文件；已批准的项目外数据库文件仍然可以打开。</p>
+<p>工作区变量在转换 SQL 中以 <code>$name</code> 形式可用。它们作为查询参数绑定，因此其值绝不会被粘贴进 SQL 文本中。</p>
+<h3 id="端口类型信号或表格">端口类型：信号或表格</h3>
+<p>每个端口都有一种类型，即 <strong>signal</strong>（信号）或 <strong>table</strong>（表格）。线只能连接相同类型的端口。如果将表格连接到信号端口，编译器会拒绝该模型，并指出应使用的桥接模块。同样，信号也不能直接进入表格模块。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>你想要</th>
+<th>使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>将表格的一列作为随时间变化的信号</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Table To Signals</a></td>
+</tr>
+<tr>
+<td>将一次运行的信号作为表格</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Signals To Table</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="通往时间信号的桥接">通往时间信号的桥接</h3>
+<p><strong>Table To Signals</strong> 将表格的各列作为信号播放。它在当前时间读取表格，并在各行之间进行插值，因此记录下来的行驶工况或测量序列可以驱动被控对象。插值的数学原理参见模块页面。</p>
+<p><strong>Signals To Table</strong> 将信号记录到表格中。运行期间表格为空，运行结束后才完整。这使它成为结果的接收端：表格模块和 Write Table 可以使用完整的表格，但信号模块在运行期间无法读取它。编译器会拒绝这种连接，并说明该表格在运行结束后才可用。</p>
+<h3 id="射频网络在线路上">射频网络在线路上</h3>
+<p><strong>RF</strong> 模块增加了一种线路类型 <strong>RF network</strong>（射频网络）：线路携带的是整个网络在频率网格上的 S 参数（一个 scikit-rf <code>Network</code>），而不是每个时间步的一个值。信号源（<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Touchstone File</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Attenuator</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transmission Line</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">RF Load</a>）只输出一次该网络，<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Cascade</a> 合并网络，<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Network Response</a> 和 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">VSWR and Return Loss</a> 则将网络转换为随频率变化的普通信号。与表格和流一样，RF 线路只能连接 RF 端口，编译器在你混用时会指出应使用的桥接模块。参见 <a href="../../../../examples/rf_bandpass_cascade/zh/" rel="nofollow ugc noopener noreferrer">级联中的射频带通滤波器</a> 示例。</p>
+<h2 id="演练清理日志并写入">演练：清理日志并写入</h2>
+<p>这里构建一个小型清理链：读取 CSV，保留有效的行，添加一列，并写出结果。</p>
+<ol>
+<li>添加一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Read Table</a> 模块。将 <em>File</em> 设置为你的 CSV，例如模型所在文件夹（位于其项目内）中的 <code>log.csv</code>。</li>
+<li>在其后添加一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Filter Rows</a> 模块。将 <em>Conditions</em> 设置为每种情况一行。首先输入 <code>status = 'ok'</code>，并打开 <em>Output for the other rows</em>，以保留被拒绝的行。</li>
+<li>将 Filter Rows 的输出 1 连接到一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Derived Column</a> 模块。将 <em>Columns</em> 设置为一个新列，例如 <code>energy_kwh = power_kw * hours</code>。</li>
+<li>添加一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Write Table</a> 模块。将 <em>File</em> 设置为 <code>clean.csv</code>，并将 <em>If it exists</em> 设置为 <code>replace</code>。</li>
+<li>将 Derived Column 的输出连接到 Write Table。检查模型：此时不会写入任何内容。</li>
+<li>运行模型。运行结束时，<code>clean.csv</code> 会出现在模型所在文件夹中。
+要查看它，选中 Write Table 并在属性面板中点击 <strong>Open data</strong>：文件会在数据标签页中打开。</li>
+<li>若也要保留被拒绝的行，将 Filter Rows 的输出 2 连接到第二个 Write Table，文件设为 <code>rejects.csv</code>。</li>
+</ol>
+<p>若要将一列用作信号，在 Read Table 之后添加一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Table To Signals</a> 模块，将其 <em>Time column</em> 设置为日志的时间列，<em>Columns</em> 设置为你想要的列。将其输出连接到任何信号模块。表格只读取一次，信号在每一步进行插值。</p>
+<h2 id="流式处理streaming">流式处理（Streaming）</h2>
+<p><strong>Streaming</strong> 模块以微批次的方式沿仿真时间处理记录：窗口、过滤、去重、查找，以及在运行过程中同时写入的数据库接收端。第三种端口类型 <strong>stream</strong> 承载这些记录（见 ADR 0031，<code>docs/adr/0031-record-streams-on-signal-lines.md</code>）。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>模块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sources（来源）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Table To Stream</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Signals To Stream</a></td>
+</tr>
+<tr>
+<td>Transform（转换）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream Filter</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream Dedupe</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream Lookup</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Aggregate</a></td>
+</tr>
+<tr>
+<td>Sinks and bridges（接收端与桥接）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream To Signals</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream To Table</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream To Database</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="处理时间事件时间与水位线">处理时间、事件时间与水位线</h3>
+<ul>
+<li><strong>处理时间就是仿真时间。</strong> 只有来源模块有采样时间，即触发间隔。每次触发时，它输出一批自上次触发以来到达的记录，必要时输出空批次，以便时间继续推进。其他模块继承这一速率，并且每个批次只处理一次，因此求解器的次级步骤绝不会重复处理同一条记录。系统从不读取挂钟时间：相同的模型和数据总是得到相同的结果。</li>
+<li><strong>事件时间是一列</strong>：记录发生的时刻。它可能与到达顺序不同，这使得流成为<em>乱序</em>的。</li>
+<li>来源模块生成一个<strong>水位线</strong>：已释放的最大事件时间减去<em>Maximum delay</em>。它从不回退。当水位线越过某窗口的结束时刻（再加上<em>Allowed lateness</em>）时，该窗口被输出。在其窗口已输出之后才到达的记录是<strong>迟到的</strong>：它会被丢弃，或发送到第二个输出。</li>
+<li>启用<em>Flush at the end</em>后，在最后一个采样时间水位线变为无穷大，因此运行结束前所有未关闭的窗口都会被输出。</li>
+</ul>
+<h3 id="流不是表格或信号">流不是表格或信号</h3>
+<p>流不能进入表格或信号端口，编译器会指出应使用的桥接模块：Table To Stream 与 Signals To Stream 生成流，Stream To Signals 与 Stream To Table 结束流。由 Stream To Table 构建的表格只在运行结束后才存在，因此它不能再次作为流的输入。</p>
+<h3 id="运行时同步写入">运行时同步写入</h3>
+<p><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream To Database</a> 在运行开始时打开其数据库（Check Model 中从不打开），并在一个事务中写入每个批次，因此读取者看到的总是完整的窗口。使用 <em>replace</em> 时，同一模型每次运行都得到完全相同的表格；在窗口键上使用 <em>upsert</em> 使重复运行具有幂等性；若运行被停止，已提交的批次会被保留。</p>
+<h3 id="限制">限制</h3>
+<ul>
+<li>流式模块仅支持 Python：Generate Code 会将其报告为不受支持，FMU 导出和联合仿真服务器运行也不会启动数据库接收端。</li>
+<li>每个批次在 pandas 中的开销为 O(记录数)。Stream Filter 对每个非空批次约产生一次 DuckDB 调用。当来源的触发次数（停止时间除以采样时间）超过 100000 时会发出警告。</li>
+<li>窗口与去重的状态是有界的：随着水位线推进，状态会被丢弃。滑动窗口中每条记录最多可与 100 个窗口重叠。</li>
+<li>查找表是运行开始时的快照；若要使用数据库表，请将 Query Table 连接到其输入端。</li>
+</ul>
+<h2 id="gis空间-etl">GIS：空间 ETL</h2>
+<p><strong>GIS</strong> 模块在同一条线上执行类似 FME 的空间 ETL：要素即带有几何列的表格行，Geofence 则按区域为流中的记录添加标签（见 ADR 0032，<code>docs/adr/0032-geometry-as-ewkt-columns-on-table-and-stream-lines.md</code>）。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>模块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extract（抽取）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Read Features</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Points From Columns</a></td>
+</tr>
+<tr>
+<td>Transform（转换）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Reproject</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Buffer</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Clip</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Spatial Join</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Dissolve</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Geometry Properties</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Replace Geometry</a></td>
+</tr>
+<tr>
+<td>Load（加载）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Write Features</a></td>
+</tr>
+<tr>
+<td>Streams（流）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Geofence</a></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>几何是文本。</strong> 几何单元格为 EWKT，例如 <code>SRID=4326;POINT (-0.12 51.5)</code>，默认位于名为 <code>geometry</code> 的列中。它会原样经过 SQL、Join、Aggregate、CSV 和流，坐标系随每个单元格一起传递。数据标签页将该列标注为 <code>geometry(EPSG:4326)</code>，并截断过长的单元格。</li>
+<li><strong>每列一个坐标系。</strong> 仅支持 EPSG 代码。混合多种坐标系的列会使模块停止运行，并列出相关行：请使用 Reproject。Buffer 以及以米为单位的计算会拒绝度数坐标。</li>
+<li><strong>文件。</strong> Read Features 与 Write Features 读写 GeoJSON、GeoPackage、Shapefile 和 FlatGeobuf，路径相对于模型的项目（参见<a href="../data-import-export/#文件位置" rel="nofollow ugc noopener noreferrer">文件位置</a>）。与 Write Table 一样，Write Features 在运行结束后写入，从不在 Check Model 中写入。</li>
+<li><strong>信任。</strong> 随模型一同提供的数据文件（GeoJSON、GeoPackage、Shapefile）与模型本身同样可信：只打开来自可信来源的模型及其数据。Read Features 和 Write Features 只接受本地文件（不接受 URL）。</li>
+<li><strong>需要 geopandas。</strong> 这些模块使用 geopandas（shapely、pyproj、pyogrio），由 <code>uv sync</code> 安装。若不可用（pyogrio 没有 wheel 的 Windows on ARM），模块会停止并显示 "GIS blocks need geopandas"。</li>
+</ul>
+<h3 id="栅格">栅格</h3>
+<p>栅格（由单元格组成的网格，例如高程模型）是<strong>文件，而不是线上的一个值</strong>（ADR 0032 增补）。模块指定一个本地 GeoTIFF 或 COG（<code>.tif</code>、<code>.tiff</code>，相对于模型的项目；不能是 URL 或 GDAL <code>/vsi</code> 路径）以及一个从 1 开始计数的波段。它们与上面的几何列结合使用，因此同样的 ETL 模块同样适用。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>模块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extract（抽取）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Read Raster</a>（每个单元格一行：<code>row</code>、<code>col</code>、<code>value</code>，以及作为点的单元格中心），<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Raster Statistics</a>（整个波段一行）</td>
+</tr>
+<tr>
+<td>Transform（转换）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Sample Raster</a>（表格或流中每个点的值），<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Zonal Statistics</a>（每个多边形的平均值、最小值、最大值、总和、计数）</td>
+</tr>
+<tr>
+<td>Load（加载）</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Write Raster</a>（将点的值写入模板栅格的网格）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>无数据为空。</strong> 文件的无数据值（或模块的 <em>Nodata value</em>）所在的单元格在每个表格中都为空；-9999 之类的哨兵值永远不会出现。位于栅格之外或无数据单元格上的点获得空值。</li>
+<li><strong>坐标系可以不同。</strong> Sample Raster 与 Zonal Statistics 会将点或多边形转换到栅格的坐标系，因此 UTM 米制的点可以对经纬度的 DEM 采样。仅支持 EPSG 代码；旋转的栅格会被拒绝。</li>
+<li><strong>限制。</strong> 最多 2500 万个单元格的栅格在每次运行时读入内存一次；Read Raster 最多给出 1 000 000 行（请使用其 <em>Window</em>）。不支持栅格运算、重投影（warping）或镶嵌（mosaic）。</li>
+<li><strong>需要 rasterio</strong>，在 Python 3.12 或更高版本上由 <code>uv sync</code> 安装。缺少时，模块会停止并提示 "raster blocks need rasterio"。</li>
+</ul>
+<h2 id="厂商概念">厂商概念</h2>
+<p>许多人首先是在其他工具中接触到这些概念的。下表将每个模块映射到它最相似的概念。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>概念</th>
+<th>工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read Table</td>
+<td>平面文件输入</td>
+<td>Alteryx <em>Input Data</em>、SSIS <em>Flat File Source</em></td>
+</tr>
+<tr>
+<td>Query Table</td>
+<td>数据库输入</td>
+<td>Talend <em>tDBInput</em></td>
+</tr>
+<tr>
+<td>Filter Rows</td>
+<td>条件拆分（每个条件一个输出）</td>
+<td>SSIS <em>Conditional Split</em></td>
+</tr>
+<tr>
+<td>Derived Column</td>
+<td>计算列</td>
+<td>SSIS <em>Derived Column</em>、Talend <em>tMap</em></td>
+</tr>
+<tr>
+<td>Select Columns</td>
+<td>选择、重命名和转换列</td>
+<td>Alteryx <em>Select</em></td>
+</tr>
+<tr>
+<td>Join</td>
+<td>按键查找或连接</td>
+<td>Informatica <em>Lookup</em>、Talend <em>tMap</em></td>
+</tr>
+<tr>
+<td>Aggregate</td>
+<td>分组与聚合</td>
+<td>KNIME <em>GroupBy</em>、SSIS <em>Aggregate</em></td>
+</tr>
+<tr>
+<td>Sort</td>
+<td>排序与限制</td>
+<td>SSIS <em>Sort</em></td>
+</tr>
+<tr>
+<td>Deduplicate</td>
+<td>每个键保留一行</td>
+<td>Alteryx <em>Unique</em></td>
+</tr>
+<tr>
+<td>Union</td>
+<td>堆叠表格</td>
+<td>SSIS <em>Union All</em></td>
+</tr>
+<tr>
+<td>Data Quality</td>
+<td>行规则，带拒绝输出</td>
+<td>dbt <em>tests</em></td>
+</tr>
+<tr>
+<td>Write Table</td>
+<td>输出到文件或数据库</td>
+<td>Alteryx <em>Output Data</em>、SSIS <em>OLE DB Destination</em></td>
+</tr>
+<tr>
+<td>Table To Signals</td>
+<td>无（SimuCraft 桥接）</td>
+<td>按时间索引的源</td>
+</tr>
+<tr>
+<td>Table To Stream, Signals To Stream</td>
+<td>带有界乱序的源</td>
+<td>带水位线策略的 Flink 或 Kafka 源</td>
+</tr>
+<tr>
+<td>Stream Filter, Stream Dedupe, Stream Lookup</td>
+<td>过滤、去重、查找连接</td>
+<td>Flink 与 Spark Structured Streaming 算子</td>
+</tr>
+<tr>
+<td>Window Aggregate</td>
+<td>滚动、滑动、会话窗口（含迟到处理）</td>
+<td>Flink 窗口分配器，Spark <code>window</code></td>
+</tr>
+<tr>
+<td>Stream To Database</td>
+<td>事务性接收端</td>
+<td>Flink 或 Spark JDBC 接收端</td>
+</tr>
+<tr>
+<td>Signals To Table</td>
+<td>无（SimuCraft 桥接）</td>
+<td>日志接收端</td>
+</tr>
+<tr>
+<td>Read Features, Write Features</td>
+<td>空间读取器与写入器</td>
+<td>FME <em>Reader</em> 和 <em>Writer</em>、QGIS 矢量图层</td>
+</tr>
+<tr>
+<td>Points From Columns</td>
+<td>由 x 和 y 生成点</td>
+<td>FME <em>VertexCreator</em></td>
+</tr>
+<tr>
+<td>Reproject, Buffer, Clip, Dissolve</td>
+<td>坐标变换、缓冲区、裁剪、融合</td>
+<td>FME <em>Reprojector</em>、<em>Bufferer</em>、<em>Clipper</em>、<em>Dissolver</em></td>
+</tr>
+<tr>
+<td>Spatial Join</td>
+<td>按位置连接</td>
+<td>FME <em>SpatialFilter</em>、QGIS <em>Join attributes by location</em></td>
+</tr>
+<tr>
+<td>Geometry Properties, Replace Geometry</td>
+<td>度量、质心、包围盒、凸包、综合化</td>
+<td>FME <em>AreaCalculator</em>、<em>CenterPointExtractor</em>、<em>Generalizer</em></td>
+</tr>
+<tr>
+<td>Geofence</td>
+<td>运动对象处于哪个区域</td>
+<td>FME <em>PointOnAreaOverlayer</em>、车队地理围栏服务</td>
+</tr>
+<tr>
+<td>Read Raster, Write Raster, Raster Statistics</td>
+<td>栅格读取与写入、波段统计</td>
+<td>FME <em>RasterReader</em>、<em>RasterWriter</em>，GDAL <code>gdalinfo -stats</code></td>
+</tr>
+<tr>
+<td>Sample Raster, Zonal Statistics</td>
+<td>点处的栅格值、每个区域的统计</td>
+<td>QGIS <em>Sample raster values</em>、<em>Zonal statistics</em>（分区统计），FME <em>RasterCellValueExtractor</em></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="示例">示例</h2>
+<p>以下示例展示了完整模型中的 ETL 模块：</p>
+<ul>
+<li>
+<p><a href="../../../../examples/etl_factory_quality/zh/" rel="nofollow ugc noopener noreferrer">工厂传感器数据：质量检查、连接与汇总</a>：带拒绝输出的 Data Quality 规则、Join、Aggregate 以及 CSV 输出。</p>
+</li>
+<li>
+<p><a href="../../../../examples/etl_heater_measured_vs_model/zh/" rel="nofollow ugc noopener noreferrer">加热器阶跃测试：测量数据与一阶模型的比较</a>：Read Table、Filter Rows、Derived Column 和 Table To Signals，SQL 中使用 <code>$K</code>。</p>
+</li>
+<li>
+<p><a href="../../../../examples/etl_drive_cycle_log/zh/" rel="nofollow ugc noopener noreferrer">行驶工况日志：从 Excel 到速度环，再到数据库</a>：Table To Signals、Signals To Table，以及使用 <code>$run_id</code> 向 DuckDB 执行 upsert。</p>
+</li>
+<li>
+<p><a href="../../../../examples/etl_streaming_kpis/zh/" rel="nofollow ugc noopener noreferrer">流式传感器 KPI：窗口、水位线与实时数据库</a>：Table To Stream、Stream Dedupe、Filter 与 Lookup、带迟到输出的 Window Aggregate，以及 Stream To Database。</p>
+</li>
+<li>
+<p><a href="../../../../examples/gis_vehicle_geofence/zh/" rel="nofollow ugc noopener noreferrer">车辆地理围栏：区域、UTM 与进出事件</a>：区域上的 Read Features、Reproject、Geometry Properties 和 Write Features，以及对仿真车辆的 Geofence，按区域计算停留时间。</p>
+</li>
+<li>
+<p><a href="../../../../examples/gis_elevation_route/zh/" rel="nofollow ugc noopener noreferrer">高程路线：车辆行驶在 DEM 之上</a>：在经纬度 GeoTIFF 上使用 Sample Raster，用 SQL 计算高程剖面和最大坡度，并使用 Raster Statistics 与 Zonal Statistics。</p>
+</li>
+</ul>
+<h2 id="参考资料">参考资料</h2>
+<ul>
+<li>Kimball &amp; Caserta，<em>The Data Warehouse ETL Toolkit</em>（Wiley，2004）：抽取、转换和加载阶段。</li>
+<li><a href="https://en.wikipedia.org/wiki/Extract,_transform,_load" rel="nofollow ugc noopener noreferrer">抽取、转换、加载（维基百科）</a></li>
+<li><a href="https://duckdb.org/docs/sql/introduction" rel="nofollow ugc noopener noreferrer">DuckDB SQL 参考</a>：转换 SQL 所用的方言。</li>
+<li>ADR 0032，几何以 EWKT 列存储，见 <code>docs/adr/0032-geometry-as-ewkt-columns-on-table-and-stream-lines.md</code>。</li>
+<li>ADR 0007，表格值位于信号线上，见 <code>docs/adr/0007-table-values-on-signal-lines.md</code>。</li>
+<li>Akidau 等，<em>The Dataflow Model</em>，VLDB 2015：事件时间、窗口与水位线。</li>
+</ul>
+</div>
+<nav aria-label="应用领域中的更多指南" class="pager">
+<a class="button button-secondary" href="../image-processing/" rel="prev">上一篇：图像处理</a><a class="button button-secondary" href="../data-import-export/" rel="next">下一篇：数据导入与导出</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/etl/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/etl/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/etl/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/etl/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>
