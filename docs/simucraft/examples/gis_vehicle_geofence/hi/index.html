@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>वाहन जियोफ़ेंस: क्षेत्र, UTM और प्रवेश व निकास इवेंट - SimuCraft उदाहरण</title>
+<meta content="Spatial ETL in one model. Three rectangular zones (depot, yard and annex) come as GeoJSON in longitude and latitude (data/gis_zones.geojson, EPSG:4326). They are reprojected to UTM zone 30N (EPSG:32630, metres), measured, and written to a GeoPackage. A vehicle simulated with two integrators drives along a straight line through the depot and the yard; a Geofence tags each of its positions with the zone it is in, sends enter and exit events, and a Window Aggregate adds up the time spent in each zone per 30 s window. The zones are made by the script examples/data/make_gis_zones.py: each is 200 m by 200 m, laid out around easting 500000 m, northing 5710000 m." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="वाहन जियोफ़ेंस: क्षेत्र, UTM और प्रवेश व निकास इवेंट - SimuCraft उदाहरण" property="og:title"/>
+<meta content="Spatial ETL in one model. Three rectangular zones (depot, yard and annex) come as GeoJSON in longitude and latitude (data/gis_zones.geojson, EPSG:4326). They are reprojected to UTM zone 30N (EPSG:32630, metres), measured, and written to a GeoPackage. A vehicle simulated with two integrators drives along a straight line through the depot and the yard; a Geofence tags each of its positions with the zone it is in, sends enter and exit events, and a Window Aggregate adds up the time spent in each zone per 30 s window. The zones are made by the script examples/data/make_gis_zones.py: each is 200 m by 200 m, laid out around easting 500000 m, northing 5710000 m." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Vehicle geofence: zones, UTM and enter and exit events</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">वाहन जियोफ़ेंस: क्षेत्र, UTM और प्रवेश व निकास इवेंट</h1>
+<div class="lead" lang="hi"><p>एक ही मॉडल में स्पेशियल ETL। तीन आयताकार क्षेत्र (<em>depot</em>, <em>yard</em> और <em>annex</em>) देशांतर और अक्षांश में GeoJSON के रूप में आते हैं (<code>data/gis_zones.geojson</code>, EPSG:4326)। इन्हें UTM ज़ोन 30N (EPSG:32630, मीटर में) में री-प्रोजेक्ट किया जाता है, मापा जाता है और एक GeoPackage में लिखा जाता है। दो इंटीग्रेटर से सिमुलेट किया गया एक वाहन depot और yard से होकर सीधी रेखा में चलता है; <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Geofence (जियोफ़ेंस)</a> उसकी हर स्थिति को उस क्षेत्र का टैग देता है जिसमें वह है, <code>enter</code> और <code>exit</code> इवेंट भेजता है, और <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Window Aggregate</a> हर 30 s विंडो में प्रत्येक क्षेत्र में बिताए गए ठहराव का समय जोड़ता है। क्षेत्र स्क्रिप्ट <code>examples/data/make_gis_zones.py</code> से बनाए जाते हैं: हर एक 200 m × 200 m का है और easting 500000 m, northing 5710000 m के आसपास रखा गया है।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-etl">ETL</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">ETL</span><span class="chip">GIS</span><span class="chip">Sources</span><span class="chip">Streaming</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="gis_vehicle_geofence.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=gis_vehicle_geofence">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/gis_vehicle_geofence.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_vehicle_geofence-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Vehicle geofence: zones, UTM and enter and exit events" decoding="async" fetchpriority="high" height="345" loading="eager" src="../../../static/gallery/gis_vehicle_geofence-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/gis_vehicle_geofence-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/gis_vehicle_geofence-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Speed x</em>, <em>x</em> (Constant, Integrator)</td>
+<td>7 m/s, easting <code>E0 = 500000</code> m से शुरू</td>
+</tr>
+<tr>
+<td><em>Speed y</em>, <em>y</em> (Constant, Integrator)</td>
+<td>0.5 m/s, northing <code>N0 = 5710000</code> m से शुरू</td>
+</tr>
+<tr>
+<td><em>Track</em> (Signals To Stream)</td>
+<td>कॉलम <code>x, y</code>, हर सेकंड एक रिकॉर्ड</td>
+</tr>
+<tr>
+<td><em>Zones (WGS84)</em> (Read Features)</td>
+<td><code>data/gis_zones.geojson</code></td>
+</tr>
+<tr>
+<td><em>Zones (UTM 30N)</em> (Reproject)</td>
+<td>लक्ष्य <code>EPSG:32630</code></td>
+</tr>
+<tr>
+<td><em>Zone area</em> (Geometry Properties)</td>
+<td>क्षेत्रफल, विधि <code>auto</code> (मीटर के लिए प्लेनर)</td>
+</tr>
+<tr>
+<td><em>Zone file</em> (Write Features)</td>
+<td><code>out/gis_zones_utm.gpkg</code>, लेयर <code>zones</code></td>
+</tr>
+<tr>
+<td><em>Geofence</em></td>
+<td><code>x</code>, <code>y</code>, CRS <code>EPSG:32630</code>, क्षेत्र नाम कॉलम <code>name</code>, इवेंट आउटपुट चालू</td>
+</tr>
+<tr>
+<td><em>In a zone</em>, <em>Dwell per 30 s</em> (Stream Filter, Window Aggregate)</td>
+<td><code>zone IS NOT NULL</code>; टम्बलिंग 30 s, <code>zone</code> के अनुसार समूह, <code>records = count(*)</code></td>
+</tr>
+<tr>
+<td><em>Dwell rows</em>, <em>Dwell CSV</em>, <em>Event rows</em>, <em>Events CSV</em></td>
+<td>दोनों आउटपुट <code>out/gis_dwell.csv</code> और <code>out/gis_events.csv</code> में जाते हैं</td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">गणितीय पृष्ठभूमि</h2>
+<p>वाहन <math display="inline"><mrow><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>E</mi><mn>0</mn></msub><mo>+</mo><mn>7</mn><mi>t</mi></mrow></math>, <math display="inline"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>N</mi><mn>0</mn></msub><mo>+</mo><mn>0.5</mn><mspace></mspace><mi>t</mi></mrow></math> पर है। समय <math display="inline"><mrow><mi>t</mi></mrow></math> पर एक रिकॉर्ड किसी क्षेत्र में तब होता है जब उसका बिंदु बहुभुज के अंदर हो। Geofence <em>intersects</em> का उपयोग करता है, इसलिए ठीक सीमा पर स्थित बिंदु अंदर गिना जाएगा; पर क्षेत्रों की सीमाएँ डिग्री में संग्रहीत करते समय लगभग 0.1 m तक राउंड की गई थीं, इसलिए जो सैंपल ठीक नाममात्र सीमा पर पड़ता है वह उसके किसी भी ओर गिर सकता है। वाहन की गति 7 m/s इसलिए चुनी गई कि कोई सैंपल सीमा के पास न हो। क्षेत्र डिग्री में संग्रहीत हैं, इसलिए Geofence को स्थितियों की निर्देशांक प्रणाली (EPSG:32630) बताई जाती है और क्षेत्रों को एक बार उसी में बदला जाता है, न कि हर स्थिति को डिग्री में बदला जाता है। depot <math display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math> से easting में 100 से 300 m तक फैला है, इसलिए वाहन <math display="inline"><mrow><mn>100</mn><mo>≤</mo><mn>7</mn><mi>t</mi><mo>≤</mo><mn>300</mn></mrow></math> के लिए अंदर रहता है, यानी पहले उस एक-सेकंड के सैंपल से जो <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>14.3</mn></mrow></math> s पर या उसके बाद है, और उस आखिरी सैंपल तक जो <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>42.9</mn></mrow></math> s पर या उससे पहले है। northing हर क्षेत्र की 200 m की पट्टी के भीतर रहता है, इसलिए केवल easting ही फैसला करता है।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">परिणाम</h2>
+<p>रन से कॉपी किया गया (मॉडल टेस्ट ऊपर दिए सूत्रों से इन्हें फिर से निकालता है):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>समय (s)</th>
+<th>क्षेत्र</th>
+<th>इवेंट</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15</td>
+<td>depot</td>
+<td>enter</td>
+</tr>
+<tr>
+<td>43</td>
+<td>depot</td>
+<td>exit</td>
+</tr>
+<tr>
+<td>86</td>
+<td>yard</td>
+<td>enter</td>
+</tr>
+<tr>
+<td>115</td>
+<td>yard</td>
+<td>exit</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>exit</code> पहले उस सैंपल पर भेजा जाता है जो बाहर है, यानी अंदर के आखिरी सैंपल से एक सेकंड बाद। ठहराव का समय (हर विंडो में रिकॉर्ड, हर सेकंड एक):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>विंडो (s)</th>
+<th>क्षेत्र</th>
+<th>रिकॉर्ड</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-30</td>
+<td>depot</td>
+<td>15</td>
+</tr>
+<tr>
+<td>30-60</td>
+<td>depot</td>
+<td>13</td>
+</tr>
+<tr>
+<td>60-90</td>
+<td>yard</td>
+<td>4</td>
+</tr>
+<tr>
+<td>90-120</td>
+<td>yard</td>
+<td>25</td>
+</tr>
+</tbody>
+</table></div>
+<p>depot में 28 सैंपल हैं (15 + 13), yard में 29 (4 + 25)। annex कभी नहीं जाया जाता, इसलिए उसकी कोई पंक्ति नहीं है। आखिरी विंडो रन के अंत में फ़्लश से आती है। क्षेत्र फ़ाइल की निर्देशांक प्रणाली EPSG:32630 है, और हर क्षेत्र का क्षेत्रफल है: 40016.1 m2 (depot), 39986.9 m2 (yard) और 40005.0 m2 (annex)। डिज़ाइन किया गया क्षेत्रफल 40000 m2 है: क्षेत्र डिग्री में छह दशमलव स्थानों के साथ संग्रहीत हुए थे (लगभग 0.1 m), और यही अंतर का कारण है; टेस्ट 0.1 % तक की त्रुटि स्वीकार करता है।</p>
+<p>क्षेत्रफल समतल है, UTM मानचित्र पर मापा गया। UTM स्केल फ़ैक्टर (केंद्रीय मध्याह्न रेखा पर 0.9996) मानचित्र को ज़मीन से थोड़ा छोटा बनाता है, इसलिए WGS84 दीर्घवृत्तज्या पर असली क्षेत्रफल लगभग 0.08 % बड़ा है: 40048.1 m2 (depot), 40018.9 m2 (yard) और 40037.0 m2 (annex), <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Geometry Properties</a> के <em>Method</em> <code>geodesic</code> से (मॉडल टेस्ट इन्हें जाँचता है)। जब आख़िरी अंक मायने रखें तो <code>geodesic</code> का उपयोग करें, या ऐसा प्रक्षेपण जो क्षेत्रफल संरक्षित रखे।</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_vehicle_geofence-plot-dark.webp"/> <img alt="Vehicle geofence: zones, UTM and enter and exit events के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="984" loading="lazy" src="../../../static/gallery/gis_vehicle_geofence-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (1.05 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">Speed x:1</th><td>7</td><td>7</td><td>7</td></tr>
+<tr><th scope="row">x</th><td>5.008e+05</td><td>5e+05</td><td>5.008e+05</td></tr>
+<tr><th scope="row">Speed y:1</th><td>0.5</td><td>0.5</td><td>0.5</td></tr>
+<tr><th scope="row">y</th><td>5.71e+06</td><td>5.71e+06</td><td>5.71e+06</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">इसे आज़माएँ</h2>
+<ol>
+<li>मॉडल चलाएँ और <em>Geofence</em> के बाद वाली लाइन चुनें। डेटा प्रकार में <code>zone</code> कॉलम दिखेगा, और क्षेत्र तालिका के ज्यामिति कॉलम <code>geometry(EPSG:32630)</code> के रूप में दिखेंगे।</li>
+<li><code>out/gis_zones_utm.gpkg</code> को किसी GIS (QGIS) में खोलें, या <em>Read Features</em> से पढ़ें: मीटर में तीन क्षेत्र, जिनमें <code>area</code> कॉलम है।</li>
+<li><em>Speed x</em> की गति 13 m/s कर दें। वाहन annex (easting 1000 से 1200 m) तक पहुँचता है और फिर भी किसी सीमा पर नहीं उतरता। इवेंट बनते हैं: depot enter 8 s, exit 24 s, yard enter 47 s, exit 62 s, annex enter 77 s, exit 93 s (एक रन से कॉपी किए गए)।</li>
+</ol>
+<p><strong>परीक्षण:</strong> <code>examples/tests/test_gis_vehicle_geofence.py</code>।</p>
+<p>GIS ब्लॉक और ज्यामिति कैसे संग्रहीत होती है, इसके लिए <a href="../../../hi/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">ETL गाइड</a> देखें।</p>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Constant</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Geofence</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Geometry Properties</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Integrator</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Read Features</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Reproject</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Signals To Stream</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Stream Filter</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Stream To Table</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Window Aggregate</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Write Features</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Write Table</a></li> </ul>
+</section>
+<nav aria-label="ETL में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../etl_streaming_kpis/hi/" rel="prev">पिछला: Streaming sensor KPIs: windows, watermarks and a live database</a><a class="button button-secondary" href="../../gis_elevation_route/hi/" rel="next">अगला: Elevation route: a vehicle over a DEM</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

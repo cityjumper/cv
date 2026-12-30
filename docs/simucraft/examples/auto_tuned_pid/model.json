@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "description": "Auto-Tuned PID Controller on a third-order process 1/(s+1)^3, which needs PID control. The controller starts with slow hand-picked gains (P = 0.5, I = 0.1): run it and see the sluggish response. Then select the PID, press Tune\u2026 in Properties, move the Response time and Transient behaviour sliders, press Update Block and run again. A load disturbance at t = 25 s shows how well each design rejects it. The controller output is limited to +/-10, which the tuner's linear model leaves out: the simulation overshoots a little more than the tuner predicts (set limit_output off to see them match).",
+  "sim": {
+    "stop_time": "50",
+    "step": "1e-2",
+    "solver": "ode4"
+  },
+  "workspace": "r_final = 1      # setpoint after the step\nd_load = -0.5    # load disturbance at the process input",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Setpoint",
+      "pos": [
+        40,
+        100
+      ],
+      "params": {
+        "step_time": "1",
+        "final_value": "r_final"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Error",
+      "pos": [
+        170,
+        110
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Auto-Tuned PID Controller",
+      "name": "PID",
+      "pos": [
+        250,
+        95
+      ],
+      "params": {
+        "controller": "PID",
+        "form": "Parallel",
+        "P": "0.5",
+        "I": "0.1",
+        "D": "0",
+        "N": "100",
+        "limit_output": "true",
+        "upper": "10",
+        "lower": "-10",
+        "response": "0.5",
+        "robustness": "0.6",
+        "t_op": "0"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Sum",
+      "name": "Load",
+      "pos": [
+        410,
+        110
+      ],
+      "params": {
+        "signs": "++"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Step",
+      "name": "Load disturbance",
+      "pos": [
+        330,
+        200
+      ],
+      "params": {
+        "step_time": "25",
+        "final_value": "d_load"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Transfer Fcn",
+      "name": "Process",
+      "pos": [
+        490,
+        95
+      ],
+      "params": {
+        "numerator": "[1]",
+        "denominator": "[1 3 3 1]"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Scope",
+      "name": "Response",
+      "pos": [
+        700,
+        80
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Setpoint and process output"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Scope",
+      "name": "Control effort",
+      "pos": [
+        700,
+        210
+      ],
+      "params": {
+        "title": "Controller output u"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "r"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "r"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "e"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "u",
+      "log": true
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ],
+      "name": "u",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        4,
+        1
+      ],
+      "name": "d"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "y",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        1
+      ],
+      "name": "y",
+      "log": true
+    }
+  ]
+}

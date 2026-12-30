@@ -1,0 +1,514 @@
+{
+  "version": 1,
+  "description": "Power systems: a 20 kV / 0.4 kV feeder with two cable sections, houses and roof PV is read from six CSV tables (pandapower tables) into a Power Network. Power Flow solves it every 15 minutes of a day, with the load and PV profiles written into the scaling of the loads and the PV generator, and reports the end-of-feeder voltage, transformer and cable loading and losses. Short Circuit gives the IEC 60909 fault currents per bus.",
+  "sim": {
+    "stop_time": "86400",
+    "step": "900",
+    "solver": "ode1"
+  },
+  "workspace": "",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Read Table",
+      "name": "Buses",
+      "pos": [
+        60.0,
+        80.0
+      ],
+      "params": {
+        "file": "data/power_feeder/bus.csv"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Read Table",
+      "name": "External grid",
+      "pos": [
+        60.0,
+        176.0
+      ],
+      "params": {
+        "file": "data/power_feeder/ext_grid.csv"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Read Table",
+      "name": "Transformer",
+      "pos": [
+        60.0,
+        272.0
+      ],
+      "params": {
+        "file": "data/power_feeder/trafo.csv"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Read Table",
+      "name": "Cables",
+      "pos": [
+        60.0,
+        368.0
+      ],
+      "params": {
+        "file": "data/power_feeder/line.csv"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Read Table",
+      "name": "Houses",
+      "pos": [
+        60.0,
+        464.0
+      ],
+      "params": {
+        "file": "data/power_feeder/load.csv"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Read Table",
+      "name": "Roof PV",
+      "pos": [
+        60.0,
+        560.0
+      ],
+      "params": {
+        "file": "data/power_feeder/sgen.csv"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Power Network",
+      "name": "Feeder",
+      "pos": [
+        210.0,
+        287.0
+      ],
+      "params": {
+        "source": "tables",
+        "tables": "bus, ext_grid, trafo, line, load, sgen"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Read Table",
+      "name": "Day profile",
+      "pos": [
+        60.0,
+        656.0
+      ],
+      "params": {
+        "file": "data/power_feeder_profiles.csv"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Table To Signals",
+      "name": "Profile",
+      "pos": [
+        210.0,
+        656.0
+      ],
+      "params": {
+        "time_column": "time_s",
+        "columns": "load_pu, pv_pu"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Power Flow",
+      "name": "Load flow",
+      "pos": [
+        360.0,
+        503.0
+      ],
+      "params": {
+        "sample_time": "900",
+        "inputs": "load[*].scaling\nsgen[PV End].scaling",
+        "outputs": "bus[End].vm_pu\nbus[Mid].vm_pu\ntrafo[Substation trafo].loading_percent\nline[Cable 1].loading_percent\nlosses_mw\nconverged"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Scope",
+      "name": "Voltages",
+      "pos": [
+        504.0,
+        439.0
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Voltage at the cable ends",
+        "ylabel": "pu"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Scope",
+      "name": "Loading",
+      "pos": [
+        501.0,
+        541.0
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Transformer and first cable loading",
+        "ylabel": "%"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Scope",
+      "name": "Losses",
+      "pos": [
+        498.0,
+        643.0
+      ],
+      "params": {
+        "num_inputs": "1",
+        "title": "Network losses",
+        "ylabel": "MW"
+      }
+    },
+    {
+      "id": 14,
+      "type": "Scope",
+      "name": "Profiles",
+      "pos": [
+        366.0,
+        665.0
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Load and PV profiles",
+        "ylabel": "pu"
+      }
+    },
+    {
+      "id": 15,
+      "type": "Constant",
+      "name": "Lower limit",
+      "pos": [
+        374.0,
+        767.0
+      ],
+      "params": {
+        "value": "0.95"
+      }
+    },
+    {
+      "id": 16,
+      "type": "Relational Operator",
+      "name": "Undervoltage",
+      "pos": [
+        517.0,
+        745.0
+      ],
+      "params": {
+        "op": "<"
+      }
+    },
+    {
+      "id": 20,
+      "type": "Scope",
+      "name": "Voltage flags",
+      "pos": [
+        670.0,
+        737.0
+      ],
+      "params": {
+        "num_inputs": "1",
+        "title": "Below 0.95 pu",
+        "ylabel": "1 = undervoltage"
+      }
+    },
+    {
+      "id": 17,
+      "type": "Check Bounds",
+      "name": "EN 50160 band",
+      "pos": [
+        498.0,
+        353.0
+      ],
+      "params": {
+        "lower": "0.9",
+        "upper": "1.1"
+      }
+    },
+    {
+      "id": 18,
+      "type": "Short Circuit",
+      "name": "Fault levels",
+      "pos": [
+        369.0,
+        325.0
+      ],
+      "params": {
+        "case": "max",
+        "fault": "3ph",
+        "buses": "",
+        "ip": "true"
+      }
+    },
+    {
+      "id": 19,
+      "type": "Write Table",
+      "name": "Fault CSV",
+      "pos": [
+        498.0,
+        257.0
+      ],
+      "params": {
+        "file": "out/power_feeder_fault_levels.csv",
+        "table": "etl",
+        "sheet": "Sheet1",
+        "mode": "replace",
+        "key": ""
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        7,
+        1
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        7,
+        2
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        7,
+        3
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        7,
+        4
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        5
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        10,
+        1
+      ],
+      "name": "load_pu"
+    },
+    {
+      "src": [
+        9,
+        1
+      ],
+      "dst": [
+        10,
+        2
+      ],
+      "name": "pv_pu"
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ],
+      "name": "V_end"
+    },
+    {
+      "src": [
+        10,
+        1
+      ],
+      "dst": [
+        11,
+        1
+      ],
+      "name": "V_mid"
+    },
+    {
+      "src": [
+        10,
+        2
+      ],
+      "dst": [
+        12,
+        0
+      ],
+      "name": "trafo_loading"
+    },
+    {
+      "src": [
+        10,
+        3
+      ],
+      "dst": [
+        12,
+        1
+      ],
+      "name": "cable_loading"
+    },
+    {
+      "src": [
+        10,
+        4
+      ],
+      "dst": [
+        13,
+        0
+      ],
+      "name": "losses"
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        14,
+        0
+      ]
+    },
+    {
+      "src": [
+        9,
+        1
+      ],
+      "dst": [
+        14,
+        1
+      ]
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        16,
+        0
+      ]
+    },
+    {
+      "src": [
+        15,
+        0
+      ],
+      "dst": [
+        16,
+        1
+      ]
+    },
+    {
+      "src": [
+        16,
+        0
+      ],
+      "dst": [
+        20,
+        0
+      ],
+      "name": "undervoltage"
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        17,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        18,
+        0
+      ]
+    },
+    {
+      "src": [
+        18,
+        0
+      ],
+      "dst": [
+        19,
+        0
+      ]
+    }
+  ]
+}

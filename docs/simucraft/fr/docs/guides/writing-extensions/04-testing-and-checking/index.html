@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Tests et vérification - Écrire des extensions - guides SimuCraft</title>
+<meta content="Une extension de code se teste elle-même avec des fichiers dans tests/, nommés .test.json." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/04-testing-and-checking" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/04-testing-and-checking" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/04-testing-and-checking" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions/04-testing-and-checking" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-extensions/04-testing-and-checking" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/04-testing-and-checking" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/04-testing-and-checking" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Tests et vérification - Écrire des extensions - guides SimuCraft" property="og:title"/>
+<meta content="Une extension de code se teste elle-même avec des fichiers dans tests/, nommés .test.json." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/04-testing-and-checking" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">Exemples</a>
+
+<a href="../../../../languages/">Langages</a>
+<a aria-current="true" href="../../../">Documentation</a>
+<a href="../../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../../">Documentation</a></li>
+<li><a href="../../../#group-extending-simucraft">Étendre SimuCraft</a></li>
+<li><a href="../">Écrire des extensions</a></li>
+<li aria-current="page" lang="fr">Tests et vérification</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Tests et vérification</h1>
+<p class="lead" lang="fr">Une extension de code se teste elle-même avec des fichiers dans tests/, nommés .test.json.</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/writing-extensions/04-testing-and-checking/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../../zh/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../../hi/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../../es/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<nav aria-label="Chapitres" class="guide-chapters">
+<h2 class="guide-side-h">Chapitres</h2>
+<ol>
+<li><a href="../">Écrire des extensions</a></li>
+<li><a href="../01-manifest-and-contributions/">Manifeste et contributions</a></li>
+<li><a href="../02-code-extensions/">Écrire des extensions de code</a></li>
+<li><a href="../03-views-model-api-network/">Vues, API du modèle et réseau</a></li>
+<li><span aria-current="page" lang="fr">Tests et vérification</span></li>
+<li><a href="../05-sample-and-reference/">Exemple et référence</a></li>
+<li><a href="../06-importers-codegen-hooks-mcp/">Importeurs, génération de code, hooks et outils MCP</a></li>
+</ol>
+</nav>
+<details class="guide-toc" open="">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#tests">Tests</a></li>
+<li class="toc-2"><a href="#lhôte-de-développement-des-extensions">L'hôte de développement des extensions</a></li>
+<li class="toc-2"><a href="#jetons-de-thème">Jetons de thème</a></li>
+<li class="toc-2"><a href="#vérifier-une-extension">Vérifier une extension</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<h2 id="tests">Tests</h2>
+<p>Une extension de code se teste elle-même avec des fichiers dans <code>tests/</code>, nommés <code>*.test.json</code>. Le test du gabarit, dans
+<code>extension/tests/hello.test.json</code>, est un bon point de départ :</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "extension-test-1",
+  "name": "hello command, blocks view and default-name rule",
+  "model": "tests/fixtures/model.json",
+  "steps": [
+    {"do": "command", "command": "acme.hello.hello",
+     "expect": {"messages": ["Hello"], "output": ["hello command ran"]}},
+    {"do": "resolveView", "view": "acme.hello.blocks",
+     "expect": {"view": {"view": "acme.hello.blocks", "contains": ["Step1", "Plant", "Response"]}}},
+    {"do": "lint", "expect": {"problems": [{"rule": "default-name"}], "problemCount": 1}}
+  ]
+}
+</code></pre>
+<p>Le fichier contient les champs suivants :</p>
+<ul>
+<li><code>format</code> vaut <code>extension-test-1</code>, et <code>name</code> est le titre du test (120 caractères au maximum).</li>
+<li><code>model</code> (facultatif) est un fichier de modèle du paquet, ouvert pour le test. <code>project</code> (facultatif) est un dossier du paquet,
+copié dans un dossier temporaire pour le test. <code>settings</code> (facultatif) fixe les paramètres propres de l'extension.</li>
+<li><code>gitBundle</code> (facultatif) est un bundle git du paquet, c'est-à-dire un fichier <code>.bundle</code> dans <code>tests/</code> (X315). Le test le clone dans son dossier de projet, hooks désactivés, afin qu'un test puisse utiliser un historique réel. Utilisez <code>project</code> ou <code>gitBundle</code>, pas les deux.</li>
+<li><code>fetch</code> (facultatif) est une liste de réponses préparées pour <code>http-fetch</code> : 50 simulations au plus, des corps de 1 MiB au plus chacun et 2 MiB en tout. Une simulation a <code>url</code> (comparée après normalisation : le port par défaut et la casse de l'hôte n'ont pas d'importance ; le fragment est ignoré), <code>method</code> (<code>GET</code> si omis ; majuscules ou minuscules), <code>status</code> (200 si omis ; pas une redirection : SimuCraft les suit, simulez donc l'URL finale), <code>headers</code> (une liste de <code>[nom, valeur]</code>) et soit <code>body</code> (texte), soit <code>bodyBase64</code> (binaire). L'extension reçoit alors ses permissions <code>network:</code>, et chaque requête est contrôlée comme une vraie (mêmes règles de requête et mêmes motifs d'hôte <code>network:</code> : une URL qu'elle n'a pas le droit de demander est refusée, jamais servie par une simulation) et reçoit la réponse de la première simulation de même méthode et de même URL, dans la même forme qu'une vraie réponse. Une requête qu'aucune simulation ne couvre fait échouer l'étape avec <code>no fetch mock for GET https://...</code>. Le réseau n'est jamais utilisé. Sans <code>fetch</code>, toute requête est refusée. <code>ext validate</code> signale (X315) une simulation que l'exécution du test refuserait, et avertit d'une simulation dont l'URL n'est pas https ou qu'aucune permission <code>network:</code> ne couvre.</li>
+<li><code>withoutPermissions</code> (facultatif) est une liste de permissions qui ne sont <strong>pas</strong> accordées dans ce test (API 1.4). Chaque entrée est une permission de l'extension (<code>git:read</code>) ou un préfixe qui se termine par <code>*</code> (<code>files.write:*</code>). Une entrée qui ne correspond à aucune de ses permissions fait échouer le test (X315 dans <code>ext validate</code>), pour qu'une faute de frappe ne puisse pas faire réussir un test. Elle retire aussi les permissions <code>network:</code> que donne <code>fetch</code>. Utilisez-la pour tester ce que fait l'extension sans une permission : un élément de menu qui n'est pas affiché, un contrôle qui n'est pas proposé, un appel refusé.</li>
+<li><code>steps</code> compte de 1 à 200 étapes. Chaque étape a un <code>do</code>, qui est l'un de :
+<ul>
+<li><code>command</code> : lance <code>command</code> ;</li>
+<li><code>resolveView</code> : demande l'arbre de <code>view</code> ;</li>
+<li><code>viewEvent</code> : envoie <code>event</code> (<code>select</code>, <code>toggle</code>, <code>change</code>, <code>click</code> ou <code>submit</code>) sur <code>node</code>, avec <code>item</code>, <code>field</code> ou <code>value</code> ;</li>
+<li><code>lint</code> : lance les règles de lint ;</li>
+<li><code>openModel</code> : ouvre le modèle ;</li>
+<li><code>menu</code> : lance <code>command</code> comme élément du menu <code>menu</code> (<code>files/context</code>, <code>scm/context</code>, <code>gitGraph/commit</code> ou <code>gitGraph/file</code>), avec la sélection dans <code>context</code> (la même forme que la sélection réelle, voir <a href="../02-code-extensions/#menus-contextuels" rel="nofollow ugc noopener noreferrer">Menus contextuels</a>).</li>
+<li><code>setSetting</code> : l'utilisateur modifie le paramètre <code>field</code> en <code>value</code> (API 1.4). L'extension reçoit <code>settings/changed</code> pour lui, comme dans l'IDE.</li>
+<li><code>import</code> : l'utilisateur lance l'importeur <code>importer</code> (API 1.5, voir <a href="../06-importers-codegen-hooks-mcp/#importeurs-et-exporteurs" rel="nofollow ugc noopener noreferrer">Importeurs et exporteurs</a>).
+Le faux utilisateur choisit le premier fichier de <code>expect.pick</code>, l'extension reçoit <code>importer/run</code>, et le modèle qu'elle répond devient le modèle du test, de sorte que <code>expect.model</code> peut vérifier ses blocs. Sans <code>pick</code>, l'utilisateur ferme la boîte de dialogue d'ouverture et rien ne s'exécute.</li>
+<li><code>export</code> : l'utilisateur lance l'exporteur <code>exporter</code> (API 1.5). Le test a besoin d'un <code>model</code>. Le faux utilisateur enregistre dans <code>expect.pickSave</code>, l'extension reçoit <code>exporter/run</code>, et <code>expect.written</code> vérifie le fichier qu'elle a écrit.</li>
+<li><code>codegen</code> : l'utilisateur lance la cible de génération de code <code>target</code> avec <code>options</code> (API 1.6, voir <a href="../06-importers-codegen-hooks-mcp/#cibles-de-génération-de-code-api-16" rel="nofollow ugc noopener noreferrer">Cibles de génération de code</a>).
+Le test a besoin d'un <code>scir</code> de premier niveau, le chemin d'une fixture avec le SCIR du modèle (la sortie de <code>simucraft ir</code>). L'extension reçoit <code>codegen/generate</code> et peut appeler <code>codegen/getScir</code> et <code>codegen/addFile</code> ; sa réponse est vérifiée comme dans l'IDE.</li>
+<li><code>beforeRun</code> : l'utilisateur appuie sur Exécuter (API 1.7, voir <a href="../06-importers-codegen-hooks-mcp/#hooks-de-simulation-api-17" rel="nofollow ugc noopener noreferrer">Hooks de simulation</a>).
+Le test a besoin d'un <code>model</code>, et l'extension d'un hook <code>beforeRun</code> et de la permission <code>simulation.hooks</code>. L'extension reçoit <code>simulation/beforeRun</code> ; un hook qui échoue ou ne répond pas vaut « pas de veto », comme dans l'IDE.</li>
+<li><code>afterRun</code> : une exécution est terminée. Le test a besoin d'un <code>results</code> de premier niveau, le chemin d'une fixture <code>{t, signals: [{key, name, data}], stopped?, solver?}</code>
+(<code>data</code> est <code>[composant][échantillon]</code>). L'extension reçoit <code>simulation/afterRun</code> et peut appeler <code>results/list</code>, <code>results/get</code>, <code>results/addSignal</code> et
+<code>results/setReport</code> ; ce qu'elle ajoute n'est gardé que si elle répond ok.</li>
+<li><code>mcpTool</code> : un agent IA appelle l'outil <code>tool</code> de <code>contributes.mcpTools</code> avec <code>arguments</code> (API 1.8, voir <a href="../06-importers-codegen-hooks-mcp/#mcp-tools-api-18" rel="nofollow ugc noopener noreferrer">Outils MCP</a>).
+L'extension a besoin de la permission <code>mcp.tools</code>. L'extension reçoit <code>mcp/callTool</code> ; les arguments sont vérifiés par rapport au schéma, la réponse par rapport à ses tailles et à la limite de débit, et les requêtes qui demandent un geste, une boîte de dialogue ou un modèle ouvert répondent -32010, comme dans un vrai appel. Un outil avec <code>model: true</code> a besoin d'un <code>model</code> et de la permission <code>files.read:model</code>.</li>
+</ul>
+</li>
+<li><code>expect</code> (facultatif) vérifie le résultat de l'étape :
+<ul>
+<li><code>messages</code>, <code>output</code> : texte qui doit apparaître dans les notes ou dans le canal Output. Seuls comptent ceux qui suivent l'étape précédente ;</li>
+<li><code>status</code> : éléments de statut par <code>id</code>, avec le <code>text</code> qu'ils doivent afficher ;</li>
+<li><code>view</code> : <code>{view, contains, notContains}</code>, les textes que la vue doit afficher et (API 1.4) les textes qu'elle ne doit pas afficher ;</li>
+<li><code>menus</code> : <code>[{menu, present, absent}]</code> (API 1.4), les commandes que le menu <code>menu</code> doit afficher et ne doit pas afficher pour les permissions du test, quoi que l'étape ait fait. À utiliser avec <code>withoutPermissions</code> ;</li>
+<li><code>problems</code> : lignes <code>{rule, block?, level?}</code> dans Problems, et <code>problemCount</code>, leur nombre ;</li>
+<li><code>model</code> : <code>{block, params}</code>, le bloc (par chemin ou par nom) et les valeurs de paramètres qu'il doit avoir ;</li>
+<li><code>undoSteps</code> : le nombre d'étapes d'annulation ;</li>
+<li><code>error</code> : le texte que l'erreur doit contenir ;</li>
+<li><code>crash</code> : <code>timeout</code>, <code>trap</code>, <code>memory</code> ou <code>flood</code>, quand l'extension doit planter de cette façon.</li>
+<li><code>editors</code> : <code>[{title, panes: [{label, kind, path}]}]</code>, les onglets de comparaison que l'étape doit avoir ouverts. Le titre est celui que l'onglet affiche, par exemple <code>A vs B (acme.t)</code>. <code>kind</code> vaut <code>file</code> ou <code>git</code>.</li>
+<li><code>editorCount</code> : le nombre d'onglets de comparaison ouverts par l'étape (0 à 20).</li>
+<li><code>metrics</code> : une liste d'objets. Chacun doit correspondre à une réponse de <code>image/metrics</code> pendant l'étape, pour les clés qu'il donne.</li>
+<li><code>confirm</code> : <code>accept</code> ou <code>cancel</code>, la façon dont le faux utilisateur répond à la question de <code>workspace/copyFile</code>. Sans cela, la copie est annulée ; un test qui attend une copie doit donc mettre <code>accept</code>.</li>
+<li><code>pick</code> : une liste de fichiers (chemins du projet ou absolus) que le faux utilisateur choisit dans la prochaine boîte de dialogue de <code>window/pickFiles</code> (API 1.3). Sans elle, l'utilisateur ferme la boîte, ce qui répond -32008. Un volet d'un fichier choisi a <code>kind</code> <code>picked</code> et son nom de fichier comme <code>path</code>.</li>
+<li><code>dialogCount</code> : combien de boîtes de dialogue de fichiers l'étape a ouvertes. Un appel sans geste ou sans <code>files.read:picked</code> n'en ouvre aucune.</li>
+<li><code>revealed</code> : <code>[{commit, path?}]</code>, les requêtes <code>window/revealInGitGraph</code> faites par l'étape.</li>
+<li><code>clipboard</code> : <code>[{width, height, sha256?}]</code>, les images que <code>clipboard/writeDiffImage</code> a mises dans le presse-papiers (le hachage est celui des pixels RGBA).</li>
+<li><code>files</code> : <code>{path: sha256}</code>, les fichiers du projet après l'étape. <code>null</code> signifie que le fichier ne doit pas exister.</li>
+<li><code>generated</code> : <code>[{path, size?, sha256?, contains?}]</code>, les fichiers produits par une étape <code>codegen</code>, dans l'ordre de leurs chemins (API 1.6). <code>contains</code> est une liste de textes que le fichier doit contenir. <code>notes</code> : texte que les notes de la réponse doivent contenir.</li>
+<li><code>veto</code>, <code>message</code> : si une étape <code>beforeRun</code> a arrêté l'exécution (<code>true</code> ou <code>false</code>) et le texte que doit contenir le message de veto (API 1.7).</li>
+<li><code>signals</code> : <code>[{name, unit?, components?, len?, first?, last?}]</code>, les signaux qu'une étape <code>afterRun</code> a ajoutés, dans l'ordre où ils l'ont été. <code>first</code> et <code>last</code> sont
+le premier et le dernier échantillon du premier composant. <code>report</code> : le texte que doit contenir le rapport qu'elle a défini.</li>
+<li><code>text</code>, <code>data</code> : texte que la réponse d'une étape <code>mcpTool</code> doit contenir, et une valeur JSON à laquelle les données de la réponse doivent correspondre (un objet correspond quand il a les clés données avec des valeurs correspondantes, un tableau quand il a autant d'éléments et que chacun correspond, et un nombre quand il est égal à une tolérance relative de 1e-9). Un outil qui répond par une erreur se vérifie avec <code>error</code>.</li>
+<li><code>pickSave</code> : ce que le faux utilisateur tape dans la boîte Enregistrer d'une étape <code>export</code> (API 1.5) : un chemin à l'intérieur du dossier de projet du test. Sans lui, l'utilisateur ferme la boîte et rien n'est exporté.</li>
+<li><code>written</code> : <code>[{path, size?, sha256?}]</code>, les fichiers qu'une étape <code>export</code> a enregistrés : le chemin tel que donné à <code>pickSave</code>, et la taille et le sha256 des octets écrits par l'extension. Un fichier que l'extension n'a pas fini d'écrire n'est jamais listé.</li>
+</ul>
+</li>
+</ul>
+<p>Une étape <code>menu</code> est refusée, sauf si l'élément est dans <code>contributes.menus</code>, que sa permission est accordée et que la sélection correspond à son <code>when</code>, les mêmes règles que dans l'IDE. L'étape échoue quand le menu n'affiche pas l'élément. Pour vérifier qu'un élément manque, utilisez <code>expect.menus</code> dans une étape d'un autre type.</p>
+<p>Une étape est terminée quand sa requête a reçu sa réponse et que 50 ms passent sans nouveau message. Chaque test peut durer 60 secondes au maximum.</p>
+<p><strong>Autorisations.</strong> Un test a les permissions du manifeste, sauf <code>network:*</code> et celles de <code>withoutPermissions</code> : un test n'atteint jamais le réseau. Pour tester des requêtes, donnez-lui une liste <code>fetch</code>, voir ci-dessus. Les autorisations ne vivent qu'en mémoire et ne sont jamais enregistrées. <code>/project</code> est une copie neuve du dossier de projet pour chaque test, et <code>/storage</code> un dossier neuf et vide. <code>model.edit</code> modifie le modèle uniquement en mémoire, sans les contrôles de la bibliothèque de blocs.</p>
+<p><strong>Lancer les tests.</strong></p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext test ../hello/extension
+</code></pre>
+<p><code>ext test</code> valide d'abord l'extension en mode strict, puis lance les tests dans l'application SimuCraft avec son banc de test (<code>simucraft --ext-test</code>). Il cherche l'application dans cet ordre : <code>SIMUCRAFT_BIN</code>, puis <code>PATH</code>, puis les compilations du dépôt (<code>target/release</code>, <code>target/debug</code>), puis le paquet d'application macOS. Quand <code>SIMUCRAFT_BIN</code> est défini, c'est le seul programme essayé ; réglez-le donc sur le binaire SimuCraft avec lequel vous voulez tester.</p>
+<ul>
+<li>Code de sortie 0 : tous les tests ont réussi.</li>
+<li>Code de sortie 1 : un test a échoué. Chaque test en échec est un problème X316.</li>
+<li>Code de sortie 3 : aucune application SimuCraft avec le banc de test n'a été trouvée. La réponse contient <code>not_run: true</code> et <code>needs</code>. Rien ne s'est exécuté, donc rien n'a réussi.</li>
+</ul>
+<p>Le banc de test a ses propres codes de sortie (<code>simucraft --ext-test &lt;folder&gt; --entry - --json</code>) : 0 tous réussis, 1 un test a échoué, 2 une erreur d'utilisation ou une entrée incorrecte, 3 mode sans échec (les extensions sont désactivées).</p>
+<h2 id="lhôte-de-développement-des-extensions">L'hôte de développement des extensions</h2>
+<p>L'hôte de développement exécute une extension depuis son dossier dans une seconde fenêtre SimuCraft, pour que vous puissiez l'essayer pendant que vous l'écrivez. Rien n'est installé.</p>
+<pre tabindex="0"><code class="language-bash">simucraft --ext-dev ../hello/extension
+</code></pre>
+<p>Vous pouvez aussi choisir <strong>Run in Development Host…</strong> dans la vue Extensions, et sélectionner le dossier. Le bouton est désactivé en mode sans échec, et pendant qu'un autre hôte de développement ou une installation est en cours.</p>
+<p>Ce qui se passe :</p>
+<ul>
+<li>Le titre de la fenêtre porte la mention <strong>[Extension Development Host]</strong>, et une bannière sous la barre de menus indique quelle extension tourne. Seule cette extension est chargée.</li>
+<li>Le dossier est d'abord validé, comme le fait <code>ext validate --json --entry</code>. S'il n'est pas valide, la bannière liste les problèmes.</li>
+<li>La première exécution demande les permissions dans la boîte de consentement habituelle. L'autorisation est <strong>gardée en mémoire seulement</strong>. Fermer la fenêtre l'oublie, et rien n'est écrit dans <code>state.json</code> ni <code>index.json</code>.</li>
+<li>SimuCraft surveille <code>main.wasm</code> et <code>extension.yaml</code> une fois par seconde. Quand l'un change, la bannière indique que l'extension a changé sur le disque, avec un bouton <strong>Reload</strong>. <strong>Mod+Alt+R</strong> (Cmd+Option+R sous macOS, Ctrl+Alt+R ailleurs) fait de même : il valide à nouveau le dossier et démarre la nouvelle version. Une autorisation passe à la nouvelle version quand ses permissions n'ont pas augmenté.</li>
+<li>Les paramètres ne sont pas enregistrés dans cette fenêtre.</li>
+<li><code>--ext-dev</code> ne peut pas être combiné avec <code>--safe-mode</code>. SimuCraft refuse de démarrer, avec le code de sortie 2.</li>
+</ul>
+<p>Pour tester une extension dans son cadre habituel, installez-la depuis un paquet. Voir <a href="../../installing-extensions/" rel="nofollow ugc noopener noreferrer">Installer et gérer les extensions</a>.</p>
+<h2 id="jetons-de-thème">Jetons de thème</h2>
+<p>Les jetons sont les champs de couleur de <code>Theme</code> dans <code>src/theme.rs</code>, plus <code>canvas.&lt;champ&gt;</code> et <code>syntax.&lt;champ&gt;</code>. La liste complète se trouve dans
+<code>python/src/simucraft/extension/schema/theme-tokens-1.json</code>. Tout nom absent de ce fichier est X110. Les plus utiles :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Jeton</th>
+<th>Utilisé pour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>editor_bg</code></td>
+<td>le fond de l'éditeur et du diagramme (le contrôle de contraste s'y réfère)</td>
+</tr>
+<tr>
+<td><code>sidebar_bg</code>, <code>activity_bg</code>, <code>activity_fg</code>, <code>activity_active</code></td>
+<td>la barre latérale et la barre d'activité</td>
+</tr>
+<tr>
+<td><code>status_bar_bg</code>, <code>status_bar_fg</code></td>
+<td>la barre d'état</td>
+</tr>
+<tr>
+<td><code>text</code>, <code>text_dim</code>, <code>text_strong</code></td>
+<td>texte principal, texte secondaire et emphase</td>
+</tr>
+<tr>
+<td><code>link</code>, <code>accent</code>, <code>on_accent</code></td>
+<td>liens, accent et texte sur l'accent</td>
+</tr>
+<tr>
+<td><code>selection</code>, <code>hover</code>, <code>border</code></td>
+<td>lignes sélectionnées, éléments survolés et bordures</td>
+</tr>
+<tr>
+<td><code>widget_bg</code>, <code>input_bg</code>, <code>button</code></td>
+<td>widgets, champs de texte et boutons</td>
+</tr>
+<tr>
+<td><code>table_head</code>, <code>table_stripe</code></td>
+<td>en-têtes de tableau et lignes rayées</td>
+</tr>
+<tr>
+<td><code>ok</code>, <code>warn</code>, <code>err</code>, <code>info</code></td>
+<td>couleurs d'état</td>
+</tr>
+<tr>
+<td><code>canvas.bg</code>, <code>canvas.grid</code>, <code>canvas.ink</code>, <code>canvas.fill</code>, <code>canvas.edge</code></td>
+<td>fond du diagramme, grille et blocs</td>
+</tr>
+<tr>
+<td><code>canvas.select</code>, <code>canvas.error</code>, <code>canvas.value</code></td>
+<td>blocs sélectionnés, erreurs et valeurs sur le diagramme</td>
+</tr>
+<tr>
+<td><code>syntax.keyword</code>, <code>syntax.string</code>, <code>syntax.number</code>, <code>syntax.comment</code></td>
+<td>couleurs de l'éditeur de code</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="vérifier-une-extension">Vérifier une extension</h2>
+<p>Lancez ces commandes depuis le dossier <code>python/</code> en indiquant le dossier de l'extension. Chaque commande accepte <code>--json</code>, qui affiche un objet,
+<code>{"ok": ..., "problems": [...]}</code>, pour les scripts.</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext validate ../my-theme              # code de sortie 0 si valide, 1 sinon
+uv run python -m simucraft ext validate ../my-theme --strict     # les avertissements comptent comme des erreurs
+uv run python -m simucraft ext test ../my-theme                  # vérification stricte, puis compilation et simulation
+uv run python -m simucraft ext package ../my-theme --out ../dist # écrit ../dist/acme.my-theme-1.0.0.scext
+</code></pre>
+<ul>
+<li><code>ext validate</code> vérifie le manifeste, les contributions, les fichiers et les modèles. Aucun code n'est exécuté.</li>
+<li><code>ext test</code> valide avec <code>--strict</code>, compile chaque gabarit, extrait et exemple, puis simule chaque exemple. Pour une extension de code, il lance ensuite les fichiers <code>tests/*.test.json</code> dans l'application SimuCraft, voir <a href="#tests" rel="nofollow ugc noopener noreferrer">Tests</a>.</li>
+<li><code>ext package</code> valide d'abord et refuse une extension invalide. Le fichier <code>.scext</code> est déterministe : le même dossier donne toujours les mêmes octets.
+<code>--strict</code> refuse aussi les avertissements. Sans <code>--out</code>, il écrit dans le dossier courant.</li>
+</ul>
+<p>Lancez <code>ext validate --strict</code> et <code>ext test</code> avant de partager une extension.</p>
+<hr/>
+<p><a href="../03-views-model-api-network/" rel="nofollow ugc noopener noreferrer">&lt;- Précédent: Vues, API du modèle et réseau</a> · <a href="../" rel="nofollow ugc noopener noreferrer">Vue d'ensemble</a> · <a href="../05-sample-and-reference/" rel="nofollow ugc noopener noreferrer">Suivant: Exemple et référence -&gt;</a></p>
+</div>
+<nav aria-label="Chapitres" class="pager">
+<a class="button button-secondary" href="../03-views-model-api-network/" rel="prev">Précédent : Vues, API du modèle et réseau</a><a class="button button-secondary" href="../05-sample-and-reference/" rel="next">Suivant : Exemple et référence</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/writing-extensions/04-testing-and-checking/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../../zh/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../../hi/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../../es/docs/guides/writing-extensions/04-testing-and-checking/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>使用子系统的定速巡航 - SimuCraft 示例</title>
+<meta content="A vehicle speed controller organised in subsystems: an atomic Controller (a PI at its own sample time Ts = 0.05 s with a force limit, executed as one unit) drives a virtual Vehicle (mass and drag) that contains a nested Aero Drag subsystem." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/subsystem_cruise_control/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/subsystem_cruise_control" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/subsystem_cruise_control/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/subsystem_cruise_control/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/subsystem_cruise_control/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/subsystem_cruise_control/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/subsystem_cruise_control" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="使用子系统的定速巡航 - SimuCraft 示例" property="og:title"/>
+<meta content="A vehicle speed controller organised in subsystems: an atomic Controller (a PI at its own sample time Ts = 0.05 s with a force limit, executed as one unit) drives a virtual Vehicle (mass and drag) that contains a nested Aero Drag subsystem." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/subsystem_cruise_control/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-model-structure">模型结构</a></li>
+<li aria-current="page" lang="en">Cruise control with subsystems</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">使用子系统的定速巡航</h1>
+<div class="lead" lang="zh"><p>用子系统组织的车速控制器：一个<strong>原子</strong>子系统 <em>Controller</em>(以自身采样时间 Ts = 0.05 s 运行、带力限幅的 PI，作为一个整体执行)
+驱动一个<strong>虚拟</strong>子系统 <em>Vehicle</em>(质量和阻力)，其中嵌套了 <em>Aero Drag</em> 子系统。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-model-structure">模型结构</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Discontinuities</span><span class="chip">Discrete</span><span class="chip">Math Operations</span><span class="chip">Ports &amp; Subsystems</span><span class="chip">Signal Routing</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div><div><dt>标签</dt><dd class="chips" lang="en"><span class="chip">subsystems</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="subsystem_cruise_control.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=subsystem_cruise_control">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/subsystem_cruise_control.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/subsystem_cruise_control-diagram-dark.webp"/> <img alt="模型的模块图：Cruise control with subsystems" decoding="async" fetchpriority="high" height="239" loading="eager" src="../../../static/gallery/subsystem_cruise_control-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/subsystem_cruise_control-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/subsystem_cruise_control-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">数学基础</h2>
+<p><strong>车辆。</strong> 质量 <math display="inline"><mrow><mi>m</mi><mo>=</mo><mn>1200</mn></mrow></math> kg、线性阻力 <math display="inline"><mrow><mi>b</mi><mo>=</mo><mn>60</mn></mrow></math> N·s/m(在 <em>Aero Drag</em> 中计算)的汽车的牛顿定律：
+<math display="block"><mrow><mi>m</mi><mover><mi>v</mi><mo>˙</mo></mover><mo>=</mo><mi>F</mi><mo>−</mo><mi>b</mi><mi>v</mi><mspace></mspace><mi>⟺</mi><mspace></mspace><mfrac><mrow><mi>V</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn><mo>/</mo><mi>b</mi></mrow><mrow><mo stretchy="false">(</mo><mi>m</mi><mo>/</mo><mi>b</mi><mo stretchy="false">)</mo><mi>s</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math></p>
+<p>因此开环时间常数为 <math display="inline"><mrow><mi>m</mi><mo>/</mo><mi>b</mi><mo>=</mo><mn>20</mn></mrow></math> s，保持 25 m/s 需要 <math display="inline"><mrow><mi>b</mi><mo>·</mo><mn>25</mn><mo>=</mo><mn>1500</mn></mrow></math> N。</p>
+<p><strong>控制器。</strong> 离散 PI,<math display="inline"><mrow><mi>F</mi><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mi>e</mi><mo>+</mo><msub><mi>K</mi><mi>i</mi></msub><mo>∫</mo><mi>e</mi><mspace></mspace><mi>d</mi><mi>t</mi></mrow></math>,<math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>1500</mn></mrow></math>,<math display="inline"><mrow><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mn>150</mn></mrow></math>，限幅在
+<math display="inline"><mrow><mo stretchy="false">[</mo><mo>−</mo><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>/</mo><mn>2</mn><mo>,</mo><mtext> </mtext><msub><mi>F</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo stretchy="false">]</mo><mo>=</mo><mo stretchy="false">[</mo><mo>−</mo><mn>2000</mn><mo>,</mo><mn>4000</mn><mo stretchy="false">]</mo></mrow></math> N。忽略限幅和采样时，闭环特征方程为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>m</mi><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mi>b</mi><mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mo stretchy="false">)</mo><mi>s</mi><mo>+</mo><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mspace></mspace><mo>⇒</mo><mspace></mspace><mi>s</mi><mo>≈</mo><mo>−</mo><mn>0.105</mn><mo>,</mo><mtext> </mtext><mo>−</mo><mn>1.195</mn></mrow></math></div>
+<p>慢极点几乎被 PI 在 <math display="inline"><mrow><mo>−</mo><msub><mi>K</mi><mi>i</mi></msub><mo>/</mo><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mo>−</mo><mn>0.1</mn></mrow></math> 处的零点抵消，所以响应由快极点主导(时间常数约 0.8 s)。</p>
+<p><strong>饱和决定起步。</strong> 在 25 m/s 的阶跃时，PI 要求 <math display="inline"><mrow><mn>1500</mn><mo>×</mo><mn>25</mn><mo>=</mo><mn>37500</mn></mrow></math> N，远超 4000 N 的限幅。汽车的加速度最多为
+<math display="inline"><mrow><mo stretchy="false">(</mo><mn>4000</mn><mo>−</mo><mi>b</mi><mi>v</mi><mo stretchy="false">)</mo><mo>/</mo><mi>m</mi><mo>≈</mo><mn>3.3</mn></mrow></math> m/s²，所以无论增益如何，至少需要 7.5 s 才能达到 25 m/s。控制器的抗积分饱和防止积分在这段时间内累积。</p>
+<p><strong>原子与虚拟。</strong> 虚拟子系统只是绘图上的辅助：其中的模块就像位于顶层一样执行。原子子系统作为一个整体执行，这里还以自己的采样时间执行，因此其输出在两次采样之间保持(零阶保持)。</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">动手试试</h2>
+<ol>
+<li>运行模型：堆叠示波器显示速度升到 25 m/s，加速期间力饱和在 4000 N。</li>
+<li>双击子系统打开它；用面包屑导航或 Esc 返回。打开 <em>Vehicle</em>，再打开嵌套的 <em>Aero Drag</em>。</li>
+<li>选中 Controller，查看其执行范围(一个整体，采样时间 0.05 s)。</li>
+<li>把 <code>F_max</code> 提高到 8000 N：汽车在约 4.7 s(而不是 9.3 s)后达到 25 m/s 的 95 %；加速阶段减半，而增益几乎无关紧要。</li>
+<li>把 <code>Ts</code> 改为 0.5 s，比较阶梯状的力与平滑的车速。</li>
+</ol>
+<p><strong>相关：</strong> <a href="../../../zh/docs/guides/subsystems/" rel="nofollow ugc noopener noreferrer">子系统指南</a>。</p>
+<p><strong>测试工具模型：</strong> subsystem_cruise_control_harness.json 检查速度阶跃指标和发动机力限值。运行它即可看到每项检查变为 PASS 或 FAIL；它也会在 Testing 视图和 CI 中运行。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">仿真运行的结果</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/subsystem_cruise_control-plot-dark.webp"/> <img alt="Cruise control with subsystems仿真运行的信号图" decoding="async" height="528" loading="lazy" src="../../../static/gallery/subsystem_cruise_control-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（4.98 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">Mux:1[0]</th><td>25</td><td>0</td><td>25</td></tr>
+<tr><th scope="row">Mux:1[1]</th><td>24.96</td><td>0</td><td>24.96</td></tr>
+<tr><th scope="row">force</th><td>1502</td><td>0</td><td>4000</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">参考资料</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Cruise_control" rel="nofollow ugc noopener noreferrer">Cruise control (Wikipedia)</a></li>
+<li><a href="https://ctms.engin.umich.edu/CTMS/index.php?example=CruiseControl&amp;section=SystemModeling" rel="nofollow ugc noopener noreferrer">Control Tutorials：定速巡航建模</a>，密歇根大学</li>
+<li><a href="https://en.wikipedia.org/wiki/Integral_windup" rel="nofollow ugc noopener noreferrer">Integral windup (Wikipedia)</a></li>
+<li>K. J. Åström 与 R. M. Murray,<em>Feedback Systems</em>(定速巡航是贯穿全书的示例)，可在 <a href="https://fbswiki.org" rel="nofollow ugc noopener noreferrer">fbswiki.org</a> 免费获取</li>
+</ul>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">视频</h2>
+<p>video：定速巡航的回路整形示例(Control Bootcamp)</p>
+<p>video：原子与非原子子系统</p>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Discrete PID Controller</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Gain</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Inport</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Integrator</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Mux</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Outport</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Saturation</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Step</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Subsystem</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li> </ul>
+</section>
+<nav aria-label="模型结构中的更多示例" class="pager">
+<a class="button button-secondary" href="../../bus_demo/zh/" rel="prev">上一个：Buses</a><a class="button button-secondary" href="../../subsystem_sample_hold/zh/" rel="next">下一个：Virtual vs atomic subsystem</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

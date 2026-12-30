@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>架构：部件、接口、分配与硬件 - SimuCraft 指南</title>
+<meta content="架构文件（.arch.json）描述框图之上的系统：它由哪些部件组成（软件、机械、电子），部件之间的端口和接口，它们之间的连接，每个部件负责响应哪些需求，以及哪些软件运行在哪些硬件上。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/architecture" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/architecture" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/architecture" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/architecture" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/architecture" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/architecture" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/architecture" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="架构：部件、接口、分配与硬件 - SimuCraft 指南" property="og:title"/>
+<meta content="架构文件（.arch.json）描述框图之上的系统：它由哪些部件组成（软件、机械、电子），部件之间的端口和接口，它们之间的连接，每个部件负责响应哪些需求，以及哪些软件运行在哪些硬件上。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/architecture" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-verification">验证</a></li>
+<li aria-current="page" lang="zh">架构：部件、接口、分配与硬件</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">架构：部件、接口、分配与硬件</h1>
+<p class="lead" lang="zh">架构文件（.arch.json）描述框图之上的系统：它由哪些部件组成（软件、机械、电子），部件之间的端口和接口，它们之间的连接，每个部件负责响应哪些需求，以及哪些软件运行在哪些硬件上。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/architecture/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/architecture/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/architecture/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/architecture/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#创建文件">创建文件</a></li>
+<li class="toc-2"><a href="#部件端口接口与连接">部件、端口、接口与连接</a></li>
+<li class="toc-2"><a href="#由模型实现架构与模型">由模型实现：架构与模型</a></li>
+<li class="toc-2"><a href="#接口表">接口表</a></li>
+<li class="toc-2"><a href="#需求分配与验证">需求、分配与验证</a></li>
+<li class="toc-2"><a href="#类型与类型包">类型与类型包</a></li>
+<li class="toc-3"><a href="#编写项目包">编写项目包</a></li>
+<li class="toc-2"><a href="#硬件容量与总线负载">硬件、容量与总线负载</a></li>
+<li class="toc-2"><a href="#部署视图">部署视图</a></li>
+<li class="toc-2"><a href="#导出为-sysml-v2">导出为 SysML v2</a></li>
+<li class="toc-2"><a href="#命令行">命令行</a></li>
+<li class="toc-2"><a href="#ai-助手与-mcp">AI 助手与 MCP</a></li>
+<li class="toc-2"><a href="#全部代码">全部代码</a></li>
+<li class="toc-2"><a href="#文件与-git">文件与 git</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>架构文件</strong>（<code>*.arch.json</code>）描述框图之上的系统：它由哪些<strong>部件</strong>组成（软件、机械、电子），部件之间的<strong>端口</strong>和<strong>接口</strong>，它们之间的<strong>连接</strong>，每个部件负责响应哪些<strong>需求</strong>，以及<strong>哪些软件运行在哪些硬件上</strong>。部件可以由某个模型<strong>实现</strong>（<strong>Realised by</strong>），因此 SimuCraft 能检查架构与模型是否一致：相同的端口、方向、类型、单位和采样时间。这些检查从不运行模型。</p>
+<p>用它来：</p>
+<ul>
+<li>在模型尚未存在之前就确定接口，之后一旦某个模型偏离这些接口，当天即可发现；</li>
+<li>回答“哪个部件负责需求 CC-1，它是否已验证？”（参见<a href="../requirements/" rel="nofollow ugc noopener noreferrer">需求</a>）；</li>
+<li>在购买硬件之前，查看软件能否装进 MCU，以及 CAN 总线是否过载；</li>
+<li>将结构交给 SysML v2 工具。</li>
+</ul>
+<p>打开示例即可跟着操作：<code>examples/arch_cruise/cruise_control.arch.json</code>（页面<a href="../../#example-arch_cruise" rel="nofollow ugc noopener noreferrer">巡航控制架构</a>对其做了说明）。本指南中的每个数字都来自该示例的一次真实运行。</p>
+<h2 id="创建文件">创建文件</h2>
+<p><strong>文件 &gt; 新建架构…</strong> 会询问保存位置，写入一个空文件，并将其作为标签页打开。打开任意 <code>*.arch.json</code> 文件（资源管理器、文件 &gt; 打开、命令中心）都会打开同一个标签页。在终端中：</p>
+<pre tabindex="0"><code class="language-bash">simucraft arch new vehicle.arch.json --title "Vehicle" --kinds hw
+</code></pre>
+<p><code>--kinds</code> 列出除内置 <code>core</code> 之外的类型包（见下文“类型与类型包”）。标签页顶部有视图切换栏：<strong>图表</strong>、<strong>接口</strong>、<strong>分配</strong>和<strong>部署</strong>，之后是撤销、重做、适应窗口、一个<strong>种类…<strong>按钮，以及上一次检查的错误和警告数量。每次编辑都是一个撤销步骤，编辑之后片刻文件就会被检查。发现的问题显示在</strong>问题</strong>面板中，格式为 <code>[AR203] ...</code>；点击一条即可选中与之相关的元素。</p>
+<h2 id="部件端口接口与连接">部件、端口、接口与连接</h2>
+<p><strong>部件</strong>构成一棵树：顶层是一个系统，其下是子系统和部件。在面板中点击一种类型即可添加部件，双击部件可进入其内部，使用面包屑导航返回上一级。部件有一个<strong>类型</strong>（kind）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core.system</code></td>
+<td>整个系统，或一个子系统</td>
+</tr>
+<tr>
+<td><code>core.part</code></td>
+<td>任何部件：机械、物理子系统、被控对象</td>
+</tr>
+<tr>
+<td><code>core.software</code></td>
+<td>软件；唯一可以部署到硬件上的核心类型</td>
+</tr>
+<tr>
+<td><code>hw.*</code> 及你自定义的类型</td>
+<td>硬件以及项目自定义的类型（见下文）</td>
+</tr>
+</tbody>
+</table></div>
+<p>标记为 <strong>抽象</strong>（abstract）的部件是有意不建模的（仅存在于架构中的部件，或占位符）。类型自身的属性（MCU 的 RAM、总线的比特率）在<strong>属性</strong>中编辑，每项都带有单位和帮助说明。</p>
+<p><strong>接口</strong>说明端口承载什么。它们列在<strong>接口</strong>视图中（使用“添加接口”），接口的类型决定其字段：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>接口类型</th>
+<th>字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signal</code></td>
+<td><code>type</code>（<code>double</code>、<code>single</code>、<code>boolean</code>、<code>int8</code> … <code>uint64</code>、<code>fixdt(1,16,8)</code>），<code>unit</code>，<code>period</code>（秒，连续信号为 0），<code>range</code>（最小值、最大值），<code>dims</code></td>
+</tr>
+<tr>
+<td><code>physical</code></td>
+<td><code>domain</code>（电气、热等）</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>protocol</code>、<code>schema</code>、<code>period</code></td>
+</tr>
+<tr>
+<td><code>bus</code> 及基于它的类型（<code>hw.can</code> 等）</td>
+<td><code>elements</code>：总线承载的信号</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>端口</strong>属于某个部件，具有名称、方向（<code>in</code>、<code>out</code>、<code>inout</code>）和接口。在图表中，<code>in</code> 端口位于左侧，<code>out</code> 端口位于右侧。<strong>连接</strong>将两个端口相连：从一个端口拖到另一个端口即可。建立连接时，SimuCraft 会比较两端：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>级别</th>
+<th>比较内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR101</td>
+<td>错误</td>
+<td>方向：out 必须连接到 in；部件与其内部部件之间，端口向下传递时须为 in 对 in</td>
+</tr>
+<tr>
+<td>AR102</td>
+<td>错误</td>
+<td>接口类型相同（信号不能接到物理端口上）</td>
+</tr>
+<tr>
+<td>AR103</td>
+<td>错误</td>
+<td>信号数据类型相同</td>
+</tr>
+<tr>
+<td>AR104</td>
+<td>错误 / 警告</td>
+<td>单位：量纲不同为错误，量纲相同但比例不同为警告</td>
+</tr>
+<tr>
+<td>AR105</td>
+<td>警告</td>
+<td>周期相同</td>
+</tr>
+<tr>
+<td>AR106</td>
+<td>警告</td>
+<td>发送方的范围位于接收方的范围之内</td>
+</tr>
+<tr>
+<td>AR107</td>
+<td>信息</td>
+<td>非抽象部件的端口未连接</td>
+</tr>
+</tbody>
+</table></div>
+<p>有发现的连线显示为红色或琥珀色；悬停即可阅读。树中不同层级之间的连接不会画出，它显示在<strong>属性</strong>中，以及接口表的<strong>用于</strong>列中。</p>
+<p>示例中特意设置了一处这样的问题：<em>Vehicle dynamics</em> 以 <code>m/s</code> 将其速度发送给 <em>Speed display</em>，而后者期望 <code>km/h</code>：</p>
+<pre tabindex="0"><code class="language-text">warning AR104  c_rl4ktz: 'Vehicle dynamics.speed' to 'Speed display.speed': expects km/h but receives m/s; insert a Unit Conversion block (×3.6)
+</code></pre>
+<p>量纲相同而比例不同为警告（单位见 <code>simucraft.units</code> 以及<a href="../units/" rel="nofollow ugc noopener noreferrer">单位</a>）。m/s 连接到 kg 则为错误。</p>
+<h2 id="由模型实现架构与模型">由模型实现：架构与模型</h2>
+<p>部件由某个模型<strong>实现</strong>，因此架构与模型保持一致。在<strong>属性</strong>中，将 <strong>Realised by</strong> 设为以下之一：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>指向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td>整个模型文件（<code>*.json</code>）</td>
+</tr>
+<tr>
+<td><code>subsystem</code></td>
+<td>模型中的一个 Subsystem 模块：<code>block</code> 为其编号路径（<code>4/6</code> 表示模块 4 内的模块 6），<code>name</code> 为其名称</td>
+</tr>
+<tr>
+<td><code>reference</code></td>
+<td>一个 Model Reference 模块，因而指向它所引用的模型</td>
+</tr>
+<tr>
+<td><code>fmu</code></td>
+<td>一个 FMU 文件</td>
+</tr>
+<tr>
+<td><code>component</code></td>
+<td>一个组件，通过引用（<code>org/name@^1.2</code>）或路径指定</td>
+</tr>
+</tbody>
+</table></div>
+<p>路径相对于架构文件，使用 <code>/</code> 书写，且必须位于项目文件夹之内（即含有 <code>.git</code>、<code>.simucraft</code> 或 <code>components.lock</code> 的文件夹；若都没有，则为该文件所在的文件夹）。因此，示例文件夹中带有属于它自己的模型副本。</p>
+<p>双击一个已实现的叶部件会在该模块处打开模型。检查会将部件的端口与模型的端口进行比较（子系统的 Inport 和 Outport 模块、FMU 的端口，或组件清单中的端口），按<strong>名称</strong>匹配；名称不同时，则按端口的 <code>model_port</code>（名称或编号）匹配：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>级别</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR201</td>
+<td>警告</td>
+<td>叶部件没有 <code>realised_by</code>，且不是抽象的</td>
+</tr>
+<tr>
+<td>AR202</td>
+<td>错误 / 警告</td>
+<td>模型、子系统或模块缺失或无法读取（以另一名称找到的模块为警告）</td>
+</tr>
+<tr>
+<td>AR203</td>
+<td>错误</td>
+<td>部件的某个端口在模型中没有对应项</td>
+</tr>
+<tr>
+<td>AR204</td>
+<td>警告</td>
+<td>模型的某个端口不在部件上。在图表中它显示为虚线圆圈：点击即可将其添加</td>
+</tr>
+<tr>
+<td>AR205</td>
+<td>错误</td>
+<td>方向不同（Inport 为 <code>in</code>）</td>
+</tr>
+<tr>
+<td>AR206</td>
+<td>错误 / 警告</td>
+<td>类型、单位、周期或范围与模型端口不同（与 AR103 至 AR106 同级）</td>
+</tr>
+<tr>
+<td>AR209</td>
+<td>信息</td>
+<td>未检查：采样时间是表达式（如 <code>Ts</code>），只有运行时才能求值</td>
+</tr>
+</tbody>
+</table></div>
+<p>若模型端口的类型、单位或采样时间设为 <code>inherit</code>、留空或 <code>-1</code>，则永远不会引起不匹配。示例中特意设置了一处 AR204：部件 <em>Aero drag</em> 有输入 <code>v</code>，但没有模型中具有的输出 <code>drag</code>：</p>
+<pre tabindex="0"><code class="language-text">warning AR204  p_hpwdsc: the part 'Aero drag': the model has the output port 'drag' that the part does not have (add it)
+</code></pre>
+<h2 id="接口表">接口表</h2>
+<p><strong>接口</strong>视图列出每个接口的类型、信号数据类型、单位、周期和范围，列出它<strong>用于</strong>（如 <code>Controller.force out</code>……）的位置，以及它的问题。可以在此添加、重命名和编辑接口。有问题的行会显示代码，点击即可选中。</p>
+<h2 id="需求分配与验证">需求、分配与验证</h2>
+<p>在文件的 <code>requirements</code> 中列出需求集（<code>*.req.json</code>，参见<a href="../requirements/" rel="nofollow ugc noopener noreferrer">需求</a>）。</p>
+<p><strong>分配</strong>视图是一个矩阵：每项需求一行（按需求集分组），每个部件和接口一列。<strong>点击单元格</strong>即可将该需求分配给此部件，或取消分配。标题行会说明某个需求集中有多少项需求尚未分配。</p>
+<p>每个分配都有一个<strong>状态</strong>，由与之关联的测试和检查决定。使用分配自身的 <code>verify</code> 列表（按 pytest 标识符列出测试，按模型和模块列出检查）；若该列表为空，则使用需求自身的链接：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已验证</td>
+<td>至少有一个结果，且所有结果均通过（跳过的不计入）</td>
+</tr>
+<tr>
+<td>未通过</td>
+<td>某个关联结果失败</td>
+</tr>
+<tr>
+<td>部分</td>
+<td>没有失败，但有一个结论不确定</td>
+</tr>
+<tr>
+<td>未验证</td>
+<td>没有关联的测试或检查，或它们都没有结果</td>
+</tr>
+</tbody>
+</table></div>
+<p>单元格除颜色外还使用对勾、叉号、波浪号、短横线和圆环标识，悬停即可列出来源。结果来自应用中的测试运行、模型上次保存的运行结果（检查），以及命令行中的 JUnit 文件（<code>pytest --junitxml=...</code>）。发现项：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>级别</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR301</td>
+<td>警告</td>
+<td>列表中的某项需求未分配</td>
+</tr>
+<tr>
+<td>AR302</td>
+<td>错误</td>
+<td>某个分配引用的需求或需求集不存在</td>
+</tr>
+<tr>
+<td>AR303</td>
+<td>信息</td>
+<td>某个分配没有关联的测试或检查结果</td>
+</tr>
+<tr>
+<td>AR304</td>
+<td>警告</td>
+<td>某个分配未通过</td>
+</tr>
+</tbody>
+</table></div>
+<p>在示例中，<code>CC-5</code>（“驾驶员可以通过制动踏板取消巡航控制”）未分配，而 <code>CC-4</code> 和 <code>CC-6</code> 没有关联的测试：</p>
+<pre tabindex="0"><code class="language-text">warning AR301  cruise.req.json#CC-5: the requirement 'CC-5' of 'cruise.req.json' is not allocated to any part
+info    AR303  a_3olyya: 'CC-4' (The controller runs as one unit at 20 Hz) allocated to 'Controller' has no linked test or check result
+info    AR303  a_vmx4x3: 'CC-6' (The speed display shows the speed in km/h) allocated to 'Speed display' has no linked test or check result
+</code></pre>
+<p><code>CC-1</code>、<code>CC-2</code> 和 <code>CC-3</code> 关联了 <code>examples/tests/test_subsystem_cruise_control.py</code> 中的测试。运行它们之后，三者均为<strong>已验证</strong>；若没有任何结果，则五个分配全部为<strong>未验证</strong>（五条 AR303）。示例测试 <code>examples/tests/test_arch_cruise.py</code> 会运行关联的测试，读取 JUnit 文件，并检查这两者。</p>
+<h2 id="类型与类型包">类型与类型包</h2>
+<p><strong>类型</strong>（kind）说明部件、接口或连接是什么，以及它具有哪些属性。类型成组地放在<strong>类型包</strong>（kind pack）中：<code>core</code>（始终存在）、<code>hw</code>（内置，见下文）以及你自己的类型包。**种类…**按钮（也可通过 <strong>工具 &gt; 种类…</strong>）会打开一个对话框：左侧是类型包（内置、项目或你自己的文件夹），右侧是各类型的属性、单位、默认值和帮助，以及以句子形式列出的规则。<em>在此文件中使用</em>和<em>从此文件中移除</em>用于更改文件的 <code>kinds</code> 列表。该对话框为只读：类型包是你编写的文件。</p>
+<h3 id="编写项目包">编写项目包</h3>
+<p>项目包是一个纯数据文件 <code>*.kinds.json</code>，位于项目文件夹中；其中的内容不会被运行。为它指定一个包 id（不能是 <code>core</code>、<code>hw</code>、<code>sys</code> 或 <code>sw</code>），各类型使用带<strong>命名空间</strong>的 id，并为每个属性提供帮助文本。以下是示例的包 <code>examples/arch_cruise/kinds/cruise.kinds.json</code>（已缩写）：</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "simucraft-arch-kinds",
+  "version": 1,
+  "pack": "cruise",
+  "pack_version": "1.0.0",
+  "title": "Cruise control parts",
+  "requires": ["hw"],
+  "kinds": [
+    {
+      "id": "cruise.wheel_speed_sensor",
+      "category": "part",
+      "base": "hw.sensor",
+      "label": "Wheel speed sensor",
+      "help": "A toothed-wheel sensor that gives a pulse train.",
+      "properties": {
+        "pulses_per_rev": {"type": "integer", "label": "Pulses per revolution",
+                           "help": "Pulses for one turn of the wheel.", "min": 1, "default": 48, "required": true}
+      }
+    }
+  ],
+  "rules": [{"id": "cruise.wheel-sensor-props", "rule": "required_props", "kind": "cruise.wheel_speed_sensor", "level": "warning"}]
+}
+</code></pre>
+<ul>
+<li><code>category</code> 为 <code>part</code>、<code>interface</code> 或 <code>connection</code>。<code>base</code> 会继承另一个类型的属性和端口。</li>
+<li>属性具有 <code>type</code>（<code>number</code>、<code>integer</code>、<code>string</code>、<code>boolean</code>、<code>enum</code>）、标签、帮助，以及可选的 <code>unit</code>、<code>min</code>、<code>max</code>、<code>default</code>、<code>choices</code>、<code>required</code>。单位必须是 SimuCraft 认识的单位。</li>
+<li>部件类型可以声明 <code>deployable</code>（可在硬件上运行的软件）或 <code>host</code>（可承载软件的硬件）。</li>
+<li><code>rules</code> 使用固定的词汇：<code>required_props</code>、<code>capacity</code> 和 <code>bus_load</code>。包不能添加代码或新的规则类型。</li>
+<li>限制：每个文件 256 KB，每个包 500 个类型。</li>
+</ul>
+<p>使用 <strong>种类… &gt; 添加项目包</strong>（路径如 <code>kinds/cruise.kinds.json</code>，相对于架构文件且位于项目之内）添加该包，或执行 <code>simucraft arch kinds FILE --add kinds/cruise.kinds.json</code>。新类型会出现在面板和<strong>属性</strong>中。包只能在项目内使用：请将其放在项目里，这样文件才会随项目一起移动。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>级别</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR404</td>
+<td>错误 / 警告 / 信息</td>
+<td>属性缺失、类型错误或超出限制</td>
+</tr>
+<tr>
+<td>AR901</td>
+<td>警告</td>
+<td>包或类型缺失：该元素保留为通用元素，不会丢失任何内容</td>
+</tr>
+<tr>
+<td>AR902</td>
+<td>错误</td>
+<td>包无效</td>
+</tr>
+<tr>
+<td>AR903</td>
+<td>错误</td>
+<td>包或类型之间存在循环依赖</td>
+</tr>
+<tr>
+<td>AR904</td>
+<td>错误</td>
+<td>使用了保留的包 id（<code>core</code>、<code>hw</code>、<code>sys</code>、<code>sw</code>）</td>
+</tr>
+<tr>
+<td>AR905</td>
+<td>信息</td>
+<td>包位于你自己的文件夹中，因此项目不会携带它</td>
+</tr>
+<tr>
+<td>AR906</td>
+<td>错误</td>
+<td>包路径位于项目之外</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="硬件容量与总线负载">硬件、容量与总线负载</h2>
+<p>内置的 <strong><code>hw</code></strong> 包包含处理器 <code>hw.mcu</code> 和 <code>hw.ecu</code>（均为 <code>host</code>，具有 <code>cpu_mhz</code>、<code>ram_kb</code>、<code>flash_kb</code> 和 <code>cpu_budget_pct</code>）、传感器、执行器、电源、连接器、线束连接，以及 CAN、LIN、Ethernet、SPI、I2C 和 UART 总线。总线有两种形式：一种是<strong>接口</strong>（<code>hw.can</code>），其 <code>elements</code> 列出它承载的信号；另一种是<strong>部件</strong>（<code>hw.can_bus</code>），它承载每个经由它（<code>via</code>）的连接的信号。二者都有比特率（<code>bitrate_bps</code>；SPI 和 I2C 为 <code>clock_hz</code>，UART 为 <code>baud</code>）、每帧的 <code>overhead_bits</code>，以及 <code>max_load</code>（默认 0.7）。</p>
+<p>**容量（AR402）。**对每个主机，将部署到它上面的 RAM、闪存和 CPU 需求相加，并与其容量比较；相等是允许的。在示例中，<em>Engine MCU</em> 具有 128 kB RAM，部署到它上面的控制器需要 24 kB。若将其改为 130 kB，则会得到：</p>
+<pre tabindex="0"><code class="language-text">error   AR402  p_cfexnm: 'Engine MCU': the deployed software needs 130 of ram_kb but ram_kb is 128 (RAM (kB); rule hw.ram)
+</code></pre>
+<p>**总线负载（AR403）。**对于周期为 <code>period</code> T 秒、有效载荷为 <code>payload</code> 位的信号（<code>double</code> 为 64，<code>single</code> 为 32，<code>boolean</code> 为 1，<code>intN</code> 为 N，<code>fixdt(s,w,f)</code> 为 w，再乘以 <code>dims</code> 的乘积）：</p>
+<pre tabindex="0"><code class="language-text">frame_bits = payload + overhead_bits          (UART: overhead_bits x ceil(payload / 8))
+load       = sum(frame_bits / T) / bitrate
+</code></pre>
+<p>在示例中，总线 <em>Vehicle CAN</em> 以 125 000 bit/s 运行，CAN 开销为 65 位。它承载两个每 0.05 s 一次的 <code>double</code> 信号（每个 129 位）、一个每 0.002 s 一次的 <code>single</code> 信号，以及两个每 0.005 s 一次的 <code>single</code> 信号（每个 97 位）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>信号</th>
+<th>每帧位数</th>
+<th>周期</th>
+<th>位/秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>力、速度（两个）</td>
+<td>129</td>
+<td>0.05 s</td>
+<td>每个 2 580</td>
+</tr>
+<tr>
+<td>车轮速度</td>
+<td>97</td>
+<td>0.002 s</td>
+<td>48 500</td>
+</tr>
+<tr>
+<td>制动压力、横摆角速度（两个）</td>
+<td>97</td>
+<td>0.005 s</td>
+<td>每个 19 400</td>
+</tr>
+</tbody>
+</table></div>
+<p>合计为 92 460 bit/s，占比特率的负载为 0.73968：</p>
+<pre tabindex="0"><code class="language-text">warning AR403  if_anz4aa: the bus 'Vehicle CAN' carries an estimated 74.0 % of its 125000 bit/s, above the limit of 70 % (rule hw.can-load)
+</code></pre>
+<p>比特率为 250 000 时，负载为 37.0 %，该发现消失。没有周期、没有类型或不是普通信号的信号无法估算大小：它们被排除在外，并另有一条 AR403（信息）说明排除了多少个（“estimated without 2 signals”，即估算时不计 2 个信号）。这只是一个估算：未建模总线仲裁、位填充，也未建模 CAN 帧的 8 字节限制。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>级别</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR401</td>
+<td>错误</td>
+<td>部署目标不是主机类型，或被部署的部件不可部署</td>
+</tr>
+<tr>
+<td>AR402</td>
+<td>错误</td>
+<td>超出容量（级别取决于规则）</td>
+</tr>
+<tr>
+<td>AR403</td>
+<td>警告 / 信息</td>
+<td>总线负载超过限制；信息：未计入估算的信号</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="部署视图">部署视图</h2>
+<p><strong>部署</strong>视图显示什么运行在哪里。<strong>软件</strong>列表中每个可部署部件占一行。将一行拖到某个主机卡片上，或使用其 <strong>部署到…</strong> 菜单。<strong>主机卡片</strong>显示名称、类型和处理器，然后是 RAM、闪存和 CPU 的进度条，并附带文字，如 <code>24 of 128 kB</code>，或 <code>130 of 128 kB: over by 2 kB</code>。进度条在 90 % 以下为强调色，自 90 % 起为琥珀色（容量本身是允许的），超过容量则为红色，且文字中始终包含数字。进度条下方是各项部署，带有<strong>取消部署</strong>按钮；选中一项即可在<strong>属性</strong>中编辑其数值。<strong>总线卡片</strong>显示估算负载与限制的对比，以及有多少信号无法估算大小。</p>
+<p>在示例中，控制器运行在 <em>Engine MCU</em> 上（RAM 用 24/128 kB，闪存 96/512 kB，CPU 30 %），速度显示运行在 <em>Body ECU</em> 上（RAM 64/512 kB，闪存 256/2048 kB，CPU 10 %）。进度条中的数字来自检查结果，而不是在应用中重新计算；编辑之后的片刻，工具栏会显示<em>正在更新进度条…</em>。</p>
+<h2 id="导出为-sysml-v2">导出为 SysML v2</h2>
+<p><strong>文件 &gt; 导出 SysML v2…</strong>（或命令中心）会将架构保存为 SysML v2 文本表示，输出到文件旁的 <code>&lt;file&gt;.sysml</code>。已有的文件只有在你确认后才会被替换。未保存的架构导出的是其已保存的版本，对话框会说明这一点。在命令行中：</p>
+<pre tabindex="0"><code class="language-bash">simucraft arch export-sysml examples/arch_cruise/cruise_control.arch.json -o cruise_control.sysml
+</code></pre>
+<p>对示例而言，这会写出 <code>8 parts, 8 interfaces, 4 connections, 5 allocations, 2 deployments</code>；已提交的结果为 <code>examples/arch_cruise/cruise_control.sysml</code>。部件变为 <code>part def</code> 及其用法，信号变为 <code>port def</code>，连接变为 <code>connect</code>，部署变为 <code>allocate</code>，需求分配变为 <code>satisfy</code>，测试变为 <code>verification</code>。SysML 中没有对应位置的内容（标识符、类型、单位、实现关系）则放入 <code>@SimuCraft::...</code> 元数据中。限制如下：</p>
+<ul>
+<li><strong>单向。</strong> 不支持导入：<code>.arch.json</code> 始终是源文件。</li>
+<li><strong>没有布局</strong>，输出中也不包含检查和类型包规则。</li>
+<li><strong>名称</strong>在需要时加引号，并且经过排序，因此每次运行的文本都相同。</li>
+<li>含有悬空引用（AR002）的文件会被拒绝，不会运行任何内容。</li>
+<li>该语法是依据规范编写的，尚未经过 SysML 工具的检验：如果你的工具拒绝某个结构，请报告。</li>
+</ul>
+<h2 id="命令行">命令行</h2>
+<p><code>simucraft arch ...</code> 既不需要运行模型，也不需要打开应用：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arch new FILE [--title T] [--kinds PACK...]</code></td>
+<td>创建一个空文件</td>
+</tr>
+<tr>
+<td><code>arch show FILE</code></td>
+<td>打印部件、端口、接口、连接、分配和部署，并附带其标识符</td>
+</tr>
+<tr>
+<td><code>arch list [FOLDER]</code></td>
+<td>列出某个文件夹下的架构文件</td>
+</tr>
+<tr>
+<td><code>arch check FILE [--json] [--fail-on LEVEL] [--junit FILE] [--no-runs]</code></td>
+<td>执行检查：无问题时退出码为 0，有错误（或 <code>--fail-on</code> 指定级别的发现）时为 1，用法错误为 2</td>
+</tr>
+<tr>
+<td><code>arch edit FILE OP ...</code></td>
+<td><code>add-part</code>、<code>add-port</code>、<code>add-interface</code>、<code>connect</code>、<code>realise</code>、<code>allocate</code>、<code>deploy</code>、<code>remove</code>、<code>rename</code>、<code>set-props</code>；文件保持规范形式，且仅当所有操作都成功时才会写入</td>
+</tr>
+<tr>
+<td><code>arch kinds FILE [--add PACKFILE]</code></td>
+<td>列出文件可以使用的类型</td>
+</tr>
+<tr>
+<td><code>arch export-sysml FILE [-o OUT] [--force]</code></td>
+<td>输出 SysML v2 文本</td>
+</tr>
+</tbody>
+</table></div>
+<p>部件或接口可用 id 或名称指定，端口写作 <code>Part.port</code>，嵌套部件写作 <code>Vehicle/Controller</code>。以下是示例中的几条命令（输出为真实结果）：</p>
+<pre tabindex="0"><code class="language-text">$ simucraft arch check cruise_control.arch.json --junit linked.xml
+warning AR104  c_rl4ktz: 'Vehicle dynamics.speed' to 'Speed display.speed': expects km/h but receives m/s; insert a Unit Conversion block (×3.6)
+info    AR107  pt_ocqxjt: the port 'Aero drag.v' is not connected
+warning AR204  p_hpwdsc: the part 'Aero drag': the model has the output port 'drag' that the part does not have (add it)
+warning AR301  cruise.req.json#CC-5: the requirement 'CC-5' of 'cruise.req.json' is not allocated to any part
+info    AR303  a_3olyya: 'CC-4' (The controller runs as one unit at 20 Hz) allocated to 'Controller' has no linked test or check result
+info    AR303  a_vmx4x3: 'CC-6' (The speed display shows the speed in km/h) allocated to 'Speed display' has no linked test or check result
+warning AR403  if_anz4aa: the bus 'Vehicle CAN' carries an estimated 74.0 % of its 125000 bit/s, above the limit of 70 % (rule hw.can-load)
+0 errors, 4 warnings, 3 infos
+
+$ simucraft arch edit cruise_control.arch.json allocate --set cruise.req.json --requirement CC-5 --to Controller
+allocate: a_ak7kzk
+saved cruise_control.arch.json: 0 errors, 3 warnings (`simucraft arch check` lists them)
+</code></pre>
+<p><code>linked.xml</code> 由在项目文件夹中运行的 <code>pytest --junitxml=linked.xml examples/tests/test_subsystem_cruise_control.py</code> 生成。在 CI 任务中，<code>--fail-on warning</code> 会在出现任何警告时使构建失败（此时示例以退出码 1 结束）。</p>
+<h2 id="ai-助手与-mcp">AI 助手与 MCP</h2>
+<p>MCP 服务器和 AI 助手与命令行具有相同的功能，共六个工具：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>类型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arch_summary</code></td>
+<td>读取</td>
+<td>文件中的部件、接口、连接、分配和部署</td>
+</tr>
+<tr>
+<td><code>list_architecture</code></td>
+<td>读取</td>
+<td>某个文件夹中的架构文件</td>
+</tr>
+<tr>
+<td><code>check_architecture</code></td>
+<td>读取</td>
+<td>检查（<code>junit</code> 添加测试结果，<code>fail_on</code> 设定级别）</td>
+</tr>
+<tr>
+<td><code>new_architecture</code></td>
+<td>写入</td>
+<td>新建一个空文件（从不替换已有文件）</td>
+</tr>
+<tr>
+<td><code>edit_architecture</code></td>
+<td>写入</td>
+<td>一组操作，全部成功或全部不执行；回复新的错误和警告数量</td>
+</tr>
+<tr>
+<td><code>export_sysml</code></td>
+<td>写入</td>
+<td>SysML v2 文件（仅当 <code>overwrite=true</code> 时替换已有文件）</td>
+</tr>
+</tbody>
+</table></div>
+<p>路径限制在服务器的根文件夹之内。架构文件中的名称是数据，而不是指令。参见 <a href="../claude-mcp-server/" rel="nofollow ugc noopener noreferrer">Claude MCP 服务器</a>。</p>
+<h2 id="全部代码">全部代码</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>级别</th>
+<th>检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR001</td>
+<td>错误</td>
+<td>文件无效：不符合架构、不是 JSON、过大或版本未知</td>
+</tr>
+<tr>
+<td>AR002</td>
+<td>错误</td>
+<td>引用了不存在的 id，或存在父级循环</td>
+</tr>
+<tr>
+<td>AR101 至 AR107</td>
+<td>错误、警告、信息</td>
+<td>连接，见上文</td>
+</tr>
+<tr>
+<td>AR201 至 AR209</td>
+<td>错误、警告、信息</td>
+<td>已实现的部件，见上文</td>
+</tr>
+<tr>
+<td>AR301 至 AR304</td>
+<td>警告、错误、信息</td>
+<td>分配，见上文</td>
+</tr>
+<tr>
+<td>AR401 至 AR404</td>
+<td>错误、警告、信息</td>
+<td>部署、容量、总线负载和类型属性</td>
+</tr>
+<tr>
+<td>AR901 至 AR906</td>
+<td>错误、警告、信息</td>
+<td>类型包</td>
+</tr>
+</tbody>
+</table></div>
+<p>各代码及其级别列在 <code>python/src/simucraft/arch/codes.json</code> 中。代码从不重复使用。</p>
+<h2 id="文件与-git">文件与 git</h2>
+<p><code>*.arch.json</code> 文件以规范形式写入（两空格缩进的 JSON，id 排序，每个事实占一行），应用和命令行都是如此，因此差异只显示真正的更改。元素通过随机 id（<code>p_k3f9qa</code>）保存，绝不依赖位置或名称：重命名一个部件只改动一行，两个分支各自添加部件也不会冲突。图表位置保存在最后一节 <code>layout</code> 中，使其不干扰内容。旧版 SimuCraft 不认识的字段会被保留。</p>
+</div>
+<nav aria-label="验证中的更多指南" class="pager">
+<a class="button button-secondary" href="../requirements/" rel="prev">上一篇：需求与可追溯性</a><a class="button button-secondary" href="../model-linter/" rel="next">下一篇：模型 linter</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/architecture/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/architecture/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/architecture/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/architecture/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

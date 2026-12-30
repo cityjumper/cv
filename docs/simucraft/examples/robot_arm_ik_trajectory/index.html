@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Robot arm: Cartesian path, inverse kinematics and computed torque - SimuCraft examples</title>
+<meta content="A planar two-link arm ($l_1 = 1$ m, $l_2 = 0.8$ m, $m_1 = 2$ kg, $m_2 = 1$ kg, the Two-Link Arm block) moves its tool along a straight line from $P_0 = (1.2, -0.4)$ m to $P_1 = (0.5, 1.0)$ m and back, resting at each end. The task is given in Cartesian space; the blocks of the Robotics family turn it into joint torques:" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory" hreflang="x-default" rel="alternate"/>
+<link href="../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Robot arm: Cartesian path, inverse kinematics and computed torque - SimuCraft examples" property="og:title"/>
+<meta content="A planar two-link arm ($l_1 = 1$ m, $l_2 = 0.8$ m, $m_1 = 2$ kg, $m_2 = 1$ kg, the Two-Link Arm block) moves its tool along a straight line from $P_0 = (1.2, -0.4)$ m to $P_1 = (0.5, 1.0)$ m and back, resting at each end. The task is given in Cartesian space; the blocks of the Robotics family turn it into joint torques:" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../"><img alt="" class="brand-mark" height="32" src="../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../ide/">IDE</a>
+<a aria-current="true" href="../">Examples</a>
+
+<a href="../../languages/">Languages</a>
+<a href="../../docs/">Docs</a>
+<a href="../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../">Examples</a></li>
+<li><a href="../#g-physical-modelling">Physical modelling</a></li>
+<li aria-current="page">Robot arm: Cartesian path, inverse kinematics and computed torque</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Robot arm: Cartesian path, inverse kinematics and computed torque</h1>
+<div class="lead" lang="en"><p>A planar two-link arm (<math display="inline"><mrow><msub><mi>l</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow></math> m, <math display="inline"><mrow><msub><mi>l</mi><mn>2</mn></msub><mo>=</mo><mn>0.8</mn></mrow></math> m, <math display="inline"><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn></mrow></math> kg, <math display="inline"><mrow><msub><mi>m</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow></math> kg, the
+<a href="../../docs/#blocks" rel="nofollow ugc noopener noreferrer">Two-Link Arm</a> block) moves its tool along a straight line from
+<math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1.2</mn><mo>,</mo><mo>−</mo><mn>0.4</mn><mo stretchy="false">)</mo></mrow></math> m to <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0.5</mn><mo>,</mo><mn>1.0</mn><mo stretchy="false">)</mo></mrow></math> m and back, resting at each end. The task is given in
+Cartesian space; the blocks of the <em>Robotics</em> family turn it into joint torques:</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>Intermediate</span>
+</p>
+<dl class="field-list">
+<div><dt>Group</dt><dd><a href="../#g-physical-modelling">Physical modelling</a></dd></div>
+<div><dt>Domains</dt><dd class="chips"><span class="chip">Continuous</span><span class="chip">Math Operations</span><span class="chip">Robotics</span><span class="chip">Signal Routing</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="robot_arm_ik_trajectory.json" href="model.json">Download model JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=robot_arm_ik_trajectory">Open in SimuCraft</a>
+<span class="hint">Needs SimuCraft installed; it asks before it opens the example. In SimuCraft: Help &gt; Examples, or File &gt; Open <code>examples/robot_arm_ik_trajectory.json</code>.</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../static/gallery/robot_arm_ik_trajectory-diagram-dark.webp"/> <img alt="Block diagram of the model: Robot arm: Cartesian path, inverse kinematics and computed torque" decoding="async" fetchpriority="high" height="533" loading="eager" src="../../static/gallery/robot_arm_ik_trajectory-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    The model's block diagram, as SimuCraft draws it (commit 8ef9658).
+    <a class="only-light" href="../../static/gallery/robot_arm_ik_trajectory-diagram-light.webp">Open the full-size diagram</a><a class="only-dark" href="../../static/gallery/robot_arm_ik_trajectory-diagram-dark.webp">Open the full-size diagram</a> </figcaption>
+</figure>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="zh/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="en">
+<ol>
+<li><a href="../../docs/#blocks" rel="nofollow ugc noopener noreferrer">Joint Trajectory</a> ("Cartesian path") plans the tool position <math display="inline"><mrow><mi>p</mi></mrow></math>,
+its velocity <math display="inline"><mrow><mover><mi>p</mi><mo>˙</mo></mover></mrow></math> and acceleration <math display="inline"><mrow><mover><mi>p</mi><mo>¨</mo></mover></mrow></math> through the waypoints <math display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>P</mi><mn>0</mn></msub><mi>;</mi><msub><mi>P</mi><mn>1</mn></msub><mi>;</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false">]</mo></mrow></math> at the
+times <math display="inline"><mrow><mo stretchy="false">[</mo><mn>0.5</mn><mo>,</mo><mn>2.5</mn><mo>,</mo><mn>4.5</mn><mo stretchy="false">]</mo></mrow></math> s with a quintic profile (rest at every waypoint).</li>
+<li><a href="../../docs/#blocks" rel="nofollow ugc noopener noreferrer">Inverse Kinematics</a> ("IK", Joint rates on) solves the joint positions
+<math display="inline"><mrow><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> for each <math display="inline"><mrow><mi>p</mi></mrow></math> by damped least squares, seeded with the start pose, and maps the task
+velocity and acceleration to <math display="inline"><mrow><msub><mover><mi>q</mi><mo>˙</mo></mover><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> and <math display="inline"><mrow><msub><mover><mi>q</mi><mo>¨</mo></mover><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math>.</li>
+<li><a href="../../docs/#blocks" rel="nofollow ugc noopener noreferrer">Inverse Dynamics</a> ("Computed torque") evaluates the recursive Newton-Euler
+torque for that motion, including gravity: the feedforward <math display="inline"><mrow><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math>. Its masses, centres of mass
+and inertias describe the same uniform rods as the plant, so it is the plant's exact inverse.</li>
+<li>Two <a href="../../docs/#blocks" rel="nofollow ugc noopener noreferrer">Sum</a> blocks ("Position error", "Velocity error"), the element-wise <a href="../../docs/#blocks" rel="nofollow ugc noopener noreferrer">Gain</a> blocks "Kp" and "Kd"
+(<math display="inline"><mrow><mo stretchy="false">[</mo><mn>400</mn><mtext> </mtext><mn>150</mn><mo stretchy="false">]</mo></mrow></math> and <math display="inline"><mrow><mo stretchy="false">[</mo><mn>60</mn><mtext> </mtext><mn>25</mn><mo stretchy="false">]</mo></mrow></math>) and a three-input Sum ("Torque") add a joint PD term:
+<math display="inline"><mrow><mi>τ</mi><mo>=</mo><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mo stretchy="false">(</mo><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mo stretchy="false">(</mo><msub><mover><mi>q</mi><mo>˙</mo></mover><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>−</mo><mover><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo></mrow></math>.</li>
+<li><a href="../../docs/#blocks" rel="nofollow ugc noopener noreferrer">Forward Kinematics</a> on the plant's joint angles gives the tool path
+drawn in the XY Graph; <a href="../../docs/#blocks" rel="nofollow ugc noopener noreferrer">Jacobian</a> on <math display="inline"><mrow><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> gives the manipulability <math display="inline"><mrow><mi>w</mi></mrow></math>.</li>
+</ol>
+<p>The start pose is the closed-form elbow-down solution for <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></math>, computed in the workspace:
+<math display="inline"><mrow><mi>cos</mi><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>−</mo><msubsup><mi>l</mi><mn>1</mn><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>l</mi><mn>2</mn><mn>2</mn></msubsup><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>l</mi><mn>1</mn></msub><msub><mi>l</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math>,
+<math display="inline"><mrow><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><mo></mo><mrow><mi>a</mi><mi>t</mi><mi>a</mi><mi>n</mi><mn>2</mn></mrow><mo stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mo></mo><mrow><mi>a</mi><mi>t</mi><mi>a</mi><mi>n</mi><mn>2</mn></mrow><mo stretchy="false">(</mo><msub><mi>l</mi><mn>2</mn></msub><mi>sin</mi><msub><mi>q</mi><mn>2</mn></msub><mo>,</mo><mtext> </mtext><msub><mi>l</mi><mn>1</mn></msub><mo>+</mo><msub><mi>l</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math>.</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">Mathematical background</h2>
+<p><strong>Computed torque.</strong> The arm obeys <math display="inline"><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mover><mi>q</mi><mo>¨</mo></mover><mo>+</mo><mi>C</mi><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mover><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo><mo>+</mo><mi>G</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mi>τ</mi></mrow></math>. Evaluating the left side
+on the reference motion gives the torque that produces exactly that motion, so the feedback only has to
+correct disturbances and the small inverse-kinematics tolerance. With exact feedforward and the PD term,
+the error <math display="inline"><mrow><mi>e</mi><mo>=</mo><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>−</mo><mi>q</mi></mrow></math> obeys <math display="inline"><mrow><mi>M</mi><mover><mi>e</mi><mo>¨</mo></mover><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mover><mi>e</mi><mo>˙</mo></mover><mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mi>e</mi><mo>=</mo><mn>0</mn></mrow></math> (for an exact model),
+which is stable for positive <math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub></mrow></math> and <math display="inline"><mrow><msub><mi>K</mi><mi>d</mi></msub></mrow></math>.</p>
+<p><strong>Differential kinematics.</strong> With the Jacobian <math display="inline"><mrow><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math> of the tool position, <math display="inline"><mrow><mover><mi>p</mi><mo>˙</mo></mover><mo>=</mo><mi>J</mi><mover><mi>q</mi><mo>˙</mo></mover></mrow></math> and
+<math display="inline"><mrow><mover><mi>p</mi><mo>¨</mo></mover><mo>=</mo><mi>J</mi><mover><mi>q</mi><mo>¨</mo></mover><mo>+</mo><mover><mi>J</mi><mo>˙</mo></mover><mover><mi>q</mi><mo>˙</mo></mover></mrow></math>, so the block solves <math display="inline"><mrow><mover><mi>q</mi><mo>˙</mo></mover><mo>=</mo><msup><mi>J</mi><mo>+</mo></msup><mover><mi>p</mi><mo>˙</mo></mover></mrow></math> and
+<math display="inline"><mrow><mover><mi>q</mi><mo>¨</mo></mover><mo>=</mo><msup><mi>J</mi><mo>+</mo></msup><mo stretchy="false">(</mo><mover><mi>p</mi><mo>¨</mo></mover><mo>−</mo><mover><mi>J</mi><mo>˙</mo></mover><mover><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo></mrow></math> on the selected axes (mask <math display="inline"><mrow><mo stretchy="false">[</mo><mn>1</mn><mtext> </mtext><mn>1</mn><mtext> </mtext><mn>0</mn><mtext> </mtext><mn>0</mn><mtext> </mtext><mn>0</mn><mtext> </mtext><mn>0</mn><mo stretchy="false">]</mo></mrow></math>: <math display="inline"><mrow><mi>x</mi></mrow></math> and <math display="inline"><mrow><mi>y</mi></mrow></math>).</p>
+<p><strong>Manipulability.</strong> Yoshikawa's measure <math display="inline"><mrow><mi>w</mi><mo>=</mo><msqrt><mrow><mo movablelimits="true">det</mo><mo stretchy="false">(</mo><mi>J</mi><msup><mi>J</mi><mi>T</mi></msup><mo stretchy="false">)</mo></mrow></msqrt></mrow></math> of the planar position Jacobian is
+<math display="inline"><mrow><msub><mi>l</mi><mn>1</mn></msub><msub><mi>l</mi><mn>2</mn></msub><mo stretchy="false">|</mo><mi>sin</mi><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false">|</mo></mrow></math>: it is zero when the arm is stretched out or folded and largest at a right-angled
+elbow.</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">Results</h2>
+<p>All values are copied from a simulation (ode4, step 1 ms, 5 s).</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start pose <math display="inline"><mrow><msub><mi>q</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>t</mi></mrow></msub></mrow></math> (elbow down)</td>
+<td><math display="inline"><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1.0062</mn><mo>,</mo><mn>1.5958</mn><mo stretchy="false">)</mo></mrow></math> rad</td>
+</tr>
+<tr>
+<td>Pose at <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math> (t = 2.5 s)</td>
+<td><math display="inline"><mrow><mo stretchy="false">(</mo><mn>0.3402</mn><mo>,</mo><mn>1.8170</mn><mo stretchy="false">)</mo></mrow></math> rad</td>
+</tr>
+<tr>
+<td>Path length <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>→</mo><msub><mi>P</mi><mn>1</mn></msub></mrow></math></td>
+<td>1.565 m</td>
+</tr>
+<tr>
+<td>Largest distance of the tool from the line</td>
+<td>3.3e-7 m</td>
+</tr>
+<tr>
+<td>Tool error at <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math> (t = 2.5 s)</td>
+<td>5.7e-8 m</td>
+</tr>
+<tr>
+<td>Tool error at the end (back at <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></math>)</td>
+<td>2.4e-7 m</td>
+</tr>
+<tr>
+<td>Largest joint error <math display="inline"><mrow><mo>|</mo><mi>q</mi><mo>−</mo><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>|</mo></mrow></math></td>
+<td>1.1e-6 rad</td>
+</tr>
+<tr>
+<td>Peak torque, joint 1</td>
+<td>19.47 N m (outward leg t = 1.383 s, return leg t = 3.617 s, equal peaks)</td>
+</tr>
+<tr>
+<td>Peak torque, joint 2</td>
+<td>3.70 N m (outward leg t = 0.765 s, return leg t = 4.235 s, equal peaks)</td>
+</tr>
+<tr>
+<td>Holding torque at the start, joints 1 and 2</td>
+<td>13.76 N m, 3.26 N m</td>
+</tr>
+<tr>
+<td>Largest <math display="inline"><mrow><mo>|</mo><mi>τ</mi><mo>−</mo><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>|</mo></mrow></math> (the feedback share)</td>
+<td>3.6e-4 N m</td>
+</tr>
+<tr>
+<td>Manipulability <math display="inline"><mrow><mi>w</mi></mrow></math>, minimum</td>
+<td>0.681 m^2 (t = 1.576 s)</td>
+</tr>
+<tr>
+<td>Manipulability <math display="inline"><mrow><mi>w</mi></mrow></math>, maximum</td>
+<td>0.800 m^2</td>
+</tr>
+<tr>
+<td>Without the feedforward (PD only): largest joint error</td>
+<td>0.0467 rad</td>
+</tr>
+<tr>
+<td>Without the feedforward: largest distance from the line</td>
+<td>0.0318 m</td>
+</tr>
+</tbody>
+</table></div>
+<p>The feedforward does nearly all of the work: the PD term only supplies 3.6e-4 N m at most. The
+manipulability never drops far: the elbow stays between <math display="inline"><mrow><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mn>1.6</mn></mrow></math> and <math display="inline"><mrow><mn>1.8</mn></mrow></math> rad, close to a right
+angle, so the path is far from any singularity.</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../static/gallery/robot_arm_ik_trajectory-plot-dark.webp"/> <img alt="Plot of the signals of the simulation run of Robot arm: Cartesian path, inverse kinematics and computed torque" decoding="async" height="528" loading="lazy" src="../../static/gallery/robot_arm_ik_trajectory-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">The plot of a real run (25.93 s), generated by SimuCraft at commit 8ef9658.</figcaption>
+</figure>
+<h3 id="run-values-h">Values from the simulation run (generated)</h3>
+<div aria-label="Values from the simulation run" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">Signal</th><th scope="col">Final</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead>
+<tbody>
+<tr><th scope="row">J:2</th><td>0.7997</td><td>0.6809</td><td>0.7997</td></tr>
+<tr><th scope="row">tau[0]</th><td>13.76</td><td>13.11</td><td>19.47</td></tr>
+<tr><th scope="row">tau[1]</th><td>3.262</td><td>-2.171</td><td>3.698</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">Try it</h2>
+<ol>
+<li>Run the model and open End-effector path: the tool draws a straight line there and back.</li>
+<li>Open Joint torques: the torque of joint 1 peaks while the tool accelerates away from <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></math> and
+when it brakes before <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math>.</li>
+<li>Put a Gain with <code>K</code> = <code>0</code> on the <math display="inline"><mrow><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math> line, between Computed torque and Torque (no <math display="inline"><mrow><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math>),
+and run: the tool leaves the line by up to 0.0318 m.</li>
+<li>Edit the <code>mass</code> of Computed torque to <code>[m1 2]</code>, so the model is 1 kg heavier than the plant at the
+elbow: the feedback now has to make up the difference and the largest joint error grows from 1.1e-6
+rad to 0.0245 rad.</li>
+</ol>
+<p><strong>Tests:</strong> <code>examples/tests/test_robot_arm_ik_trajectory.py</code> checks the path (within 1 mm of the line),
+the arrival at <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math> at 2.5 s, the tracking error, the feedforward against the closed-form Two-Link
+Arm torques and the manipulability.</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">References</h2>
+<ul>
+<li>M. W. Spong, S. Hutchinson and M. Vidyasagar, <em>Robot Modeling and Control</em>, 2nd ed., Wiley, 2020
+(inverse kinematics, computed-torque control)</li>
+<li>T. Yoshikawa, "Manipulability of robotic mechanisms", <em>The International Journal of Robotics
+Research</em> 4(2), 3-9, 1985</li>
+<li>K. M. Lynch and F. C. Park, <em>Modern Robotics</em>, Cambridge University Press, 2017, free at
+<a href="http://modernrobotics.org" rel="nofollow ugc noopener noreferrer">modernrobotics.org</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Inverse_kinematics" rel="nofollow ugc noopener noreferrer">Inverse kinematics (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Robot_control" rel="nofollow ugc noopener noreferrer">Robot control (Wikipedia)</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">Blocks used</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../docs/#blocks">Demux</a></li><li><a class="chip" href="../../docs/#blocks">Forward Kinematics</a></li><li><a class="chip" href="../../docs/#blocks">Gain</a></li><li><a class="chip" href="../../docs/#blocks">Inverse Dynamics</a></li><li><a class="chip" href="../../docs/#blocks">Inverse Kinematics</a></li><li><a class="chip" href="../../docs/#blocks">Jacobian</a></li><li><a class="chip" href="../../docs/#blocks">Joint Trajectory</a></li><li><a class="chip" href="../../docs/#blocks">Mux</a></li><li><a class="chip" href="../../docs/#blocks">Scope</a></li><li><a class="chip" href="../../docs/#blocks">Sum</a></li><li><a class="chip" href="../../docs/#blocks">Two-Link Arm</a></li><li><a class="chip" href="../../docs/#blocks">XY Graph</a></li> </ul>
+</section>
+<nav aria-label="More examples in Physical modelling" class="pager">
+<a class="button button-secondary" href="../urdf_robot_arm/" rel="prev">Previous: Three-axis robot from URDF</a><a class="button button-secondary" href="../rf_bandpass_cascade/" rel="next">Next: RF bandpass filter in a cascade</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

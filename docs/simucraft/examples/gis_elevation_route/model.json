@@ -1,0 +1,423 @@
+{
+  "version": 1,
+  "description": "Raster ETL: a vehicle simulated with integrators drives a straight route over a small digital elevation model (DEM, a GeoTIFF in longitude / latitude). Sample Raster reprojects the route points to the DEM and interpolates the elevation, SQL turns it into a profile with distance and gradient, and an Aggregate gives the total climb and the steepest grade. Raster Statistics summarises the DEM and Zonal Statistics gives the elevation of the three zones of the geofence example.",
+  "sim": {
+    "stop_time": "120",
+    "step": "1",
+    "solver": "ode1"
+  },
+  "workspace": "E0 = 500000\nN0 = 5710000\n",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Constant",
+      "name": "Speed x",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "value": "7"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Integrator",
+      "name": "x",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "initial_condition": "E0"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Constant",
+      "name": "Speed y",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "value": "0.5"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Integrator",
+      "name": "y",
+      "pos": [
+        230,
+        190
+      ],
+      "params": {
+        "initial_condition": "N0"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Signals To Table",
+      "name": "Route",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "columns": "x, y",
+        "time_column": "t",
+        "sample_time": "1"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Points From Columns",
+      "name": "Route points",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "x": "x",
+        "y": "y",
+        "crs": "EPSG:32630",
+        "keep_columns": "true",
+        "geometry": "geometry"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Sample Raster",
+      "name": "Elevation",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {
+        "file": "data/gis_dem.tif",
+        "band": "1",
+        "nodata": "",
+        "method": "bilinear",
+        "column": "elevation",
+        "geometry": "geometry"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Derived Column",
+      "name": "Profile",
+      "pos": [
+        910,
+        80
+      ],
+      "params": {
+        "columns": "step = sqrt(power(x - lag(x) OVER (ORDER BY t), 2) + power(y - lag(y) OVER (ORDER BY t), 2))\ndistance = COALESCE(sum(step) OVER (ORDER BY t), 0)\nrise = elevation - lag(elevation) OVER (ORDER BY t)\ngradient = 100 * rise / step"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Select Columns",
+      "name": "Profile columns",
+      "pos": [
+        1080,
+        80
+      ],
+      "params": {
+        "columns": "t\ndistance\nelevation\nrise\ngradient",
+        "keep_others": "false"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Write Table",
+      "name": "Profile CSV",
+      "pos": [
+        1420,
+        80
+      ],
+      "params": {
+        "file": "out/gis_route_profile.csv",
+        "table": "etl",
+        "sheet": "Sheet1",
+        "mode": "replace",
+        "key": ""
+      }
+    },
+    {
+      "id": 11,
+      "type": "Aggregate",
+      "name": "Route summary",
+      "pos": [
+        1250,
+        80
+      ],
+      "params": {
+        "group_by": "",
+        "aggregates": "start_elevation = min_by(elevation, t)\nend_elevation = max_by(elevation, t)\nhighest = max(elevation)\ntotal_climb = sum(CASE WHEN rise > 0 THEN rise ELSE 0 END)\nmax_grade = max(abs(gradient))"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Write Table",
+      "name": "Summary CSV",
+      "pos": [
+        1420,
+        190
+      ],
+      "params": {
+        "file": "out/gis_route_summary.csv",
+        "table": "etl",
+        "sheet": "Sheet1",
+        "mode": "replace",
+        "key": ""
+      }
+    },
+    {
+      "id": 13,
+      "type": "Raster Statistics",
+      "name": "DEM overview",
+      "pos": [
+        60,
+        300
+      ],
+      "params": {
+        "file": "data/gis_dem.tif",
+        "band": "1",
+        "nodata": ""
+      }
+    },
+    {
+      "id": 14,
+      "type": "Write Table",
+      "name": "DEM CSV",
+      "pos": [
+        1420,
+        300
+      ],
+      "params": {
+        "file": "out/gis_dem_stats.csv",
+        "table": "etl",
+        "sheet": "Sheet1",
+        "mode": "replace",
+        "key": ""
+      }
+    },
+    {
+      "id": 15,
+      "type": "Read Features",
+      "name": "Zones",
+      "pos": [
+        60,
+        410
+      ],
+      "params": {
+        "file": "data/gis_zones.geojson",
+        "layer": "",
+        "columns": "",
+        "geometry": "geometry"
+      }
+    },
+    {
+      "id": 16,
+      "type": "Zonal Statistics",
+      "name": "Zone elevation",
+      "pos": [
+        230,
+        300
+      ],
+      "params": {
+        "file": "data/gis_dem.tif",
+        "band": "1",
+        "nodata": "",
+        "statistics": "mean, min, max, count",
+        "all_touched": "false",
+        "prefix": "elev_",
+        "geometry": "geometry"
+      }
+    },
+    {
+      "id": 17,
+      "type": "Select Columns",
+      "name": "Zone columns",
+      "pos": [
+        400,
+        190
+      ],
+      "params": {
+        "columns": "name\nelev_mean\nelev_min\nelev_max\nelev_count",
+        "keep_others": "false"
+      }
+    },
+    {
+      "id": 18,
+      "type": "Write Table",
+      "name": "Zone CSV",
+      "pos": [
+        1420,
+        410
+      ],
+      "params": {
+        "file": "out/gis_zone_elevation.csv",
+        "table": "etl",
+        "sheet": "Sheet1",
+        "mode": "replace",
+        "key": ""
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "x"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ],
+      "name": "y"
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ]
+    },
+    {
+      "src": [
+        11,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ]
+    },
+    {
+      "src": [
+        13,
+        0
+      ],
+      "dst": [
+        14,
+        0
+      ]
+    },
+    {
+      "src": [
+        15,
+        0
+      ],
+      "dst": [
+        16,
+        0
+      ]
+    },
+    {
+      "src": [
+        16,
+        0
+      ],
+      "dst": [
+        17,
+        0
+      ]
+    },
+    {
+      "src": [
+        17,
+        0
+      ],
+      "dst": [
+        18,
+        0
+      ]
+    }
+  ]
+}

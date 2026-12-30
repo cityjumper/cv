@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Kalman filter position tracking - SimuCraft उदाहरण</title>
+<meta content="A cart is pushed by a known acceleration and by a random disturbance. Only its position is measured, through a noisy sensor. A Kalman Filter estimates the position and the velocity, and the velocity is never measured at all." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Kalman filter position tracking - SimuCraft उदाहरण" property="og:title"/>
+<meta content="A cart is pushed by a known acceleration and by a random disturbance. Only its position is measured, through a noisy sensor. A Kalman Filter estimates the position and the velocity, and the velocity is never measured at all." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-signals-and-dynamics">सिग्नल और डायनामिक्स</a></li>
+<li aria-current="page" lang="en">Kalman filter position tracking</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">Kalman filter position tracking</h1>
+<div class="lead" lang="hi"><p>एक गाड़ी को ज्ञात त्वरण और एक यादृच्छिक विक्षोभ से धकेला जाता है। केवल उसकी स्थिति मापी जाती है, एक शोर-युक्त सेंसर से। एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Kalman Filter</a> स्थिति और वेग का अनुमान लगाता है, और वेग कभी सीधे नहीं मापा जाता।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-signals-and-dynamics">सिग्नल और डायनामिक्स</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Discrete</span><span class="chip">Math Operations</span><span class="chip">Signal Routing</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="kalman_position_tracking.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=kalman_position_tracking">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/kalman_position_tracking.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/kalman_position_tracking-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Kalman filter position tracking" decoding="async" fetchpriority="high" height="342" loading="eager" src="../../../static/gallery/kalman_position_tracking-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/kalman_position_tracking-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/kalman_position_tracking-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<ul>
+<li>एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Sine Wave</a> त्वरण का आदेश देता है: आयाम 0.5, आवृत्ति 0.5 rad/s।</li>
+<li>एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Random Number</a> मानक विचलन <math display="inline"><mrow><msub><mi>σ</mi><mi>a</mi></msub></mrow></math> वाला विक्षोभ त्वरण जोड़ता है।</li>
+<li>एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Discrete State-Space</a> ब्लॉक गाड़ी है: असली स्थिति और वेग।</li>
+<li>एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Random Number</a> स्थिति में मानक विचलन <math display="inline"><mrow><msub><mi>σ</mi><mi>v</mi></msub></mrow></math> वाला सफ़ेद शोर जोड़ता है।</li>
+<li>कैलमन फ़िल्टर गाड़ी और सेंसर के समान सैंपल टाइम <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> पर चलता है।</li>
+</ul>
+<p>वर्कस्पेस में <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.1</mn></mrow></math> s, <math display="inline"><mrow><msub><mi>σ</mi><mi>a</mi></msub><mo>=</mo><mn>0.5</mn></mrow></math> m/s² और <math display="inline"><mrow><msub><mi>σ</mi><mi>v</mi></msub><mo>=</mo><mn>0.5</mn></mrow></math> m सेट हैं। गाड़ी स्थिति 0 से 1 m/s के वेग के साथ शुरू होती है। फ़िल्टर यह नहीं जानता: वह <math display="inline"><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mo stretchy="false">[</mo><mn>0</mn><mtext> </mtext><mn>0</mn><msup><mo stretchy="false">]</mo><mi>T</mi></msup></mrow></math> और <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mi>I</mi></mrow></math> से शुरू होता है। रन 30 s चलता है, यानी 301 सैंपल।</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">गणितीय पृष्ठभूमि</h2>
+<p><strong>गाड़ी।</strong> मान लें स्थिति <math display="inline"><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">[</mo><mi>p</mi><mtext> </mtext><mi>v</mi><msup><mo stretchy="false">]</mo><mi>T</mi></msup></mrow></math> है, यानी स्थिति और वेग। त्वरण <math display="inline"><mrow><msub><mi>a</mi><mi>k</mi></msub><mo>=</mo><msub><mi>u</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub></mrow></math> आदेशित मान और विक्षोभ का योग है, जो एक सैंपल भर स्थिर रहता है। <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> सैंपल टाइम के साथ,</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><msub><mi>T</mi><mi>s</mi></msub></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><mo>[</mo><mtable><mtr><mtd><msubsup><mi>T</mi><mi>s</mi><mn>2</mn></msubsup><mo>/</mo><mn>2</mn></mtd></mtr><mtr><mtd><msub><mi>T</mi><mi>s</mi></msub></mtd></mtr></mtable><mo>]</mo><mo stretchy="false">(</mo><msub><mi>u</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>v</mi><mi>k</mi></msub></mrow></math></div>
+<p>विक्षोभ <math display="inline"><mrow><msub><mi>w</mi><mi>k</mi></msub></mrow></math> का माध्य शून्य और प्रसरण <math display="inline"><mrow><msubsup><mi>σ</mi><mi>a</mi><mn>2</mn></msubsup></mrow></math> है। सेंसर शोर <math display="inline"><mrow><msub><mi>v</mi><mi>k</mi></msub></mrow></math> का प्रसरण <math display="inline"><mrow><msubsup><mi>σ</mi><mi>v</mi><mn>2</mn></msubsup></mrow></math> है। इनपुट सदिश को <math display="inline"><mrow><mi>B</mi><mo>=</mo><mo stretchy="false">[</mo><msubsup><mi>T</mi><mi>s</mi><mn>2</mn></msubsup><mo>/</mo><mn>2</mn><mo>,</mo><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub><msup><mo stretchy="false">]</mo><mi>T</mi></msup></mrow></math> लिखें। विक्षोभ उसी सदिश से प्रवेश करता है, इसलिए अवस्था में उसका सहप्रसरण है</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>Q</mi><mo>=</mo><msubsup><mi>σ</mi><mi>a</mi><mn>2</mn></msubsup><mspace></mspace><mi>B</mi><msup><mi>B</mi><mi>T</mi></msup><mo>=</mo><msubsup><mi>σ</mi><mi>a</mi><mn>2</mn></msubsup><mo>[</mo><mtable><mtr><mtd><msubsup><mi>T</mi><mi>s</mi><mn>4</mn></msubsup><mo>/</mo><mn>4</mn></mtd><mtd><msubsup><mi>T</mi><mi>s</mi><mn>3</mn></msubsup><mo>/</mo><mn>2</mn></mtd></mtr><mtr><mtd><msubsup><mi>T</mi><mi>s</mi><mn>3</mn></msubsup><mo>/</mo><mn>2</mn></mtd><mtd><msubsup><mi>T</mi><mi>s</mi><mn>2</mn></msubsup></mtd></mtr></mtable><mo>]</mo><mo>,</mo><mspace></mspace><mi>R</mi><mo>=</mo><msubsup><mi>σ</mi><mi>v</mi><mn>2</mn></msubsup></mrow></math></div>
+<p>यह सामान्य <em>विविक्त सफ़ेद-शोर त्वरण</em> मॉडल है। फ़िल्टर प्लांट के समान <math display="inline"><mrow><mi>A</mi></mrow></math>, <math display="inline"><mrow><mi>B</mi></mrow></math>, <math display="inline"><mrow><mi>C</mi></mrow></math> और <math display="inline"><mrow><mi>Q</mi></mrow></math> का उपयोग करता है, इसलिए एकमात्र बेमेल प्रारंभिक अनुमान में है।</p>
+<p><strong>फ़िल्टर।</strong> कैलमन फ़िल्टर मॉडल से स्थिति का पूर्वानुमान लगाता है और हर स्थिति-पाठ से उस पूर्वानुमान को सुधारता है। वह दोनों को उनकी अनिश्चितताओं से भारित करता है, जिन्हें वह <math display="inline"><mrow><mi>P</mi></mrow></math> में रखता है। पुनरावृत्ति और गेन <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Kalman Filter</a> ब्लॉक पृष्ठ पर वर्णित हैं। यहाँ फ़िल्टर वर्तमान अनुमान <math display="inline"><mrow><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mo stretchy="false">|</mo><mi>k</mi></mrow></msub></mrow></math> का उपयोग करता है, इसलिए उसके आउटपुट में उसी सैंपल का माप शामिल है।</p>
+<p><strong>स्थिर-अवस्था।</strong> यहाँ <math display="inline"><mrow><mi>A</mi></mrow></math>, <math display="inline"><mrow><mi>B</mi></mrow></math>, <math display="inline"><mrow><mi>C</mi></mrow></math>, <math display="inline"><mrow><mi>Q</mi></mrow></math> और <math display="inline"><mrow><mi>R</mi></mrow></math> स्थिर हैं, इसलिए <math display="inline"><mrow><mi>P</mi></mrow></math> विविक्त बीजीय रिकाटी समीकरण के हल पर अभिसरित होता है। तब गेन स्थिर हो जाता है:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>K</mi><mo>=</mo><mo stretchy="false">[</mo><mn>0.132</mn><mtext> </mtext><mtext> </mtext><mn>0.0932</mn><msup><mo stretchy="false">]</mo><mi>T</mi></msup></mrow></math></div>
+<p>गेन स्थिति त्रुटि पर कार्य करता है और मॉडल के माध्यम से वेग को भी सुधारता है। त्रुटियों के स्थिर-अवस्था मानक विचलन ये हैं:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मात्रा</th>
+<th>स्थिति [m]</th>
+<th>वेग [m/s]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>सेंसर (कच्चा माप)</td>
+<td>0.5</td>
+<td>मापा नहीं गया</td>
+</tr>
+<tr>
+<td>फ़िल्टर, अद्यतन के बाद <math display="inline"><mrow><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mi>|</mi><mi>k</mi></mrow></msub></mrow></math></td>
+<td>0.182</td>
+<td>0.185</td>
+</tr>
+<tr>
+<td>फ़िल्टर, पूर्वानुमान <math display="inline"><mrow><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mi>|</mi><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></math></td>
+<td>0.195</td>
+<td>0.191</td>
+</tr>
+</tbody>
+</table></div>
+<p>सिद्धांत के अनुसार फ़िल्टर की गई स्थिति त्रुटि सेंसर त्रुटि के लगभग <math display="inline"><mrow><mn>0.182</mn><mo>/</mo><mn>0.5</mn><mo>≈</mo><mn>0.36</mn></mrow></math> गुना है।</p>
+<p><strong>केवल अंतर लेना पर्याप्त क्यों नहीं है।</strong> सबसे सीधा वेग अनुमान <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math> है। इसका शोर लगभग <math display="inline"><mrow><msqrt><mrow><mn>2</mn></mrow></msqrt><mspace></mspace><msub><mi>σ</mi><mi>v</mi></msub><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub><mo>≈</mo><mn>7</mn></mrow></math> m/s है, जो 1 से 3 m/s के सिग्नल से कहीं अधिक है। फ़िल्टर स्थिति के इतिहास को मॉडल के साथ मिलाकर वेग प्राप्त करता है: 5 s से उसकी त्रुटि 0.24 m/s RMS है (नीचे की तालिका में 0.237)।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">परिणाम</h2>
+<p>नीचे के मान ऊपर दिए वर्कस्पेस मानों के साथ एक ही रन से हैं। सीड जोड़ी (विक्षोभ के लिए 1, सेंसर के लिए 2) एक विशेष शोर अनुक्रम देती है।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मात्रा</th>
+<th>मान</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>स्थिति RMS त्रुटि, 0-30 s: सेंसर</td>
+<td>0.507 m</td>
+</tr>
+<tr>
+<td>स्थिति RMS त्रुटि, 0-30 s: अनुमान</td>
+<td>0.267 m</td>
+</tr>
+<tr>
+<td>स्थिति RMS त्रुटि, 5 s से: सेंसर / अनुमान</td>
+<td>0.489 m / 0.232 m</td>
+</tr>
+<tr>
+<td>वेग RMS त्रुटि, 0-30 s: अनुमान</td>
+<td>0.332 m/s</td>
+</tr>
+<tr>
+<td>वेग RMS त्रुटि, 5 s से: अनुमान</td>
+<td>0.237 m/s</td>
+</tr>
+<tr>
+<td>वेग RMS त्रुटि, 5 s से: कच्चे माप का अंतर</td>
+<td>6.86 m/s</td>
+</tr>
+<tr>
+<td>पूरे रन की सबसे बड़ी त्रुटि: सेंसर / स्थिति अनुमान</td>
+<td>1.82 m / 0.94 m</td>
+</tr>
+<tr>
+<td>5 s से सबसे बड़ी वेग त्रुटि</td>
+<td>0.51 m/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>फ़िल्टर गलत वेग से शुरू होता है और अंतर जल्दी पाट देता है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>समय</th>
+<th>असली वेग [m/s]</th>
+<th>अनुमानित वेग [m/s]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 s</td>
+<td>1.05</td>
+<td>0.17</td>
+</tr>
+<tr>
+<td>2 s</td>
+<td>1.45</td>
+<td>1.25</td>
+</tr>
+<tr>
+<td>5 s</td>
+<td>3.08</td>
+<td>2.96</td>
+</tr>
+</tbody>
+</table></div>
+<p>30 s पर गाड़ी 70.92 m पर है और अनुमान 70.64 m है। असली वेग 4.47 m/s है और अनुमान 4.24 m/s।</p>
+<p><strong>एक बुरा दाँव।</strong> सिद्धांत कहता है कि फ़िल्टर की गई स्थिति त्रुटि सेंसर त्रुटि के लगभग 0.36 गुना है। यह रन पूरे 30 s में 0.53 देता है (5 s से 0.47)। इसलिए सामान्य कमी इस रन में दिखाई गई से बड़ी होती है। अन्य ड्रॉ देखने के लिए Random Number ब्लॉक में सीड बदलें।</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/kalman_position_tracking-plot-dark.webp"/> <img alt="Kalman filter position tracking के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="1212" loading="lazy" src="../../../static/gallery/kalman_position_tracking-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (0.05 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">position</th><td>70.92</td><td>0</td><td>70.92</td></tr>
+<tr><th scope="row">measurement</th><td>70.64</td><td>-0.2282</td><td>70.64</td></tr>
+<tr><th scope="row">position estimate</th><td>70.64</td><td>0.3111</td><td>70.64</td></tr>
+<tr><th scope="row">velocity</th><td>4.473</td><td>0.7058</td><td>4.473</td></tr>
+<tr><th scope="row">velocity estimate</th><td>4.244</td><td>-0.304</td><td>4.244</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">इसे आज़माएँ</h2>
+<ol>
+<li>मॉडल चलाएँ। <em>Position</em> स्कोप में अनुमान असली स्थिति का अनुसरण करता है, जबकि शोर-युक्त माप कहीं अधिक खुरदुरा है।</li>
+<li><em>Velocity</em> स्कोप खोलें। गाड़ी 1 m/s पर चलती है जबकि अनुमान 0 से शुरू होता है, और कुछ सेकंड बाद असली मान तक पहुँचता है, यद्यपि सेंसर वेग कभी नहीं बताता।</li>
+<li>केवल फ़िल्टर का प्रोसेस शोर बदलें। <em>Kalman filter</em> ब्लॉक चुनें और उसका <code>Q</code> फ़ील्ड <code>0.05**2 * np.outer([Ts**2/2, Ts], [Ts**2/2, Ts])</code> पर सेट करें, फिर चलाएँ। अब फ़िल्टर मॉडल पर अधिक भरोसा करता है। स्थिति RMS त्रुटि 0.680 m और वेग RMS त्रुटि 0.460 m/s (0-30 s) तक बढ़ जाती है।</li>
+<li><code>Q</code> को <code>5**2 * np.outer([Ts**2/2, Ts], [Ts**2/2, Ts])</code> पर सेट करें। अब फ़िल्टर माप पर अधिक भरोसा करता है। स्थिति RMS त्रुटि 0.284 m तक घटती है, पर वेग RMS त्रुटि 0.547 m/s तक बढ़ जाती है (0-30 s)।</li>
+<li><code>Q</code> को <code>sigma_a**2 * np.outer([Ts**2/2, Ts], [Ts**2/2, Ts])</code> पर वापस लाएँ। इसे जाँचने के लिए वर्कस्पेस वेरिएबल <code>sigma_a</code> न बदलें, क्योंकि वह विक्षोभ भी सेट करता है, इसलिए असली गाड़ी भी बदल जाती है।</li>
+<li>कैलमन फ़िल्टर का <code>estimate</code> <code>Predicted x[k|k-1]</code> पर सेट करें और चलाएँ। अब फ़िल्टर केवल पिछले सैंपल तक के माप इस्तेमाल करता है। स्थिति RMS त्रुटि 0.287 m और वेग त्रुटि 0.343 m/s (0-30 s) है। 5 s से त्रुटियाँ 0.250 m और 0.248 m/s हैं। जब अनुमान प्लांट इनपुट में फ़ीड होता है, तो यह मोड इस्तेमाल करें।</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">संदर्भ</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Kalman_filter" rel="nofollow ugc noopener noreferrer">Kalman filter (Wikipedia)</a></li>
+<li>R. E. Kalman, A New Approach to Linear Filtering and Prediction Problems, <em>J. Basic Eng.</em> 82(1), 35 (1960), <a href="https://doi.org/10.1115/1.3662552" rel="nofollow ugc noopener noreferrer">doi:10.1115/1.3662552</a></li>
+<li>R. Labbe, <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="nofollow ugc noopener noreferrer">Kalman and Bayesian Filters in Python</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Demux</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Discrete State-Space</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Kalman Filter</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Random Number</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Sine Wave</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Sum</a></li> </ul>
+</section>
+<nav aria-label="सिग्नल और डायनामिक्स में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../chirp_resonance/hi/" rel="prev">पिछला: Finding a resonance with a chirp</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

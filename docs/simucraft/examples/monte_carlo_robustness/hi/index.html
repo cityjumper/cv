@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Monte Carlo मज़बूती विश्लेषण - SimuCraft उदाहरण</title>
+<meta content="A PID tuned for the nominal process $K_p/((\tau s+1)(0.3s+1))$. In reality the gain and the time constant vary from unit to unit." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/monte_carlo_robustness/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/monte_carlo_robustness" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/monte_carlo_robustness/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/monte_carlo_robustness/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/monte_carlo_robustness/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/monte_carlo_robustness/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/monte_carlo_robustness" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Monte Carlo मज़बूती विश्लेषण - SimuCraft उदाहरण" property="og:title"/>
+<meta content="A PID tuned for the nominal process $K_p/((\tau s+1)(0.3s+1))$. In reality the gain and the time constant vary from unit to unit." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/monte_carlo_robustness/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-control-design">कंट्रोल डिज़ाइन</a></li>
+<li aria-current="page" lang="en">Monte Carlo robustness</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">Monte Carlo मज़बूती विश्लेषण</h1>
+<div class="lead" lang="hi"><p>नाममात्र प्रक्रिया <math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>/</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>0.3</mn><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math> के लिए ट्यून किया गया एक PID। वास्तव में गेन और समय स्थिरांक एक इकाई से
+दूसरी इकाई में बदलते हैं।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-control-design">कंट्रोल डिज़ाइन</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Math Operations</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="monte_carlo_robustness.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=monte_carlo_robustness">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/monte_carlo_robustness.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/monte_carlo_robustness-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Monte Carlo robustness" decoding="async" fetchpriority="high" height="256" loading="eager" src="../../../static/gallery/monte_carlo_robustness-diagram-light.webp" width="1260"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/monte_carlo_robustness-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/monte_carlo_robustness-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">गणितीय आधार</h2>
+<p><strong>अनिश्चितता का सैंपलिंग।</strong> हर अनिश्चित चर को एक नाममात्र मान <math display="inline"><mrow><mi>μ</mi></mrow></math> और फैलाव <math display="inline"><mrow><mi>s</mi></mrow></math> (±%) मिलता है। सैंपल या तो
+<math display="inline"><mrow><mo stretchy="false">[</mo><mi>μ</mi><mo>−</mo><mi>s</mi><mo>,</mo><mi>μ</mi><mo>+</mo><mi>s</mi><mo stretchy="false">]</mo></mrow></math> में समान रूप से, या <math display="inline"><mrow><mi>σ</mi><mo>=</mo><mi>s</mi><mo>/</mo><mn>2</mn></mrow></math> वाले सामान्य वितरण से लिया जाता है (तब लगभग 95 % सैंपल फैलाव के भीतर
+आते हैं)। <math display="inline"><mrow><mi>N</mi></mrow></math> सैंपलों में से हर एक के लिए पूरा मॉडल सिमुलेट होता है और स्टेप मेट्रिक मापे जाते हैं: अंतिम मान, शिखर, ओवरशूट,
+राइज़ और सेटलिंग समय।</p>
+<p><strong>सांख्यिकी।</strong> टैब हर मेट्रिक का न्यूनतम, माध्य, अधिकतम और मानक विचलन दिखाता है। Monte Carlo माध्य की अनिश्चितता
+<math display="inline"><mrow><mi>σ</mi><mo>/</mo><msqrt><mi>N</mi></msqrt></mrow></math> की तरह घटती है: चार गुना सैंपल इसे आधा कर देते हैं, चरों की संख्या चाहे जो हो।</p>
+<p><strong>कौन-सा चर मायने रखता है?</strong> सैंपलों पर किसी चर <math display="inline"><mrow><mi>x</mi></mrow></math> और मेट्रिक <math display="inline"><mrow><mi>m</mi></mrow></math> के बीच Pearson सहसंबंध,</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>r</mi><mrow><mi>x</mi><mi>m</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>k</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>m</mi><mi>k</mi></msub><mo>−</mo><mover><mi>m</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow><mrow><msqrt><mrow><msub><mo>∑</mo><mi>k</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt><mspace></mspace><msqrt><mrow><msub><mo>∑</mo><mi>k</mi></msub><mo stretchy="false">(</mo><msub><mi>m</mi><mi>k</mi></msub><mo>−</mo><mover><mi>m</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></mfrac></mrow></math></div>
+<p>-1 और 1 के बीच होता है। ±1 के पास मान का अर्थ है कि मेट्रिक उस चर के साथ लगभग रैखिक रूप से बदलता है; 0 के पास, चर का
+(रैखिक) प्रभाव कम है। यह वैश्विक संवेदनशीलता का एक सरल माप है।</p>
+<p><strong>यहाँ समय स्थिरांक क्यों हावी है।</strong> PID को <math display="inline"><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow></math> s के लिए ट्यून किया गया था। धीमी प्रक्रिया (बड़ा <math display="inline"><mrow><mi>τ</mi></mrow></math>) क्रॉसओवर
+को PID की इंटीग्रल क्रिया की ओर ले जाती है और फ़ेज़ मार्जिन घटाती है, इसलिए ओवरशूट बढ़ता है; गेन <math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub></mrow></math> मुख्यतः लूप गेन को
+स्केल करता है, जिसकी इंटीग्रल क्रिया आंशिक रूप से भरपाई करती है।</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">आज़माएँ</h2>
+<ol>
+<li>Control Design &gt; <strong>Sensitivity Analysis</strong>: सिग्नल <code>y</code>, चर <code>K_p</code> (±30 %) और <code>tau</code> (±40 %), 40 सैंपल, स्टेप समय 0.5 s।</li>
+<li><strong>Run Monte Carlo</strong>: परिणाम सभी प्रतिक्रियाएँ एक साथ दिखाता है, और ओवरशूट, राइज़ तथा सेटलिंग समय का फैलाव।</li>
+<li>सहसंबंध पट्टियाँ देखें: <code>tau</code> ओवरशूट को <code>K_p</code> से कहीं अधिक प्रभावित करता है।</li>
+<li><code>tau</code> को सामान्य वितरण पर करें और फिर चलाएँ: कम चरम सैंपल, संकरा फैलाव।</li>
+<li><code>tau</code> की सहनशीलता ±15 % करें, या धीमे मामले (tau = 1.4) के लिए PID फिर से ट्यून करें, और सबसे ख़राब ओवरशूट की तुलना
+करें: यही वे डिज़ाइन निर्णय हैं जिनमें यह विश्लेषण मदद करता है।</li>
+</ol>
+<p><strong>टेस्ट हार्नेस:</strong> monte_carlo_robustness_harness.json — जाँच: नाममात्र प्लांट और अनिश्चितता के दो सबसे ख़राब कोने, हर एक Workspace overrides वाले Model Under Test ब्लॉक में। इसे चलाएँ और हर जाँच को PASS या FAIL होते देखें; यह Testing व्यू और CI में भी चलता है।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">सिमुलेशन रन के नतीजे</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/monte_carlo_robustness-plot-dark.webp"/> <img alt="Monte Carlo robustness के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="528" loading="lazy" src="../../../static/gallery/monte_carlo_robustness-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (0.10 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">r</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">y</th><td>1</td><td>0</td><td>1.008</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">संदर्भ</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Monte_Carlo_method" rel="nofollow ugc noopener noreferrer">Monte Carlo method (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient" rel="nofollow ugc noopener noreferrer">Pearson correlation coefficient (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Sensitivity_analysis" rel="nofollow ugc noopener noreferrer">Sensitivity analysis (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Robust_control" rel="nofollow ugc noopener noreferrer">Robust control (Wikipedia)</a></li>
+<li>A. Saltelli et al., <em>Global Sensitivity Analysis: The Primer</em>, Wiley, 2008</li>
+</ul>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">वीडियो</h2>
+<ul>
+<li>
+<p><a href="https://www.youtube.com/watch?v=7lzH-HnUFZg" rel="nofollow ugc noopener noreferrer">संवेदनशीलता और मज़बूती (Control Bootcamp)</a></p>
+</li>
+<li>
+<p><a href="https://www.youtube.com/watch?v=slbZ-SLpIgg" rel="nofollow ugc noopener noreferrer">बहुत कठिन समस्याओं का सरल हल: Monte Carlo सिमुलेशन</a></p>
+</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">PID Controller</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Step</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Transfer Fcn</a></li> </ul>
+</section>
+<nav aria-label="कंट्रोल डिज़ाइन में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../optimize_step_response/hi/" rel="prev">पिछला: Response optimisation</a><a class="button button-secondary" href="../../pid_controller_codegen/hi/" rel="next">अगला: PID controller as generated code</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

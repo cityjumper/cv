@@ -1,0 +1,227 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "180",
+  "step": "0.5",
+  "solver": "ode1"
+ },
+ "workspace": "# Coffee shop, 7:30 to 10:30 (time in minutes)\nbaristas = 2        # number of baristas\nrate_base = 0.45    # customers per minute outside the rush\nrate_peak = 0.75    # extra customers per minute at 8:30\n",
+ "description": "A coffee shop through the morning rush: customers arrive (a Poisson stream whose rate peaks at 8:30), queue in one line, are served by the baristas (the service time depends on the drink) and leave with their drink. Introduces Entity Generator, Queue, Server, Delay and Terminator, signal outputs and the Entity Animation.",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Function of Time",
+   "name": "Arrival rate",
+   "pos": [
+    40,
+    40
+   ],
+   "params": {
+    "expr": "rate_base + rate_peak * exp(-((t - 60) / 30)**2)"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Entity Generator",
+   "name": "Arrivals",
+   "pos": [
+    40,
+    160
+   ],
+   "params": {
+    "rate_input": "true",
+    "etype": "Customer",
+    "icon": "🧑",
+    "attributes": "drink = discrete({'espresso': 0.3, 'latte': 0.5, 'tea': 0.2})"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Entity Queue",
+   "name": "Line",
+   "pos": [
+    190,
+    160
+   ],
+   "params": {
+    "outputs": "n, w"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Entity Server",
+   "name": "Baristas",
+   "pos": [
+    340,
+    160
+   ],
+   "params": {
+    "capacity": "baristas",
+    "outputs": "busy, util",
+    "service": "triangular(1, 1.5, 2.5) if drink == 'espresso' else triangular(2, 3, 4.5) if drink == 'latte' else uniform(0.8, 1.5)"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Entity Delay",
+   "name": "Pickup",
+   "pos": [
+    490,
+    160
+   ],
+   "params": {
+    "delay": "uniform(0.5, 1.5)"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Entity Terminator",
+   "name": "Exit",
+   "pos": [
+    630,
+    160
+   ],
+   "params": {
+    "outputs": "count, tis"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Scope",
+   "name": "Line and baristas",
+   "pos": [
+    490,
+    290
+   ],
+   "params": {
+    "num_inputs": "3",
+    "title": "Customers in line, baristas busy, arrival rate (per min)"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Display",
+   "name": "Mean time in shop",
+   "pos": [
+    690,
+    300
+   ],
+   "params": {}
+  },
+  {
+   "id": 9,
+   "type": "Entity Animation",
+   "name": "Animation",
+   "pos": [
+    40,
+    300
+   ],
+   "params": {
+    "scene": "scenes/coffee_shop.scene.json",
+    "speed": "2",
+    "time_unit": "min",
+    "title": "Coffee shop: the morning rush"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    2,
+    1000
+   ],
+   "dst": [
+    3,
+    1000
+   ]
+  },
+  {
+   "src": [
+    3,
+    1001
+   ],
+   "dst": [
+    4,
+    1000
+   ]
+  },
+  {
+   "src": [
+    4,
+    1001
+   ],
+   "dst": [
+    5,
+    1000
+   ]
+  },
+  {
+   "src": [
+    5,
+    1001
+   ],
+   "dst": [
+    6,
+    1000
+   ]
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "rate",
+   "log": true
+  },
+  {
+   "src": [
+    3,
+    0
+   ],
+   "dst": [
+    7,
+    0
+   ],
+   "name": "in line",
+   "log": true
+  },
+  {
+   "src": [
+    4,
+    0
+   ],
+   "dst": [
+    7,
+    1
+   ],
+   "name": "busy",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    7,
+    2
+   ]
+  },
+  {
+   "src": [
+    6,
+    1
+   ],
+   "dst": [
+    8,
+    0
+   ],
+   "name": "time in shop",
+   "log": true
+  }
+ ]
+}

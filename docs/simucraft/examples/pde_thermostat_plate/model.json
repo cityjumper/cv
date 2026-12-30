@@ -1,0 +1,243 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "900",
+  "step": "2"
+ },
+ "workspace": "L = 0.2          # plate length (m)\nW = 0.1          # plate width (m)\nt_plate = 0.003  # thickness (m)\nk_al = 200       # W/m K\nh_air = 10       # W/m2 K, still air\nT_air = 20       # °C\nT_set = 60       # °C at the sensor\nP_max = 40       # W\n",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Step",
+   "name": "Set point",
+   "pos": [
+    40,
+    100
+   ],
+   "params": {
+    "step_time": "0",
+    "initial_value": "20",
+    "final_value": "T_set"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Sum",
+   "name": "Error",
+   "pos": [
+    140,
+    110
+   ],
+   "params": {
+    "signs": "|+-"
+   }
+  },
+  {
+   "id": 3,
+   "type": "PID Controller",
+   "name": "Thermostat",
+   "pos": [
+    220,
+    100
+   ],
+   "params": {
+    "controller": "PI",
+    "P": "4",
+    "I": "0.02",
+    "D": "0",
+    "limit_output": "true",
+    "upper": "P_max",
+    "lower": "0"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Heat Transfer",
+   "name": "Plate",
+   "pos": [
+    420,
+    120
+   ],
+   "params": {
+    "analysis": "transient",
+    "geometry": "Rectangle(0, 0, L, W) | Rectangle(0.01, 0.035, 0.03, 0.03, name=\"heater\")",
+    "mesh_size": "0.005",
+    "thickness": "t_plate",
+    "materials": "all: k=k_al rho=2700 cp=900 h_face=h_air T_face=T_air   # aluminium, both faces cooled by air\nheater: power=u1 h_face=h_air T_face=T_air",
+    "bcs": "all: convection h=h_air T=T_air   # the edges too",
+    "initial": "T_air",
+    "n_inputs": "1",
+    "sample_time": "2",
+    "outputs": "sensor = T(0.18, 0.05)\nhottest = max(T)\nmean(T)",
+    "image": "true",
+    "image_field": "T",
+    "image_range": "20 90",
+    "image_cmap": "thermal",
+    "image_width": "320"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Scope",
+   "name": "Temperatures",
+   "pos": [
+    680,
+    60
+   ],
+   "params": {
+    "num_inputs": "3",
+    "title": "Temperatures (°C): set point, sensor, hottest point"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Scope",
+   "name": "Heater power",
+   "pos": [
+    680,
+    190
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Heater power (W)"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Image Viewer",
+   "name": "Plate temperature",
+   "pos": [
+    680,
+    290
+   ],
+   "params": {
+    "sample_time": "10",
+    "max_frames": "120",
+    "max_width": "320",
+    "colormap": "gray"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Display",
+   "name": "Mean temperature",
+   "pos": [
+    680,
+    400
+   ],
+   "params": {}
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "setpoint",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    0
+   ],
+   "dst": [
+    3,
+    0
+   ]
+  },
+  {
+   "src": [
+    3,
+    0
+   ],
+   "dst": [
+    4,
+    0
+   ],
+   "name": "heater_w",
+   "log": true
+  },
+  {
+   "src": [
+    4,
+    0
+   ],
+   "dst": [
+    2,
+    1
+   ],
+   "name": "sensor",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    5,
+    0
+   ]
+  },
+  {
+   "src": [
+    4,
+    0
+   ],
+   "dst": [
+    5,
+    1
+   ]
+  },
+  {
+   "src": [
+    4,
+    1
+   ],
+   "dst": [
+    5,
+    2
+   ],
+   "name": "hottest",
+   "log": true
+  },
+  {
+   "src": [
+    3,
+    0
+   ],
+   "dst": [
+    6,
+    0
+   ]
+  },
+  {
+   "src": [
+    4,
+    3
+   ],
+   "dst": [
+    7,
+    0
+   ]
+  },
+  {
+   "src": [
+    4,
+    2
+   ],
+   "dst": [
+    8,
+    0
+   ],
+   "name": "mean_t",
+   "log": true
+  }
+ ]
+}

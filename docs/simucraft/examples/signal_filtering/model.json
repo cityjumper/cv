@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "sim": { "stop_time": "5", "step": "0.002", "solver": "ode4" },
+  "blocks": [
+    { "id": 1, "type": "Sine Wave", "name": "1 Hz Signal", "pos": [40, 60],
+      "params": { "amplitude": "1", "frequency": "1", "units": "Hz" } },
+    { "id": 2, "type": "Band-Limited White Noise", "name": "Noise", "pos": [40, 170],
+      "params": { "power": "0.0005", "sample_time": "0.002", "seed": "7" } },
+    { "id": 3, "type": "Sum", "name": "Add Noise", "pos": [140, 117], "params": { "signs": "|++|" } },
+    { "id": 4, "type": "Biquad Filter", "name": "Lowpass 3 Hz", "pos": [240, 60],
+      "params": { "kind": "Lowpass", "fc": "3", "Q": "0.7071", "sample_time": "0.002" } },
+    { "id": 5, "type": "Moving Average", "name": "Moving Average", "pos": [240, 170],
+      "params": { "window": "50", "sample_time": "0.002" } },
+    { "id": 6, "type": "Mux", "name": "Mux", "pos": [420, 80], "params": { "num_inputs": "3" } },
+    { "id": 7, "type": "Scope", "name": "Time Domain", "pos": [490, 80], "params": { "num_inputs": "1" } },
+    { "id": 8, "type": "Spectrum Analyzer", "name": "Spectrum", "pos": [490, 200],
+      "params": { "num_inputs": "2", "fmax": "50" } }
+  ],
+  "lines": [
+    { "src": [1, 0], "dst": [3, 0] },
+    { "src": [2, 0], "dst": [3, 1] },
+    { "src": [3, 0], "dst": [4, 0], "name": "noisy", "log": true },
+    { "src": [3, 0], "dst": [5, 0] },
+    { "src": [3, 0], "dst": [6, 0] },
+    { "src": [4, 0], "dst": [6, 1], "name": "lowpass", "log": true },
+    { "src": [5, 0], "dst": [6, 2], "name": "moving avg", "log": true },
+    { "src": [6, 0], "dst": [7, 0] },
+    { "src": [3, 0], "dst": [8, 0] },
+    { "src": [4, 0], "dst": [8, 1] }
+  ]
+}

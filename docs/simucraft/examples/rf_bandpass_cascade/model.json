@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "description": "A 2.4 GHz bandpass filter from a Touchstone file, cascaded with a 1 dB pad and a 10 cm line: insertion loss, bandwidth, VSWR and return loss.",
+  "sim": {
+    "stop_time": "0.1",
+    "step": "0.1",
+    "solver": "ode1"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Attenuator",
+      "name": "Pad",
+      "pos": [
+        60.0,
+        60.0
+      ],
+      "params": {
+        "f_start": "1",
+        "f_stop": "4",
+        "points": "301",
+        "spacing": "Linear",
+        "attenuation": "1",
+        "z0": "50"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Touchstone File",
+      "name": "Filter",
+      "pos": [
+        60.0,
+        170.0
+      ],
+      "params": {
+        "file": "data/rf/bandpass_2g4.s2p"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Transmission Line",
+      "name": "Cable",
+      "pos": [
+        60.0,
+        280.0
+      ],
+      "params": {
+        "f_start": "1",
+        "f_stop": "4",
+        "points": "301",
+        "spacing": "Linear",
+        "length": "0.1",
+        "z_line": "50",
+        "eps_eff": "1",
+        "loss": "2",
+        "z0": "50"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Cascade",
+      "name": "Chain",
+      "pos": [
+        260.0,
+        170.0
+      ],
+      "params": {
+        "num_inputs": "3"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Network Response",
+      "name": "Response",
+      "pos": [
+        460.0,
+        90.0
+      ],
+      "params": {
+        "quantity": "S",
+        "i": "2",
+        "j": "1",
+        "unwrap": "0"
+      }
+    },
+    {
+      "id": 6,
+      "type": "VSWR and Return Loss",
+      "name": "Match",
+      "pos": [
+        460.0,
+        220.0
+      ],
+      "params": {
+        "port": "1"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Network Plot",
+      "name": "Cascade plot",
+      "pos": [
+        460.0,
+        330.0
+      ],
+      "params": {
+        "num_inputs": "1",
+        "quantity": "S",
+        "ports": "21, 11",
+        "title": "Pad + filter + line"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Network Plot",
+      "name": "Filter vs cascade",
+      "pos": [
+        460.0,
+        430.0
+      ],
+      "params": {
+        "num_inputs": "2",
+        "quantity": "S",
+        "ports": "21",
+        "title": "S21: filter alone and the cascade"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Terminator",
+      "name": "Frequency",
+      "pos": [
+        680.0,
+        40.0
+      ],
+      "params": {}
+    },
+    {
+      "id": 10,
+      "type": "Display",
+      "name": "S21 dB",
+      "pos": [
+        680.0,
+        90.0
+      ],
+      "params": {}
+    },
+    {
+      "id": 11,
+      "type": "Terminator",
+      "name": "S21 phase",
+      "pos": [
+        680.0,
+        140.0
+      ],
+      "params": {}
+    },
+    {
+      "id": 12,
+      "type": "Display",
+      "name": "VSWR",
+      "pos": [
+        680.0,
+        210.0
+      ],
+      "params": {}
+    },
+    {
+      "id": 13,
+      "type": "Display",
+      "name": "Return loss dB",
+      "pos": [
+        680.0,
+        260.0
+      ],
+      "params": {}
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "Pad"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        4,
+        1
+      ],
+      "name": "Filter"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        2
+      ],
+      "name": "Cable"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "Cascade"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        8,
+        1
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ],
+      "name": "freq_hz",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        1
+      ],
+      "dst": [
+        10,
+        0
+      ],
+      "name": "s21_db",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        2
+      ],
+      "dst": [
+        11,
+        0
+      ],
+      "name": "s21_phase_deg",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ],
+      "name": "vswr",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        1
+      ],
+      "dst": [
+        13,
+        0
+      ],
+      "name": "return_loss_db",
+      "log": true
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Géofence de véhicule : zones, UTM et événements d'entrée et de sortie - exemples SimuCraft</title>
+<meta content="Spatial ETL in one model. Three rectangular zones (depot, yard and annex) come as GeoJSON in longitude and latitude (data/gis_zones.geojson, EPSG:4326). They are reprojected to UTM zone 30N (EPSG:32630, metres), measured, and written to a GeoPackage. A vehicle simulated with two integrators drives along a straight line through the depot and the yard; a Geofence tags each of its positions with the zone it is in, sends enter and exit events, and a Window Aggregate adds up the time spent in each zone per 30 s window. The zones are made by the script examples/data/make_gis_zones.py: each is 200 m by 200 m, laid out around easting 500000 m, northing 5710000 m." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/fr" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Géofence de véhicule : zones, UTM et événements d'entrée et de sortie - exemples SimuCraft" property="og:title"/>
+<meta content="Spatial ETL in one model. Three rectangular zones (depot, yard and annex) come as GeoJSON in longitude and latitude (data/gis_zones.geojson, EPSG:4326). They are reprojected to UTM zone 30N (EPSG:32630, metres), measured, and written to a GeoPackage. A vehicle simulated with two integrators drives along a straight line through the depot and the yard; a Geofence tags each of its positions with the zone it is in, sends enter and exit events, and a Window Aggregate adds up the time spent in each zone per 30 s window. The zones are made by the script examples/data/make_gis_zones.py: each is 200 m by 200 m, laid out around easting 500000 m, northing 5710000 m." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/gis_vehicle_geofence/fr" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../fr/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../fr/ide/">IDE</a>
+<a aria-current="true" href="../../../fr/examples/">Exemples</a>
+
+<a href="../../../fr/languages/">Langages</a>
+<a href="../../../fr/docs/">Documentation</a>
+<a href="../../../fr/about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../../fr/examples/">Exemples</a></li>
+<li><a href="../../../fr/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Vehicle geofence: zones, UTM and enter and exit events</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Géofence de véhicule : zones, UTM et événements d'entrée et de sortie</h1>
+<div class="lead" lang="fr"><p>ETL spatial dans un seul modèle. Trois zones rectangulaires (<em>depot</em>, <em>yard</em> et <em>annex</em>) arrivent en GeoJSON en longitude et latitude (<code>data/gis_zones.geojson</code>, EPSG:4326). Elles sont reprojetées en UTM zone 30N (EPSG:32630, mètres), mesurées, puis écrites dans un GeoPackage. Un véhicule simulé avec deux intégrateurs roule en ligne droite à travers le depot et le yard ; une <a href="../../../fr/docs/#blocks" rel="nofollow ugc noopener noreferrer">Geofence (géofence)</a> associe à chacune de ses positions la zone dans laquelle elle se trouve et envoie des événements <code>enter</code> et <code>exit</code>, et une <a href="../../../fr/docs/#blocks" rel="nofollow ugc noopener noreferrer">Window Aggregate (agrégation par fenêtre)</a> additionne le temps passé dans chaque zone par fenêtre de 30 s. Les zones sont produites par le script <code>examples/data/make_gis_zones.py</code> : chacune mesure 200 m sur 200 m, et elles sont disposées autour de l'est 500000 m, du nord 5710000 m.</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>Intermédiaire</span>
+</p>
+<dl class="field-list">
+<div><dt>Groupe</dt><dd><a href="../../../fr/examples/#g-etl">ETL</a></dd></div>
+<div><dt>Domaines</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">ETL</span><span class="chip">GIS</span><span class="chip">Sources</span><span class="chip">Streaming</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="gis_vehicle_geofence.json" href="../model.json">Télécharger le modèle JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=gis_vehicle_geofence">Ouvrir dans SimuCraft</a>
+<span class="hint">SimuCraft doit être installé ; il demande confirmation avant d'ouvrir l'exemple. Dans SimuCraft : Aide &gt; Exemples, ou Fichier &gt; Ouvrir <code>examples/gis_vehicle_geofence.json</code>.</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_vehicle_geofence-diagram-dark.webp"/> <img alt="Diagramme de blocs du modèle : Vehicle geofence: zones, UTM and enter and exit events" decoding="async" fetchpriority="high" height="345" loading="eager" src="../../../static/gallery/gis_vehicle_geofence-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    Le diagramme de blocs du modèle, tel que SimuCraft le dessine (commit 8ef9658).
+    <a class="only-light" href="../../../static/gallery/gis_vehicle_geofence-diagram-light.webp">Ouvrir le diagramme en pleine taille</a><a class="only-dark" href="../../../static/gallery/gis_vehicle_geofence-diagram-dark.webp">Ouvrir le diagramme en pleine taille</a> </figcaption>
+</figure>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="fr">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Speed x</em>, <em>x</em> (Constant, Integrator)</td>
+<td>7 m/s, à partir de l'est <code>E0 = 500000</code> m</td>
+</tr>
+<tr>
+<td><em>Speed y</em>, <em>y</em> (Constant, Integrator)</td>
+<td>0.5 m/s, à partir du nord <code>N0 = 5710000</code> m</td>
+</tr>
+<tr>
+<td><em>Track</em> (Signals To Stream)</td>
+<td>colonnes <code>x, y</code>, un enregistrement par seconde</td>
+</tr>
+<tr>
+<td><em>Zones (WGS84)</em> (Read Features)</td>
+<td><code>data/gis_zones.geojson</code></td>
+</tr>
+<tr>
+<td><em>Zones (UTM 30N)</em> (Reproject)</td>
+<td>cible <code>EPSG:32630</code></td>
+</tr>
+<tr>
+<td><em>Zone area</em> (Geometry Properties)</td>
+<td>surface, méthode <code>auto</code> (plane pour des mètres)</td>
+</tr>
+<tr>
+<td><em>Zone file</em> (Write Features)</td>
+<td><code>out/gis_zones_utm.gpkg</code>, couche <code>zones</code></td>
+</tr>
+<tr>
+<td><em>Geofence</em></td>
+<td><code>x</code>, <code>y</code>, système de coordonnées <code>EPSG:32630</code>, colonne du nom de zone <code>name</code>, sorties d'événements activées</td>
+</tr>
+<tr>
+<td><em>In a zone</em>, <em>Dwell per 30 s</em> (Stream Filter, Window Aggregate)</td>
+<td><code>zone IS NOT NULL</code> ; fenêtres glissantes sans chevauchement de 30 s, groupement par <code>zone</code>, <code>records = count(*)</code></td>
+</tr>
+<tr>
+<td><em>Dwell rows</em>, <em>Dwell CSV</em>, <em>Event rows</em>, <em>Events CSV</em></td>
+<td>les deux sorties vont dans <code>out/gis_dwell.csv</code> et <code>out/gis_events.csv</code></td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">Fondements mathématiques</h2>
+<p>Le véhicule suit <math display="inline"><mrow><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>E</mi><mn>0</mn></msub><mo>+</mo><mn>7</mn><mi>t</mi></mrow></math>, <math display="inline"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>N</mi><mn>0</mn></msub><mo>+</mo><mn>0.5</mn><mspace></mspace><mi>t</mi></mrow></math>. Un enregistrement à l'instant <math display="inline"><mrow><mi>t</mi></mrow></math> est dans une zone lorsque son point se trouve à l'intérieur du polygone. La Geofence utilise <em>intersects</em> : un point situé exactement sur une frontière serait compté à l'intérieur, mais les frontières des zones ont été arrondies à environ 0.1 m lors de leur stockage en degrés, si bien qu'un échantillon tombant exactement sur une frontière nominale peut se trouver de part ou d'autre. La vitesse de 7 m/s a été choisie pour qu'aucun échantillon ne soit proche d'une frontière. Les zones sont stockées en degrés ; la Geofence reçoit donc le système de coordonnées des positions (EPSG:32630) et transforme les zones dans ce système une seule fois, au lieu de convertir chaque position en degrés. Le depot couvre de 100 à 300 m d'est à partir de <math display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math>, donc le véhicule est à l'intérieur pour <math display="inline"><mrow><mn>100</mn><mo>≤</mo><mn>7</mn><mi>t</mi><mo>≤</mo><mn>300</mn></mrow></math>, soit à partir du premier échantillon d'une seconde à l'instant <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>14.3</mn></mrow></math> s ou après, jusqu'au dernier à l'instant <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>42.9</mn></mrow></math> s ou avant. Le nord reste dans la bande de 200 m de chaque zone : seul l'est détermine donc l'appartenance.</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">Résultats</h2>
+<p>Copiés depuis l'exécution (le test du modèle les recalcule à partir des formules ci-dessus) :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Temps (s)</th>
+<th>Zone</th>
+<th>Événement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15</td>
+<td>depot</td>
+<td>enter</td>
+</tr>
+<tr>
+<td>43</td>
+<td>depot</td>
+<td>exit</td>
+</tr>
+<tr>
+<td>86</td>
+<td>yard</td>
+<td>enter</td>
+</tr>
+<tr>
+<td>115</td>
+<td>yard</td>
+<td>exit</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un <code>exit</code> est envoyé au premier échantillon à l'extérieur, soit une seconde après le dernier échantillon à l'intérieur. Le temps de séjour (enregistrements par fenêtre, un par seconde) :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Fenêtre (s)</th>
+<th>Zone</th>
+<th>Enregistrements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-30</td>
+<td>depot</td>
+<td>15</td>
+</tr>
+<tr>
+<td>30-60</td>
+<td>depot</td>
+<td>13</td>
+</tr>
+<tr>
+<td>60-90</td>
+<td>yard</td>
+<td>4</td>
+</tr>
+<tr>
+<td>90-120</td>
+<td>yard</td>
+<td>25</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le depot compte 28 échantillons (15 + 13), le yard 29 (4 + 25). La zone annex n'est jamais visitée et n'a pas de ligne. La dernière fenêtre est émise par le vidage en fin d'exécution. Le fichier de zones a le système de coordonnées EPSG:32630 et la surface de chaque zone : 40016.1 m2 (depot), 39986.9 m2 (yard) et 40005.0 m2 (annex). La surface prévue est de 40000 m2 : les zones ont été stockées en degrés avec six décimales (environ 0.1 m), d'où l'écart ; le test accepte 0.1 %.</p>
+<p>La surface est planaire, mesurée sur la carte UTM. Le facteur d'échelle UTM (0.9996 sur le méridien central) rend la carte un peu plus petite que le terrain : la surface réelle sur l'ellipsoïde WGS84 est donc environ 0.08 % plus grande, soit 40048.1 m2 (depot), 40018.9 m2 (yard) et 40037.0 m2 (annex), avec la <em>Method</em> <code>geodesic</code> de <a href="../../../fr/docs/#blocks" rel="nofollow ugc noopener noreferrer">Geometry Properties (propriétés de géométrie)</a> (le test du modèle les vérifie). Utilisez <code>geodesic</code>, ou une projection qui conserve les surfaces, lorsque les derniers chiffres comptent.</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_vehicle_geofence-plot-dark.webp"/> <img alt="Courbes des signaux de l'exécution de la simulation de Vehicle geofence: zones, UTM and enter and exit events" decoding="async" height="984" loading="lazy" src="../../../static/gallery/gis_vehicle_geofence-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">La courbe d'une exécution réelle (1,05 s), générée par SimuCraft au commit 8ef9658.</figcaption>
+</figure>
+<h3 id="run-values-h">Valeurs de l'exécution de la simulation (générées)</h3>
+<div aria-label="Valeurs de l'exécution de la simulation" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">Signal</th><th scope="col">Final</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead>
+<tbody>
+<tr><th scope="row">Speed x:1</th><td>7</td><td>7</td><td>7</td></tr>
+<tr><th scope="row">x</th><td>5.008e+05</td><td>5e+05</td><td>5.008e+05</td></tr>
+<tr><th scope="row">Speed y:1</th><td>0.5</td><td>0.5</td><td>0.5</td></tr>
+<tr><th scope="row">y</th><td>5.71e+06</td><td>5.71e+06</td><td>5.71e+06</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">Essayez</h2>
+<ol>
+<li>Exécutez le modèle et sélectionnez la ligne située après <em>Geofence</em>. Le type de données affiche la colonne <code>zone</code>, et les colonnes géométriques de la table des zones apparaissent sous la forme <code>geometry(EPSG:32630)</code>.</li>
+<li>Ouvrez <code>out/gis_zones_utm.gpkg</code> dans un SIG (QGIS) ou avec <em>Read Features</em> : trois zones en mètres, avec une colonne <code>area</code>.</li>
+<li>Remplacez la vitesse de <em>Speed x</em> par 13 m/s : le véhicule atteint l'annex (est de 1000 à 1200 m) sans tomber non plus sur une frontière. Les événements deviennent : depot enter 8 s, exit 24 s, yard enter 47 s, exit 62 s, annex enter 77 s, exit 93 s (copiés d'une exécution).</li>
+</ol>
+<p><strong>Tests :</strong> <code>examples/tests/test_gis_vehicle_geofence.py</code>.</p>
+<p>Voir le <a href="../../../fr/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">guide ETL</a> pour les blocs GIS et la façon dont une géométrie est stockée.</p>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">Blocs utilisés</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../fr/docs/#blocks">Constant</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Geofence</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Geometry Properties</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Integrator</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Read Features</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Reproject</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Signals To Stream</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Stream Filter</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Stream To Table</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Window Aggregate</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Write Features</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Write Table</a></li> </ul>
+</section>
+<nav aria-label="Autres exemples dans ETL" class="pager">
+<a class="button button-secondary" href="../../etl_streaming_kpis/fr/" rel="prev">Précédent : Streaming sensor KPIs: windows, watermarks and a live database</a><a class="button button-secondary" href="../../gis_elevation_route/fr/" rel="next">Suivant : Elevation route: a vehicle over a DEM</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

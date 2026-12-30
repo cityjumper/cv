@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Views, model API and network - Writing extensions - SimuCraft guides</title>
+<meta content="A view is a tree that an extension describes and SimuCraft draws." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/03-views-model-api-network" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/03-views-model-api-network" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/03-views-model-api-network" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions/03-views-model-api-network" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-extensions/03-views-model-api-network" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/03-views-model-api-network" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/03-views-model-api-network" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Views, model API and network - Writing extensions - SimuCraft guides" property="og:title"/>
+<meta content="A view is a tree that an extension describes and SimuCraft draws." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/03-views-model-api-network" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">Examples</a>
+
+<a href="../../../../languages/">Languages</a>
+<a aria-current="true" href="../../../">Docs</a>
+<a href="../../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../../">Docs</a></li>
+<li><a href="../../../#group-extending-simucraft">Extending SimuCraft</a></li>
+<li><a href="../">Writing extensions</a></li>
+<li aria-current="page" lang="en">Views, model API and network</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Views, model API and network</h1>
+<p class="lead" lang="en">A view is a tree that an extension describes and SimuCraft draws.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../../zh/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="Chapters" class="guide-chapters">
+<h2 class="guide-side-h">Chapters</h2>
+<ol>
+<li><a href="../">Writing extensions</a></li>
+<li><a href="../01-manifest-and-contributions/">Manifest and contributions</a></li>
+<li><a href="../02-code-extensions/">Writing code extensions</a></li>
+<li><span aria-current="page" lang="en">Views, model API and network</span></li>
+<li><a href="../04-testing-and-checking/">Testing and checking</a></li>
+<li><a href="../05-sample-and-reference/">Sample and reference</a></li>
+<li><a href="../06-importers-codegen-hooks-mcp/">Importers, code generation, hooks and MCP tools</a></li>
+</ol>
+</nav>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#views">Views</a></li>
+<li class="toc-3"><a href="#nodes">Nodes</a></li>
+<li class="toc-3"><a href="#icons-and-images">Icons and images</a></li>
+<li class="toc-2"><a href="#model-api">Model API</a></li>
+<li class="toc-3"><a href="#modelget">model/get</a></li>
+<li class="toc-3"><a href="#modelapplyedit">model/applyEdit</a></li>
+<li class="toc-3"><a href="#model-notifications">Model notifications</a></li>
+<li class="toc-2"><a href="#lint-rules">Lint rules</a></li>
+<li class="toc-3"><a href="#sample-lint-pack">Sample: Lint Pack</a></li>
+<li class="toc-2"><a href="#network">Network</a></li>
+<li class="toc-3"><a href="#the-policy">The policy</a></li>
+<li class="toc-3"><a href="#with-a-proxy">With a proxy</a></li>
+<li class="toc-3"><a href="#the-request">The request</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<h2 id="views">Views</h2>
+<p>A view is a tree that an extension describes and SimuCraft draws. The extension sends data, not widgets. Declare a view
+in the manifest:</p>
+<pre tabindex="0"><code class="language-yaml">contributes:
+  views:
+    - id: acme.hello.blocks       # &lt;extension id&gt;.&lt;name&gt; (X310), unique, at most 64 characters
+      title: Blocks               # 1 to 40 characters
+      location: sidebar           # sidebar (the default) or panel
+      icons: [assets/block.svg]   # package files the tree may use as icons (optional, see "Icons and images")
+      images: [assets/logo.png]   # package files Markdown may show (optional)
+</code></pre>
+<p>There are at most 10 views. A view goes in one of two places:</p>
+<ul>
+<li><strong>sidebar</strong>: an entry in the activity bar, after the AI button, that is there only while an active extension has a
+sidebar view. It opens the side bar on the view. Its logo comes from <code>activityIcon</code>, see
+<a href="../01-manifest-and-contributions/#activity-bar-icon" rel="nofollow ugc noopener noreferrer">Activity-bar icon</a>. Built-in extensions come first,
+then the others by title, and the order depends on the manifests only, not on which extension has started. At most
+five entries fit: with six or more, the fifth is the button <strong>More extension views</strong>, which lists them all.</li>
+<li><strong>panel</strong>: a <strong>VIEWS</strong> tab in the bottom panel, with a picker for the panel views.</li>
+</ul>
+<p>A view starts working the first time it is shown (<code>onView:&lt;id&gt;</code>, see <a href="../02-code-extensions/#activation-events" rel="nofollow ugc noopener noreferrer">Activation events</a>).
+SimuCraft then asks for its tree with <code>view/resolve {view}</code>, which answers <code>{root}</code> or <code>null</code>. The extension sends a new
+tree whenever its data changes with the notification <code>view/update {view, root}</code>. A view that the extension does not
+declare is dropped and logged. The latest tree is kept even while the view is hidden.</p>
+<h3 id="nodes">Nodes</h3>
+<p>A node is an object with a <code>type</code>. These are the types of API 1.0 (API 1.1 adds icons and images, see below):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stack</code></td>
+<td><code>children</code>: a list of nodes, at most 50. Its children are drawn one under the other</td>
+</tr>
+<tr>
+<td><code>markdown</code></td>
+<td><code>text</code>: Markdown, at most 16 KiB. A link is inert, except <code>command:&lt;id&gt;</code> for one of the extension's own commands. An image is shown only if it is a file of the package listed under <code>images</code> (see <a href="#icons-and-images" rel="nofollow ugc noopener noreferrer">Icons and images</a>); remote images are never loaded</td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td><code>id</code>; <code>items</code>: a list of items. An item has <code>id</code>, <code>label</code>, optional <code>description</code>, <code>icon</code> (one of <code>info</code>, <code>warning</code>, <code>error</code>, <code>ok</code>, <code>block</code>, <code>file</code>, <code>folder</code>, or <code>package:&lt;path&gt;</code>), <code>expanded</code> (default <code>false</code>), <code>children</code> (more items) and <code>command</code> (one of its own commands)</td>
+</tr>
+<tr>
+<td><code>table</code></td>
+<td><code>id</code>; <code>columns</code>: at most 12, each with <code>id</code>, <code>title</code>, <code>width</code> (40 to 400 pixels, default 120); <code>rows</code>: each with <code>id</code> and <code>cells</code>, one per column. A cell is a text, a number, a boolean or <code>null</code>, or <code>{"text": ..., "icon": ...}</code></td>
+</tr>
+<tr>
+<td><code>form</code></td>
+<td><code>id</code>; <code>fields</code>: at most 50, each with <code>id</code>, <code>label</code>, <code>kind</code> (<code>text</code>, <code>number</code>, <code>checkbox</code>, <code>choice</code> or <code>button</code>), and optionally <code>value</code>, <code>choices</code> (at most 50), <code>min</code>, <code>max</code>, <code>placeholder</code> and <code>icon</code>; <code>submit</code>: the label of the submit button, at most 40 characters</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every <code>id</code> is 1 to 64 letters, digits, <code>_</code>, <code>.</code>, <code>:</code> or <code>-</code>, and unique within its view. A tree breaking a cap is
+refused whole, and the view says <strong>cannot show this view</strong> with the reason. The reason goes to the extension's log.</p>
+<p><strong>Caps.</strong> A view has at most 5000 elements (nodes, items, rows and fields together), and nesting of <code>stack</code> and <code>tree</code>
+is at most 8 deep. Labels and cells are cut to 200 characters.</p>
+<h3 id="icons-and-images">Icons and images</h3>
+<p>API 1.1 lets a view draw files of its own package, never anything else. Both are named by a path relative to the extension
+folder and must be listed in the manifest, under the view's <code>icons</code> (at most 32) and <code>images</code> (at most 32). The validator
+checks every listed file (X152 for icons, X153 for images), and SimuCraft draws no file that is not listed.</p>
+<ul>
+<li><strong>Icons.</strong> <code>icon</code> of a tree item, a form field or a table cell (<code>{"text": "Gain", "icon": "package:assets/block.svg"}</code>) is
+a built-in name or <code>package:&lt;path&gt;</code>. A package icon is an SVG or a square PNG under the icon policy of
+ADR 0058 (an SVG without scripts,
+external references or text, at most 128 KiB; a PNG of 128 to 1024 pixels, at most 1 MiB), drawn 16 pixels high in its own
+colours.</li>
+<li><strong>Images.</strong> In Markdown, a paragraph that is only <code>![alt](assets/logo.png)</code> shows the file when the path is listed under
+<code>images</code>. An image is a PNG, JPEG or SVG (same SVG policy, any shape), at most 2 MiB, 2048 pixels a side and 4 megapixels.
+Remote addresses (<code>http:</code>, <code>https:</code>), <code>data:</code> and <code>file:</code> addresses, absolute paths, <code>..</code> and links are never loaded: they
+show a placeholder with the alt text.</li>
+<li><strong>Paths.</strong> A path is plain: no leading <code>/</code>, no <code>\</code>, no <code>:</code>, no <code>.</code> or <code>..</code> segment, at most 200 bytes. It is resolved inside
+the installed package folder only, and a path through a link, or to a file that is not there, is refused.</li>
+<li><strong>Failure.</strong> A refused or missing icon is drawn as the generic file icon, and a refused image as a placeholder. The view
+keeps working, and the reason is written once per file and view to the extension's log. Files are read and decoded off the UI
+thread and kept by content, so a table of thousands of rows with the same icon decodes it once.</li>
+</ul>
+<p>An extension written for API 1.0 needs no change. A tree that uses <code>package:</code> icons needs a SimuCraft with API 1.1 (set
+<code>engines.simucraft</code> accordingly); an older one refuses the tree as having an unknown icon.</p>
+<p><strong>Events.</strong> A user action goes to the extension as <code>view/event {view, node, event, ...}</code>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>event</code></th>
+<th>Sent when</th>
+<th>Other fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>select</code></td>
+<td>an item is selected</td>
+<td><code>item</code></td>
+</tr>
+<tr>
+<td><code>toggle</code></td>
+<td>a tree item is expanded or collapsed</td>
+<td><code>item</code>, <code>expanded</code></td>
+</tr>
+<tr>
+<td><code>click</code></td>
+<td>an item's command, or a button field, is clicked</td>
+<td><code>item</code> or <code>field</code></td>
+</tr>
+<tr>
+<td><code>change</code></td>
+<td>a form field changes</td>
+<td><code>field</code>, <code>value</code></td>
+</tr>
+<tr>
+<td><code>submit</code></td>
+<td>the form is submitted</td>
+<td><code>values</code>: the fields by id</td>
+</tr>
+</tbody>
+</table></div>
+<p>The extension answers <code>null</code>. A view has one event in flight at a time. While one is pending, only the last <code>change</code>
+is kept, and at most 16 events wait behind it.</p>
+<p><strong>Drawing.</strong> Tree and table rows are 22 pixels high, form rows 24 pixels. Column widths are fixed, and text is cut
+rather than wrapped. Nothing depends on the mouse position, so a panel does not change size when you move the mouse.</p>
+<h2 id="model-api">Model API</h2>
+<p>An extension with <code>files.read:model</code> can read the open model. With <code>model.edit</code> it can also change it. The model is
+always the one in the active tab. The shape below is illustrative; the values are made up.</p>
+<h3 id="modelget">model/get</h3>
+<p><code>model/get {}</code> returns the model as a <strong>flat</strong> list. Blocks and lines are not nested:</p>
+<pre tabindex="0"><code class="language-json">{
+  "rev": 12,
+  "name": "Step response",
+  "path": "models/step.json",
+  "dirty": false,
+  "sim": {"stop_time": 10, "step": 0.01, "solver": "ode45", "max_step": 0.1, "rel_tol": 0.001, "abs_tol": 0.000001},
+  "blocks": [
+    {"path": "3", "id": 3, "system": "", "type": "Gain", "name": "Gain1", "params": {"gain": "2"},
+     "pos": [120, 80], "component": null, "subsystem": false}
+  ],
+  "lines": [
+    {"system": "", "src": {"block": "2", "port": 0}, "dst": {"block": "3", "port": 0}, "name": "", "log": false}
+  ],
+  "fixed_point": {"locked": []}
+}
+</code></pre>
+<ul>
+<li><code>fixed_point</code> is always there: <code>{"locked": ["4:0", "4/6:1"]}</code> lists the fixed-point types the user locked in the Fixed-Point
+Tool, as <code>&lt;block path&gt;:&lt;port&gt;</code> (ports from 0), and is empty when nothing is locked. It is one more key of the same
+answer, so it needs <code>files.read:model</code> and nothing else. The built-in Fixed-Point Tool uses it to mark the locked rows
+of its view.</li>
+<li><code>rev</code> names this model and its revision: it changes with each change, and two open models never share one. Treat it as
+an opaque number.</li>
+<li><code>path</code> is the project-relative path of the file, or <code>null</code> for a model that is not saved yet.</li>
+<li>A block in a subsystem has the path of its parent, a slash and its id, such as <code>3/5</code>. Its <code>system</code> is the parent's path.</li>
+<li>Ports are numbered from 0, as in the file. <code>workspace</code> code is never included.</li>
+<li>The answer is refused with -32002 when no model is open, and with -32603 when the model has more than 20 000 blocks or
+is larger than 2 MiB as JSON.</li>
+</ul>
+<h3 id="modelapplyedit">model/applyEdit</h3>
+<p><code>model/applyEdit {rev, label, ops}</code> changes the model. Pass the <code>rev</code> that <code>model/get</code> returned: if the model has changed
+since, or another model is now the active one, the edit is refused with -32005 and nothing changes. <code>rev</code> is required.
+<code>label</code> is the text of the undo step, at most 80 characters. <code>ops</code> is a list of at most
+500 operations, applied in order:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Fields</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setParam</code></td>
+<td><code>block</code>, <code>name</code>, <code>value</code> (a text, at most 4096 characters)</td>
+<td>the name must be a parameter of the block</td>
+</tr>
+<tr>
+<td><code>rename</code></td>
+<td><code>block</code>, <code>name</code></td>
+<td>1 to 100 characters, no <code>/</code> or control characters, unique in its system</td>
+</tr>
+<tr>
+<td><code>move</code></td>
+<td><code>block</code>, <code>pos</code></td>
+<td>two finite numbers, each smaller than 1e6 in size</td>
+</tr>
+<tr>
+<td><code>addBlock</code></td>
+<td><code>system</code>, <code>type</code>, <code>name</code> (optional), <code>pos</code>, <code>params</code> (optional)</td>
+<td><code>type</code> must be a block of the library</td>
+</tr>
+<tr>
+<td><code>removeBlock</code></td>
+<td><code>block</code></td>
+<td>also removes its lines</td>
+</tr>
+<tr>
+<td><code>connect</code></td>
+<td><code>src</code>, <code>dst</code>, each <code>{block, port}</code></td>
+<td>the same system, the input is not connected yet, the ports exist</td>
+</tr>
+<tr>
+<td><code>disconnect</code></td>
+<td><code>dst</code>, <code>{block, port}</code></td>
+<td>removes the line into that input</td>
+</tr>
+<tr>
+<td><code>setSim</code></td>
+<td><code>key</code>, <code>value</code></td>
+<td><code>key</code> is one of <code>stop_time</code>, <code>step</code>, <code>solver</code>, <code>max_step</code>, <code>rel_tol</code>, <code>abs_tol</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A <code>block</code> may be a path, or <code>$i</code>, which is the block that the operation with index <code>i</code> created (counting from 0, and
+only an earlier operation). The answer is <code>{rev, created}</code>, where <code>created</code> lists <code>{op, block}</code> for each new block.</p>
+<p>Some parts of a model are not in the API: the workspace, the Python environment, the data dictionary, the CAD parameters,
+code generation and component settings.</p>
+<p><strong>All or nothing.</strong> The operations run on a copy. Then SimuCraft checks that the names are unique, that no line points
+at a missing block, that there are at most 20 000 blocks, and that the copy can be saved and read again. If any check
+fails, nothing changes, and the answer is -32602 with <code>data: {op, reason}</code>, where <code>op</code> is the index of the operation
+that failed.</p>
+<p><strong>Refusals.</strong></p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Error</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-32001</td>
+<td>no <code>model.edit</code> permission, or the open file is not a model <code>.json</code> file. A <code>.solidcraft</code> design is never edited</td>
+</tr>
+<tr>
+<td>-32005</td>
+<td><code>rev</code> is missing or not the current revision of the active model, the user is dragging or holding a mouse button down, or the block library is still loading</td>
+</tr>
+<tr>
+<td>-32602</td>
+<td>an operation is invalid. <code>data</code> says which one and why</td>
+</tr>
+<tr>
+<td>-32002</td>
+<td>no model is open</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Undo.</strong> A successful edit is <strong>one</strong> undo step, so one Undo (Mod+Z) takes back all of it. The file is <strong>not saved</strong>:
+the model is marked as changed (<code>dirty</code> is <code>true</code> in <code>model/get</code>), and you save it with the usual Save. The status line says <em>{extension} changed the
+model: {label}</em>.</p>
+<h3 id="model-notifications">Model notifications</h3>
+<p>An extension with <code>files.read:model</code> or <code>model.edit</code> also gets these notifications:</p>
+<ul>
+<li><code>model/didOpen {path, name}</code> when a model is opened;</li>
+<li><code>model/didSave {path}</code> when a model is saved;</li>
+<li><code>model/didChange {rev}</code> when the model changes, at most twice a second.</li>
+</ul>
+<h2 id="lint-rules">Lint rules</h2>
+<p>A lint rule adds findings to the <strong>Problems</strong> panel. Declare the rules in the manifest:</p>
+<pre tabindex="0"><code class="language-yaml">contributes:
+  lintRules:
+    - id: default-name            # lowercase letters, digits and dashes, starts with a letter or digit, at most 40 (X312)
+      title: Block keeps its default name
+      level: warning              # info, warning (the default) or error
+      description: A block still has the name SimuCraft gave it, such as Gain1.
+</code></pre>
+<p>There are at most 50 rules. A rule needs <code>files.read:model</code> or <code>model.edit</code>, because it reads the model (X313). Ids must
+be unique (X100).</p>
+<p>SimuCraft runs the rules when a model is compiled (<code>onLint</code>). It sends <code>lint/run {model, rules}</code>, where <code>model</code> is the
+answer of <code>model/get</code> and <code>rules</code> lists the declared rules with their levels. The extension answers
+<code>{findings: [{rule, message, block?, level?}]}</code>:</p>
+<ul>
+<li>a finding for a rule the extension did not declare is dropped;</li>
+<li><code>message</code> is cut at 500 characters, and a finding with no message is dropped;</li>
+<li><code>block</code> is a block path. A path that is not in the model is dropped, and the finding has no block;</li>
+<li><code>level</code> is optional. Without it, or with a level that is not one of the three, the rule's level is used;</li>
+<li>there are at most 500 findings.</li>
+</ul>
+<p>Each finding becomes a row in <strong>Problems</strong> with the message <code>[&lt;ext&gt;/&lt;rule&gt;] message</code>. Its rule is <code>&lt;ext&gt;/&lt;rule&gt;</code>, for
+example <code>acme.hello/default-name</code>. These rows have no automatic fix. A new run replaces the rows of that extension, and
+the built-in lint keeps them. If the run fails, one row with the rule <code>&lt;ext&gt;/lint</code> says so.</p>
+<h3 id="sample-lint-pack">Sample: Lint Pack</h3>
+<p><code>examples/extensions/lint-pack/</code> is a small code extension with three lint rules. The rules are declared in the manifest, but a
+finding needs code, so a lint pack is a Rust extension that asks only for <code>files.read:model</code>. Its manifest says
+<code>activationEvents: [onLint]</code> and lists the rules:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Level</th>
+<th>Finds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gain-zero</code></td>
+<td>warning</td>
+<td>a Gain block whose gain is the number 0</td>
+</tr>
+<tr>
+<td><code>gain-unity</code></td>
+<td>info</td>
+<td>a Gain block whose gain is the number 1</td>
+</tr>
+<tr>
+<td><code>scope-untitled</code></td>
+<td>info</td>
+<td>a Scope with two or more inputs and an empty title</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the model <code>tests/fixtures/model.json</code> of the sample, <strong>Problems</strong> shows these rows:</p>
+<pre tabindex="0"><code class="language-text">[simucraft.lint-pack/gain-zero] the Gain block `Mute` has gain 0, so its output is always 0
+[simucraft.lint-pack/gain-unity] the Gain block `Same` has gain 1, so it changes nothing
+[simucraft.lint-pack/scope-untitled] the Scope `Plot` shows 2 inputs and has no title
+</code></pre>
+<p>The rules are listed in <strong>Settings &gt; Model checks</strong>, in the section <strong>Extension rules</strong>, with their level. There you can
+turn a rule off or change its level for your own projects (My defaults) or for one project. The project setting is written to
+<code>simucraft-lint.json</code> next to the model, with the rule as <code>&lt;extension id&gt;/&lt;rule&gt;</code>:</p>
+<pre tabindex="0"><code class="language-json">{"rules": {"simucraft.lint-pack/gain-unity": "off", "simucraft.lint-pack/gain-zero": "error"}}
+</code></pre>
+<p>A rule that is off does not show in Problems. The extension still gets the rule in <code>rules</code> of <code>lint/run</code>; SimuCraft applies the
+level to the findings, so the code never reads <code>simucraft-lint.json</code>. Test it with two files in <code>tests/</code>: one with a model that breaks the rules and one
+with a model that does not, each with a <code>lint</code> step, see <a href="../04-testing-and-checking/#tests" rel="nofollow ugc noopener noreferrer">Tests</a>.</p>
+<h2 id="network">Network</h2>
+<p>An extension reaches the network only with a permission <code>network:&lt;host-glob&gt;</code>, and only through <code>http-fetch</code>. Raw sockets
+and name lookup are not available to an extension at all.</p>
+<p>This is enforced twice. The helper process that runs your extension is also confined by an operating-system sandbox (macOS
+and Linux; Windows has none yet), which gives it no sockets, no name lookup, no way to start a program and no files outside
+<code>/storage</code> and <code>/project</code>. So code that opens a socket, runs a program or reads a path outside those folders fails, even if a
+library tries it. Use <code>http-fetch</code> for the web (SimuCraft makes the request for you) and the <code>/storage</code> and <code>/project</code>
+folders for files. Test these paths in the test harness as usual: tests do not run inside the OS sandbox, so check on a real
+machine that a library you use does not need more. See <a href="../../installing-extensions/#the-operating-system-sandbox" rel="nofollow ugc noopener noreferrer">The operating-system sandbox</a>.</p>
+<p>A glob is a host name or a wildcard:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Glob</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>api.example.com</code></td>
+<td>exactly <code>api.example.com</code></td>
+</tr>
+<tr>
+<td><code>*.example.com</code></td>
+<td>one or more names in front of <code>example.com</code>, such as <code>a.example.com</code> or <code>a.b.example.com</code>. Not <code>example.com</code> itself</td>
+</tr>
+</tbody>
+</table></div>
+<p>Give one <code>network:</code> permission for each host. A glob is never a bare <code>*</code> and never a top-level domain (X304).</p>
+<p>The consent dialog lists the hosts, and a network permission is <strong>strong</strong>. A fetch to a host that no <code>network:</code> grant
+matches gets the error <code>denied</code>.</p>
+<h3 id="the-policy">The policy</h3>
+<p>SimuCraft checks the URL when the request starts, and again for every redirect:</p>
+<ul>
+<li><strong>HTTPS only</strong>, on port 443 only. No user name or password in the URL.</li>
+<li><strong>A domain name</strong>, never an IP address (in any notation).</li>
+<li><strong>The host must match a granted glob.</strong></li>
+<li><strong>Only public addresses.</strong> The name is looked up once, and every address it returns must be public. A loopback,
+private, link-local, multicast, documentation or other special address refuses the request, including an IPv4 address
+inside a mapped or translated IPv6 address. SimuCraft connects only to the addresses it checked.</li>
+<li><strong>No special names.</strong> A host name without a dot (<code>intranet</code>) and the endings <code>.local</code>, <code>.internal</code>, <code>.localhost</code> and <code>.home.arpa</code> are refused (<code>denied</code>), even with a matching grant. They only mean something on a private network. This applies with and without a proxy, so a grant such as <code>network:*.corp.internal</code> is accepted but every fetch to such a name is refused.</li>
+</ul>
+<p>Request headers <code>host</code>, <code>content-length</code>, <code>transfer-encoding</code>, <code>connection</code>, <code>upgrade</code>, <code>te</code> and <code>proxy-*</code> are refused.
+A proxy is used only when you set one in Settings, see <a href="../../installing-extensions/#behind-a-proxy" rel="nofollow ugc noopener noreferrer">Behind a proxy</a>.</p>
+<h3 id="with-a-proxy">With a proxy</h3>
+<p>With a proxy in <strong>Settings &gt; Extensions</strong>, SimuCraft connects only to the proxy, with <code>CONNECT</code>, and the proxy looks the host up. Everything else of the policy stays: the same checks of URL, grants and redirects. Before each request SimuCraft also looks the host up itself (for 2 seconds at most) and refuses it with <code>denied</code> when any address is not public. A lookup that fails does not stop the request, so the proxy's own rules are the last guard. A proxy refusing the tunnel is the error <code>network</code>. Mocked fetches in a test never use the proxy. See <a href="../../installing-extensions/#behind-a-proxy" rel="nofollow ugc noopener noreferrer">Behind a proxy</a>.</p>
+<h3 id="the-request">The request</h3>
+<p><code>http-fetch</code> takes one JSON text and returns one JSON text:</p>
+<pre tabindex="0"><code class="language-json">{"method": "GET", "url": "https://api.example.com/v1/status", "headers": [["Accept", "application/json"]], "timeoutMs": 5000}
+</code></pre>
+<ul>
+<li><code>method</code>: <code>GET</code>, <code>HEAD</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code> or <code>DELETE</code>.</li>
+<li><code>url</code>: an <code>https://</code> URL that matches a granted glob.</li>
+<li><code>headers</code> (optional): at most 32 pairs of name and value, each at most 8 KiB.</li>
+<li><code>body</code> (optional): text, or <code>bodyBase64</code> for bytes. At most 1 MiB.</li>
+<li><code>timeoutMs</code> (optional): from 100 to 30 000. The default is 15 000.</li>
+</ul>
+<p>The answer has the status and the response:</p>
+<pre tabindex="0"><code class="language-json">{"status": 200, "headers": [["content-type", "application/json"]], "body": "{\"ok\": true}", "url": "https://api.example.com/v1/status", "redirects": 0}
+</code></pre>
+<ul>
+<li><code>headers</code> has at most 64 pairs. <code>url</code> is the final address after redirects.</li>
+<li><code>body</code> is text when the body is UTF-8, and <code>bodyBase64</code> when it is not.</li>
+<li>A failure is <code>{"code", "message"}</code>, with one of these codes: <code>denied</code> (the host or the policy refused it, or there is
+no <code>network:</code> grant), <code>invalid</code> (the request is malformed), <code>timeout</code>, <code>too-large</code> (the body is over 10 MiB after
+decompression), <code>network</code>, <code>redirect</code> (a redirect was refused or there were more than 3), <code>rate</code> (more than 60 fetches
+in a minute) and <code>busy</code> (more than 8 fetches are running).</li>
+</ul>
+<p><strong>Redirects</strong> are followed by hand, at most 3. A <code>Location</code> is resolved against the current address and checked again. A
+303 answer turns the request into a <code>GET</code> without a body, and so does a 301 or 302 after a <code>POST</code>. The
+<code>authorization</code> header is dropped when the host changes.</p>
+<p><strong>Limits.</strong> An extension may start 60 fetches a minute, and at most 8 run at once. A fetch, with its redirects, has one
+budget of 30 seconds.</p>
+<p>Test runs never reach the network (see <a href="../04-testing-and-checking/#tests" rel="nofollow ugc noopener noreferrer">Tests</a>).</p>
+<hr/>
+<p><a href="../02-code-extensions/" rel="nofollow ugc noopener noreferrer">&lt;- Previous: Writing code extensions</a> · <a href="../" rel="nofollow ugc noopener noreferrer">Overview</a> · <a href="../04-testing-and-checking/" rel="nofollow ugc noopener noreferrer">Next: Testing and checking -&gt;</a></p>
+</div>
+<nav aria-label="Chapters" class="pager">
+<a class="button button-secondary" href="../02-code-extensions/" rel="prev">Previous: Writing code extensions</a><a class="button button-secondary" href="../04-testing-and-checking/" rel="next">Next: Testing and checking</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../../zh/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

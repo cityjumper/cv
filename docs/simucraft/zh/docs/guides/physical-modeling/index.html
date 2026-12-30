@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>物理建模 - SimuCraft 指南</title>
+<meta content="除了信号模块（输入、输出、箭头）之外，SimuCraft 还提供 用于非因果物理建模的物理模块：电阻、电机、质量、弹簧、泵、阀、液压缸、 水箱、热质量和电池。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/physical-modeling" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/physical-modeling" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/physical-modeling" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/physical-modeling" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/physical-modeling" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/physical-modeling" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/physical-modeling" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="物理建模 - SimuCraft 指南" property="og:title"/>
+<meta content="除了信号模块（输入、输出、箭头）之外，SimuCraft 还提供 用于非因果物理建模的物理模块：电阻、电机、质量、弹簧、泵、阀、液压缸、 水箱、热质量和电池。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/physical-modeling" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-modelling">建模</a></li>
+<li aria-current="page" lang="zh">物理建模</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">物理建模</h1>
+<p class="lead" lang="zh">除了信号模块（输入、输出、箭头）之外，SimuCraft 还提供 用于非因果物理建模的物理模块：电阻、电机、质量、弹簧、泵、阀、液压缸、 水箱、热质量和电池。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/physical-modeling/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/physical-modeling/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/physical-modeling/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/physical-modeling/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#物理域">物理域</a></li>
+<li class="toc-2"><a href="#搭建物理网络">搭建物理网络</a></li>
+<li class="toc-2"><a href="#求解方式">求解方式</a></li>
+<li class="toc-2"><a href="#网络动画视图">网络动画视图</a></li>
+<li class="toc-2"><a href="#3d-视图">3D 视图</a></li>
+<li class="toc-2"><a href="#示例">示例</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>除了信号模块（输入、输出、箭头）之外，SimuCraft 还提供 用于非因果物理建模的<strong>物理模块</strong>：电阻、电机、质量、弹簧、泵、阀、液压缸、
+水箱、热质量和电池。你只需像连接真实部件那样连接它们的<strong>物理端口</strong>，SimuCraft 会自动列出方程。物理连线没有方向，
+一个端口可以连接多条线。</p>
+<h2 id="物理域">物理域</h2>
+<p>每个物理端口都属于一个物理域。每个物理域都有一个<strong>跨变量</strong>（在两点之间测量）和一个<strong>通变量</strong>（流经各元件）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>物理域</th>
+<th>跨变量</th>
+<th>通变量</th>
+<th>端口和连线颜色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电气</td>
+<td>电压 (V)</td>
+<td>电流 (A)</td>
+<td>蓝色</td>
+</tr>
+<tr>
+<td>旋转机械</td>
+<td>角速度 (rad/s)</td>
+<td>转矩 (N·m)</td>
+<td>橙色</td>
+</tr>
+<tr>
+<td>平移机械</td>
+<td>速度 (m/s)</td>
+<td>力 (N)</td>
+<td>绿色</td>
+</tr>
+<tr>
+<td>液压与流体</td>
+<td>压力 (Pa)</td>
+<td>体积流量 (m³/s)</td>
+<td>紫色</td>
+</tr>
+<tr>
+<td>热</td>
+<td>温度 (degC)</td>
+<td>热流 (W)</td>
+<td>红色</td>
+</tr>
+</tbody>
+</table></div>
+<p>只有同一物理域的端口才能相连。耦合不同物理域的模块同时具有两个物理域的端口：<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">DC Motor</a>（电气与旋转）、
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Double-Acting Cylinder</a>（液压与平移）、
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Fixed-Displacement Pump</a>（旋转与液压）以及 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Wheel and Axle</a>（旋转与平移）。</p>
+<h2 id="搭建物理网络">搭建物理网络</h2>
+<ol>
+<li>从 Library 的 <strong>Physical</strong>（物理）领域中拖出物理模块。其子分组有 Electrical、Hydraulic、Thermal 等，另有 Multibody 和 Power Systems。</li>
+<li>从一个物理端口（彩色小方块）拖到同一物理域的另一个端口。</li>
+<li>在网络需要的地方添加<strong>参考</strong>：<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Electrical Reference</a>（接地）、
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Mechanical Translational Reference</a> 或
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Mechanical Rotational Reference</a>（固定机架），或
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Hydraulic Reference</a>（大气压下的油箱）。
+文档中标注为 <em>reference when unconnected</em> 的端口（例如传感器或源的壳体）会自动接到参考上。</li>
+<li>信号通过<strong>源</strong>进入（Controlled Voltage Source、Ideal Force Source、Controlled Flow Source、Controlled Heat Flow Source 等），
+通过<strong>传感器</strong>输出（Voltage Sensor、Ideal Translational Motion Sensor、Pressure Sensor、Temperature Sensor 等）。
+网络内部全是物理量；网络外部使用常规信号模块：控制器、示波器和 Data Inspector。</li>
+</ol>
+<p>质量、惯量、水箱、腔体和热质量只有<strong>一个</strong>端口：它们相对于参考运动或储存能量。</p>
+<h2 id="求解方式">求解方式</h2>
+<p>仿真开始前，每组相互连接的物理模块会成为一个<em>物理网络</em>。在求解器的每一步，SimuCraft 都像电路仿真器一样，用修正节点分析法求解网络。
+未知量是每个节点的跨变量值以及每个理想约束的流量；方程是“流入每个节点的流量之和为零”再加上各约束。非线性元件
+（节流口、二极管、摩擦、泵）用阻尼牛顿法求解。</p>
+<ul>
+<li><strong>储能元件是状态。</strong> 电容电压、质量速度、腔体压力、水箱液位、电感电流或弹簧力，都像其他状态一样由模型的求解器积分。</li>
+<li><strong>刚性连接会被正确处理。</strong> 一起转动的多个惯量、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Gear Box</a> 后面的惯量，或被理想速度源驱动的质量，
+都没有自己的状态。它们的惯量会加到（或折算到）与之相连的那个状态上。</li>
+<li><strong>通过传感器的反馈回路。</strong> 测量状态量（速度、位置、腔体中的压力）的传感器不直接依赖网络的输入，因此控制器可以通过它闭合回路，
+而不会形成代数环。会瞬时响应输入的传感器（例如没有容腔的泵出口压力）会单独在输入之后计算。</li>
+<li><strong>检查。</strong> 连接不同物理域是错误。网络中的快速动态会出现在求解器稳定性检查中，定步长过大时会给出警告。
+液压谐振通常需要 1 ms 或更小的步长。</li>
+</ul>
+<p>每个模块的方程都在其文档页中（在 Library 中双击该模块即可打开）。</p>
+<h2 id="网络动画视图">网络动画视图</h2>
+<p>运行之后，含物理网络的模型会在画布左上角显示 <strong>Animate network</strong>，无需添加可视化模块。打开后，运行过程会直接在图上回放：</p>
+<ul>
+<li>每条物理连接按其节点的跨变量（电压、角速度、速度、压力、温度）着色，在该物理域本次运行的范围内从冷蓝到暖红，并在导线上标出数值
+（栏下方的图例给出范围）；</li>
+<li>单端口转动模块（惯量、负载）显示一根随其转速积分而转动的辐条；</li>
+<li>单端口平动模块（质量块）随其速度积分而平移，缩放到半个模块宽度；</li>
+<li>热和液压模块按其温度或压力着色。</li>
+</ul>
+<p><strong>Play</strong> / <strong>Pause</strong>、时间滑块和速度（1x 在 10 秒内播完整个运行）控制回放。引擎为每个网络在最多 1500 个均匀分布的采样点上记录节点值。</p>
+<h2 id="3d-视图">3D 视图</h2>
+<p>每次运行物理模型都会根据模块自动生成 <strong>3D 视图</strong>：点击动画栏中的 <strong>3D view</strong>。每个物体按其自身参数（或其 <strong>3D</strong> 参数中的 CAD 网格）绘制，并随仿真运动；弹簧伸缩、轴转动、水箱充注，零件和导线按电压、压力或温度着色，无需动画模块。可选的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">3D Scene</a> 模块选择 <strong>3D</strong> 或 <strong>2D</strong> 视图。机构可由 <strong>Multibody</strong> 模块（<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">World Frame</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Revolute Joint</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Prismatic Joint</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Rigid Transform</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Solid</a>）搭建，或作为 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">URDF Robot</a> 导入。参见 <a href="../physical-3d-and-cad/" rel="nofollow ugc noopener noreferrer">3D 物理场景与 CAD 往返</a>。</p>
+<h2 id="示例">示例</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>示例</th>
+<th>物理域</th>
+<th>可以尝试</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../../examples/rlc_circuit/zh/" rel="nofollow ugc noopener noreferrer">RLC circuit</a></td>
+<td>电气</td>
+<td>在工作区中修改 <code>R_ohm</code>；20 欧姆为临界阻尼</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/dc_motor_speed_control/zh/" rel="nofollow ugc noopener noreferrer">DC motor speed control</a></td>
+<td>电气、旋转</td>
+<td>选中 PID 并按 Tune…</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/quarter_car_suspension/zh/" rel="nofollow ugc noopener noreferrer">Quarter-car suspension</a></td>
+<td>平移</td>
+<td>对 <code>b_susp</code> 做参数扫描</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/hydraulic_cylinder_position/zh/" rel="nofollow ugc noopener noreferrer">Hydraulic cylinder position</a></td>
+<td>液压、平移</td>
+<td>观察两个腔的压力；修改 <code>Kp</code></td>
+</tr>
+<tr>
+<td><a href="../../../../examples/two_tank_level_control/zh/" rel="nofollow ugc noopener noreferrer">Two-tank level control</a></td>
+<td>流体</td>
+<td>出口阀在 400 s 时开大；在 t_op = 300 处重新整定 PI</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/battery_pack_drive_cycle/zh/" rel="nofollow ugc noopener noreferrer">Battery pack drive cycle</a></td>
+<td>电气、电池、热</td>
+<td>增大 <code>I_avg</code> 并观察温度</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/house_heating_thermal/zh/" rel="nofollow ugc noopener noreferrer">House heating</a></td>
+<td>热</td>
+<td>修改墙体保温层厚度</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个示例在 <code>examples/tests/test_physical_examples.py</code> 中都有测试，各模块在 <code>python/tests/test_physical.py</code> 中与解析解进行比对。</p>
+<h2 id="限制">限制</h2>
+<ul>
+<li>物理连线不能跨越子系统边界：请把每个物理网络放在同一层级。</li>
+<li>只由弹簧（或电感）和力源（或电流源）相连的节点没有决定其运动的质量。请在该处添加一个小质量（或电容）。</li>
+<li>模块是集总参数的（管路和线路中没有波的传播）。流体属性为常数，压力为表压（相对于大气压）。</li>
+</ul>
+</div>
+<nav aria-label="建模中的更多指南" class="pager">
+<a class="button button-secondary" href="../state-chart-programming/" rel="prev">上一篇：状态图编程</a><a class="button button-secondary" href="../physical-3d-and-cad/" rel="next">下一篇：3D 物理场景与 CAD 往返</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/physical-modeling/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/physical-modeling/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/physical-modeling/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/physical-modeling/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

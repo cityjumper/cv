@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Writing a code extension in Rust - SimuCraft guides</title>
+<meta content="A code extension adds a view, commands, menu items and compare tabs to SimuCraft." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-extensions" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-extensions" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/rust-extensions" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/rust-extensions" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/rust-extensions" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/rust-extensions" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-extensions" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Writing a code extension in Rust - SimuCraft guides" property="og:title"/>
+<meta content="A code extension adds a view, commands, menu items and compare tabs to SimuCraft." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-extensions" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-extending-simucraft">Extending SimuCraft</a></li>
+<li aria-current="page" lang="en">Writing a code extension in Rust</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Writing a code extension in Rust</h1>
+<p class="lead" lang="en">A code extension adds a view, commands, menu items and compare tabs to SimuCraft.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/rust-extensions/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/rust-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/rust-extensions/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/rust-extensions/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#what-you-build">What you build</a></li>
+<li class="toc-2"><a href="#set-up">Set up</a></li>
+<li class="toc-2"><a href="#start-a-new-project">Start a new project</a></li>
+<li class="toc-2"><a href="#the-sdk-in-srcsimucraft_extrs">The SDK in src/simucraft_ext.rs</a></li>
+<li class="toc-3"><a href="#the-trait">The trait</a></li>
+<li class="toc-3"><a href="#typed-calls">Typed calls</a></li>
+<li class="toc-3"><a href="#views">Views</a></li>
+<li class="toc-3"><a href="#the-view_resolved-hook">The view_resolved hook</a></li>
+<li class="toc-2"><a href="#the-manifest">The manifest</a></li>
+<li class="toc-2"><a href="#finding-image-sets">Finding image sets</a></li>
+<li class="toc-2"><a href="#the-view-and-its-events">The view and its events</a></li>
+<li class="toc-2"><a href="#opening-a-compare">Opening a compare</a></li>
+<li class="toc-2"><a href="#menus">Menus</a></li>
+<li class="toc-2"><a href="#accept-actual">Accept actual</a></li>
+<li class="toc-2"><a href="#tests">Tests</a></li>
+<li class="toc-2"><a href="#the-extension-development-host">The Extension Development Host</a></li>
+<li class="toc-2"><a href="#build-and-package">Build and package</a></li>
+<li class="toc-2"><a href="#limits">Limits</a></li>
+<li class="toc-2"><a href="#file-pickers-the-image-clipboard-and-git-graph-reveal">File pickers, the image clipboard and Git Graph reveal</a></li>
+<li class="toc-2"><a href="#two-commits-and-changed-settings">Two commits and changed settings</a></li>
+<li class="toc-2"><a href="#what-is-not-there-yet">What is not there yet</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>A <strong>code extension</strong> adds a view, commands, menu items and compare tabs to SimuCraft. Its code is a WebAssembly
+component that runs in its own sandbox process, so a crash in it stops that extension and not SimuCraft. This guide
+walks through a real one, the <strong>Image Compare</strong> sample, and shows how to build your own from <code>simucraft ext new --lang rust</code>.</p>
+<p>The API reference is in <a href="../writing-extensions/#code-extensions" rel="nofollow ugc noopener noreferrer">Writing extensions</a>. Read it for the full list of
+methods, limits and error codes. To install and allow an extension, read <a href="../installing-extensions/" rel="nofollow ugc noopener noreferrer">Installing and managing extensions</a>.</p>
+<h2 id="what-you-build">What you build</h2>
+<p>Image Compare finds the pictures that your tests produce, scores them against the expected ones and opens compare tabs.
+Its pieces are:</p>
+<ul>
+<li>a side bar view, <strong>Image Compare</strong>, with one row per image set (its name, a status and the share of changed pixels);</li>
+<li>a setting, <strong>Image Compare: Sets</strong>, with the rules that find the sets in your project;</li>
+<li>a double-click on a row, which opens a compare tab with the expected and the actual picture side by side;</li>
+<li>menu items in Files (<strong>Compare Images</strong> for two marked pictures and <strong>Accept actual</strong> for one), in Source Control
+(<strong>Compare with HEAD</strong>) and in the Git Graph (<strong>Compare with Parent</strong> and <strong>Compare with Working Tree</strong>);</li>
+<li><strong>Accept actual</strong>, which copies the actual picture over the expected one, after you say yes each time.</li>
+<li>the actions that need API 1.3: <strong>Compare Picked Images...</strong> (a file dialog for two pictures), <strong>Copy Diff Image</strong> (the
+difference picture on the clipboard) and <strong>Open in Git Graph</strong> (see "File pickers, the image clipboard and Git Graph reveal" below).</li>
+<li>the actions that need API 1.4: <strong>Compare Between These Commits</strong> in the Git Graph (select two commits, then right-click) and
+settings that take effect at once (see "Two commits and changed settings" below).</li>
+</ul>
+<p>The sample is in <code>examples/extensions/image-compare-rs/</code>. Its README lists the files. The screenshots of the view and
+the compare tab are not in the repository, so this guide describes them in words.</p>
+<h2 id="set-up">Set up</h2>
+<p>You need Rust (with <code>rustup</code>) and the <code>wasm32-wasip2</code> target. You also need <code>uv</code> for the SimuCraft command line:</p>
+<pre tabindex="0"><code class="language-bash">rustup target add wasm32-wasip2
+</code></pre>
+<p>Run the commands in this guide from the <code>python/</code> folder of the repository, or use <code>simucraft</code> if it is on your path.</p>
+<h2 id="start-a-new-project">Start a new project</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext new ../image-compare --lang rust --id acme.image-compare --title "Image Compare"
+</code></pre>
+<ul>
+<li><code>&lt;dir&gt;</code> is the folder to create. It must be new or empty.</li>
+<li><code>--id</code> is <code>publisher.name</code>: lowercase letters, digits and dashes.</li>
+<li><code>--lang rust</code> writes a Rust code extension. <code>--lang python</code> is refused for now. Python code extensions are not practical
+yet, see <a href="../writing-extensions/#which-language" rel="nofollow ugc noopener noreferrer">Which language?</a>. The older flag <code>--code</code> still works and means the same as <code>--lang rust</code>.</li>
+</ul>
+<p>The folder has two parts. The Cargo project is at the top:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Cargo.toml</code></td>
+<td>the crate (its name is the file name of the <code>.wasm</code>)</td>
+</tr>
+<tr>
+<td><code>src/lib.rs</code></td>
+<td>your code: the view, the command and the lint rule of the template</td>
+</tr>
+<tr>
+<td><code>src/simucraft_ext.rs</code></td>
+<td>the SDK, copied from the release. It is yours to read and change</td>
+</tr>
+<tr>
+<td><code>wit/extension.wit</code></td>
+<td>the interface. Do not edit it</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>extension/</code> folder is the package that SimuCraft loads: <code>extension.yaml</code>, <code>README.md</code>, <code>icon.svg</code>, and <code>tests/</code>
+with a first test and a fixture model.</p>
+<p>The MCP server has the same choice. The tool <code>ext_new</code> takes <code>lang: "rust"</code> (or the older <code>code: true</code>), see
+<a href="../writing-extensions/#tools-for-assistants" rel="nofollow ugc noopener noreferrer">Tools for assistants</a>.</p>
+<h2 id="the-sdk-in-srcsimucraft_extrs">The SDK in <code>src/simucraft_ext.rs</code></h2>
+<p>The raw interface is one function in and one out: <code>handle(message)</code> gets each JSON-RPC message, and <code>host.call</code> sends a
+request. The SDK wraps both, so that you write methods, not JSON. It needs only the crates <code>serde_json</code> and <code>wit-bindgen</code>.</p>
+<h3 id="the-trait">The trait</h3>
+<p>Your extension is a type that implements <code>Extension</code>. Every method has a default, so you write only what you use:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>When SimuCraft calls it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialize(&amp;Init)</code></td>
+<td>once, when the extension loads. <code>init.granted</code> lists the permissions you were given</td>
+</tr>
+<tr>
+<td><code>command(id, Option&lt;MenuArg&gt;)</code></td>
+<td>a command runs: from the Command Palette, a key, the status bar or a menu item</td>
+</tr>
+<tr>
+<td><code>resolve_view(view) -&gt; Option&lt;Json&gt;</code></td>
+<td>SimuCraft asks for the tree of one of your views</td>
+</tr>
+<tr>
+<td><code>view_resolved(view)</code></td>
+<td>after the answer to <code>resolve_view</code> has been sent</td>
+</tr>
+<tr>
+<td><code>view_event(&amp;ViewEvent)</code></td>
+<td>the user selects, toggles, changes, clicks or submits something in a view</td>
+</tr>
+<tr>
+<td><code>lint(model, rules)</code></td>
+<td>the lint rules run on the open model</td>
+</tr>
+<tr>
+<td><code>notification(method, params)</code></td>
+<td>any other notification, such as <code>model/didOpen</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Then register the type once, at the top level of <code>lib.rs</code>:</p>
+<pre tabindex="0"><code class="language-rust">mod simucraft_ext;
+use simucraft_ext::*;
+
+#[derive(Default)]
+struct Ext;
+
+impl Extension for Ext {
+    fn command(&amp;mut self, id: &amp;str, _arg: Option&lt;MenuArg&gt;) {
+        if id == "acme.image-compare.hello" {
+            show_message("Hello!");
+        }
+    }
+}
+
+simucraft_ext::register!(Ext);
+</code></pre>
+<p><code>dispatch</code> (called by the registered entry point) reads each message, calls the right method and sends the answer that a
+request needs. A request that your code does not answer gets <code>null</code>, so an unknown method never breaks the extension.</p>
+<h3 id="typed-calls">Typed calls</h3>
+<p>Calls to SimuCraft return <code>RpcResult&lt;T&gt;</code>. An error is <code>Err(RpcError { code, message })</code>, and <code>code</code> is the JSON-RPC code
+(<code>PERMISSION_DENIED</code> is -32001, <code>NOT_FOUND</code> -32002, <code>NO_GESTURE</code> -32007 and <code>CANCELLED</code> -32008).</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Needs</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setting(key)</code></td>
+<td>the extension's own setting</td>
+<td>the value of one of its settings</td>
+</tr>
+<tr>
+<td><code>read_file(Root::Project, path)</code></td>
+<td><code>files.read:project</code></td>
+<td>a UTF-8 text file of at most 4 MiB</td>
+</tr>
+<tr>
+<td><code>model_get()</code></td>
+<td><code>files.read:model</code> or <code>model.edit</code></td>
+<td>the open model</td>
+</tr>
+<tr>
+<td><code>git_log(path, max)</code></td>
+<td><code>git:read</code></td>
+<td>commits, newest first</td>
+</tr>
+<tr>
+<td><code>image_metrics(&amp;a, &amp;b, threshold)</code></td>
+<td>the permission of each source</td>
+<td>the numbers of one comparison</td>
+</tr>
+<tr>
+<td><code>open_image_compare(&amp;Compare)</code></td>
+<td>a user gesture and the sources</td>
+<td>a compare tab</td>
+</tr>
+<tr>
+<td><code>copy_file(from, to)</code></td>
+<td>a gesture, <code>files.read:project</code> and a matching grant</td>
+<td>copies the file after the user says yes</td>
+</tr>
+<tr>
+<td><code>show_message</code>, <code>output</code>, <code>status_bar</code>, <code>update_view</code></td>
+<td>nothing</td>
+<td>a note, the Output channel, a status item, a new tree</td>
+</tr>
+<tr>
+<td><code>call(method, params)</code>, <code>notify(method, params)</code></td>
+<td>depends on the method</td>
+<td>raw JSON-RPC, for a method the SDK has no function for</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sources are <code>Source::file(path)</code>, <code>Source::git(rev, path)</code> and <code>Source::Missing</code>. Compare tabs are a <code>Compare</code> with a
+title and <code>Pane</code>s (a label and a source).</p>
+<h3 id="views">Views</h3>
+<p>A view is a tree you build with <code>view::</code> functions and return from <code>resolve_view</code>:</p>
+<ul>
+<li><code>view::markdown(text)</code> is text (Markdown);</li>
+<li><code>view::table(id, columns, rows)</code> is a table. Each column is <code>(id, label, width)</code>, and each row is <code>view::row(id, cells)</code>;</li>
+<li><code>view::form(id, fields, submit)</code> holds <code>view::checkbox</code>, <code>view::button</code>, <code>view::text</code>, <code>view::number</code> and <code>view::choice</code>;</li>
+<li><code>view::stack(children)</code> puts the nodes one under another.</li>
+</ul>
+<p>Each node has an id, and <code>view_event</code> gets the node, the kind of event (<code>select</code>, <code>toggle</code>, <code>change</code>, <code>click</code>, <code>submit</code>),
+and the item or field it happened in. After a change, send the new tree with <code>update_view(view, &amp;tree)</code>.</p>
+<h3 id="the-view_resolved-hook">The <code>view_resolved</code> hook</h3>
+<p><code>resolve_view</code> must answer at once. The SDK sends the answer first and then calls <code>view_resolved</code>. The sample uses
+this hook to start the first batch of scoring, so the user sees the rows right away and the scores fill in after. Work that
+you put in <code>view_resolved</code> still counts against the deadline of the same message (see <a href="#limits" rel="nofollow ugc noopener noreferrer">Limits</a>).</p>
+<h2 id="the-manifest">The manifest</h2>
+<p>The sample's <code>extension/extension.yaml</code> declares what the extension may do. Each permission is granted by the user before
+the extension runs. Here is what the sample asks for and why.</p>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:project
+  - git:read
+  - files.read:picked
+  - clipboard.write:image
+  - files.write:project:snapshots/*.png
+  - files.write:project:docs/media/*.png
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Why the sample needs it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files.read:project</code></td>
+<td>reads the pictures of the sets, and the file behind a Files or Source Control menu. <code>copy_file</code> also reads its source</td>
+</tr>
+<tr>
+<td><code>git:read</code> (<strong>strong</strong>)</td>
+<td>reads old versions of pictures for the Git Graph and HEAD compares, and the commit list. It reads every commit and deleted files too, so the consent dialog warns about it</td>
+</tr>
+<tr>
+<td><code>files.read:picked</code></td>
+<td>lets <strong>Compare Picked Images...</strong> ask you for two pictures in a file dialog and read exactly those. The extension never learns where they are</td>
+</tr>
+<tr>
+<td><code>clipboard.write:image</code></td>
+<td>lets <strong>Copy Diff Image</strong> put the difference picture of two marked files on the clipboard. The picture is drawn by SimuCraft</td>
+</tr>
+<tr>
+<td><code>files.write:project:snapshots/*.png</code> (<strong>strong</strong>)</td>
+<td>lets Accept actual replace a <code>snapshots/</code> picture. Nothing else in the project can be written</td>
+</tr>
+<tr>
+<td><code>files.write:project:docs/media/*.png</code> (<strong>strong</strong>)</td>
+<td>the same for <code>docs/media/</code>, where the chart of the sample's test is accepted</td>
+</tr>
+</tbody>
+</table></div>
+<p>The sample does not ask for <code>files.write:project</code>, which would allow any file, and it asks for no network and no model.</p>
+<p>The rest of the manifest declares what SimuCraft starts the code for:</p>
+<ul>
+<li><code>activationEvents</code> lists <code>onView:</code> for the side bar view and <code>onCommand:</code> for each command. Code runs only then.</li>
+<li><code>contributes.commands</code> gives each command its title. <code>contributes.views</code> puts the view in the side bar.</li>
+<li><code>contributes.settings</code> has three settings: <code>sets</code> (text, the rules, see below), <code>threshold</code> (a number from 0 to 255: a pixel
+differs when a channel differs by more than this) and <code>onlyDiffering</code> (a yes/no setting).</li>
+<li><code>contributes.menus</code> puts the commands in the menus. Each item has a <code>when</code> with a <code>selection</code> (<code>single</code>, <code>pair</code>, ...) and
+the file extensions it applies to. See <a href="#menus" rel="nofollow ugc noopener noreferrer">Menus</a>.</li>
+</ul>
+<h2 id="finding-image-sets">Finding image sets</h2>
+<p>The setting <code>sets</code> holds rules, separated by <code>;</code>. Each rule is one of:</p>
+<ul>
+<li><code>actual -&gt; expected</code>, or</li>
+<li><code>actual -&gt; expected -&gt; previous</code>.</li>
+</ul>
+<p>The <strong>first</strong> pattern finds the actual pictures. It may use <code>*</code> (any run of characters inside one name), <code>?</code> (one character)
+and <code>**</code> (any number of folders, also none). Its last part must contain <code>{name}</code>, which captures the name of the set (one or
+more characters). The other patterns are plain paths with <code>{name}</code>. A path that starts with <code>/</code> is taken from the project
+folder. Any other path is taken next to the actual picture.</p>
+<p>The default rules are:</p>
+<pre tabindex="0"><code>**/{name}.actual.png -&gt; {name}.expected.png -&gt; {name}.previous.png; target/shots/{name}.png -&gt; /docs/media/{name}.png; **/{name}.new.png -&gt; {name}.png -&gt; {name}.old.png
+</code></pre>
+<p>So a test that writes <code>snapshots/login.actual.png</code> is compared with <code>snapshots/login.expected.png</code>, and <code>target/shots/chart.png</code>
+with <code>docs/media/chart.png</code>. A set with no expected picture is <strong>New</strong>.</p>
+<p>Rules have these limits:</p>
+<ul>
+<li>at most 4 <code>*</code> in one part of a pattern, so that matching stays fast;</li>
+<li><code>**</code> does not enter a folder that starts with a dot, nor <code>target</code> or <code>node_modules</code>;</li>
+<li><code>expected</code> and <code>previous</code> are plain paths: no <code>*</code>, no <code>?</code> and no <code>..</code>;</li>
+<li>a rule that cannot be read is reported in the view as <code>rule 2: ...</code>, and the other rules still run;</li>
+<li>the walk of the project stops at 20 000 entries, 12 folders deep, 500 sets or 1 second. The view then says that the search
+stopped at a limit, so make the rules more specific.</li>
+</ul>
+<p>Sets are sorted by name. A row's id is <code>s</code> and its position, so <code>s4</code> is the fifth set.</p>
+<h2 id="the-view-and-its-events">The view and its events</h2>
+<p>The view lists every set with its status and its score. The status has a symbol in front, so it does not depend on colour:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Shown</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>… Pending</code></td>
+<td>not scored yet</td>
+</tr>
+<tr>
+<td><code>= Same</code></td>
+<td>the pixels are the same (the changed share is <code>0.00 %</code>)</td>
+</tr>
+<tr>
+<td><code>≠ Differs</code></td>
+<td>the pixels differ. The changed share is shown</td>
+</tr>
+<tr>
+<td><code>↔ Resized</code></td>
+<td>the actual picture has another size. No share is shown</td>
+</tr>
+<tr>
+<td><code>+ New</code></td>
+<td>there is no expected picture yet</td>
+</tr>
+<tr>
+<td><code>! Error</code></td>
+<td>a picture could not be read</td>
+</tr>
+</tbody>
+</table></div>
+<p>The share of changed pixels is</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>p</mi><mo>=</mo><mn>100</mn><mo>·</mo><mfrac><mrow><mi>d</mi></mrow><mrow><mi>n</mi></mrow></mfrac></mrow></math></div>
+<p>where <math display="inline"><mrow><mi>d</mi></mrow></math> is the number of pixels that differ and <math display="inline"><mrow><mi>n</mi></mrow></math> is the number of pixels, <math display="inline"><mrow><mi>w</mi><mo>·</mo><mi>h</mi></mrow></math>. For the 16 by 12 pictures of the
+sample, <math display="inline"><mrow><mi>n</mi><mo>=</mo><mn>192</mn></mrow></math>. A pixel differs when a channel differs by more than the threshold, so with threshold 0 any change counts.</p>
+<p><strong>Batched scoring.</strong> Scoring a picture costs a comparison in a child process. So the view scores in batches. One batch
+compares at most <strong>4 sets</strong> that have an expected picture, and stops after <strong>1.5 s</strong>. New sets cost nothing and are marked
+at once. After the view appears, the first batch runs. The <strong>Score more (N)</strong> button runs the next batch, where N is the
+number of sets that are still pending. Scores stay until a picture or the threshold changes. Each score records the
+expected path, the size and time of both pictures, and the threshold.</p>
+<p><strong>Controls.</strong> The checkbox <strong>Only differing</strong> hides the sets that are the same, and the summary says <code>Showing N.</code>
+<strong>Rescan</strong> reads the setting again, looks for the sets once more and scores the next batch. The summary counts the sets
+(<code>6 sets: 2 differ, 1 same, 1 new, 1 resized, 1 pending</code>) and names any rule that was not used.</p>
+<p><strong>Double-click</strong> a row to open its compare tab.</p>
+<p><strong>Accept actual</strong> appears under the table when the selected row differs. See <a href="#accept-actual" rel="nofollow ugc noopener noreferrer">Accept actual</a>.</p>
+<h2 id="opening-a-compare">Opening a compare</h2>
+<p>Each compare tab has panes. The sample builds these:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Title</th>
+<th>Panes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a set in the view</td>
+<td><code>login: expected vs actual</code></td>
+<td><code>expected</code>, <code>actual</code> and, when it exists, <code>previous</code></td>
+</tr>
+<tr>
+<td>two marked files in Files</td>
+<td><code>a.png vs b.png</code></td>
+<td>the two files, labelled by their names</td>
+</tr>
+<tr>
+<td>a changed image in Source Control</td>
+<td><code>logo.png: HEAD vs working tree</code></td>
+<td><code>HEAD</code> (git) and <code>working tree</code> (file)</td>
+</tr>
+<tr>
+<td>a file of a commit in the Git Graph</td>
+<td><code>logo.png: parent vs 6580ac4</code></td>
+<td><code>parent</code> and <code>commit 6580ac4</code></td>
+</tr>
+<tr>
+<td>a file of a commit, against now</td>
+<td><code>logo.png: 6580ac4 vs working tree</code></td>
+<td><code>commit 6580ac4</code> and <code>working tree</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A side that does not exist (an added file has no parent, a deleted one has no commit) is a <code>missing</code> source. The tab
+then shows that side as empty. The sample sets the tab's threshold from its setting.</p>
+<p>The window limits are: at most 4 compare tabs per extension, and a fifth call answers -32602. A picture that cannot be
+decoded shows in the tab itself.</p>
+<h2 id="menus">Menus</h2>
+<p>A menu item runs a command, and it receives one argument: what was selected. The SDK turns it into a <code>MenuArg</code>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Menu</th>
+<th><code>MenuArg</code></th>
+<th>Shape of the selection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files/context</code></td>
+<td><code>Files { paths }</code></td>
+<td><code>{"kind": "files", "paths": ["snapshots/login.actual.png"]}</code>, 1 to 50 paths</td>
+</tr>
+<tr>
+<td><code>scm/context</code></td>
+<td><code>Scm { files }</code></td>
+<td><code>{"kind": "scm", "files": [{"path", "status", "staged"}]}</code></td>
+</tr>
+<tr>
+<td><code>gitGraph/file</code></td>
+<td><code>CommitFile { commit, parents, path, old_path, status }</code></td>
+<td><code>{"kind": "commitFile", "commit", "parents", "path", "oldPath", "status"}</code></td>
+</tr>
+<tr>
+<td><code>gitGraph/commit</code></td>
+<td><code>Commits { hashes }</code></td>
+<td>one or two full commit ids</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>status</code> of a Git Graph file is the first letter git prints: <code>M</code>, <code>A</code>, <code>D</code> and so on. The sample uses it to decide which side
+is missing. Its <code>command</code> function matches the command id, then the argument:</p>
+<pre tabindex="0"><code class="language-rust">("compare-parent", Some(MenuArg::CommitFile { commit, parents, path, old_path, status })) =&gt; {
+    self.compare_parent(&amp;commit, parents.first().map(String::as_str), &amp;path, old_path.as_deref(), &amp;status)
+}
+</code></pre>
+<p>If the argument does not fit (say, two files were selected for <strong>Compare with HEAD</strong>), the sample shows a note that says
+how to use the item. Always handle a <code>None</code> or a wrong shape like this, because SimuCraft also runs commands from the
+Command Palette, with no argument.</p>
+<h2 id="accept-actual">Accept actual</h2>
+<p>Accept actual copies the actual picture over the expected one, with <code>copy_file(actual, expected)</code>. It can start in two ways:
+from the Files menu (for one <code>.png</code> that is the actual picture of a set) or from the button under the table (for the
+selected row, when it is not the same).</p>
+<ol>
+<li>From the Files menu, the sample first checks that the picture is the actual of a set. Otherwise it says so and stops.</li>
+<li><code>copy_file</code> reads and hashes the source at once. SimuCraft then asks <strong>"Replace snapshots/login.expected.png with
+snapshots/login.actual.png?"</strong> with <strong>Cancel</strong> and <strong>Replace</strong>. Nothing is written until you click Replace.</li>
+<li>The sample reacts to the answer:</li>
+</ol>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>Code</th>
+<th>What the sample does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>you click Replace</td>
+<td>none</td>
+<td>writes the file, shows <code>Accepted &lt;actual&gt; as &lt;expected&gt;.</code>, rescans and scores the set again</td>
+</tr>
+<tr>
+<td>the path is not in a granted pattern</td>
+<td>-32001 <code>PERMISSION_DENIED</code></td>
+<td>shows <code>Image Compare only writes snapshots/*.png, docs/media/*.png ...</code> and changes nothing</td>
+</tr>
+<tr>
+<td>the call did not follow a click</td>
+<td>-32007 <code>NO_GESTURE</code></td>
+<td>asks you to click Accept actual again</td>
+</tr>
+<tr>
+<td>you click Cancel, or the question expires</td>
+<td>-32008 <code>CANCELLED</code></td>
+<td>records <code>Accept of &lt;name&gt; was cancelled.</code> in the summary</td>
+</tr>
+<tr>
+<td>anything else</td>
+<td>any</td>
+<td>shows <code>Cannot accept &lt;actual&gt;: &lt;message&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A user gesture is needed for the question. A command that runs at start-up or from a timer cannot ask. After a refusal,
+SimuCraft lets the extension ask again only after a while (see <a href="../writing-extensions/#git-image-and-copy-methods" rel="nofollow ugc noopener noreferrer">Git, image and copy methods</a>).</p>
+<h2 id="tests">Tests</h2>
+<p>The sample has eleven harness tests, one file each in <code>extension/tests/</code>. A test file is JSON with a name and a list of
+steps. The steps run the commands, views and menus of your extension in the SimuCraft app, and check what happened:</p>
+<pre tabindex="0"><code class="language-json">{
+ "format": "extension-test-1",
+ "name": "Compare Images on two marked files in Files",
+ "project": "tests/project",
+ "steps": [
+  {
+   "do": "menu", "menu": "files/context", "command": "simucraft.image-compare-rs.compare",
+   "context": {"paths": ["snapshots/login.expected.png", "snapshots/login.actual.png"]},
+   "expect": {"editorCount": 1, "editors": [{"title": "login.expected.png vs login.actual.png (Image Compare)",
+     "panes": [{"label": "login.expected.png", "kind": "file", "path": "snapshots/login.expected.png"},
+               {"label": "login.actual.png", "kind": "file", "path": "snapshots/login.actual.png"}]}]}
+  }
+ ]
+}
+</code></pre>
+<p>The eleven tests are:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discover.test.json</code></td>
+<td>the six sets of the default rules. After <strong>Score more</strong>: 3 differ, 1 same, 1 new, 1 resized, and the shares 4.17 %, 1.56 % and 8.33 %</td>
+</tr>
+<tr>
+<td><code>settings.test.json</code></td>
+<td>a broken rule is reported as <code>rule 2</code>, and threshold 6 makes <code>ui/button</code> the same</td>
+</tr>
+<tr>
+<td><code>filter.test.json</code></td>
+<td><strong>Only differing</strong> shows 5 rows, and a click opens a compare tab</td>
+</tr>
+<tr>
+<td><code>pair.test.json</code></td>
+<td>two marked files in Files open one tab with the two panes</td>
+</tr>
+<tr>
+<td><code>git-graph.test.json</code></td>
+<td>Git Graph: parent and working tree compares, for an added, a changed and a deleted file</td>
+</tr>
+<tr>
+<td><code>scm.test.json</code></td>
+<td>Source Control: HEAD compares, and an added file has no picture on either side</td>
+</tr>
+<tr>
+<td><code>accept.test.json</code></td>
+<td>Accept actual from Files and from the view, after the user says <code>accept</code>. The file's hash changes</td>
+</tr>
+<tr>
+<td><code>accept-refused.test.json</code></td>
+<td>a path outside the grant is refused, and a cancelled question changes nothing</td>
+</tr>
+<tr>
+<td><code>pick.test.json</code></td>
+<td>Compare Picked Images: the fake user picks two files and a tab opens with two <code>picked</code> panes; a closed dialog and a wrong number of files open nothing</td>
+</tr>
+<tr>
+<td><code>clipboard.test.json</code></td>
+<td>Copy Diff Image: the difference of two marked files is put on the clipboard at the size of the pictures</td>
+</tr>
+<tr>
+<td><code>reveal.test.json</code></td>
+<td>Open in Git Graph: the newest commit that changed a file is revealed, with the file</td>
+</tr>
+</tbody>
+</table></div>
+<p>The test project is <code>extension/tests/project/</code>: pictures 16 by 12 pixels (192 pixels), written by <code>fixtures.py</code>. The
+tests check these values (the pixel counts are from <code>fixtures.py</code>):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Case</th>
+<th>Changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>snapshots/login</code></td>
+<td>the button grew by one row: 8 pixels differ</td>
+<td>4.17 % (<code>Differs</code>)</td>
+</tr>
+<tr>
+<td><code>snapshots/home</code></td>
+<td>identical pictures</td>
+<td>0.00 % (<code>Same</code>)</td>
+</tr>
+<tr>
+<td><code>snapshots/about</code></td>
+<td>no expected picture</td>
+<td><code>New</code></td>
+</tr>
+<tr>
+<td><code>snapshots/wide</code></td>
+<td>the actual picture is 4 pixels wider</td>
+<td><code>Resized</code></td>
+</tr>
+<tr>
+<td><code>target/shots/chart</code> against <code>docs/media/chart</code></td>
+<td>3 pixels differ</td>
+<td>1.56 % (<code>Differs</code>)</td>
+</tr>
+<tr>
+<td><code>ui/button</code> (third default rule)</td>
+<td>a 4 by 4 block differs by 6 per channel</td>
+<td>8.33 % (<code>Differs</code>), or <code>Same</code> at threshold 6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before the first <strong>Score more</strong>, one set is still pending. The first batch compared four sets (<code>home</code>, <code>login</code>, <code>wide</code> and
+<code>chart</code>) and stopped before <code>ui/button</code>. <code>snapshots/about</code> is new and needed no comparison.</p>
+<p>Each step may check the result in <code>messages</code>, <code>output</code>, <code>view</code>, <code>editors</code>, <code>editorCount</code>, <code>metrics</code>, <code>files</code> (hashes of files
+after the step) and <code>confirm</code> (the answer the test gives to a question). The full list of steps and checks is in
+<a href="../writing-extensions/#tests" rel="nofollow ugc noopener noreferrer">Tests</a>. Run the tests with:</p>
+<pre tabindex="0"><code class="language-bash">cd python &amp;&amp; uv run python -m simucraft ext test ../examples/extensions/image-compare-rs/extension
+</code></pre>
+<p><code>ext test</code> first checks the manifest strictly, then runs the tests in the SimuCraft app. It needs that app: set
+<code>SIMUCRAFT_BIN</code> to the binary you want to test, or see <a href="../writing-extensions/#tests" rel="nofollow ugc noopener noreferrer">Tests</a> for the search order.
+The Python test <code>examples/tests/test_extension_image_compare_rs.py</code> checks the manifest, the stamp of <code>main.wasm</code>, the
+fixtures and the package, and runs this same harness.</p>
+<h2 id="the-extension-development-host">The Extension Development Host</h2>
+<p>To try an extension while you write it, start SimuCraft on its folder. Nothing is installed:</p>
+<pre tabindex="0"><code class="language-bash">simucraft --ext-dev examples/extensions/image-compare-rs/extension
+</code></pre>
+<p>A second window opens with a banner that names the extension, and only that extension is loaded. The permissions are asked
+once and kept in memory. When you rebuild <code>main.wasm</code>, press <strong>Mod+Alt+R</strong> (Cmd+Option+R on macOS) or use the <strong>Reload</strong>
+button of the banner. See <a href="../writing-extensions/#the-extension-development-host" rel="nofollow ugc noopener noreferrer">The Extension Development Host</a>.</p>
+<h2 id="build-and-package">Build and package</h2>
+<p>The sample commits its built file, so the tests need no Rust toolchain. Its <code>extension/main.wasm</code> is 307,752 bytes.
+A build of your own works like this:</p>
+<pre tabindex="0"><code class="language-bash">cargo build --release --target wasm32-wasip2
+cp target/wasm32-wasip2/release/image_compare.wasm extension/main.wasm
+</code></pre>
+<p>The <code>.wasm</code> file name follows the crate name, so a crate <code>image_compare</code> gives <code>image_compare.wasm</code>. The sample, whose crate
+is <code>image_compare_rs</code>, builds with <code>python build.py</code> instead, in <code>examples/extensions/image-compare-rs/</code>. It:</p>
+<ul>
+<li>builds in release mode with <code>--locked</code>, and with <code>--remap-path-prefix</code> for your home folder, the cargo folder and the
+sample folder, so the file holds none of your paths;</li>
+<li>copies the result to <code>extension/main.wasm</code>;</li>
+<li>writes <code>build-stamp.json</code> with the SHA-256 of the build inputs (<code>Cargo.toml</code>, <code>Cargo.lock</code>, the WIT file and <code>src/*.rs</code>), the
+SHA-256 of the <code>.wasm</code> and the <code>rustc</code> version.</li>
+</ul>
+<p><code>python build.py --check</code> builds and reports (exit 1) when the committed file or the stamp differ. Another <code>rustc</code> can give
+other bytes, so CI gives a warning and not an error. The test <code>test_wasm_matches_its_stamp_and_holds_no_private_paths</code>
+fails when the sources change and the file is not rebuilt. The decision is recorded in ADR 0067, in <code>docs/adr/</code>.</p>
+<p>Check the package, then install it for your user:</p>
+<pre tabindex="0"><code class="language-bash">cd python
+uv run python -m simucraft ext validate ../examples/extensions/image-compare-rs/extension --strict
+mkdir -p ../dist
+uv run python -m simucraft ext package ../examples/extensions/image-compare-rs/extension --out ../dist
+uv run python -m simucraft ext install ../dist/simucraft.image-compare-rs-0.1.0.scext
+</code></pre>
+<p><code>ext package</code> writes <code>&lt;id&gt;-&lt;version&gt;.scext</code> into the folder given by <code>--out</code>, and the same input gives the same bytes. <code>ext install</code> accepts an extension folder
+or a <code>.scext</code> file, validates it first and refuses on errors. It replaces another installed version of the same id. Users
+allow a code extension in the dialog described in <a href="../installing-extensions/#allowing-a-code-extension" rel="nofollow ugc noopener noreferrer">Allowing a code extension</a>.</p>
+<h2 id="limits">Limits</h2>
+<p>The sample works inside these limits. The API limits apply to every extension; see <a href="../writing-extensions/#limits" rel="nofollow ugc noopener noreferrer">Limits</a>.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+<th>Where it applies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>deadline of <code>view/resolve</code> and <code>view/event</code></td>
+<td>2 s</td>
+<td>the whole message, including <code>view_resolved</code></td>
+</tr>
+<tr>
+<td>deadline of <code>command/execute</code></td>
+<td>10 s</td>
+<td>a command</td>
+</tr>
+<tr>
+<td>deadline of <code>lint/run</code> and <code>initialize</code></td>
+<td>5 s</td>
+<td>each</td>
+</tr>
+<tr>
+<td>deadline of notifications (such as <code>model/didOpen</code>)</td>
+<td>1 s</td>
+<td>each</td>
+</tr>
+<tr>
+<td><code>image/metrics</code> and <code>git/*</code> wait</td>
+<td>15 s</td>
+<td>the answer from SimuCraft</td>
+</tr>
+<tr>
+<td>scoring batch</td>
+<td>4 sets, 1.5 s</td>
+<td>the sample's own budget (see the note below the table)</td>
+</tr>
+<tr>
+<td>project walk for the sets</td>
+<td>20 000 entries, 12 folders, 500 sets, 1 s</td>
+<td>the sample's rules</td>
+</tr>
+<tr>
+<td><code>*</code> in one part of a rule</td>
+<td>4</td>
+<td>the sample's rules</td>
+</tr>
+<tr>
+<td>compare tabs</td>
+<td>4 per extension</td>
+<td><code>window/openImageCompare</code></td>
+</tr>
+<tr>
+<td><code>.wasm</code> file</td>
+<td>16 MiB at most. The sample is 307,752 bytes, and its test allows 512 KiB</td>
+<td>the package</td>
+</tr>
+</tbody>
+</table></div>
+<p>A message has one deadline in the sandbox, and <code>view_resolved</code> runs inside the deadline of its <code>view/resolve</code>. The sample's walk
+(1 s at most) and its first batch (1.5 s at most) each fit in 2 s, but together they can pass it on a slow project. A project
+with many files should use more specific rules.</p>
+<h2 id="file-pickers-the-image-clipboard-and-git-graph-reveal">File pickers, the image clipboard and Git Graph reveal</h2>
+<p>Three actions of the sample use the methods of API 1.3 (the reference is in <a href="../writing-extensions/" rel="nofollow ugc noopener noreferrer">Writing code extensions</a>):</p>
+<ul>
+<li><strong>Compare Picked Images...</strong> (Command Palette). <code>pick_files(title, 2, 2, &amp;["png", ...])</code> opens SimuCraft's file dialog. The sample gets
+a handle and a name for each file, never a path, and opens a compare tab with <code>Source::Picked(handle)</code> panes. If you close
+the dialog, the call answers <code>CANCELLED</code> and nothing opens.</li>
+<li><strong>Copy Diff Image</strong> (Files menu, two marked pictures). <code>copy_diff_image(&amp;a, &amp;b, threshold)</code> asks SimuCraft to draw the
+difference and put it on the clipboard. The message says the size of the picture.</li>
+<li><strong>Open in Git Graph</strong> (Files menu, one picture). The sample reads the newest commit that touched the file with <code>git_log</code> and calls
+<code>reveal_in_git_graph(&amp;hash, Some(path))</code>. SimuCraft shows the Git Graph with that commit selected and the file marked.</li>
+</ul>
+<p>Each of them needs a user gesture: they run from a command or a menu item, never from a timer. A call without one answers
+<code>NO_GESTURE</code> and the sample says to run the action again.</p>
+<h2 id="two-commits-and-changed-settings">Two commits and changed settings</h2>
+<p>Two things of API 1.4 (the reference is in <a href="../writing-extensions/" rel="nofollow ugc noopener noreferrer">Writing code extensions</a>):</p>
+<ul>
+<li><strong>Compare Between These Commits</strong> (Git Graph, two commits selected: click one, Ctrl/Cmd-click or Shift-click the other, then
+right-click). The command gets <code>MenuArg::Commits { hashes }</code> with both ids. The sample calls <code>git/diffNames</code> (with <code>call</code>, as
+the SDK has no function for it yet), keeps the pictures among the files that differ and opens a compare tab for the first one:
+an added file has <code>Source::Missing</code> on the older side, a deleted one on the newer side. When more than one picture differs, a
+note says which others there are. Without <code>git:read</code> the item is not shown at all.</li>
+<li><strong>Settings at once.</strong> SimuCraft sends <code>settings/changed</code> with <code>{keys, settings}</code> when you change one of the sample's
+settings. The sample implements <code>Extension::notification</code>, reads the rules and the threshold again when they are among the
+keys, and updates its view. The new scores wait for <strong>Score more</strong>, because a notification may take only 1 s.</li>
+</ul>
+<p>The tests of both are in <code>extension/tests/</code>: <code>commits.test.json</code>, <code>settings-changed.test.json</code>, and four files that use
+<code>withoutPermissions</code> to check what the sample does without <code>git:read</code>, without the write permissions, and without the
+permissions of the file dialog and the clipboard.</p>
+<h2 id="what-is-not-there-yet">What is not there yet</h2>
+<ul>
+<li><strong>Other picture formats for Accept actual.</strong> The Files menu item is offered for <code>.png</code> files only. The copy itself is limited to the granted patterns.</li>
+</ul>
+</div>
+<nav aria-label="More guides in Extending SimuCraft" class="pager">
+<a class="button button-secondary" href="../installing-extensions/" rel="prev">Previous: Installing and managing extensions</a><a class="button button-secondary" href="../releasing/" rel="next">Next: Releasing SimuCraft</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/rust-extensions/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/rust-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/rust-extensions/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/rust-extensions/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

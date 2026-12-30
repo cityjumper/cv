@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Machine temperature from a database - SimuCraft examples</title>
+<meta content="Logged plant data in a SQLite database, replayed into a model. data/factory.db holds an hour of measurements from three machines, sampled every 10 s: the load in kW, the temperature in °C and the vibration in mm/s (open it in the Database Explorer)." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/machine_temperature_db" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/machine_temperature_db" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/machine_temperature_db" hreflang="x-default" rel="alternate"/>
+<link href="../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="Machine temperature from a database - SimuCraft examples" property="og:title"/>
+<meta content="Logged plant data in a SQLite database, replayed into a model. data/factory.db holds an hour of measurements from three machines, sampled every 10 s: the load in kW, the temperature in °C and the vibration in mm/s (open it in the Database Explorer)." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/machine_temperature_db" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../"><img alt="" class="brand-mark" height="32" src="../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../ide/">IDE</a>
+<a aria-current="true" href="../">Examples</a>
+
+<a href="../../languages/">Languages</a>
+<a href="../../docs/">Docs</a>
+<a href="../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../">Examples</a></li>
+<li><a href="../#g-model-structure">Model structure</a></li>
+<li aria-current="page">Machine temperature from a database</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Machine temperature from a database</h1>
+<div class="lead" lang="en"><p>Logged plant data in a SQLite database, replayed into a model. <code>data/factory.db</code> holds an hour of
+measurements from three machines, sampled every 10 s: the load in kW, the temperature in °C and the
+vibration in mm/s (open it in the <a href="../../docs/guides/database-explorer/" rel="nofollow ugc noopener noreferrer">Database Explorer</a>).</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>Intermediate</span>
+</p>
+<dl class="field-list">
+<div><dt>Group</dt><dd><a href="../#g-model-structure">Model structure</a></dd></div>
+<div><dt>Domains</dt><dd class="chips"><span class="chip">Continuous</span><span class="chip">Data Import &amp; Export</span><span class="chip">Math Operations</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="machine_temperature_db.json" href="model.json">Download model JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=machine_temperature_db">Open in SimuCraft</a>
+<span class="hint">Needs SimuCraft installed; it asks before it opens the example. In SimuCraft: Help &gt; Examples, or File &gt; Open <code>examples/machine_temperature_db.json</code>.</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../static/gallery/machine_temperature_db-diagram-dark.webp"/> <img alt="Block diagram of the model: Machine temperature from a database" decoding="async" fetchpriority="high" height="614" loading="eager" src="../../static/gallery/machine_temperature_db-diagram-light.webp" width="1160"/>
+</picture>
+</div>
+<figcaption class="hint">
+    The model's block diagram, as SimuCraft draws it (commit 8ef9658).
+    <a class="only-light" href="../../static/gallery/machine_temperature_db-diagram-light.webp">Open the full-size diagram</a><a class="only-dark" href="../../static/gallery/machine_temperature_db-diagram-dark.webp">Open the full-size diagram</a> </figcaption>
+</figure>
+<div class="prose gallery-prose" lang="en">
+<p>Two <a href="../../docs/#blocks" rel="nofollow ugc noopener noreferrer">From Database</a> blocks query the machine chosen by the workspace variable
+<code>machine</code>:</p>
+<pre tabindex="0"><code class="language-sql">SELECT t, load_kw FROM measurements WHERE machine_id = :machine ORDER BY t
+SELECT t, temperature_c FROM measurements WHERE machine_id = :machine ORDER BY t
+</code></pre>
+<p>The measured load drives a first-order thermal model of the machine,</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>τ</mi><mover><mi>T</mi><mo>˙</mo></mover><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><msub><mi>T</mi><mrow><mi>a</mi><mi>m</mi><mi>b</mi></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mi>R</mi><mspace></mspace><mi>P</mi></mrow></math></div>
+<p>with time constant <math display="inline"><mrow><mi>τ</mi></mrow></math> = <code>tau</code> and temperature rise <math display="inline"><mrow><mi>R</mi></mrow></math> = <code>R</code> per kW, and the scope compares the
+model with the measured temperature. A few readings are missing in the database (NULL); the block
+skips them and interpolates.</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">Try it</h2>
+<ol>
+<li>Run the model: for the pump (<code>machine = 1</code>, <code>tau = 600</code>, <code>R = 2.0</code>) the model follows the
+measurement within about 0.3 °C.</li>
+<li>Set <code>machine = 2</code> (the fan) and run again: the model is off by several degrees.</li>
+<li>Fit the fan: <code>tau = 400</code>, <code>R = 3.0</code> match it. (Response Optimization in Design can find them.)</li>
+<li>Open the Database Explorer, right-click <code>measurements</code> &gt; <strong>Column Statistics</strong>: 12 temperature
+readings are NULL.</li>
+<li>Query the compressor's vibration after 2900 s (<code>machine_id = 3</code>): its bearing starts to fail at
+3000 s.</li>
+</ol>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">Results from the simulation run</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../static/gallery/machine_temperature_db-plot-dark.webp"/> <img alt="Plot of the signals of the simulation run of Machine temperature from a database" decoding="async" height="528" loading="lazy" src="../../static/gallery/machine_temperature_db-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">The plot of a real run (0.31 s), generated by SimuCraft at commit 8ef9658.</figcaption>
+</figure>
+<h3 id="run-values-h">Values from the simulation run (generated)</h3>
+<div aria-label="Values from the simulation run" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">Signal</th><th scope="col">Final</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead>
+<tbody>
+<tr><th scope="row">model_c</th><td>38.43</td><td>20</td><td>46.43</td></tr>
+<tr><th scope="row">measured_c</th><td>38.14</td><td>19.69</td><td>47.02</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">Blocks used</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../docs/#blocks">Constant</a></li><li><a class="chip" href="../../docs/#blocks">From Database</a></li><li><a class="chip" href="../../docs/#blocks">Scope</a></li><li><a class="chip" href="../../docs/#blocks">Sum</a></li><li><a class="chip" href="../../docs/#blocks">Transfer Fcn</a></li> </ul>
+</section>
+<nav aria-label="More examples in Model structure" class="pager">
+<a class="button button-secondary" href="../model_reference_closed_loop/" rel="prev">Previous: Model references and co-simulation</a><a class="button button-secondary" href="../data_import_export/" rel="next">Next: Data import and export</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

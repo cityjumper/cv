@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Simulation à événements discrets - guides SimuCraft</title>
+<meta content="La bibliothèque Discrete Event modélise des systèmes où les choses se produisent à des instants distincts : un client arrive, une machine termine une pièce, un patient voit un médecin, une voie ouvre." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/discrete-event-simulation" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/discrete-event-simulation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/discrete-event-simulation" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/discrete-event-simulation" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/discrete-event-simulation" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/discrete-event-simulation" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/discrete-event-simulation" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Simulation à événements discrets - guides SimuCraft" property="og:title"/>
+<meta content="La bibliothèque Discrete Event modélise des systèmes où les choses se produisent à des instants distincts : un client arrive, une machine termine une pièce, un patient voit un médecin, une voie ouvre." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/discrete-event-simulation" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Exemples</a>
+
+<a href="../../../languages/">Langages</a>
+<a aria-current="true" href="../../">Documentation</a>
+<a href="../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentation</a></li>
+<li><a href="../../#group-domains">Domaines</a></li>
+<li aria-current="page" lang="fr">Simulation à événements discrets</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Simulation à événements discrets</h1>
+<p class="lead" lang="fr">La bibliothèque Discrete Event modélise des systèmes où les choses se produisent à des instants distincts : un client arrive, une machine termine une pièce, un patient voit un médecin, une voie ouvre.</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/discrete-event-simulation/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/discrete-event-simulation/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/discrete-event-simulation/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/discrete-event-simulation/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#concepts">Concepts</a></li>
+<li class="toc-2"><a href="#blocs">Blocs</a></li>
+<li class="toc-2"><a href="#connexions-dentités">Connexions d'entités</a></li>
+<li class="toc-2"><a href="#durées-et-attributs-sont-des-expressions-python">Durées et attributs sont des expressions Python</a></li>
+<li class="toc-2"><a href="#nombres-aléatoires-et-réplications">Nombres aléatoires et réplications</a></li>
+<li class="toc-2"><a href="#signaux-en-entrée-et-en-sortie">Signaux en entrée et en sortie</a></li>
+<li class="toc-2"><a href="#statistiques">Statistiques</a></li>
+<li class="toc-2"><a href="#lanimation">L'animation</a></li>
+<li class="toc-3"><a href="#scènes--une-image-du-système-réel">Scènes : une image du système réel</a></li>
+<li class="toc-2"><a href="#le-journal-dévénements">Le journal d'événements</a></li>
+<li class="toc-2"><a href="#logique-personnalisée--le-bloc-simpy-process">Logique personnalisée : le bloc SimPy Process</a></li>
+<li class="toc-2"><a href="#code-et-approbation">Code et approbation</a></li>
+<li class="toc-2"><a href="#stratégies-réplications-et-optimisation">Stratégies, réplications et optimisation</a></li>
+<li class="toc-2"><a href="#exemples">Exemples</a></li>
+<li class="toc-2"><a href="#références">Références</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>La bibliothèque <strong>Discrete Event</strong> modélise des systèmes où les choses se produisent à des instants distincts : un client arrive,
+une machine termine une pièce, un patient voit un médecin, une voie ouvre. Entre ces <strong>événements</strong>, rien ne change,
+donc le temps passe d'un événement au suivant. Les systèmes d'attente (commerces, hôpitaux, aéroports, centres d'appels,
+usines, entrepôts, réseaux) sont modélisés de cette façon.</p>
+<p>Les blocs font transiter des <strong>entités</strong> (clients, patients, pièces, passagers, paquets) le long de <strong>connexions d'entités</strong>.
+Les entités attendent dans des files, sont servies, retardées, aiguillées et regroupées, et utilisent des <strong>ressources</strong> partagées comme le personnel.
+Les blocs s'exécutent sur <a href="https://simpy.readthedocs.io" rel="nofollow ugc noopener noreferrer">SimPy</a>, la bibliothèque standard de Python pour les événements discrets, à l'intérieur
+du moteur à base de temps de SimuCraft. Ainsi, le flux d'entités et les signaux partagent un même modèle : les longueurs de file alimentent des oscilloscopes,
+de la logique et des diagrammes d'états, et les signaux peuvent ouvrir des portes, changer le nombre de serveurs ou fixer le taux d'arrivée.</p>
+<p>Après une simulation, le bloc <strong>Entity Animation</strong> rejoue le journal d'événements sous forme d'animation interactive. Les entités
+se déplacent sur une image du système réel (un plan) ou sur le schéma de blocs, à côté de graphiques en direct.</p>
+<h2 id="concepts">Concepts</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Entité</strong></td>
+<td>un élément qui circule dans le modèle. Il a un type et des <strong>attributs</strong> libres (<code>priority</code>, <code>acuity</code>, <code>drink</code>, <code>size</code>)</td>
+</tr>
+<tr>
+<td><strong>Événement</strong></td>
+<td>un instant où l'état change : une arrivée, la fin d'un service, une panne, l'ouverture d'une porte</td>
+</tr>
+<tr>
+<td><strong>File</strong></td>
+<td>des entités en attente, en ordre FIFO, LIFO ou de priorité</td>
+</tr>
+<tr>
+<td><strong>Serveur</strong></td>
+<td>sert jusqu'à <em>c</em> entités à la fois pendant une durée de service (aléatoire)</td>
+</tr>
+<tr>
+<td><strong>Ressource</strong></td>
+<td>unités partagées que les entités <strong>saisissent</strong> (<em>seize</em>) puis <strong>relâchent</strong> (<em>release</em>) : médecins, lits, grues</td>
+</tr>
+<tr>
+<td><strong>Blocage</strong></td>
+<td>une entité ne quitte un bloc que lorsque le bloc suivant l'accepte. Un serveur terminé dont le successeur est plein garde son entité et sa capacité (il est <em>bloqué</em>), comme une machine devant un convoyeur plein</td>
+</tr>
+<tr>
+<td><strong>Statistique</strong></td>
+<td>mesurée pendant la simulation : nombre dans un bloc, temps d'attente, taux d'utilisation, débit, temps dans le système</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="blocs">Blocs</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloc</th>
+<th>Fait</th>
+<th>Usage typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Generator</a></td>
+<td>crée des entités à intervalles aléatoires ou fixes, ou en flux de Poisson dont le <strong>taux est un signal</strong></td>
+<td>arrivées, commandes, pièces</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Queue</a></td>
+<td>stocke des entités en ordre FIFO / LIFO / priorité, capacité optionnelle (bloquer ou rejeter quand elle est pleine)</td>
+<td>files d'attente, tampons</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Server</a></td>
+<td><em>c</em> serveurs, une durée de service, des <strong>pannes</strong> optionnelles, nombre de serveurs issu d'un signal</td>
+<td>guichets, machines, scanners</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Delay</a></td>
+<td>retient chaque entité pendant une durée, sans limite de capacité ; dans l'animation, les entités se déplacent le long d'un chemin</td>
+<td>marche, transport, séchage</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Terminator</a></td>
+<td>les entités quittent le modèle ; le bloc les compte, ainsi que leur temps dans le système</td>
+<td>sorties</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Output Switch</a></td>
+<td>aiguille vers une de <em>n</em> sorties : tour à tour, probabilités, une expression, <strong>file la plus courte</strong>, première disponible</td>
+<td>choix, voies, boucles de reprise</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Gate</a></td>
+<td>laisse passer les entités tant que son signal de commande est &gt; 0,5</td>
+<td>horaires d'ouverture, voies, logique de commande</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Set Attribute</a></td>
+<td>affecte des attributs avec des instructions Python</td>
+<td>tri, étiquettes d'aiguillage, couleurs</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resource Pool</a></td>
+<td>unités partagées ; le nombre d'unités vient d'un signal (équipes)</td>
+<td>personnel, lits, équipements</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Seize</a> / <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Release</a></td>
+<td>prennent et rendent des unités d'un pool ; les entités attendent dans Seize, par ordre de priorité si elle est indiquée</td>
+<td>traitement par un médecin, utilisation d'une grue</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Batch</a> / <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Unbatch</a></td>
+<td>regroupent <em>N</em> entités en une, puis les séparent à nouveau</td>
+<td>cartons, palettes, groupes</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">SimPy Process</a></td>
+<td>logique personnalisée sous forme de générateur SimPy (<code>yield timeout(...)</code>, <code>yield from seize(...)</code>)</td>
+<td>tout ce que les autres blocs ne peuvent pas exprimer</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Animation</a></td>
+<td>la vue animée après une simulation, et l'export du journal d'événements</td>
+<td>présenter et vérifier un modèle</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="connexions-dentités">Connexions d'entités</h2>
+<p>Les ports d'entités sont des <strong>triangles</strong> qui indiquent le sens du flux (entrées à gauche, sorties à droite).
+Les connexions d'entités sont dessinées en sarcelle avec une flèche. Glissez depuis une sortie vers une entrée, ou depuis une entrée vers une
+sortie : la connexion est toujours enregistrée dans le sens où circulent les entités. Règles :</p>
+<ul>
+<li>Une sortie d'entités alimente exactement <strong>un</strong> bloc. Pour diviser un flux, utilisez un <strong>Entity Output Switch</strong>.</li>
+<li>Plusieurs sorties peuvent alimenter une même entrée : les flux <strong>fusionnent</strong>, comme plusieurs scanners menant à un même couloir.</li>
+<li>Chaque sortie d'entités doit être connectée. Terminez chaque flux par un <strong>Entity Terminator</strong>.</li>
+</ul>
+<h2 id="durées-et-attributs-sont-des-expressions-python">Durées et attributs sont des expressions Python</h2>
+<p>Les durées sont des expressions, évaluées pour chaque entité. L'entité est <code>e</code>, ses attributs sont aussi visibles par leur nom, le temps est <code>t</code>,
+et les variables de l'espace de travail du modèle peuvent être utilisées :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Écrire</th>
+<th>Signifie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>5</code>, <code>takt</code></td>
+<td>une constante (ou une variable de l'espace de travail)</td>
+</tr>
+<tr>
+<td><code>exponential(2.5)</code></td>
+<td>exponentielle de moyenne 2,5 (sans mémoire : arrivées de Poisson, service aléatoire)</td>
+</tr>
+<tr>
+<td><code>uniform(1, 3)</code>, <code>triangular(2, 4, 9)</code></td>
+<td>uniforme ; triangulaire avec minimum, valeur la plus probable, maximum</td>
+</tr>
+<tr>
+<td><code>normal(10, 2)</code></td>
+<td>normale, tronquée à 0 pour que les durées ne soient jamais négatives</td>
+</tr>
+<tr>
+<td><code>lognormal(30, 10)</code></td>
+<td>lognormale de <strong>moyenne 30 et d'écart type 10</strong> (de la variable elle-même)</td>
+</tr>
+<tr>
+<td><code>erlang(3, 6)</code>, <code>gamma(k, theta)</code>, <code>weibull(k, lam)</code></td>
+<td>Erlang à 3 phases et de moyenne 6 ; gamma ; Weibull</td>
+</tr>
+<tr>
+<td><code>discrete({'A': 0.7, 'B': 0.3})</code>, <code>randint(1, 4)</code>, <code>bernoulli(0.1)</code></td>
+<td>attributs : un choix selon des probabilités, un entier, vrai/faux</td>
+</tr>
+<tr>
+<td><code>lognormal(60, 15) if acuity &lt;= 2 else exponential(20)</code></td>
+<td>tout ce que Python peut calculer à partir de l'entité</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les <strong>Attributes</strong> du générateur et le bloc <strong>Set Attribute</strong> exécutent des instructions Python pour chaque entité, par exemple
+<code>acuity = discrete({1: 0.1, 2: 0.3, 3: 0.6})</code>. Les attributs <code>icon</code>, <code>color</code> et <code>label</code> modifient la façon dont
+l'entité est dessinée dans l'animation.</p>
+<p>Ces blocs exécutent du Python. Les instructions simples (affectations, <code>if</code>, <code>for</code>, <code>while</code>, <code>import numpy as np</code>) s'exécutent en mode restreint et ne demandent aucune approbation. Un <code>def</code>, une <code>lambda</code>, un autre import, une fonction native comme <code>type()</code> ou <code>getattr</code>, ou une écriture d'attribut comme <code>e.color = 'red'</code> demande d'approuver le code du bloc avant sa première exécution (voir <a href="./#code-et-approbation" rel="nofollow ugc noopener noreferrer">Code et approbation</a>). Pour rester simple, écrivez l'attribut par son nom (<code>color = 'red'</code>).</p>
+<h2 id="nombres-aléatoires-et-réplications">Nombres aléatoires et réplications</h2>
+<p>Chaque bloc qui tire des échantillons possède son propre flux aléatoire, dérivé de la variable d'espace de travail <strong><code>des_seed</code></strong>
+(par défaut 0) et du nom du bloc. Une simulation est donc reproductible. Ajouter ou modifier un bloc ne change pas les nombres aléatoires
+des autres, de sorte que deux variantes d'un modèle se comparent avec les mêmes arrivées (<em>nombres aléatoires communs</em>).
+Modifier <code>des_seed</code> donne une <strong>réplication</strong> indépendante. Une simulation unique d'un modèle stochastique n'est qu'un échantillon : comparez les conceptions
+sur plusieurs réplications, par exemple avec <strong>Control Design → Parameter Sweep</strong> sur <code>des_seed</code>, et indiquez la moyenne avec un intervalle de confiance.</p>
+<h2 id="signaux-en-entrée-et-en-sortie">Signaux en entrée et en sortie</h2>
+<p><strong>Sorties statistiques.</strong> Chaque bloc a un paramètre <em>Statistic outputs</em> : une liste de noms séparés par des virgules, et
+chaque nom ajoute un port de sortie de signal.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Nom</th>
+<th>Blocs</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n</code></td>
+<td>tous ceux qui ont un séjour</td>
+<td>entités dans le bloc à présent</td>
+</tr>
+<tr>
+<td><code>in</code>, <code>out</code></td>
+<td>tous</td>
+<td>entités entrées / sorties</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>tous ceux qui ont un séjour</td>
+<td>temps moyen passé dans le bloc (par les entités sorties)</td>
+</tr>
+<tr>
+<td><code>navg</code>, <code>max</code></td>
+<td>tous ceux qui ont un séjour</td>
+<td>moyenne temporelle et plus grand nombre dans le bloc</td>
+</tr>
+<tr>
+<td><code>dropped</code></td>
+<td>file, générateur</td>
+<td>entités rejetées (file pleine, ou bloc suivant plein)</td>
+</tr>
+<tr>
+<td><code>busy</code>, <code>util</code>, <code>down</code>, <code>blocked</code>, <code>capacity</code></td>
+<td>serveur</td>
+<td>serveurs occupés, taux d'utilisation moyen, 1 pendant une panne, entités terminées en attente de sortie, nombre de serveurs</td>
+</tr>
+<tr>
+<td><code>count</code>, <code>tis</code>, <code>thru</code>, <code>tis_max</code></td>
+<td>terminateur</td>
+<td>entités sorties, temps moyen / le plus long dans le système, débit</td>
+</tr>
+<tr>
+<td><code>busy</code>, <code>available</code>, <code>util</code>, <code>waiting</code>, <code>capacity</code></td>
+<td>pool de ressources</td>
+<td>unités utilisées, libres, taux d'utilisation moyen, entités en attente, unités</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>générateur</td>
+<td>entités créées</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Entrées de signal.</strong> L'<strong>Entity Gate</strong> a une entrée de commande. Cocher <em>Arrival rate from input</em> (générateur),
+<em>Number of servers from input</em> (serveur) ou <em>Number of units from input</em> (pool de ressources) ajoute une entrée. Une
+fonction du temps, une table de correspondance, un diagramme d'états ou toute logique peut piloter ces entrées.</p>
+<p><strong>Cadencement.</strong> Tous les blocs à événements discrets d'un modèle s'exécutent dans un même environnement SimPy, que le moteur fait avancer à
+chaque pas majeur <em>t</em> : d'abord, tous les événements jusqu'à <em>t</em> inclus ont lieu, puis les sorties statistiques sont lues,
+puis les entrées de signal sont verrouillées et agissent à <em>t</em>. Les événements conservent leurs instants exacts quel que soit le pas ; le pas
+ne fixe que la fréquence des échanges de signaux. Choisissez-le petit par rapport aux durées du modèle (par exemple
+0,5 min quand les services durent des minutes). Le réseau n'a pas de transmission directe, donc une rétroaction comme longueur de file → relais → porte n'est pas une boucle algébrique.</p>
+<h2 id="statistiques">Statistiques</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Statistique</th>
+<th>Définition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nombre moyen dans un bloc (<math display="inline"><mrow><mi>L</mi></mrow></math>)</td>
+<td><math display="inline"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>T</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>n</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow></math> (moyenne pondérée par le temps)</td>
+</tr>
+<tr>
+<td>temps moyen dans un bloc (<math display="inline"><mrow><mi>W</mi></mrow></math>)</td>
+<td>séjour moyen des entités sorties</td>
+</tr>
+<tr>
+<td>taux d'utilisation</td>
+<td><math display="inline"><mrow><mfrac><mrow><mo>∫</mo><mtext>busy</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow><mrow><mo>∫</mo><mtext>capacity</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>débit</td>
+<td>entités passant par un terminateur par unité de temps</td>
+</tr>
+</tbody>
+</table></div>
+<p>La <strong>loi de Little</strong> <math display="inline"><mrow><mi>L</mi><mo>=</mo><mi>λ</mi><mi>W</mi></mrow></math> les relie pour tout bloc d'un système stable, et sert à vérifier un modèle : les statistiques d'une longue simulation la vérifient de près.
+Les chiffres incluent le début de la simulation, quand le modèle est vide. Lorsque les résultats en régime permanent comptent, retirez une période de chauffe en comparant les chiffres d'une simulation plus longue,
+ou lisez les signaux après la chauffe.</p>
+<p>L'onglet <strong>Statistics</strong> de l'animation liste chaque bloc à la fin de la simulation. Dans les tests,
+<code>simucraft.testkit.run_model(...).des("Queue")</code> renvoie les mêmes chiffres.</p>
+<h2 id="lanimation">L'animation</h2>
+<p>Ajoutez un bloc <strong>Entity Animation</strong> (sans ports) et lancez le modèle. <strong>Double-cliquez</strong> sur le bloc, ou appuyez sur
+<strong>▶ Play animation</strong> dans ses Properties, pour jouer la simulation dans la vue web de SimuCraft (ancrée à droite).
+<strong>Open in browser</strong> ouvre la même page dans votre navigateur. La page est un fichier HTML unique qui fonctionne hors ligne,
+vous pouvez donc l'envoyer à des personnes sans SimuCraft. Sans bloc Entity Animation, la simulation écrit tout de même une animation par défaut.</p>
+<p>Sur la page, vous pouvez lire, mettre en pause (espace), changer la vitesse (multiples du <em>Playback speed</em> du bloc, en unités de temps du modèle par seconde) et faire glisser le curseur de temps. Déplacez et zoomez la scène à la souris ; un double-clic l'ajuste à la vue.
+Survolez une entité pour voir ses attributs et depuis combien de temps elle est dans son bloc. À droite se trouvent des tuiles d'indicateurs (KPI),
+des graphiques avec un curseur au temps actuel, et un onglet <strong>Statistics</strong>.</p>
+<p>Ce que vous voyez :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dessiné</th>
+<th>Signifie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>entités en ligne ou en grille</td>
+<td>en attente dans une file ou un Seize, dans l'ordre où elles sortiront (ordre de priorité pour les files prioritaires)</td>
+</tr>
+<tr>
+<td>entités sur des emplacements</td>
+<td>en service ; un emplacement vert est occupé, un <strong>anneau orange</strong> signifie terminé mais <strong>bloqué</strong>, un bord rouge indique que le serveur est <strong>en panne</strong>, les emplacements en pointillés sont fermés (moins de serveurs)</td>
+</tr>
+<tr>
+<td>entités se déplaçant le long d'un chemin</td>
+<td>dans un Entity Delay (marche, transport)</td>
+</tr>
+<tr>
+<td>icônes d'unité à côté d'une entité</td>
+<td>unités de ressource qu'elle détient (un médecin avec le patient) ; les unités libres attendent au pool</td>
+</tr>
+<tr>
+<td>une barre verte / rouge</td>
+<td>un Entity Gate, ouvert / fermé</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le bouton <strong>3D</strong> montre la même relecture en 3D : l'image de la scène devient le sol, les entités sont des panneaux ou des boîtes (bus, navires, conteneurs), les emplacements de serveur sont des plots qui changent de couleur, et vous tournez autour de la scène à la souris. Une scène peut s'ouvrir en 3D (<code>"view": "3d"</code>).</p>
+<p>L'animation est le lecteur de SimuCraft, construit sur des bibliothèques open source connues : <a href="https://d3js.org" rel="nofollow ugc noopener noreferrer">D3</a> dessine la scène 2D
+(SVG, panoramique et zoom), <a href="https://threejs.org" rel="nofollow ugc noopener noreferrer">Three.js</a> la vue 3D, et <a href="https://plotly.com/javascript/" rel="nofollow ugc noopener noreferrer">Plotly</a>
+les graphiques. Tout est intégré, rien n'est téléchargé.</p>
+<p><strong>Construire une scène à partir de zéro</strong> (dessiner le plan, placer les blocs, les lignes, les emplacements et les chemins, le style et la 3D)
+est expliqué pas à pas dans le guide <a href="../des-animation-scenes/" rel="nofollow ugc noopener noreferrer">Construire une scène d'animation</a>.</p>
+<h3 id="scènes--une-image-du-système-réel">Scènes : une image du système réel</h3>
+<p>Sans scène, la disposition suit le schéma de blocs. Un <strong>fichier de scène</strong> (JSON, le <em>Scene file</em> du bloc,
+relatif au modèle) place les blocs sur une image du système réel :</p>
+<pre tabindex="0"><code class="language-json">{
+  "width": 960, "height": 540,
+  "background": "coffee_shop.svg",
+  "ink": "#cfd6dd",
+  "blockStyle": "badge",
+  "clock": {"start": "07:30"},
+  "entities": {"size": 18, "colorBy": "drink",
+               "colors": {"espresso": "#d08c4c", "latte": "#f1dcc0", "tea": "#7cc58a"}},
+  "blocks": {
+    "Line":     {"x": 140, "y": 281, "w": 410, "h": 30, "dir": "left"},
+    "Baristas": {"x": 590, "y": 222, "w": 300, "h": 40, "slots": [[625, 242], [725, 242], [825, 242]]},
+    "Pickup":   {"x": 640, "y": 290, "w": 280, "h": 120, "style": "none",
+                 "path": [[725, 262], [820, 330], [910, 410], [950, 415]]},
+    "Set tag":  {"hidden": true}
+  },
+  "charts": [{"title": "Customers in line", "blocks": ["Line"]}, {"title": "Time in shop", "kind": "tis"}],
+  "kpis": [{"label": "In line", "block": "Line", "stat": "n"}, {"label": "Served", "block": "Exit", "stat": "count"}]
+}
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Clé</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code>, <code>height</code></td>
+<td>le système de coordonnées de la scène (le fond est étiré à cette taille)</td>
+</tr>
+<tr>
+<td><code>background</code></td>
+<td>une image (SVG, PNG, JPEG) relative au fichier de scène, intégrée dans la page</td>
+</tr>
+<tr>
+<td><code>ink</code></td>
+<td>couleur des étiquettes et des compteurs dessinés sur l'image</td>
+</tr>
+<tr>
+<td><code>blockStyle</code></td>
+<td>comment les blocs sont dessinés : <code>box</code> (cadre, nom et compteur), <code>label</code> (nom et compteur), <code>badge</code> (compteur seul), <code>none</code></td>
+</tr>
+<tr>
+<td><code>clock.start</code></td>
+<td>affiche l'heure du jour (<code>"08:00"</code>) au lieu du temps du modèle (l'unité de temps doit être <code>s</code>, <code>min</code> ou <code>h</code>)</td>
+</tr>
+<tr>
+<td><code>entities</code></td>
+<td><code>size</code> ; <code>colorBy</code>, un attribut avec <code>colors</code> par valeur ; <code>icons</code> et <code>colors</code> par type d'entité</td>
+</tr>
+<tr>
+<td><code>blocks</code></td>
+<td>par nom de bloc : <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code> (la zone) ; <code>dir</code> (<code>left</code>, <code>right</code>, <code>up</code>, <code>down</code> : dans quel sens une file grandit depuis sa tête) ; <code>slots</code> (positions des serveurs ou des premières places d'une file) ; <code>spacing</code> ; <code>path</code> (polyligne suivie dans un délai) ; <code>style</code> ; <code>label</code> ; <code>hidden</code> ; <code>badgeDx</code>, <code>badgeDy</code></td>
+</tr>
+<tr>
+<td><code>links</code></td>
+<td><code>"show"</code> ou <code>"hidden"</code> : dessine les connexions d'entités (affichées par défaut sans fond)</td>
+</tr>
+<tr>
+<td><code>legend</code></td>
+<td><code>[{"label", "color", "icon"}]</code> au lieu de la légende automatique</td>
+</tr>
+<tr>
+<td><code>charts</code></td>
+<td><code>[{"title", "blocks": [...]}]</code> (entités dans les blocs au fil du temps) ou <code>{"kind": "tis"}</code> (histogramme du temps dans le système aux terminateurs)</td>
+</tr>
+<tr>
+<td><code>kpis</code></td>
+<td><code>[{"label", "block", "stat"}]</code> avec <code>stat</code> = <code>n</code>, <code>mean</code>, <code>util</code>, <code>count</code>, <code>tis</code> ou <code>wip</code> (entités dans le modèle)</td>
+</tr>
+<tr>
+<td><code>view</code>, <code>view3d</code></td>
+<td><code>"view": "3d"</code> s'ouvre en 3D ; <code>view3d</code> règle les formes des entités (<code>box</code>, <code>sphere</code>, <code>sprite</code>), la caméra et les hauteurs des blocs ; <code>yaw3d</code> d'un bloc oriente les entités au repos (voir <a href="../des-animation-scenes/" rel="nofollow ugc noopener noreferrer">Construire une scène d'animation</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les plans des exemples dans <code>examples/scenes/</code> sont des fichiers SVG simples que vous pouvez copier et modifier dans n'importe quel éditeur vectoriel, comme Inkscape.</p>
+<h2 id="le-journal-dévénements">Le journal d'événements</h2>
+<p><em>Event log file</em> dans le bloc Entity Animation écrit les événements de la simulation après chaque simulation :</p>
+<ul>
+<li>
+<p><strong><code>.csv</code></strong> : une ligne par événement : temps, entité, type d'entité, événement (<code>create</code>, <code>enter</code>, <code>done</code>, <code>dispose</code>,
+<code>drop</code>, <code>seize</code>, <code>release</code>, <code>set</code>, <code>batch</code>, <code>state</code>), bloc, type de bloc et détails. Ouvrez-le dans un tableur ou avec pandas.</p>
+</li>
+<li>
+<p><strong><code>.xes</code></strong> : la norme IEEE 1849 pour la <strong>fouille de processus</strong> (<em>process mining</em>). Chaque entité est un cas et chaque séjour dans un bloc est
+une activité, avec des instants de début et de fin. Des outils comme PM4Py, ProM, Disco et Celonis le lisent pour découvrir
+la carte du processus, le rejouer et trouver les goulots d'étranglement et les variantes. Par exemple, avec PM4Py :</p>
+<pre tabindex="0"><code class="language-python">import pm4py
+log = pm4py.read_xes("ed_log.xes")
+net, im, fm = pm4py.discover_petri_net_inductive(log)
+pm4py.view_petri_net(net, im, fm)
+</code></pre>
+</li>
+<li>
+<p><strong><code>.json</code></strong> : la trace complète qu'utilise l'animation.</p>
+</li>
+</ul>
+<h2 id="logique-personnalisée--le-bloc-simpy-process">Logique personnalisée : le bloc SimPy Process</h2>
+<p>Quand les blocs de flux ne suffisent pas, écrivez le séjour de l'entité sous forme de générateur SimPy :</p>
+<pre tabindex="0"><code class="language-python">yield from seize("Crane")          # wait for a unit of the pool named Crane
+yield timeout(uniform(20, 30))     # unloading
+release("Crane")
+if e.containers &gt; 40:
+    yield timeout(10)              # customs check for large ships
+e.color = "orange"
+</code></pre>
+<p><code>env</code> est le <code>simpy.Environment</code>, donc tout événement SimPy fonctionne (<code>env.timeout</code>, <code>AnyOf</code>, ...). Le bloc a une capacité (entités présentes à la fois), et son séjour se termine quand le code retourne.</p>
+<p>Les mathématiques derrière tout cela (ordonnancement des événements, variables aléatoires, règles de file, statistiques, analyse des sorties et vérifications par rapport à la théorie des files d'attente) sont dans le guide <a href="../discrete-event-mathematics/" rel="nofollow ugc noopener noreferrer">Mathématiques de la simulation à événements discrets</a>.</p>
+<h2 id="code-et-approbation">Code et approbation</h2>
+<p>Le Python d'un modèle s'exécute avec vos droits lorsqu'il n'est pas simple ; SimuCraft demande donc votre approbation avant sa première exécution :</p>
+<ul>
+<li><strong>SimPy Process</strong> : demande toujours, car son générateur dispose de tout Python. Les exemples fournis sont exemptés dans une copie propre.</li>
+<li><strong>Set Attribute</strong> et <strong>Entity Generator</strong> : les instructions simples s'exécutent sans question. Un <code>def</code>, une <code>lambda</code>, un autre import,
+une fonction native comme <code>type()</code> ou <code>getattr</code>, ou une écriture d'attribut demande, une fois pour chaque bloc et version de son code.</li>
+<li>Le <strong>code de l'espace de travail</strong> du modèle demande de la même façon (voir <a href="../workspace/" rel="nofollow ugc noopener noreferrer">Espace de travail et variables du modèle</a>).</li>
+</ul>
+<p>La boîte de dialogue est <em>Run code from this model?</em>. Modifier une expression de temps ou un nombre ne redemande pas. Voir
+<a href="../co-simulation/#approuver-les-programmes-lancés-par-un-modèle" rel="nofollow ugc noopener noreferrer">Approuver les programmes lancés par un modèle</a>.</p>
+<h2 id="stratégies-réplications-et-optimisation">Stratégies, réplications et optimisation</h2>
+<p>Une simulation d'un modèle stochastique n'est qu'un échantillon. Pour comparer des stratégies ou choisir une conception, utilisez
+<code>simucraft.des.experiment</code> dans un script Python ou un test :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Fonction</th>
+<th>Fait</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run(model, ws, seed)</code></td>
+<td>une simulation avec les valeurs de l'espace de travail <code>ws</code> (par exemple <code>{"servers": 3, "rule": "'fifo'"}</code>) et <code>des_seed = seed</code></td>
+</tr>
+<tr>
+<td><code>replicate(model, ws, measure, reps)</code></td>
+<td><code>measure(run)</code> sur des réplications indépendantes : moyenne, écart type et intervalle de confiance à 95 %</td>
+</tr>
+<tr>
+<td><code>compare(model, configs, measure, reps)</code></td>
+<td>chaque configuration sur les <strong>mêmes graines</strong> (nombres aléatoires communs), avec les différences appariées par rapport à la première</td>
+</tr>
+<tr>
+<td><code>anneal(model, space, objective, measure)</code></td>
+<td><strong>recuit simulé</strong> sur un espace de conception discret (nombres de serveurs, puissances, règles), chaque conception évaluée sur les mêmes graines, résultats mis en cache</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>measure</code> est une fonction quelconque d'une simulation, par exemple <code>lambda r: r.des("Queue")["mean_time"]</code>. Les pages d'animation ne sont pas écrites pendant les expériences. L'exemple <a href="../../#example-des_bus_depot_optimize" rel="nofollow ugc noopener noreferrer">optimisation du dépôt de bus</a> compare quatre stratégies de recharge et optimise le nombre et la puissance des chargeurs par rapport à un coût annuel. La méthode est décrite dans le <a href="../discrete-event-mathematics/" rel="nofollow ugc noopener noreferrer">guide de mathématiques</a>, section 7.</p>
+<h2 id="exemples">Exemples</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Modèle</th>
+<th>Montre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../../examples/des_coffee_shop/fr/" rel="nofollow ugc noopener noreferrer">Café</a></td>
+<td>file et baristas pendant le coup de feu du matin ; le taux d'arrivée est un signal</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_emergency_department/fr/" rel="nofollow ugc noopener noreferrer">Urgences</a></td>
+<td>infirmiers de tri, médecins par équipes, priorité selon la gravité, réanimation, observation</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_manufacturing_line/fr/" rel="nofollow ugc noopener noreferrer">Ligne de fabrication</a></td>
+<td>tampons finis et blocage, pannes, rebuts, mise en cartons</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_airport_security/fr/" rel="nofollow ugc noopener noreferrer">Sécurité aéroportuaire</a></td>
+<td>choix de la voie la plus courte, un superviseur en State Chart ouvrant des voies selon les longueurs de file</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_bus_depot/fr/" rel="nofollow ugc noopener noreferrer">Dépôt de bus électriques</a></td>
+<td>stratégies de recharge (FIFO, charge la plus faible, départ au plus tôt, marge la plus faible) et échéances ; s'ouvre en 3D</td>
+</tr>
+<tr>
+<td><a href="../../#example-des_bus_depot_optimize" rel="nofollow ugc noopener noreferrer">Optimisation du dépôt de bus</a></td>
+<td>stratégies sur de nombreuses nuits, recuit simulé des chargeurs et de la puissance, confirmation</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_port_terminal/fr/" rel="nofollow ugc noopener noreferrer">Terminal à conteneurs</a></td>
+<td>postes à quai et grues comme deux pools de ressources, affectation des grues dans un SimPy Process, marées via des portes</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_network_router/fr/" rel="nofollow ugc noopener noreferrer">Routeur réseau</a></td>
+<td>classes de paquets, un tampon à rejet prioritaire, latence par classe ; animé sans scène</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="références">Références</h2>
+<ul>
+<li>A. M. Law, <em>Simulation Modeling and Analysis</em>, 5th ed., McGraw-Hill, 2015</li>
+<li>J. Banks, J. S. Carson, B. L. Nelson, D. M. Nicol, <em>Discrete-Event System Simulation</em>, 5th ed., Pearson, 2010</li>
+<li>S. Robinson, <em>Simulation: The Practice of Model Development and Use</em>, 2nd ed., Palgrave, 2014</li>
+<li>J. D. C. Little, « A proof for the queuing formula L = λW », <em>Operations Research</em> 9(3), 1961</li>
+<li>Documentation SimPy : <a href="https://simpy.readthedocs.io" rel="nofollow ugc noopener noreferrer">https://simpy.readthedocs.io</a></li>
+<li>IEEE 1849-2016, <em>Standard for eXtensible Event Stream (XES)</em> ; W. van der Aalst, <em>Process Mining</em>, 2nd ed., Springer, 2016</li>
+<li>S. Kirkpatrick, C. D. Gelatt, M. P. Vecchi, « Optimization by simulated annealing », <em>Science</em> 220(4598), 1983</li>
+</ul>
+</div>
+<nav aria-label="Autres guides dans Domaines" class="pager">
+<a class="button button-secondary" href="../control-design/" rel="prev">Précédent : Démarches de conception de commande</a><a class="button button-secondary" href="../discrete-event-mathematics/" rel="next">Suivant : Mathématiques de la simulation à événements discrets</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/discrete-event-simulation/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/discrete-event-simulation/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/discrete-event-simulation/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/discrete-event-simulation/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

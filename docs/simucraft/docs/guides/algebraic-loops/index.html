@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Algebraic loops: finding and breaking them - SimuCraft guides</title>
+<meta content="An algebraic loop is a feedback loop that has no delay in it." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/algebraic-loops" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/algebraic-loops" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/algebraic-loops" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/algebraic-loops" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/algebraic-loops" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/algebraic-loops" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/algebraic-loops" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Algebraic loops: finding and breaking them - SimuCraft guides" property="og:title"/>
+<meta content="An algebraic loop is a feedback loop that has no delay in it." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/algebraic-loops" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-verification">Verification</a></li>
+<li aria-current="page" lang="en">Algebraic loops: finding and breaking them</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Algebraic loops: finding and breaking them</h1>
+<p class="lead" lang="en">An algebraic loop is a feedback loop that has no delay in it.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/algebraic-loops/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/algebraic-loops/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/algebraic-loops/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/algebraic-loops/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#direct-feedthrough">Direct feedthrough</a></li>
+<li class="toc-2"><a href="#how-simucraft-finds-loops">How SimuCraft finds loops</a></li>
+<li class="toc-3"><a href="#atomic-subsystems">Atomic subsystems</a></li>
+<li class="toc-3"><a href="#fmu-loops-at-start-up">FMU loops at start-up</a></li>
+<li class="toc-2"><a href="#using-the-loop-finder">Using the loop finder</a></li>
+<li class="toc-3"><a href="#in-the-ide">In the IDE</a></li>
+<li class="toc-3"><a href="#from-the-command-line">From the command line</a></li>
+<li class="toc-3"><a href="#from-claude">From Claude</a></li>
+<li class="toc-2"><a href="#the-loop-record">The loop record</a></li>
+<li class="toc-2"><a href="#solving-a-loop-numerically">Solving a loop numerically</a></li>
+<li class="toc-2"><a href="#fixing-a-loop">Fixing a loop</a></li>
+<li class="toc-3"><a href="#the-atomic-subsystem-pitfall">The atomic-subsystem pitfall</a></li>
+<li class="toc-2"><a href="#limits">Limits</a></li>
+<li class="toc-2"><a href="#references">References</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>An algebraic loop is a feedback loop that has no delay in it. Every block around the loop passes its input to its
+output at the same instant, so the simulator cannot compute the signals in order. It needs a value that depends on
+itself at one time step.</p>
+<p>A loop like this has no delay in it:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>u</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>r</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>k</mi><mspace></mspace><mi>u</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></div>
+<p>Solving it gives <math display="inline"><mrow><mi>u</mi><mo>=</mo><mi>r</mi><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math> at every instant. By default SimuCraft stops with an error (you can ask it to
+<a href="#solving-a-loop-numerically" rel="nofollow ugc noopener noreferrer">solve the loop numerically</a> instead). Put a delay in the loop and the problem goes away:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>u</mi><mi>k</mi></msub><mo>=</mo><msub><mi>r</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace></mspace><msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mi>k</mi><mspace></mspace><msub><mi>u</mi><mi>k</mi></msub></mrow></math></div>
+<p>Now <math display="inline"><mrow><msub><mi>y</mi><mi>k</mi></msub></mrow></math> depends on the past only, and the blocks can run in order. The fixes below all do one of these two things:
+add a delay, or choose a setting where the block's output no longer depends on its input at the same instant.</p>
+<h2 id="direct-feedthrough">Direct feedthrough</h2>
+<p>Whether a block passes its input straight to its output is called <strong>direct feedthrough</strong>. A Gain, a Sum and a
+transfer function with a non-zero <math display="inline"><mrow><mi>D</mi></mrow></math> term have it. A <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Unit Delay</a> and an integrator do not:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Output at time <math display="inline"><mrow><mi>t</mi></mrow></math> depends on the input at <math display="inline"><mrow><mi>t</mi></mrow></math>?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gain, Sum</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Unit Delay</a>, Integrator, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transport Delay</a></td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a> with <math display="inline"><mrow><mi>m</mi><mo>=</mo><mi>n</mi></mrow></math></td>
+<td>yes: <math display="inline"><mrow><mi>D</mi><mo>=</mo><msub><mo>lim</mo><mrow><mi>s</mi><mo>→</mo><mo>∞</mo></mrow></msub><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>≠</mo><mn>0</mn></mrow></math></td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a> with <math display="inline"><mrow><mi>m</mi><mo>&lt;</mo><mi>n</mi></mrow></math> (strictly proper)</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a transfer function <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><msub><mi>b</mi><mn>0</mn></msub><msup><mi>s</mi><mi>m</mi></msup><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>b</mi><mi>m</mi></msub></mrow><mrow><msub><mi>a</mi><mn>0</mn></msub><msup><mi>s</mi><mi>n</mi></msup><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>a</mi><mi>n</mi></msub></mrow></mfrac></mstyle></mrow></math>, the block has feedthrough when
+<math display="inline"><mrow><mi>m</mi><mo>=</mo><mi>n</mi></mrow></math>, because <math display="inline"><mrow><mi>D</mi><mo>=</mo><msub><mi>b</mi><mn>0</mn></msub><mo>/</mo><msub><mi>a</mi><mn>0</mn></msub></mrow></math>. Each input of a block counts on its own. A block such as a Sum has feedthrough from
+every input, but a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Kalman Filter</a> set to <em>Predicted</em> does not read its measurement at once.</p>
+<h2 id="how-simucraft-finds-loops">How SimuCraft finds loops</h2>
+<p>SimuCraft builds a graph before it runs anything:</p>
+<ol>
+<li>Each block is a node. Each line from an output to an input is an edge, but only when the block reads that input
+directly. An input that does not pass its value through at once gives no edge, so a loop through a delay has no
+edge to close it.</li>
+<li>It finds the strongly connected components of this graph with Tarjan's algorithm [1]. In one component every block
+can reach every other one along the lines, so each component is a set of blocks tied together by algebraic loops.</li>
+<li>For each component it shows one cycle, the shortest way round, and the number of blocks in the component. A
+large component may have many cycles, so the number of blocks is the useful summary.</li>
+<li>A block that feeds itself, such as a Sum wired to its own input, is reported as a loop of one block.</li>
+</ol>
+<p>The engine already uses the same graph to order the blocks for each step. The loop finder reuses it. A model
+with no loops pays nothing extra for the search.</p>
+<p>The finder lists <strong>every</strong> loop in one pass. The engine used to stop at the first loop it met. Now a model with
+three loops gives three entries, and you can fix them all before you check again.</p>
+<h3 id="atomic-subsystems">Atomic subsystems</h3>
+<p>A <a href="../subsystems/#virtual-and-atomic-subsystems" rel="nofollow ugc noopener noreferrer">virtual subsystem</a> is flattened into its parent, so its blocks
+are sorted one by one. An <a href="../subsystems/#virtual-and-atomic-subsystems" rel="nofollow ugc noopener noreferrer">atomic subsystem</a> runs as one unit. If
+any block inside reads an input directly, the whole unit has feedthrough from its input to its output.</p>
+<p>That creates a loop the same blocks would not make as a virtual subsystem. The loop finder marks such a loop with
+<code>atomic_only: true</code>. Its suggestion is to make the subsystem virtual. See <a href="#the-atomic-subsystem-pitfall" rel="nofollow ugc noopener noreferrer">the pitfall</a>
+below.</p>
+<h3 id="fmu-loops-at-start-up">FMU loops at start-up</h3>
+<p>Some FMUs declare that their outputs at the start time do not depend on their inputs. When SimuCraft has to drop
+that declaration to order the start-up, a loop that exists only at the start time is listed as <code>kind: info</code>. It does
+not stop the run. A loop that exists at every step is an error. The start-time case for FMUs is tracked in #337.</p>
+<h2 id="using-the-loop-finder">Using the loop finder</h2>
+<h3 id="in-the-ide">In the IDE</h3>
+<ul>
+<li>Click <strong>Find Algebraic Loops</strong> in the <strong>Run &amp; Debug</strong> panel. It has its own row below <strong>Update Diagram</strong> and <strong>Workspace</strong>.
+It builds the model, so it runs the workspace and block set-up code, but it does not simulate the model.</li>
+<li>Each loop is a row in the <strong>Problems</strong> panel. The row shows the message, such as
+<code>algebraic loop detected: Ctrl/Sum -&gt; Ctrl/Gain -&gt; Ctrl/Sum</code>, and a short hint under it, such as
+<code>Break the loop at Ctrl/Gain -&gt; Ctrl/Sum: insert a delay</code>. Hover over the row to read every suggestion with its details.</li>
+<li>Click a loop row. Its blocks and lines are highlighted on the canvas and the rest of the diagram is dimmed. If the
+loop is inside a subsystem, SimuCraft opens that subsystem first.</li>
+<li>Press <strong>Esc</strong>, or click an empty part of the canvas, to clear the highlight.</li>
+<li><strong>Update Diagram</strong> (Ctrl+D) lists every loop when the model fails on one, so you do not need to press
+<strong>Find Algebraic Loops</strong> first. A failed <strong>Run</strong> does not list the loops: press one of these two buttons.</li>
+</ul>
+<h3 id="from-the-command-line">From the command line</h3>
+<pre tabindex="0"><code class="language-bash">simucraft loops model.json
+simucraft loops - &lt; model.json
+</code></pre>
+<p>The command prints <code>{"loops": [...]}</code> and exits with status 0, even when the model has loops. Each loop is one
+record (see <a href="#the-loop-record" rel="nofollow ugc noopener noreferrer">the record</a> below).</p>
+<p>To add the loops to the linter's output as rule <code>SC105</code>, run <code>simucraft lint model.json --loops</code>. See the
+<a href="../model-linter/#algebraic-loops-sc105" rel="nofollow ugc noopener noreferrer">model linter</a>.</p>
+<h3 id="from-claude">From Claude</h3>
+<ul>
+<li><code>check_model</code> returns <code>ok: false</code> with a <code>loops</code> list when the model has a loop. On success it returns <code>loops</code>
+as an empty list. The list holds every loop, not just the first.</li>
+<li><code>lint_model</code> with <code>loops: true</code> adds each loop as an <code>SC105</code> finding. It builds the engine, which runs the model's
+workspace code, so use it only on models you trust. See the <a href="../claude-mcp-server/#linting-a-model" rel="nofollow ugc noopener noreferrer">MCP server guide</a>.</li>
+</ul>
+<h2 id="the-loop-record">The loop record</h2>
+<p>Every loop has the same fields in the CLI, the MCP server and the IDE:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>error</code> for an algebraic loop, <code>info</code> for an FMU loop that exists only at start-up, <code>solved</code> for a loop the solver runs (see <a href="#solving-a-loop-numerically" rel="nofollow ugc noopener noreferrer">below</a>)</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>a one-line description with the block paths in loop order</td>
+</tr>
+<tr>
+<td><code>blocks</code></td>
+<td>each block in the cycle shown: <code>id</code> (the path key), <code>path</code>, <code>type</code>, <code>feedthrough</code>, and <code>atomic</code> for an atomic subsystem</td>
+</tr>
+<tr>
+<td><code>lines</code></td>
+<td>the lines that close the cycle, each with its <code>label</code> such as <code>Ctrl/Sum:1 -&gt; Ctrl/Gain:1</code></td>
+</tr>
+<tr>
+<td><code>break_line</code></td>
+<td>the 1-based position in <code>lines</code> of the line the first suggestion breaks</td>
+</tr>
+<tr>
+<td><code>tear</code></td>
+<td>only for <code>kind: "solved"</code>: the 1-based positions in <code>lines</code> of the lines the solver tears (it iterates on their signal)</td>
+</tr>
+<tr>
+<td><code>through_atomic</code></td>
+<td><code>true</code> if the loop passes through an atomic subsystem</td>
+</tr>
+<tr>
+<td><code>atomic_only</code></td>
+<td><code>true</code> if the loop exists only because a subsystem is atomic</td>
+</tr>
+<tr>
+<td><code>sample_times</code></td>
+<td>the explicit sample times of the blocks in the loop; empty for a continuous loop</td>
+</tr>
+<tr>
+<td><code>scc_size</code></td>
+<td>how many units are in the component. A unit is a block, or a whole atomic subsystem, which counts as one. It can be larger than the cycle shown, because more loops may run through the same units</td>
+</tr>
+<tr>
+<td><code>suggestions</code></td>
+<td>text advice, one entry per way to break it: <code>text</code> is the short hint and <code>detail</code> (when present) a longer explanation. Nothing is changed automatically</td>
+</tr>
+</tbody>
+</table></div>
+<p>Port numbers start at 1, as on the canvas.</p>
+<h2 id="solving-a-loop-numerically">Solving a loop numerically</h2>
+<p>Instead of breaking a loop you can let SimuCraft solve it. The loop is then solved at every evaluation of the blocks,
+including every stage of a Runge-Kutta step. Set this in the <strong>Solver</strong> section of the <strong>Run &amp; Debug</strong> panel:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Algebraic loops</strong></td>
+<td><em>Report as error (default)</em> stops on a loop, as above. <em>Solve and warn</em> solves each loop and lists it as a warning in <strong>Problems</strong>. <em>Solve, no warning</em> solves it without a warning. Stored as <code>sim.algebraic_loop</code>: <code>error</code>, <code>warning</code> or <code>none</code></td>
+</tr>
+<tr>
+<td><strong>Loop method</strong></td>
+<td><em>Newton</em> (the default) or <em>Fixed point</em>. Only used when loops are solved, so it is greyed while the setting is <em>Report as error (default)</em>. Stored as <code>sim.loop_solver.method</code>: <code>newton</code> or <code>fixed_point</code></td>
+</tr>
+<tr>
+<td><strong>Loop tolerance</strong></td>
+<td>when the loop has converged, relative to the loop signal; an expression such as <code>1e-10</code> (the default). Keep it well below the relative tolerance of a variable-step solver. <code>sim.loop_solver.tol</code></td>
+</tr>
+<tr>
+<td><strong>Max loop iterations</strong></td>
+<td>the iteration limit of one solve (default 50). <code>sim.loop_solver.max_iter</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A model that does not change these settings is saved exactly as before.</p>
+<ul>
+<li><strong>In Problems</strong> a solved loop is a warning row such as <code>Algebraic loop solved by Newton: Sum → Gain (iterated at Gain.out1); results are accurate to the loop tolerance</code>.
+It names the output port the solver iterates on; the loop record calls the torn lines <code>tear</code>. With <em>Solve, no warning</em> there is no row. Click the row to show the
+loop on the canvas: it is drawn in its own colour, and the torn line is dashed. Hover over the row to read the
+suggestions. After a run the tooltip also shows how many solves and iterations the loop took.</li>
+<li><strong>When a loop does not converge</strong> the run stops. The error names the loop, the time and the residual, and the loop is
+highlighted on the canvas.</li>
+<li><strong>On a loop error</strong> the suggestions include turning the solver on.</li>
+<li><strong>Generated code</strong> cannot solve loops: code generation refuses a model with a solved loop (<code>G315</code>). Break the loop with a
+Unit Delay first.</li>
+<li><strong>From Claude</strong>, <code>check_model</code> lists the loop with <code>kind: "solved"</code> and <code>tear</code>, and <code>simulate</code> adds <code>loop_stats</code>
+(number of solves, iterations, largest residual).</li>
+</ul>
+<p><strong>Try it:</strong> the example <a href="../../#example-algebraic_loop_solver" rel="nofollow ugc noopener noreferrer">Solving algebraic loops numerically</a> solves a linear, a cubic and a dynamic loop and compares each with its closed form.</p>
+<p>The loop signal must be floating point, and blocks inside the loop must give the same output for the same input, as
+they must for a Runge-Kutta stage.</p>
+<h2 id="fixing-a-loop">Fixing a loop</h2>
+<p>Each suggestion names the block and the line it applies to. Use one of these fixes.</p>
+<p><strong>1. Add a Unit Delay on the named line.</strong> This is the usual fix. Put a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Unit Delay</a> between the
+two blocks of the line that the suggestion names. Its sample time must be small compared with the loop's time constants.
+In a continuous loop, a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transport Delay</a> or a first-order lag (a
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a> with <math display="inline"><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>) also breaks the loop. Both change the dynamics of the signal, so check the result.</p>
+<p><strong>2. Choose a setting without feedthrough.</strong> Some blocks have a setting that removes the direct path:</p>
+<ul>
+<li><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Kalman Filter</a>: set <em>Estimate</em> to <em>Predicted x[k|k-1]</em>, and clear <em>Output innovation e</em>.
+The filter then uses only the past measurements.</li>
+<li><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a>: make the transfer function strictly proper, so that its numerator degree is below
+its denominator degree. <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete Transfer Fcn</a>: set the leading numerator coefficient <math display="inline"><mrow><msub><mi>b</mi><mn>0</mn></msub></mrow></math> to 0.</li>
+<li><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">State-Space</a> and <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete State-Space</a>: set <math display="inline"><mrow><mi>D</mi><mo>=</mo><mn>0</mn></mrow></math>.</li>
+<li><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete-Time Integrator</a>: set <em>Integration method</em> to <em>Forward Euler</em>.</li>
+</ul>
+<p><strong>3. Make an atomic subsystem virtual.</strong> Clear <em>Treat as atomic unit</em> in the subsystem's Properties. The loop finder
+then checks the blocks one by one. If the loop disappears, it was an atomic-subsystem loop.</p>
+<p><strong>4. FMU loops.</strong> For a loop reported as <code>info</code> at start-up, see #337. It needs no change for the run to go on.</p>
+<h3 id="the-atomic-subsystem-pitfall">The atomic-subsystem pitfall</h3>
+<p>Suppose a Sum feeds an atomic subsystem, and the subsystem's output feeds back into the Sum. Inside the subsystem the
+feedback path goes through an integrator, so the loop is broken there. But the atomic subsystem counts as one unit, and
+a block inside reads its input directly, so the whole unit has feedthrough. SimuCraft reports a loop.</p>
+<p>The loop finder shows this case with <code>atomic_only: true</code>. For a loop of this kind it reports:</p>
+<pre tabindex="0"><code class="language-text">Break the loop at Unit/Out1 -&gt; Mix: insert a delay
+Unit: clear 'Treat as atomic unit' (as a virtual subsystem it does not close this loop)
+</code></pre>
+<p>The first suggestion adds a delay outside the subsystem. The second removes the atomic grouping. A virtual subsystem
+is often the better choice: the sort then sees each block, so a delay inside the subsystem breaks the loop. Keep the subsystem
+atomic only when you need its whole block to run as one unit, for example when it has its own sample time.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Unless you turn the solver on, SimuCraft finds loops but does not solve them. The solver is described briefly
+<a href="#solving-a-loop-numerically" rel="nofollow ugc noopener noreferrer">above</a>.</li>
+<li>The finder shows one cycle for each component. <code>scc_size</code> gives the number of units in the component (an atomic
+subsystem counts as one unit), which can be more than the blocks in the cycle shown.</li>
+</ul>
+<h2 id="references">References</h2>
+<ol>
+<li>R. E. Tarjan, "Depth-first search and linear graph algorithms", <em>SIAM Journal on Computing</em> 1(2), 1972.</li>
+</ol>
+</div>
+<nav aria-label="More guides in Verification" class="pager">
+<a class="button button-secondary" href="../model-checks-reference/" rel="prev">Previous: Model checks reference</a><a class="button button-secondary" href="../lifecycle/" rel="next">Next: Product lifecycle: releases, baselines and release packages</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/algebraic-loops/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/algebraic-loops/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/algebraic-loops/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/algebraic-loops/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

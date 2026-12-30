@@ -1,0 +1,789 @@
+{
+  "version": 1,
+  "description": "Point-mass longitudinal flight of a small glider with a NACA 2412 wing: the ISA atmosphere sets density and viscosity from the altitude, Airfoil Polar gives Cl and Cd from the angle of attack and the Reynolds number, Lift and Drag turns them into forces, and four integrators (speed, flight path angle, altitude, distance) show the phugoid. Airspeed Conversions gives TAS, EAS, CAS and Mach. A second branch sweeps the angle of attack at a fixed Reynolds number to draw the drag polar.",
+  "sim": {
+    "stop_time": "60",
+    "step": "0.05",
+    "solver": "ode45",
+    "max_step": "0.1",
+    "rel_tol": "1e-4"
+  },
+  "workspace": "mass = 3\ng = 9.80665\nS = 0.6\nchord = 0.2\nAR = 15\nalpha_deg = 4\nh0 = 1000\nV0 = 13.4\n",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Integrator",
+      "name": "V",
+      "pos": [
+        1590,
+        80
+      ],
+      "params": {
+        "initial_condition": "V0"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Integrator",
+      "name": "gamma",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "initial_condition": "0"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Integrator",
+      "name": "h",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "initial_condition": "h0"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Integrator",
+      "name": "x",
+      "pos": [
+        1930,
+        80
+      ],
+      "params": {
+        "initial_condition": "0"
+      }
+    },
+    {
+      "id": 5,
+      "type": "ISA Atmosphere",
+      "name": "Atmosphere",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {}
+    },
+    {
+      "id": 6,
+      "type": "Python Fcn",
+      "name": "Reynolds",
+      "pos": [
+        910,
+        80
+      ],
+      "params": {
+        "expr": "u[0]*u[1]*chord/u[2]",
+        "num_inputs": "3"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Constant",
+      "name": "alpha",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "value": "alpha_deg"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Airfoil Polar",
+      "name": "Wing polar",
+      "pos": [
+        1080,
+        80
+      ],
+      "params": {
+        "airfoil": "naca2412"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Lift and Drag",
+      "name": "Wing forces",
+      "pos": [
+        1250,
+        80
+      ],
+      "params": {
+        "area": "S",
+        "aspect_ratio": "AR",
+        "oswald": "0.9",
+        "cd0": "0.01"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Python Fcn",
+      "name": "dV",
+      "pos": [
+        1420,
+        80
+      ],
+      "params": {
+        "expr": "(-u[0]-mass*g*sin(u[1]))/mass",
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Python Fcn",
+      "name": "dgamma",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "expr": "(u[0]-mass*g*cos(u[2]))/(mass*u[1])",
+        "num_inputs": "3"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Python Fcn",
+      "name": "dh",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "expr": "u[0]*sin(u[1])",
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Python Fcn",
+      "name": "dx",
+      "pos": [
+        1760,
+        80
+      ],
+      "params": {
+        "expr": "u[0]*cos(u[1])",
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 14,
+      "type": "Airspeed Conversions",
+      "name": "Airspeeds",
+      "pos": [
+        1760,
+        190
+      ],
+      "params": {
+        "input": "TAS"
+      }
+    },
+    {
+      "id": 15,
+      "type": "Scope",
+      "name": "Speeds",
+      "pos": [
+        2100,
+        80
+      ],
+      "params": {
+        "num_inputs": "3",
+        "title": "TAS, EAS and CAS",
+        "ylabel": "m/s"
+      }
+    },
+    {
+      "id": 16,
+      "type": "Scope",
+      "name": "Mach",
+      "pos": [
+        2100,
+        190
+      ],
+      "params": {
+        "num_inputs": "1",
+        "title": "Mach number"
+      }
+    },
+    {
+      "id": 17,
+      "type": "Gain",
+      "name": "gamma deg",
+      "pos": [
+        400,
+        190
+      ],
+      "params": {
+        "K": "180/pi"
+      }
+    },
+    {
+      "id": 18,
+      "type": "Scope",
+      "name": "Path angle",
+      "pos": [
+        2100,
+        300
+      ],
+      "params": {
+        "num_inputs": "1",
+        "title": "Flight path angle",
+        "ylabel": "deg"
+      }
+    },
+    {
+      "id": 19,
+      "type": "Scope",
+      "name": "Altitude",
+      "pos": [
+        2100,
+        410
+      ],
+      "params": {
+        "num_inputs": "1",
+        "title": "Altitude",
+        "ylabel": "m"
+      }
+    },
+    {
+      "id": 20,
+      "type": "XY Graph",
+      "name": "Glide path",
+      "pos": [
+        2100,
+        520
+      ],
+      "params": {}
+    },
+    {
+      "id": 21,
+      "type": "Ramp",
+      "name": "alpha ramp",
+      "pos": [
+        60,
+        300
+      ],
+      "params": {
+        "slope": "20/60",
+        "initial_output": "-5"
+      }
+    },
+    {
+      "id": 22,
+      "type": "Constant",
+      "name": "Re sweep",
+      "pos": [
+        60,
+        410
+      ],
+      "params": {
+        "value": "3e5"
+      }
+    },
+    {
+      "id": 23,
+      "type": "Airfoil Polar",
+      "name": "Sweep polar",
+      "pos": [
+        230,
+        190
+      ],
+      "params": {
+        "airfoil": "naca2412"
+      }
+    },
+    {
+      "id": 24,
+      "type": "XY Graph",
+      "name": "Polar",
+      "pos": [
+        2100,
+        630
+      ],
+      "params": {}
+    },
+    {
+      "id": 25,
+      "type": "Python Fcn",
+      "name": "Cl/Cd",
+      "pos": [
+        400,
+        300
+      ],
+      "params": {
+        "expr": "u[0]/u[1]",
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 26,
+      "type": "Scope",
+      "name": "Glide ratio",
+      "pos": [
+        2100,
+        740
+      ],
+      "params": {
+        "num_inputs": "1",
+        "title": "Cl/Cd versus angle of attack"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "h"
+    },
+    {
+      "src": [
+        5,
+        2
+      ],
+      "dst": [
+        6,
+        0
+      ],
+      "name": "rho"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ],
+      "name": "V"
+    },
+    {
+      "src": [
+        5,
+        4
+      ],
+      "dst": [
+        6,
+        2
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        8,
+        1
+      ],
+      "name": "Re"
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ],
+      "name": "Cl"
+    },
+    {
+      "src": [
+        8,
+        1
+      ],
+      "dst": [
+        9,
+        1
+      ],
+      "name": "Cd"
+    },
+    {
+      "src": [
+        5,
+        2
+      ],
+      "dst": [
+        9,
+        2
+      ],
+      "name": "rho"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        9,
+        3
+      ],
+      "name": "V"
+    },
+    {
+      "src": [
+        9,
+        1
+      ],
+      "dst": [
+        10,
+        0
+      ],
+      "name": "Drag"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        10,
+        1
+      ],
+      "name": "gamma"
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        1,
+        0
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ],
+      "name": "Lift"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        11,
+        1
+      ],
+      "name": "V"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        11,
+        2
+      ],
+      "name": "gamma"
+    },
+    {
+      "src": [
+        11,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ],
+      "name": "V"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        12,
+        1
+      ],
+      "name": "gamma"
+    },
+    {
+      "src": [
+        12,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        13,
+        0
+      ],
+      "name": "V"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        13,
+        1
+      ],
+      "name": "gamma"
+    },
+    {
+      "src": [
+        13,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        14,
+        0
+      ],
+      "name": "V"
+    },
+    {
+      "src": [
+        5,
+        3
+      ],
+      "dst": [
+        14,
+        1
+      ],
+      "name": "a"
+    },
+    {
+      "src": [
+        5,
+        1
+      ],
+      "dst": [
+        14,
+        2
+      ]
+    },
+    {
+      "src": [
+        14,
+        0
+      ],
+      "dst": [
+        15,
+        0
+      ],
+      "name": "TAS"
+    },
+    {
+      "src": [
+        14,
+        1
+      ],
+      "dst": [
+        15,
+        1
+      ],
+      "name": "EAS"
+    },
+    {
+      "src": [
+        14,
+        2
+      ],
+      "dst": [
+        15,
+        2
+      ]
+    },
+    {
+      "src": [
+        14,
+        3
+      ],
+      "dst": [
+        16,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        17,
+        0
+      ],
+      "name": "gamma"
+    },
+    {
+      "src": [
+        17,
+        0
+      ],
+      "dst": [
+        18,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        19,
+        0
+      ],
+      "name": "h"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        20,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        20,
+        1
+      ],
+      "name": "h"
+    },
+    {
+      "src": [
+        21,
+        0
+      ],
+      "dst": [
+        23,
+        0
+      ]
+    },
+    {
+      "src": [
+        22,
+        0
+      ],
+      "dst": [
+        23,
+        1
+      ]
+    },
+    {
+      "src": [
+        23,
+        1
+      ],
+      "dst": [
+        24,
+        0
+      ],
+      "name": "Cd sweep"
+    },
+    {
+      "src": [
+        23,
+        0
+      ],
+      "dst": [
+        24,
+        1
+      ],
+      "name": "Cl sweep"
+    },
+    {
+      "src": [
+        23,
+        0
+      ],
+      "dst": [
+        25,
+        0
+      ],
+      "name": "Cl sweep"
+    },
+    {
+      "src": [
+        23,
+        1
+      ],
+      "dst": [
+        25,
+        1
+      ],
+      "name": "Cd sweep"
+    },
+    {
+      "src": [
+        25,
+        0
+      ],
+      "dst": [
+        26,
+        0
+      ],
+      "name": "glide ratio sweep"
+    }
+  ]
+}

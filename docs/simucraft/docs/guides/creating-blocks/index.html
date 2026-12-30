@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Creating blocks - SimuCraft guides</title>
+<meta content="A block does not need a step function." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/creating-blocks" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/creating-blocks" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/creating-blocks" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/creating-blocks" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/creating-blocks" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/creating-blocks" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/creating-blocks" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Creating blocks - SimuCraft guides" property="og:title"/>
+<meta content="A block does not need a step function." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/creating-blocks" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-extending-simucraft">Extending SimuCraft</a></li>
+<li aria-current="page" lang="en">Creating blocks</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Creating blocks</h1>
+<p class="lead" lang="en">A block does not need a step function.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/creating-blocks/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/creating-blocks/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/creating-blocks/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/creating-blocks/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#1-which-route">1. Which route?</a></li>
+<li class="toc-2"><a href="#2-python-blocks">2. Python blocks</a></li>
+<li class="toc-3"><a href="#2a-stateless-block">2a. Stateless block</a></li>
+<li class="toc-3"><a href="#2b-discrete-state-block">2b. Discrete-state block</a></li>
+<li class="toc-3"><a href="#2c-continuous-state-block">2c. Continuous-state block</a></li>
+<li class="toc-3"><a href="#2d-feedthrough">2d. Feedthrough</a></li>
+<li class="toc-3"><a href="#2e-parameters-and-widgets">2e. Parameters and widgets</a></li>
+<li class="toc-3"><a href="#2f-ports">2f. Ports</a></li>
+<li class="toc-2"><a href="#3-compiled-and-other-language-code-co-simulation-only">3. Compiled and other-language code: Co-Simulation only</a></li>
+<li class="toc-2"><a href="#4-checklist-after-you-create-a-block">4. Checklist after you create a block</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>A block does <strong>not</strong> need a step function. A built-in block such as a Gain, an Integrator or a Saturation is a Python
+class that overrides only the methods it needs. The step function you may have in mind belongs to one place only: a
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> component written in C, Rust, Julia or another language, which talks to the
+simulation over a protocol. This guide shows every route, then the recommended one.</p>
+<h2 id="1-which-route">1. Which route?</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Language</th>
+<th>Where the code lives</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Python Block class</strong> (recommended default)</td>
+<td>Python</td>
+<td><code>python/user_blocks/*.py</code>, or the library</td>
+<td>The logic is a formula, a state machine or a filter. This covers almost every block.</td>
+</tr>
+<tr>
+<td><strong>New Block wizard</strong></td>
+<td>Python</td>
+<td>Library → <strong>New Block</strong> writes <code>user_blocks/&lt;file&gt;.py</code></td>
+<td>You want a starting file with ports, parameters and states already in place. Edit the generated class afterwards.</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation: C</strong></td>
+<td>C</td>
+<td>your <code>.c</code> file, built on first run</td>
+<td>You already have C code, such as a plant model or a controller.</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation: Rust</strong></td>
+<td>Rust</td>
+<td>your <code>.rs</code> file or a Cargo project</td>
+<td>You have Rust code, or want crates.</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation: Julia</strong></td>
+<td>Julia</td>
+<td>your <code>.jl</code> file or a Julia project</td>
+<td>You have Julia code, or want its packages.</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation: Python helper</strong></td>
+<td>Python</td>
+<td>a separate process, optionally its own uv project</td>
+<td>The code must run in another Python version or environment.</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation: Executable</strong></td>
+<td>any</td>
+<td>any program that reads and writes lines</td>
+<td>The language has no helper: Go, Fortran, a shell script.</td>
+</tr>
+<tr>
+<td><strong>FMI 3.0</strong></td>
+<td>any</td>
+<td>a <code>.fmu</code> file, or a component run as an FMU</td>
+<td>The model comes from another tool (Modelica, block-diagram tools, …).</td>
+</tr>
+<tr>
+<td><strong>DCP</strong></td>
+<td>any</td>
+<td>a DCP 1.0 slave, here or on another machine</td>
+<td>A separate device or computer already runs the model.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Start with the Python Block class. Choose a Co-Simulation route only when the code already exists in another language,
+or it must run in its own environment. Co-simulation adds a process, a protocol and a one-step output lag (see
+<a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">co-simulation</a>).</p>
+<p><strong>Only Co-Simulation components implement <code>init</code> and <code>step</code>.</strong> A Python block implements the methods it needs from the
+list in section 2. A stateless block needs only <code>output</code>. A block with states also needs <code>n_states</code> and <code>derivative</code>.</p>
+<h2 id="2-python-blocks">2. Python blocks</h2>
+<p>A Python block is a subclass of <code>Block</code> with the <code>@block</code> decorator. The base class is in <code>python/src/simucraft/core.py</code>.
+Import it from the package:</p>
+<pre tabindex="0"><code class="language-python">from simucraft import Block, Param, block
+</code></pre>
+<p>These are the members you can override:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>When it is called</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setup(self)</code></td>
+<td>once, when the block is built</td>
+<td>read <code>self.p</code> (evaluated parameters); set <code>self.sample_time</code></td>
+</tr>
+<tr>
+<td><code>n_states(self)</code> / <code>initial_state(self)</code></td>
+<td>at build time</td>
+<td>the number of continuous states and their start values</td>
+</tr>
+<tr>
+<td><code>output(self, t, x, u)</code></td>
+<td>every evaluation</td>
+<td>return the output list, one entry per output port</td>
+</tr>
+<tr>
+<td><code>derivative(self, t, x, u)</code></td>
+<td>every evaluation of a continuous block</td>
+<td>return dx/dt, one entry per state</td>
+</tr>
+<tr>
+<td><code>update(self, t, x, u)</code></td>
+<td>after outputs; continuous blocks (<code>sample_time</code> 0) at every major step, discrete blocks only at sample hits</td>
+<td>change discrete state stored on <code>self</code></td>
+</tr>
+<tr>
+<td><code>poles(self)</code></td>
+<td>for the stability check</td>
+<td>return the poles of the linear dynamics</td>
+</tr>
+<tr>
+<td><code>checks(self, ctx)</code></td>
+<td>model checks</td>
+<td>return <code>(level, message)</code> warnings</td>
+</tr>
+<tr>
+<td><code>close(self)</code></td>
+<td>end of a run</td>
+<td>release resources</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>n_states</code> and <code>initial_state</code> must be cheap and deterministic. The engine may call <code>n_states()</code> more than once while it
+compiles the model.</p>
+<p>Class attributes describe the block: <code>type_name</code>, <code>category</code>, <code>label</code>, <code>params</code>, <code>inputs</code>, <code>outputs</code>, <code>size</code>,
+<code>feedthrough</code>, <code>sample_time</code>, <code>doc</code> and <code>references</code>, and others; see <code>Block</code> in <code>python/src/simucraft/core.py</code> for the
+full list. Examples are <code>description</code>, <code>icon</code>, <code>rate</code>, <code>record</code> and <code>allow_unconnected</code>. Inputs arrive as floats, bools or numpy arrays
+(see <a href="../signals-and-dimensions/" rel="nofollow ugc noopener noreferrer">signals and dimensions</a>).</p>
+<h3 id="2a-stateless-block">2a. Stateless block</h3>
+<p>The simplest block. Only <code>output</code> is written. This is <code>SoftSaturation</code> from <code>python/user_blocks/soft_saturation.py</code>:</p>
+<pre tabindex="0"><code class="language-python">import math
+
+from simucraft import Block, Param, block
+
+
+@block
+class SoftSaturation(Block):
+    """Smooth saturation: limit * tanh(u / limit)."""
+    type_name = "Soft Saturation"
+    category = "Discontinuities"
+    label = "tanh"
+    params = [Param.slider("limit", 1, "Limit", min=0.1, max=10, step=0.1)]
+    size = (44, 40)
+
+    def output(self, t, x, u):
+        lim = self.p["limit"]
+        return [lim * math.tanh(u[0] / lim)]
+</code></pre>
+<h3 id="2b-discrete-state-block">2b. Discrete-state block</h3>
+<p>A block with a sample time keeps its state between samples. Set <code>self.sample_time</code> in <code>setup</code>. The engine calls <code>output</code>
+at every step and sets <code>self.hit</code> at the sample hits. Recompute the output only at a hit. Change the state in <code>update</code>,
+which runs only at hits. A block whose output runs at another rate than <code>sample_time</code> (it keeps one sample in <math display="inline"><mrow><mi>M</mi></mrow></math>, or collects frames) returns that period from <code>out_rate()</code> and sets <code>rate_transition = True</code>, so the rate checks know it (see <a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">sample times</a>). The pattern follows the <code>Discrete</code> base in <code>library/discrete.py</code>, here written out for a single
+block. It is a simplified version of the built-in Unit Delay. It has the type name "My Unit Delay" so that it does not
+clash with the built-in block:</p>
+<pre tabindex="0"><code class="language-python">from simucraft import Block, Param, block
+
+
+@block
+class UnitDelay(Block):
+    """Delay the input by one sample: y[k] = u[k-1]."""
+    type_name = "My Unit Delay"
+    category = "Discrete"
+    label = "1/z"
+    feedthrough = False  # the output comes from the stored state, not from u
+    params = [Param.expr("initial", 0, "Initial condition"),
+              Param.number("sample_time", 0.1, "Sample time", min=1e-6, step=0.01, unit="s")]
+    size = (40, 40)
+
+    def setup(self):
+        self.sample_time = float(self.p["sample_time"])
+        self.state = float(self.p["initial"])
+        self.y = self.state
+
+    def output(self, t, x, u):
+        if self.hit:
+            self.y = self.state
+        return [self.y]
+
+    def update(self, t, x, u):
+        self.state = u[0]
+</code></pre>
+<p>At a hit, <code>output</code> copies the stored state into <code>self.y</code>. It returns <code>self.y</code> at every step. <code>update</code> then stores the
+input in <code>self.state</code>, so the output at one hit is the input from the hit before. Between samples <code>output</code> returns the
+value held in <code>self.y</code>, so the output holds its value.</p>
+<h3 id="2c-continuous-state-block">2c. Continuous-state block</h3>
+<p>A block with states integrates them with the solver. Override <code>n_states</code>, <code>initial_state</code>, <code>derivative</code> and <code>output</code>.
+The pattern follows <code>Integrator</code> in <code>library/continuous.py</code>. This is a first-order lag, <math display="inline"><mrow><mi>τ</mi><mover><mi>y</mi><mo>˙</mo></mover><mo>=</mo><mi>K</mi><mi>u</mi><mo>−</mo><mi>y</mi></mrow></math>:</p>
+<pre tabindex="0"><code class="language-python">from simucraft import Block, Param, block
+
+
+@block
+class FirstOrderLag(Block):
+    """First-order lag: tau * y' = K * u - y."""
+    type_name = "First-Order Lag"
+    category = "Continuous"
+    params = [Param.expr("K", 1, "Gain"),
+              Param.expr("tau", 0.1, "Time constant", unit="s", help="Must be positive")]
+    feedthrough = False  # output() reads the state only
+
+    def setup(self):
+        if self.p["tau"] &lt;= 0:
+            raise ValueError("tau must be &gt; 0")
+
+    def n_states(self):
+        return 1
+
+    def initial_state(self):
+        return [0.0]
+
+    def poles(self):
+        return [complex(-1.0 / self.p["tau"])]
+
+    def output(self, t, x, u):
+        return [x[0]]
+
+    def derivative(self, t, x, u):
+        return [(self.p["K"] * u[0] - x[0]) / self.p["tau"]]
+</code></pre>
+<p>Because <code>output</code> does not read <code>u</code>, <code>feedthrough = False</code> lets a loop close through this block with no algebraic loop.
+<code>derivative</code> does read <code>u</code>, which is allowed. Give <code>poles</code> when you can, so the solver's stability check knows the
+block's dynamics.</p>
+<h3 id="2d-feedthrough">2d. Feedthrough</h3>
+<p><code>feedthrough</code> says whether <code>output</code> reads the input <code>u</code>. It defaults to <code>True</code>. Set it to <code>False</code> when <code>output</code> depends
+only on states or on stored values, as in <code>UnitDelay</code> and <code>Integrator</code>. A feedback loop that passes only through
+feedthrough blocks is an algebraic loop, and the engine stops with "algebraic loop detected".</p>
+<h3 id="2e-parameters-and-widgets">2e. Parameters and widgets</h3>
+<p>Each entry of <code>params</code> is a <code>Param</code>. The first argument is the name. The model stores every value as a string, and the
+engine evaluates it into <code>self.p[name]</code>. Constructors:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Constructor</th>
+<th>Widget</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Param.expr(name, default, label)</code></td>
+<td>single-line expression</td>
+<td>the default for most parameters</td>
+</tr>
+<tr>
+<td><code>Param.text</code> / <code>Param.code</code></td>
+<td>plain text / multi-line code</td>
+<td>not evaluated as numbers</td>
+</tr>
+<tr>
+<td><code>Param.number(name, default, label, min, max, step)</code></td>
+<td>numeric box</td>
+<td><code>unit=</code> shows the unit</td>
+</tr>
+<tr>
+<td><code>Param.slider(name, default, label, min, max, step)</code></td>
+<td>slider</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Param.dropdown(name, default, options, label)</code></td>
+<td>combo box</td>
+<td><code>options</code> is a list of strings</td>
+</tr>
+<tr>
+<td><code>Param.dtype_combo(name, default, options, label)</code></td>
+<td>editable combo box</td>
+<td>free text with <code>options</code> as a preset menu; used for data types, where <code>fixdt(signed, word length, fraction length)</code> is checked before it is kept</td>
+</tr>
+<tr>
+<td><code>Param.checkbox(name, default, label)</code></td>
+<td>on/off</td>
+<td>the value is <code>True</code> or <code>False</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Every keyword accepts <code>help=</code> (the text shown in Properties), <code>unit=</code>, <code>group=</code> (a collapsible section) and
+<code>enabled_if=</code> (a checkbox name that must be on). Give every parameter a <code>help</code> text that says what it means and its
+units. For example, the Gain block uses
+<code>Param.expr("K", 1, "Gain", help="Scalar, vector or matrix, e.g. 2, [1 2] or [1 0; 0 2]")</code>.</p>
+<h3 id="2f-ports">2f. Ports</h3>
+<p><code>inputs</code> and <code>outputs</code> are either an integer or a rule that reads a parameter. An integer is fixed:</p>
+<pre tabindex="0"><code class="language-python">inputs = 2
+outputs = 1
+</code></pre>
+<p>A rule is a dict with <code>param</code> (the parameter name) and <code>rule</code>. The port count is taken from the parameter's text:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Ports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signs</code></td>
+<td>one per <code>+</code> or <code>-</code> (used by Sum)</td>
+</tr>
+<tr>
+<td><code>muldiv</code></td>
+<td>one per <code>*</code> or <code>/</code> (used by Product)</td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>the number in the parameter, at least 1</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>the number in the parameter, at least 0</td>
+</tr>
+<tr>
+<td><code>csv</code></td>
+<td>one per comma or new line, at least 1</td>
+</tr>
+<tr>
+<td><code>names</code></td>
+<td>one per comma or new line, may be 0. A <code>plus</code> checkbox adds one more</td>
+</tr>
+<tr>
+<td><code>lines</code></td>
+<td>one per non-empty line, <code>#</code> starts a comment. A <code>plus</code> checkbox adds one more</td>
+</tr>
+<tr>
+<td><code>flag</code></td>
+<td>one port when its checkbox is on, none when off</td>
+</tr>
+<tr>
+<td><code>optional</code></td>
+<td>one port, plus one more when its checkbox is on</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <code>flag</code> and <code>optional</code>, <code>param</code> itself names the checkbox parameter. For <code>names</code> and <code>lines</code>, <code>param</code> names the
+text parameter and <code>plus</code> names the checkbox, as in <code>{"param": "outputs", "rule": "names", "plus": "state_output"}</code>.</p>
+<p><code>base</code> adds a constant number of ports to any rule, e.g. <code>{"param": "inputs", "rule": "lines", "base": 1}</code> for a block with one fixed input plus one per line.</p>
+<pre tabindex="0"><code class="language-python">inputs = {"param": "signs", "rule": "signs"}
+</code></pre>
+<p>Return one value per output port from <code>output</code>, in port order.</p>
+<h2 id="3-compiled-and-other-language-code-co-simulation-only">3. Compiled and other-language code: Co-Simulation only</h2>
+<p>Rust, C and Julia blocks are built only through the <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> block. A component is a
+separate program with two functions, <code>init</code> and <code>step</code>. The helpers in <code>python/src/simucraft/cosim/lib/</code> implement the
+line protocol. The full templates for each language, the protocol and the timing rules are in
+<a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">co-simulation</a>. The shapes below use the real helper names.</p>
+<p><strong>C</strong> (<code>#include "simucraft_cosim.h"</code>, <code>sc_run(n_in, n_out, init, step)</code>):</p>
+<pre tabindex="0"><code class="language-c">#include "simucraft_cosim.h"
+
+static void init(const sc_params *p, double t0, double h) { /* sc_param(p, "gain", 1.0) reads a parameter */ }
+
+static void step(double t, double dt, const double *u, double *out) { out[0] = u[0]; }
+
+int main(void) { return sc_run(1, 1, init, step); }
+</code></pre>
+<p><strong>Rust</strong> (<code>include!</code> the helper, <code>impl Component</code>, <code>run(n_in, n_out, &amp;mut c)</code>):</p>
+<pre tabindex="0"><code class="language-rust">include!(concat!(env!("SIMUCRAFT_COSIM_LIB"), "/simucraft_cosim.rs"));
+
+struct Gain { k: f64 }
+
+impl Component for Gain {
+    fn init(&amp;mut self, p: &amp;Params, _t0: f64, _h: f64) { self.k = p.get("gain", 1.0); }
+    fn step(&amp;mut self, _t: f64, _dt: f64, u: &amp;[f64], y: &amp;mut [f64]) { y[0] = self.k * u[0]; }
+}
+
+fn main() { run(1, 1, &amp;mut Gain { k: 1.0 }); }
+</code></pre>
+<p><strong>Julia</strong> (<code>SimuCraftCosim.run(step; n_in, n_out, init)</code>):</p>
+<pre tabindex="0"><code class="language-julia">include(joinpath(ENV["SIMUCRAFT_COSIM_LIB"], "SimuCraftCosim.jl"))
+using .SimuCraftCosim
+
+const s = Dict("gain" =&gt; 1.0)
+init(p, t0, h) = s["gain"] = get(p, "gain", 1.0)
+step(t, dt, u) = [s["gain"] * u[1]]
+
+SimuCraftCosim.run(step; n_in = 1, n_out = 1, init = init)
+</code></pre>
+<p><strong>Python helper</strong> (<code>from simucraft.cosim import run</code>, <code>run(step, n_in, n_out, init)</code>):</p>
+<pre tabindex="0"><code class="language-python">from simucraft.cosim import run
+
+
+def step(t, dt, u):
+    return [2.0 * u[0]]
+
+
+run(step, n_in=1, n_out=1)
+</code></pre>
+<p>Each language has a complete tested template in <code>python/src/simucraft/cosim/templates/</code>, and the
+<a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">co-simulation</a> guide shows them all. The snippets above show only the shapes of the functions and
+the helper names. They are not complete components. Start from the tested template for your language and change its
+step. <code>init</code> is optional in all four helpers: Python takes <code>init=None</code>, C accepts a null <code>init</code>, Rust has a default <code>init</code>
+method, and Julia takes a default <code>init=</code>.</p>
+<p><strong>Limits you must accept:</strong></p>
+<ul>
+<li>Every input and output is a scalar. Vector and matrix signals must be split into scalar ports.</li>
+<li>The outputs lag the inputs by one communication step. The block has no direct feedthrough.</li>
+<li>The communication step is fixed for the whole run. Dynamics faster than the step must be sub-stepped inside the
+component.</li>
+<li>Each Co-Simulation block runs its own process, except an FMU, which runs in the simulation process. Compiled languages
+are still built on the first run.</li>
+</ul>
+<p><strong>Do not use Co-Simulation when</strong> the logic is a formula or a small filter (write a Python block), when you need vector
+signals or sample-accurate events, or when the step lag would distort a fast loop. Use the Python route instead.</p>
+<h2 id="4-checklist-after-you-create-a-block">4. Checklist after you create a block</h2>
+<ol>
+<li><strong>Parameters.</strong> Every entry of <code>params</code> has a widget, a default and a <code>help</code> text that states the meaning and the units.</li>
+<li><strong>Docs.</strong> Write a <code>doc</code> attribute, or a <code>docs/&lt;block_type&gt;.md</code> file next to the module, with the maths. See
+<a href="../writing-blocks-and-docs/" rel="nofollow ugc noopener noreferrer">writing blocks and docs</a>.</li>
+<li><strong>Tests.</strong> Add a pytest with a one-line docstring in <code>python/tests/</code>. Check the output for a known input, and run a
+small model through <code>simulate</code>.</li>
+<li><strong>Example.</strong> Add an example model that uses the block, with its model test in <code>examples/tests/</code>. See
+<a href="../testing-models/" rel="nofollow ugc noopener noreferrer">testing models</a>.</li>
+<li><strong>Translations.</strong> Update every translation (<code>.zh.md</code>, <code>.hi.md</code>, <code>.es.md</code>, <code>.fr.md</code>) in the same change as the English
+page. The repo convention is that all languages move together (<code>/translate-docs</code>).</li>
+</ol>
+</div>
+<nav aria-label="More guides in Extending SimuCraft" class="pager">
+<a class="button button-secondary" href="../writing-blocks-and-docs/" rel="next">Next: Writing blocks and their documentation</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/creating-blocks/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/creating-blocks/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/creating-blocks/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/creating-blocks/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

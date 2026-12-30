@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>作为生成代码的 PID 控制器 - SimuCraft 示例</title>
+<meta content="The PID loop of the PID step response, with its controller as a 100 Hz atomic subsystem. Only the controller is turned into code: it is generated as C and Rust, runs inside the original model as a co-simulation component, and a comparison model checks it block for block against the blocks it replaces. The plant stays in the simulator." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="作为生成代码的 PID 控制器 - SimuCraft 示例" property="og:title"/>
+<meta content="The PID loop of the PID step response, with its controller as a 100 Hz atomic subsystem. Only the controller is turned into code: it is generated as C and Rust, runs inside the original model as a co-simulation component, and a comparison model checks it block for block against the blocks it replaces. The plant stays in the simulator." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/pid_controller_codegen/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-control-design">控制设计</a></li>
+<li aria-current="page" lang="en">PID controller as generated code</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">作为生成代码的 PID 控制器</h1>
+<div class="lead" lang="zh"><p>这是 <a href="../../pid_step/zh/" rel="nofollow ugc noopener noreferrer">PID 阶跃响应</a> 中的 PID 回路，其控制器为一个 100 Hz 的原子子系统。只有控制器被转换为代码：它以 C 和 Rust 生成，作为联合仿真组件运行在原始模型之中，并由比较模型逐模块地检验它与所替换模块的一致性。被控对象则留在仿真器中。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-control-design">控制设计</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Discrete</span><span class="chip">Math Operations</span><span class="chip">Ports &amp; Subsystems</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div><div><dt>标签</dt><dd class="chips" lang="en"><span class="chip">subsystems</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="pid_controller_codegen.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=pid_controller_codegen">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/pid_controller_codegen.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/pid_controller_codegen-diagram-dark.webp"/> <img alt="模型的模块图：PID controller as generated code" decoding="async" fetchpriority="high" height="456" loading="eager" src="../../../static/gallery/pid_controller_codegen-diagram-light.webp" width="880"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/pid_controller_codegen-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/pid_controller_codegen-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">数学背景</h2>
+<p>被控对象与 PID 阶跃响应中的相同：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>3</mn><mi>s</mi><mo>+</mo><mn>2</mn></mrow></mfrac></mrow></math></div>
+<p>控制器是采样时间为 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.01</mn></mrow></math> s（100 Hz）的离散 PID。它接收误差 <math display="inline"><mrow><msub><mi>e</mi><mi>k</mi></msub><mo>=</mo><msub><mi>r</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub></mrow></math>，该误差由 Sum 模块根据参考值 <math display="inline"><mrow><mi>r</mi></mrow></math> 和测量输出 <math display="inline"><mrow><mi>y</mi></mrow></math> 计算得出。取 <math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>10</mn></mrow></math>、<math display="inline"><mrow><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mn>8</mn></mrow></math>、<math display="inline"><mrow><msub><mi>K</mi><mi>d</mi></msub><mo>=</mo><mn>1.5</mn></mrow></math>、滤波常数 <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>100</mn></mrow></math>，输出限幅为 <math display="inline"><mrow><mi>±</mi><mn>20</mn></mrow></math>，则它计算</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>T</mi><mi>s</mi></msub><mspace></mspace><msub><mi>e</mi><mi>k</mi></msub><mo>,</mo><mspace></mspace><msub><mi>f</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>f</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>N</mi><msub><mi>T</mi><mi>s</mi></msub><mspace></mspace><msub><mi>e</mi><mi>k</mi></msub></mrow><mrow><mn>1</mn><mo>+</mo><mi>N</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></div>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>u</mi><mi>k</mi></msub><mo>=</mo><msub><mo>sat</mo><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>20</mn><mo>,</mo><mspace></mspace><mn>20</mn><mo stretchy="false">]</mo></mrow></msub><mspace></mspace><mo>(</mo><msub><mi>K</mi><mi>p</mi></msub><mspace></mspace><msub><mi>e</mi><mi>k</mi></msub><mo>+</mo><msub><mi>K</mi><mi>i</mi></msub><mspace></mspace><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mspace></mspace><mi>N</mi><mspace></mspace><mo stretchy="false">(</mo><msub><mi>e</mi><mi>k</mi></msub><mo>−</mo><msub><mi>f</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo>)</mo></mrow></math></div>
+<p>积分状态 <math display="inline"><mrow><mi>x</mi></mrow></math> 是误差的前向求和。滤波状态 <math display="inline"><mrow><mi>f</mi></mrow></math> 是滤波微分 <math display="inline"><mrow><mover><mi>f</mi><mo>˙</mo></mover><mo>=</mo><mi>N</mi><mo stretchy="false">(</mo><mi>e</mi><mo>−</mo><mi>f</mi><mo stretchy="false">)</mo></mrow></math> 的后向欧拉离散化，因此微分项 <math display="inline"><mrow><msub><mi>K</mi><mi>d</mi></msub><mi>N</mi><mo stretchy="false">(</mo><msub><mi>e</mi><mi>k</mi></msub><mo>−</mo><msub><mi>f</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></math> 近似于作用在误差上的连续项 <math display="inline"><mrow><msub><mi>K</mi><mi>d</mi></msub><mspace></mspace><mfrac><mrow><mi>N</mi><mi>s</mi></mrow><mrow><mi>s</mi><mo>+</mo><mi>N</mi></mrow></mfrac></mrow></math>。这里 <math display="inline"><mrow><mi>N</mi><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math>，因此滤波器使误差的步长在每个采样点减半。当无限幅输出处于限幅范围之外时，积分器被冻结，这可以防止在参考值阶跃期间的饱和中积分饱和。</p>
+<p><strong>为什么要采样。</strong> 嵌入式代码以固定速率运行，因此控制器是采样的。在两次采样之间输出被保持（零阶保持），生成的代码一次计算一个采样点。比较模型在两条路径上都保持输入并将输出延迟 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math>。由于生成的组件具有相同的一个采样点延迟，两者能够精确一致，而在这种设置下连续控制器无法做到这一点（参见 <a href="../../../zh/docs/guides/code-generation/" rel="nofollow ugc noopener noreferrer">代码生成指南</a> 的 scope 一节）。</p>
+<p><strong>参考值与限幅。</strong> 参考值在 <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow></math> s 时从 0 阶跃到 1。控制信号升至上限 20，因此阶跃时输出限幅处于激活状态，响应超调约 13 %，然后稳定在 1。</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">试一试</h2>
+<ol>
+<li>打开模型并按 Run（Ctrl+T）。在 Scope 中，<math display="inline"><mrow><mi>y</mi></mrow></math> 超过 1，超调至约 1.13，最终稳定在 1。控制信号 <math display="inline"><mrow><mi>u</mi></mrow></math> 在阶跃时达到其上限 20。</li>
+<li>选中 <em>Controller</em> 子系统，查看其采样时间（0.01 s）以及其中的 Discrete PID Controller。将两者都改为 0.05 s，再次运行，并将响应与第一次运行进行比较。</li>
+<li>Run and Debug &gt; <strong>Generate Code…</strong>：勾选 <strong>C</strong> 和 <strong>Rust</strong>，将 <strong>Scope</strong> 设为 <em>Controller</em>，勾选 <strong>Co-simulation component + comparison model</strong>（容差 <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math>），然后按 <strong>Generate</strong>。报告列出生成的文件和比较模型。它们写入 <code>examples/codegen/</code>，该目录不受 git 跟踪。</li>
+<li>打开比较模型 <code>examples/codegen/controller_compare.json</code> 并按 Run。<em>Original</em> 与两个 <em>Generated</em> 子系统并排运行。每个差值 Scope 都为零，两个 <em>Agreement</em> 检查均通过。</li>
+<li>让检查失败：在 <code>examples/codegen/c/controller_cosim.c</code> 中，将 <code>y[i] = out.y[i];</code> 改为 <code>y[i] = out.y[i] * 1.0001;</code>，再次运行比较模型，观察 <em>Agreement (C)</em> 检查失败。然后重新生成文件以恢复包装器。</li>
+</ol>
+<p><strong>同样的操作通过命令行完成。</strong> 模型的 <code>codegen</code> 部分已经包含 scope、语言和联合仿真选项，因此下面的命令会写出第 3 步中的文件：</p>
+<pre tabindex="0"><code class="language-text">PYTHONPATH=python/src uv run --project python python -m simucraft irgen examples/pid_controller_codegen.json --list-scopes
+PYTHONPATH=python/src uv run --project python python -m simucraft irgen examples/pid_controller_codegen.json
+</code></pre>
+<p>第一行列出模型的 scope（<code>Controller  subsystem  Ts=0.01  2 in, 1 out</code>）。第二行将 C 和 Rust 程序、联合仿真包装器以及 <code>controller_compare.json</code> 写入 <code>examples/codegen/</code>。若要在不打开应用的情况下运行比较模型，可使用 MCP 服务器的 <code>simulate</code> 工具，它会返回其验证结果。</p>
+<p><strong>测试：</strong> <code>examples/tests/test_pid_controller_codegen.py</code> 将控制器生成到临时文件夹，通过引擎运行比较模型，并检查两个 <em>Agreement</em> 检查均通过，且差值不超过 <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math>。缺少工具链的语言会被跳过。</p>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">生成代码是什么</h2>
+<p>生成的控制器有两个输入（<code>r</code>、<code>y</code>）和一个输出（<code>u:1</code>）。其步长为 <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow></math> s，即子系统的采样时间，尽管模型自身的步长为 <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></mrow></math> s。到 <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></math> s 共有 1000 步，其中间表示包含六个操作（输出部分五个，更新部分一个）。代码分别以 C 和 Rust 生成，各自带有驱动程序和联合仿真包装器，前缀均为 <code>controller</code>。</p>
+<p>你自己的代码以如下方式调用生成的 C 控制器。<code>plant</code> 是你为被控对象编写的函数：</p>
+<pre tabindex="0"><code class="language-c">#include &lt;stdio.h&gt;
+#include "controller.h"
+
+int main(void)
+{
+    Controller_State s;
+    Controller_In in;
+    Controller_Out out;
+    controller_init(&amp;s);
+    double y = 0.0;                       /* measured output of your plant */
+    for (int n = 0; n &lt; CONTROLLER_STEPS; n++) {
+        in.u[0] = 1.0;                    /* r: the reference */
+        in.u[1] = y;                      /* y: the measured output */
+        controller_step(&amp;s, &amp;in, &amp;out);   /* outputs for these inputs, then one step */
+        double u = out.y[0];              /* u:1, the control signal at t = n h */
+        y = plant(u);                     /* your plant */
+    }
+    controller_terminate(&amp;s);
+    return 0;
+}
+</code></pre>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">比较模型显示了什么</h2>
+<p>比较模型包含父模型的三份副本，每条路径一份：</p>
+<ul>
+<li><strong>Original：</strong> 被控对象和控制器的模块保持原样，在控制器的每个输入上带有步长为 <math display="inline"><mrow><mi>h</mi></mrow></math> 的零阶保持，在其输出上带有步长为 <math display="inline"><mrow><mi>h</mi></mrow></math> 的单位延迟。</li>
+<li><strong>Generated (C)</strong> 和 <strong>Generated (Rust)：</strong> 同样的模型，但控制器被替换为一个运行生成组件的联合仿真模块。</li>
+</ul>
+<p>对每种语言，一个 Sum 计算 Original 与 Generated 控制器输出之差，一个 Scope 显示该差值，一个 Check Tracking 模块在最大差值不超过 <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math> 时通过。组件的第一步回复零，之后的每一步回复前一步输入对应的输出。这与 Original 所具有的单步延迟相同，因此差值并非延迟误差。</p>
+<p>结果是，在整个运行过程中，在每个记录的采样点上，生成的 C 和 Rust 控制器给出的输出与它们所替换的模块完全相同。这是关于代码的论断，由引擎检验，而不仅仅是关于控制律本身。</p>
+<p>有两点限制。比较会给两条路径添加相同的单采样延迟，因此它不检验<em>没有</em>该延迟的闭环；而目标设备上的闭环并不存在这一延迟。此外，它只检验本模型的阶跃激励，因此在将结果用于其他输入之前，请尝试不同的参考值（更改 Step 模块）。</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">实际数值</h2>
+<p>这些数值来自本版本中对模型、生成器和比较模型的实际运行（上文的测试检验的是同样的数字）。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>控制器作为 scope</td>
+<td>原子型，<math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.01</mn></mrow></math> s，2 个输入，1 个输出（<code>--list-scopes</code>）</td>
+</tr>
+<tr>
+<td>生成的步长与步数</td>
+<td><math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow></math> s，到 <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></math> s 共 1000 步</td>
+</tr>
+<tr>
+<td>控制器的 IR 操作</td>
+<td>5 个输出操作和 1 个更新操作</td>
+</tr>
+<tr>
+<td><math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></math> s 时的最终输出 <math display="inline"><mrow><mi>y</mi></mrow></math></td>
+<td>1.0000239609700556</td>
+</tr>
+<tr>
+<td>输出 <math display="inline"><mrow><mi>y</mi></mrow></math> 的最大值</td>
+<td>1.1312890357448104（约 13.1 % 超调）</td>
+</tr>
+<tr>
+<td>控制量 <math display="inline"><mrow><mi>u</mi></mrow></math> 的最大值</td>
+<td>20.0（阶跃时输出限幅激活）</td>
+</tr>
+<tr>
+<td>比较中记录的采样点数</td>
+<td>5001</td>
+</tr>
+<tr>
+<td>最大差值，Original 减 Generated (C)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>最大差值，Original 减 Generated (Rust)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Check Tracking (C) 和 (Rust)，容差 <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math></td>
+<td>通过："max error 0 (&lt;= 1e-09) after t=0"</td>
+</tr>
+<tr>
+<td>负面对照：C 输出乘以 1.0001</td>
+<td>Agreement 检查失败</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">仿真运行的结果</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/pid_controller_codegen-plot-dark.webp"/> <img alt="PID controller as generated code仿真运行的信号图" decoding="async" height="756" loading="lazy" src="../../../static/gallery/pid_controller_codegen-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.69 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">r</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">y</th><td>1</td><td>0</td><td>1.131</td></tr>
+<tr><th scope="row">u</th><td>2</td><td>0</td><td>20</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-6-h" id="section-6">
+<h2 id="section-6-h">参考文献</h2>
+<ul>
+<li><a href="../../../zh/docs/guides/code-generation/" rel="nofollow ugc noopener noreferrer">代码生成</a>，包括 scope 和联合仿真章节，以及 ADR 0009，<code>docs/adr/0009-scoped-generation-and-generated-co-simulation-components.md</code></li>
+<li><a href="../../../zh/docs/guides/co-simulation/" rel="nofollow ugc noopener noreferrer">联合仿真</a>，关于包装器所使用的协议</li>
+<li><a href="https://en.wikipedia.org/wiki/PID_controller" rel="nofollow ugc noopener noreferrer">PID 控制器（维基百科）</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Zero-order_hold" rel="nofollow ugc noopener noreferrer">零阶保持（维基百科）</a></li>
+<li>G. F. Franklin, J. D. Powell and M. L. Workman, <em>Digital Control of Dynamic Systems</em>, 3rd ed., Addison-Wesley, 1998（PID 控制器的离散化与零阶保持）</li>
+<li>K. J. Åström and T. Hägglund, <em>Advanced PID Control</em>, ISA, 2006（数字 PID 与抗积分饱和）</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Discrete PID Controller</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Inport</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Outport</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Step</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Subsystem</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Transfer Fcn</a></li> </ul>
+</section>
+<nav aria-label="控制设计中的更多示例" class="pager">
+<a class="button button-secondary" href="../../monte_carlo_robustness/zh/" rel="prev">上一个：Monte Carlo robustness</a><a class="button button-secondary" href="../../process_mpc_fopdt/zh/" rel="next">下一个：FOPDT model predictive control with GEKKO</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

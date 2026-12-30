@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "3",
+    "step": "1e-2",
+    "solver": "ode4"
+  },
+  "workspace": "# Two C components (examples/components/*-c) run as Model References with Execution = Co-simulation\nalpha_f = 0.2   # smoothing factor of the low-pass filter\nk_wc = 0.3965   # coefficient of the wind chill formula\nh = 0.1         # communication step = the filter's sample time (s)\n",
+  "description": "Two C components in a model: a discrete low-pass filter smooths a step, and a wind chill formula follows a gusting wind. Each is a Model Reference with Execution = Co-simulation, exchanging signals every 0.1 s.",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Raw reading",
+      "pos": [
+        40,
+        60
+      ],
+      "params": {
+        "step_time": "0.2",
+        "initial_value": "0",
+        "final_value": "1"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Model Reference",
+      "name": "Low pass (C)",
+      "pos": [
+        200,
+        50
+      ],
+      "params": {
+        "model": "components/low-pass-c",
+        "execution": "Co-simulation",
+        "comm_step": "h",
+        "parameters": "alpha = alpha_f",
+        "num_inputs": "1",
+        "num_outputs": "1"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Constant",
+      "name": "Air temperature",
+      "pos": [
+        40,
+        200
+      ],
+      "params": {
+        "value": "-10"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Sine Wave",
+      "name": "Wind speed",
+      "pos": [
+        40,
+        270
+      ],
+      "params": {
+        "amplitude": "15",
+        "bias": "25",
+        "frequency": "2",
+        "units": "rad/s"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Model Reference",
+      "name": "Wind chill (C)",
+      "pos": [
+        200,
+        220
+      ],
+      "params": {
+        "model": "components/wind-chill-c",
+        "execution": "Co-simulation",
+        "comm_step": "h",
+        "parameters": "k = k_wc",
+        "num_inputs": "2",
+        "num_outputs": "1"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Scope",
+      "name": "Smoothing",
+      "pos": [
+        380,
+        40
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Low-pass filter (C)",
+        "ylabel": "m"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Scope",
+      "name": "Perceived temperature",
+      "pos": [
+        380,
+        210
+      ],
+      "params": {
+        "num_inputs": "1",
+        "title": "Wind chill (C)",
+        "ylabel": "degC"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "raw",
+      "log": true
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ],
+      "name": "filtered",
+      "log": true
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "temperature",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ],
+      "name": "wind",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "perceived",
+      "log": true
+    }
+  ]
+}

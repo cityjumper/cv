@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "20",
+    "step": "0.05",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Setpoint",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "step_time": "1",
+        "initial_value": "0",
+        "final_value": "1"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Error",
+      "pos": [
+        1080,
+        80
+      ],
+      "params": {
+        "signs": "+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "PID (Collection)",
+      "name": "PID",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "P": "1.5",
+        "I": "1.0",
+        "D": "0.8",
+        "N": "20",
+        "limit_output": "false",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 4,
+      "type": "State-Space Model (Collection)",
+      "name": "Plant",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "A": "A",
+        "B": "B",
+        "C": "C",
+        "D": "[[0]]",
+        "x0": "[0 0]",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Random Number",
+      "name": "Sensor noise",
+      "pos": [
+        60,
+        300
+      ],
+      "params": {
+        "mean": "0",
+        "variance": "sigma_v**2",
+        "seed": "3",
+        "sample_time": "Ts",
+        "unit": ""
+      }
+    },
+    {
+      "id": 6,
+      "type": "Sum",
+      "name": "Sensor",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "signs": "++"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Kalman Filter (Collection)",
+      "name": "Kalman",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "A": "A",
+        "B": "B",
+        "C": "C",
+        "D": "[[0]]",
+        "Q": "1e-6*np.eye(2)",
+        "R": "[[sigma_v**2]]",
+        "x0": "[0 0]",
+        "P0": "np.eye(2)",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Demux",
+      "name": "Estimates",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {
+        "num_outputs": "2"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Unit Delay",
+      "name": "Delay",
+      "pos": [
+        910,
+        80
+      ],
+      "params": {
+        "initial_condition": "0",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Scope",
+      "name": "Position",
+      "pos": [
+        1080,
+        190
+      ],
+      "params": {
+        "num_inputs": "3",
+        "layout": "Overlay",
+        "title": "Position [m]",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Scope",
+      "name": "Control",
+      "pos": [
+        1080,
+        300
+      ],
+      "params": {
+        "num_inputs": "1",
+        "layout": "Overlay",
+        "title": "Control input u",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "setpoint",
+      "log": true
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "error",
+      "log": true
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "u",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ],
+      "name": "position",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        1
+      ],
+      "name": "measurement",
+      "log": true
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ],
+      "name": "x_hat",
+      "log": true
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ],
+      "name": "estimate",
+      "log": true
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        10,
+        1
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        10,
+        2
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ]
+    }
+  ],
+  "workspace": "Ts = 0.05        # sample time of the controller, sensor and filter [s]\nsigma_v = 0.05   # position sensor noise, standard deviation [m]\nA = [[1, Ts], [-2*Ts, 1 - 0.5*Ts]]   # lightly damped mass-spring plant, forward Euler\nB = [[0], [2*Ts]]\nC = [[1, 0]]\n",
+  "description": "Control with the official collection: a PID (Collection) closes the loop around a State-Space Model (Collection) plant, using the position estimate of a Kalman Filter (Collection) that sees the plant only through a noisy sensor."
+}

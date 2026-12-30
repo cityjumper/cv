@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Sensores en streaming: KPI por ventanas, marcas de agua y una base de datos en vivo - ejemplos de SimuCraft</title>
+<meta content="Six sensors on two production lines (A and B) report once a second for five minutes. The readings reach the stream a little out of order, some are sent twice, some are marked bad or suspect, some have no value, and seven good readings arrive more than 90 s late. The pipeline turns this into one-minute KPIs per line, written to a DuckDB table as each minute closes, and keeps the late readings in a CSV file. The data come from the fixed-seed script examples/data/make_sensor_stream.py, so every run sees the same readings: 1823 rows, 53 of them repeats of an earlier reading_id, 30 without a value." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_streaming_kpis/es" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_streaming_kpis" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_streaming_kpis/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_streaming_kpis/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_streaming_kpis/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_streaming_kpis/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_streaming_kpis" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Sensores en streaming: KPI por ventanas, marcas de agua y una base de datos en vivo - ejemplos de SimuCraft" property="og:title"/>
+<meta content="Six sensors on two production lines (A and B) report once a second for five minutes. The readings reach the stream a little out of order, some are sent twice, some are marked bad or suspect, some have no value, and seven good readings arrive more than 90 s late. The pipeline turns this into one-minute KPIs per line, written to a DuckDB table as each minute closes, and keeps the late readings in a CSV file. The data come from the fixed-seed script examples/data/make_sensor_stream.py, so every run sees the same readings: 1823 rows, 53 of them repeats of an earlier reading_id, 30 without a value." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/etl_streaming_kpis/es" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../es/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../es/ide/">IDE</a>
+<a aria-current="true" href="../../../es/examples/">Ejemplos</a>
+
+<a href="../../../es/languages/">Lenguajes</a>
+<a href="../../../es/docs/">Documentación</a>
+<a href="../../../es/about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../../es/examples/">Ejemplos</a></li>
+<li><a href="../../../es/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Streaming sensor KPIs: windows, watermarks and a live database</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Sensores en streaming: KPI por ventanas, marcas de agua y una base de datos en vivo</h1>
+<div class="lead" lang="es"><p>Seis sensores en dos líneas de producción (A y B) informan una vez por segundo durante cinco minutos. Las lecturas llegan al flujo un poco desordenadas, algunas se envían dos veces, algunas están marcadas como <code>bad</code> o <code>suspect</code>, algunas no tienen valor, y siete lecturas buenas llegan con más de 90 s de retraso. La canalización convierte esto en KPI de un minuto por línea, escritos en una tabla de DuckDB a medida que cierra cada minuto, y guarda las lecturas tardías en un archivo CSV. Los datos proceden del script de semilla fija <code>examples/data/make_sensor_stream.py</code>, así que cada ejecución ve las mismas lecturas: 1823 filas, de las cuales 53 son repeticiones de un <code>reading_id</code> anterior y 30 no tienen valor.</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>Intermedio</span>
+</p>
+<dl class="field-list">
+<div><dt>Grupo</dt><dd><a href="../../../es/examples/#g-etl">ETL</a></dd></div>
+<div><dt>Dominios</dt><dd class="chips" lang="en"><span class="chip">ETL</span><span class="chip">Sinks</span><span class="chip">Streaming</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="etl_streaming_kpis.json" href="../model.json">Descargar el modelo en JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=etl_streaming_kpis">Abrir en SimuCraft</a>
+<span class="hint">Requiere tener SimuCraft instalado; le pregunta antes de abrir el ejemplo. En SimuCraft: Ayuda &gt; Ejemplos, o Archivo &gt; Abrir <code>examples/etl_streaming_kpis.json</code>.</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_streaming_kpis-diagram-dark.webp"/> <img alt="Diagrama de bloques del modelo: Streaming sensor KPIs: windows, watermarks and a live database" decoding="async" fetchpriority="high" height="332" loading="eager" src="../../../static/gallery/etl_streaming_kpis-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    El diagrama de bloques del modelo, tal como lo dibuja SimuCraft (commit 8ef9658).
+    <a class="only-light" href="../../../static/gallery/etl_streaming_kpis-diagram-light.webp">Abrir el diagrama a tamaño completo</a><a class="only-dark" href="../../../static/gallery/etl_streaming_kpis-diagram-dark.webp">Abrir el diagrama a tamaño completo</a> </figcaption>
+</figure>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="es">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Modelo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Readings</em>, <em>Sensors</em> (Read Table)</td>
+<td><code>data/sensor_stream.csv</code> y <code>data/sensors.csv</code> (<code>sensor_id</code>, <code>line</code>)</td>
+</tr>
+<tr>
+<td><em>Replay</em> (Table To Stream)</td>
+<td>tiempo de evento <code>t</code>, llegada <code>arrival</code>, tiempo de muestreo 1 s, retardo máximo 5 s, vaciado al final</td>
+</tr>
+<tr>
+<td><em>Drop repeats</em> (Stream Dedupe)</td>
+<td>clave <code>reading_id</code>, en 60 s</td>
+</tr>
+<tr>
+<td><em>Good readings</em> (Stream Filter)</td>
+<td><code>quality = 'ok' AND value IS NOT NULL</code></td>
+</tr>
+<tr>
+<td><em>Add line</em> (Stream Lookup)</td>
+<td>clave <code>sensor_id</code>, unión por la izquierda con <em>Sensors</em></td>
+</tr>
+<tr>
+<td><em>KPIs per minute</em> (Window Aggregate)</td>
+<td>ventana tumbling de 60 s, agrupada por <code>line</code>; <code>n = count(*)</code>, <code>mean_value</code>, <code>max_value</code>, <code>p95 = percentile(value, 0.95)</code>; salida tardía activada</td>
+</tr>
+<tr>
+<td><em>KPI table</em> (Stream To Database)</td>
+<td><code>out/sensor_kpis.duckdb</code>, tabla <code>kpis</code>, replace</td>
+</tr>
+<tr>
+<td><em>Late readings</em>, <em>Late CSV</em> (Stream To Table, Write Table)</td>
+<td>la salida tardía va a <code>out/late.csv</code> al terminar la ejecución</td>
+</tr>
+<tr>
+<td><em>Line A value</em>, <em>Line A</em> (Stream To Signals, Scope)</td>
+<td><code>value</code> de los registros donde <code>line = 'A'</code>, como señal</td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">Fundamento matemático</h2>
+<p>Cada lectura tiene un <strong>tiempo de evento</strong> <math display="inline"><mrow><mi>t</mi></mrow></math> (cuando se midió) y un <strong>tiempo de llegada</strong> <math display="inline"><mrow><mi>a</mi><mo>≥</mo><mi>t</mi></mrow></math> (cuando llega a la canalización). <em>Replay</em> la libera en el primer tiempo de muestreo igual o posterior a <math display="inline"><mrow><mi>a</mi></mrow></math>, en orden de llegada, de modo que el flujo está desordenado hasta el valor del jitter. La fuente indica hasta dónde ha llegado con una <strong>marca de agua</strong></p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>W</mi><mi>k</mi></msub><mo>=</mo><mo>max</mo><mrow><mo fence="true" stretchy="true">(</mo><msub><mi>W</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mtext> </mtext><msub><mo>max</mo><mrow><mtext>released</mtext></mrow></msub><mi>t</mi><mo>−</mo><mi>D</mi><mo fence="true" stretchy="true">)</mo></mrow><mo>,</mo><mspace></mspace><mi>D</mi><mo>=</mo><mn>5</mn><mtext> </mtext><mtext>s</mtext><mo>.</mo></mrow></math></div>
+<p>Una ventana tumbling <math display="inline"><mrow><mo stretchy="false">[</mo><mi>s</mi><mo>,</mo><mi>s</mi><mo>+</mo><mn>60</mn><mo stretchy="false">)</mo></mrow></math> se emite en el primer lote con <math display="inline"><mrow><mi>W</mi><mo>≥</mo><mi>s</mi><mo>+</mo><mn>60</mn></mrow></math>: a partir de ese momento es definitiva, y se escribe en la base de datos en una sola transacción. Una lectura cuya ventana se emitió antes de que llegara es <strong>tardía</strong>: no cuenta en ninguna ventana y va a la salida tardía. El jitter de los datos es menor que <math display="inline"><mrow><mi>D</mi></mrow></math>, así que solo las siete lecturas retrasadas a propósito son tardías. El percentil 95 es el cuantil <math display="inline"><mrow><msub><mi>p</mi><mrow><mn>95</mn></mrow></msub></mrow></math> con interpolación lineal de los valores de la ventana.</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">Resultados</h2>
+<p>Tras la ejecución, la tabla <code>kpis</code> tiene una fila por minuto y línea (10 filas). Los valores se copian de la ejecución:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Ventana (s)</th>
+<th>Línea</th>
+<th>n</th>
+<th>Valor medio</th>
+<th>Valor máximo</th>
+<th>p95</th>
+<th>Emitida en (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-60</td>
+<td>A</td>
+<td>166</td>
+<td>23.559</td>
+<td>26.836</td>
+<td>25.916</td>
+<td>66</td>
+</tr>
+<tr>
+<td>0-60</td>
+<td>B</td>
+<td>168</td>
+<td>40.905</td>
+<td>43.922</td>
+<td>43.449</td>
+<td>66</td>
+</tr>
+<tr>
+<td>60-120</td>
+<td>A</td>
+<td>163</td>
+<td>25.215</td>
+<td>27.631</td>
+<td>26.841</td>
+<td>126</td>
+</tr>
+<tr>
+<td>60-120</td>
+<td>B</td>
+<td>165</td>
+<td>42.661</td>
+<td>44.754</td>
+<td>44.102</td>
+<td>126</td>
+</tr>
+<tr>
+<td>120-180</td>
+<td>A</td>
+<td>165</td>
+<td>20.808</td>
+<td>24.844</td>
+<td>23.865</td>
+<td>186</td>
+</tr>
+<tr>
+<td>120-180</td>
+<td>B</td>
+<td>169</td>
+<td>38.156</td>
+<td>42.448</td>
+<td>41.224</td>
+<td>186</td>
+</tr>
+<tr>
+<td>180-240</td>
+<td>A</td>
+<td>168</td>
+<td>16.383</td>
+<td>18.774</td>
+<td>18.025</td>
+<td>247</td>
+</tr>
+<tr>
+<td>180-240</td>
+<td>B</td>
+<td>164</td>
+<td>33.718</td>
+<td>36.166</td>
+<td>35.400</td>
+<td>247</td>
+</tr>
+<tr>
+<td>240-300</td>
+<td>A</td>
+<td>153</td>
+<td>17.756</td>
+<td>21.289</td>
+<td>20.543</td>
+<td>300</td>
+</tr>
+<tr>
+<td>240-300</td>
+<td>B</td>
+<td>153</td>
+<td>35.274</td>
+<td>38.693</td>
+<td>37.706</td>
+<td>300</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cada ventana se emite unos segundos después de su final, cuando la marca de agua la alcanza. La última se emite a los 300 s por el vaciado al final de la ejecución. De las 1770 lecturas distintas, 1641 tienen calidad <code>ok</code> y un valor. Siete de ellas llegan tarde, y las ventanas cuentan las otras 1634 (la suma de la columna <code>n</code>). <code>out/late.csv</code> contiene las siete lecturas tardías (<code>r00394</code>, <code>r00400</code>, <code>r00504</code>, <code>r00557</code>, <code>r00660</code>, <code>r00715</code>, <code>r00850</code>), que llegaron entre 97 y 132 s después de producirse. La prueba del modelo recalcula la tabla completa desde el CSV con pandas y la compara, y compara las lecturas tardías con la verdad de referencia del propio generador.</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_streaming_kpis-plot-dark.webp"/> <img alt="Gráfica de las señales de la ejecución de la simulación de Streaming sensor KPIs: windows, watermarks and a live database" decoding="async" height="300" loading="lazy" src="../../../static/gallery/etl_streaming_kpis-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">La gráfica de una ejecución real (4,05 s), generada por SimuCraft en el commit 8ef9658.</figcaption>
+</figure>
+<h3 id="run-values-h">Valores de la ejecución de la simulación (generados)</h3>
+<div aria-label="Valores de la ejecución de la simulación" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">Señal</th><th scope="col">Final</th><th scope="col">Mín</th><th scope="col">Máx</th></tr></thead>
+<tbody>
+<tr><th scope="row">line_a_value</th><td>20.85</td><td>0</td><td>27.41</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">Pruébelo</h2>
+<ol>
+<li>Ejecute el modelo y, después de <em>KPIs per minute</em>, seleccione la línea. El panel de Propiedades muestra el tipo de datos, el tiempo de muestreo, la marca de agua y los últimos registros del flujo.</li>
+<li>Abra <code>out/sensor_kpis.duckdb</code> en la pestaña de datos, tabla <code>kpis</code>.</li>
+<li>En <em>Replay</em>, ponga <em>Maximum delay</em> en 0. La marca de agua sigue exactamente al tiempo de evento más reciente, así que solo el jitter hace tardías las lecturas: 26 son tardías en lugar de 7, y las ventanas cuentan 1615 lecturas en lugar de 1634.</li>
+<li>Vuelva a poner <em>Maximum delay</em> en 5 y ponga <em>Allowed lateness</em> de <em>KPIs per minute</em> en 130 s. Ninguna lectura es tardía y las ventanas cuentan las 1641 lecturas, pero cada ventana se emite 130 s más tarde (columna <code>emitted_at</code>).</li>
+<li>Cambie <em>Window</em> a <code>sliding</code> con <em>Size</em> 60 y <em>Slide</em> 20: cada lectura está en tres ventanas, y la tabla tiene una fila cada 20 s.</li>
+<li>Cambie <em>If it exists</em> de <em>KPI table</em> a <code>upsert</code> con la clave <code>window_start, line</code> y ejecute dos veces: la tabla conserva 10 filas.</li>
+</ol>
+<p><strong>Pruebas:</strong> <code>examples/tests/test_etl_streaming_kpis.py</code>.</p>
+<p>Para los conceptos, véase la <a href="../../../es/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">guía de ETL</a>, y para las reglas de ventana, <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">Window Aggregate</a>.</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">Referencias</h2>
+<ul>
+<li>Akidau et al., The Dataflow Model, Proc. VLDB Endowment 8(12), 2015: tiempo de evento, ventanas, marcas de agua y datos tardíos</li>
+<li><a href="https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/" rel="nofollow ugc noopener noreferrer">Apache Flink: timely stream processing</a></li>
+<li><a href="https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html" rel="nofollow ugc noopener noreferrer">Spark Structured Streaming: handling late data and watermarking</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">Bloques usados</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../es/docs/#blocks">Read Table</a></li><li><a class="chip" href="../../../es/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../es/docs/#blocks">Stream Dedupe</a></li><li><a class="chip" href="../../../es/docs/#blocks">Stream Filter</a></li><li><a class="chip" href="../../../es/docs/#blocks">Stream Lookup</a></li><li><a class="chip" href="../../../es/docs/#blocks">Stream To Database</a></li><li><a class="chip" href="../../../es/docs/#blocks">Stream To Signals</a></li><li><a class="chip" href="../../../es/docs/#blocks">Stream To Table</a></li><li><a class="chip" href="../../../es/docs/#blocks">Table To Stream</a></li><li><a class="chip" href="../../../es/docs/#blocks">Window Aggregate</a></li><li><a class="chip" href="../../../es/docs/#blocks">Write Table</a></li> </ul>
+</section>
+<nav aria-label="Más ejemplos en ETL" class="pager">
+<a class="button button-secondary" href="../../etl_drive_cycle_log/es/" rel="prev">Anterior: Drive cycle log: from Excel to a speed loop and back to a database</a><a class="button button-secondary" href="../../gis_vehicle_geofence/es/" rel="next">Siguiente: Vehicle geofence: zones, UTM and enter and exit events</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

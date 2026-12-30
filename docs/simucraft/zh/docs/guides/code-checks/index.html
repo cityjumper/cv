@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>代码检查 - SimuCraft 指南</title>
+<meta content="项目里常常在模型旁边还有代码：组件、联合仿真程序、辅助脚本。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/code-checks" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-checks" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/code-checks" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/code-checks" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/code-checks" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/code-checks" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-checks" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="代码检查 - SimuCraft 指南" property="og:title"/>
+<meta content="项目里常常在模型旁边还有代码：组件、联合仿真程序、辅助脚本。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/code-checks" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-verification">验证</a></li>
+<li aria-current="page" lang="zh">代码检查</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">代码检查</h1>
+<p class="lead" lang="zh">项目里常常在模型旁边还有代码：组件、联合仿真程序、辅助脚本。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/code-checks/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/code-checks/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/code-checks/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/code-checks/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#运行什么">运行什么</a></li>
+<li class="toc-2"><a href="#启用">启用</a></li>
+<li class="toc-2"><a href="#安装工具">安装工具</a></li>
+<li class="toc-2"><a href="#批准工具">批准工具</a></li>
+<li class="toc-2"><a href="#cc-和-julia">C、C++ 和 Julia</a></li>
+<li class="toc-2"><a href="#运行检查">运行检查</a></li>
+<li class="toc-2"><a href="#什么会被拒绝">什么会被拒绝</a></li>
+<li class="toc-2"><a href="#在-ide-中">在 IDE 中</a></li>
+<li class="toc-2"><a href="#在-ci-中运行">在 CI 中运行</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>项目里常常在模型旁边还有代码：组件、联合仿真程序、辅助脚本。代码检查在这些代码上运行常用工具，并把它们的发现放进与<a href="../model-linter/" rel="nofollow ugc noopener noreferrer">模型 linter</a>相同的列表。它适合想要一条命令的人，无论在本地还是在 CI 中，这条命令能说明模型及其代码是否正常。</p>
+<p>在项目提出要求之前，代码检查都是关闭的；工具只有在有人批准之后才会运行。打开项目、检查模型和编辑都不会运行任何工具。克隆下来的仓库不能靠被打开来启动 <code>clippy</code> 或 <code>mypy</code>。</p>
+<h2 id="运行什么">运行什么</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>键</th>
+<th>程序</th>
+<th>报告什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python:ruff</code></td>
+<td><code>ruff</code></td>
+<td><code>ruff check</code> 的检查规则和语法错误</td>
+</tr>
+<tr>
+<td><code>python:ruff-format</code></td>
+<td><code>ruff</code></td>
+<td>每个会被 <code>ruff format</code> 修改的文件一条发现</td>
+</tr>
+<tr>
+<td><code>python:mypy</code></td>
+<td><code>mypy</code></td>
+<td>类型错误</td>
+</tr>
+<tr>
+<td><code>python:pyright</code></td>
+<td><code>pyright</code></td>
+<td>类型诊断</td>
+</tr>
+<tr>
+<td><code>rust:clippy</code></td>
+<td><code>cargo</code></td>
+<td>每个 crate 的编译器警告和 clippy 检查</td>
+</tr>
+<tr>
+<td><code>rust:fmt</code></td>
+<td><code>rustfmt</code></td>
+<td>每个会被 <code>rustfmt --check</code> 修改的文件一条发现</td>
+</tr>
+<tr>
+<td><code>c:clang-tidy</code></td>
+<td><code>clang-tidy</code></td>
+<td>项目 <code>.clang-tidy</code> 中的检查，以及它发现的编译错误</td>
+</tr>
+<tr>
+<td><code>c:cppcheck</code></td>
+<td><code>cppcheck</code></td>
+<td>错误、警告，以及风格、性能和可移植性方面的发现</td>
+</tr>
+<tr>
+<td><code>c:cc</code></td>
+<td><code>cc</code></td>
+<td><code>cc -Wall -Wextra -fsyntax-only</code> 的警告和错误</td>
+</tr>
+<tr>
+<td><code>julia:jet</code></td>
+<td><code>julia</code></td>
+<td>JET 对该包的类型推断报告</td>
+</tr>
+<tr>
+<td><code>julia:aqua</code></td>
+<td><code>julia</code></td>
+<td>该包未通过的 Aqua 检查</td>
+</tr>
+<tr>
+<td><code>julia:juliaformatter</code></td>
+<td><code>julia</code></td>
+<td>每个会被 JuliaFormatter 修改的文件一条发现</td>
+</tr>
+</tbody>
+</table></div>
+<p>绝不会要求任何工具去修复任何东西：SimuCraft 不传 <code>--fix</code>，也不传任何写入标志，代码发现也从不带修复。工具表是固定的。<code>simucraft-lint.json</code> 只能指名其中的条目，不能添加自己的命令行。</p>
+<h2 id="启用">启用</h2>
+<p>在 <code>simucraft-lint.json</code> 中添加 <code>code</code> 部分，该文件所在的文件夹就是项目的根：</p>
+<pre tabindex="0"><code class="language-json">{"code": {"languages": {"python": ["ruff", "ruff-format", "mypy"], "rust": ["clippy", "fmt"]},
+          "include": ["components/**", "cosim/**"],
+          "exclude": ["**/generated/**"],
+          "timeout_s": 300}}
+</code></pre>
+<ul>
+<li><code>languages</code> 把语言（<code>python</code>、<code>rust</code>、<code>c</code>、<code>julia</code>）对应到上表中的工具。没有它，代码检查就是关闭的。此版本不认识的名称会给出 <code>SC904</code>。</li>
+<li><code>c</code> 涵盖 C 和 C++ 文件（<code>.c</code>、<code>.cc</code>、<code>.cpp</code>、<code>.cxx</code>）；<code>julia</code> 涵盖 <code>.jl</code> 文件。</li>
+<li><code>include</code> 和 <code>exclude</code> 是相对于 <code>simucraft-lint.json</code> 所在文件夹的 glob（默认：全部）。它们不能是绝对路径，也不能包含 <code>..</code>。名为 <code>.git</code>、<code>target</code>、<code>node_modules</code>、<code>__pycache__</code>、<code>.venv</code>、<code>venv</code>、<code>env</code>、<code>build</code>、<code>dist</code>、<code>site-packages</code> 或 <code>.simucraft</code> 的文件夹，以及任何含有 <code>pyvenv.cfg</code> 的文件夹，永远不会进入。</li>
+<li><code>timeout_s</code> 被限制在 1 到 600 秒之间（默认 300）。大型 crate 的第一次 <code>cargo clippy</code> 需要超过 120 秒。第一次运行会预热 SimuCraft 自己在临时文件夹中的缓存；手动运行该工具不会预热它。</li>
+<li>最多检查 5000 个文件。本身是符号链接的源文件不会被检查，也绝不会被跟随；它会出现在一条信息级别的 <code>SC904</code> 发现中，这不会使运行失败。</li>
+<li>使用 <code>--code</code> 时，如果项目的 <code>simucraft-lint.json</code> 中没有 <code>code.languages</code>（或没有该文件，或模型来自 stdin），就是一条 <code>SC904</code> 错误和退出码 2，绝不会悄悄通过。</li>
+</ul>
+<h2 id="安装工具">安装工具</h2>
+<p>程序按以下顺序查找：环境变量（<code>SIMUCRAFT_RUFF</code>、<code>SIMUCRAFT_MYPY</code>、<code>SIMUCRAFT_PYRIGHT</code>、<code>SIMUCRAFT_CARGO</code>、<code>SIMUCRAFT_RUSTFMT</code>）、<code>PATH</code>、常见的安装文件夹。它必须是项目之外的绝对路径。项目自带的程序（在它自己的 <code>bin</code> 文件夹中，或通过相对的 <code>PATH</code> 条目）绝不会被使用。</p>
+<p>对 C 和 C++，变量是 <code>SIMUCRAFT_CLANG_TIDY</code>、<code>SIMUCRAFT_CPPCHECK</code> 和 <code>SIMUCRAFT_CC</code>（或 <code>cc_path</code> 设置）。编译器就是 SimuCraft 为 IDE 其余部分解析出的那个；项目永远不能选择它。对 Julia，程序是 <code>SIMUCRAFT_JULIA</code>，并且 JET、Aqua 和 JuliaFormatter 必须已经在你的全局环境中（你的 Julia depot 里的 <code>@v1.x</code>）：请自己用 <code>julia -e 'using Pkg; Pkg.add(["JET", "Aqua", "JuliaFormatter"])'</code> 添加。缺少的包是 <code>SC902</code>；这些检查离线运行，绝不安装任何东西。</p>
+<p><code>simucraft env doctor</code> 在其 <code>tools</code> 数组中列出代码工具，包括版本、各自的来源，以及如何获得缺失的工具：安装页面的链接；对于 clippy 和 rustfmt，则是命令 <code>rustup component add clippy --toolchain stable</code>（或 <code>rustfmt</code>）。找不到的工具是 <code>SC902</code>，绝不算通过。如果找到了程序但它的 <code>--version</code> 失败，报告会指出程序在其路径处被找到，但 <code>--version</code> 失败。</p>
+<p>最低版本：mypy 1.11（更旧的版本没有 <code>-O json</code>）；ruff 的 <code>ruff format</code> 需要接受 <code>--output-format json</code>（较新的版本）；对 clippy 和 rustfmt，需要 rustup 1.28 或更新（更旧的版本可能自行安装工具链）。更旧的版本是 <code>SC902</code>；无法读取的版本会被接受。在 Windows 上，<code>.cmd</code> 或 <code>.bat</code> 程序会被拒绝（<code>SC902</code>），因为它会通过 <code>cmd.exe</code> 运行：请让 <code>SIMUCRAFT_PYRIGHT</code> 指向 node 脚本或 <code>.exe</code>。</p>
+<h2 id="批准工具">批准工具</h2>
+<pre tabindex="0"><code class="language-bash">simucraft checks list
+simucraft checks approve --code
+simucraft checks revoke --code
+</code></pre>
+<p><code>checks list --json</code> 显示每个工具及其状态（<code>approved</code>、<code>not approved</code>、<code>missing</code>、<code>refused</code>）和摘要。<code>checks approve --code</code> 在你自己的终端中显示你要批准的内容，只有当你输入那里显示的随机代码时才会批准。没有终端的脚本、CI 作业或助手无法批准。两个命令都接受 <code>--project FOLDER</code>，<code>approve</code> 和 <code>revoke</code> 还可以接受一个工具（<code>rust:clippy</code>）来选择其一。</p>
+<p>批准是对以下内容计算的 SHA-256 摘要：</p>
+<ul>
+<li>工具的名称、其程序的完整路径、它的 <code>--version</code> 输出、它的命令行模板和超时；对 clippy 和 rustfmt，还有 rustup 从项目文件夹选出的工具链和 <code>RUSTUP_HOME</code>；</li>
+<li>工具读取的每个配置文件，从被检查文件所在的文件夹一直到文件系统的根：<code>ruff.toml</code>、<code>.ruff.toml</code>、<code>pyproject.toml</code>（当它有该工具的表时）、<code>mypy.ini</code>、<code>.mypy.ini</code>、<code>setup.cfg</code>、<code>pyrightconfig.json</code>、<code>clippy.toml</code>、<code>rustfmt.toml</code>、<code>.cargo/config.toml</code>、<code>rust-toolchain.toml</code> 等，以及 <code>extend</code> 或 mypy 插件在项目内指向的文件；</li>
+<li>对 clippy，还包括编译器会运行的内容：每个 <code>Cargo.toml</code> 和 <code>Cargo.lock</code>（工作区的 <code>members</code> 和 <code>default-members</code> 也会被跟随并检查）、cargo 读取的 <code>CARGO_HOME</code>，以及：只要有任何 crate 带有构建脚本或是过程宏（<code>[lib]</code> 中的 <code>proc-macro</code> 或 <code>crate-type = ["proc-macro"]</code>），就包括整个项目文件夹中的每个文件（根目录的 <code>.git</code> 除外，最多 5000 个文件和 64 MB，否则被拒绝；根目录的 <code>target</code> 文件夹与其他文件夹一样进入摘要，所以请把 cargo 的构建输出移出项目：设置 <code>CARGO_TARGET_DIR</code>，或在你自己的 <code>~/.cargo/config.toml</code> 中设置 <code>build.target-dir</code>（只允许在那里，绝不允许在项目中））。该树中任何位置的符号链接都会被拒绝；</li>
+<li>对 mypy，配置了插件时（它必须是项目内的文件），整个项目文件夹中的每个文件都会进入摘要，限制和拒绝规则相同。</li>
+<li>对 C 和 C++，项目根目录的 <code>.clang-tidy</code> 和 <code>compile_commands.json</code>、SimuCraft 解析出的编译器，以及通过允许列表后交给工具的标志；</li>
+<li>对 Julia，运行器 <code>jet_runner.jl</code>、各个 depot、固定的加载路径，以及你的全局环境的 <code>Project.toml</code> 和 <code>Manifest.toml</code>（它们决定加载哪个 JET、Aqua 或 JuliaFormatter）。JET 和 Aqua 会加载该包，所以对它们来说，包文件夹中除根目录 <code>.git</code> 之外的每个文件也都进入摘要（<code>Project.toml</code>、<code>Manifest.toml</code>、<code>src/</code>、<code>ext/</code>、<code>deps/build.jl</code>、<code>Artifacts.toml</code>、<code>LocalPreferences.toml</code> 及其余文件；最多 5000 个文件和 64 MB，符号链接会被拒绝）。直白地说：对 JET 和 Aqua，对包的任何修改都会再次要求批准。JuliaFormatter 不运行包中的任何东西：它的摘要包含其 <code>.JuliaFormatter.toml</code>，不包含源文件。</li>
+</ul>
+<p>其中任何一项变化都会再次询问，因此批准始终与实际运行的内容一致。源文件不属于 ruff、mypy、pyright 和 rustfmt 的摘要：它们读取代码，而不运行代码。为了生成摘要，SimuCraft 在一个全新的空文件夹里、使用与运行相同的环境向程序询问它的 <code>--version</code>；项目中的任何东西都不会运行。对 clippy 和 rustfmt，运行被固定在记录的工具链上（<code>RUSTUP_TOOLCHAIN</code>，并设置 <code>RUSTUP_AUTO_INSTALL=0</code>），因此 <code>rust-toolchain.toml</code> 无法在批准后切换它；未安装的工具链是 <code>SC902</code>：SimuCraft 绝不会安装工具链。 直白地说：当某个 crate 带有构建脚本或过程宏，或 mypy 配置了插件时，对项目的任何修改（不只是代码）都会再次要求批准，因为获批准的代码可以读取任何文件。</p>
+<h2 id="cc-和-julia">C、C++ 和 Julia</h2>
+<p><strong>C 和 C++。</strong> 如果工具需要包含路径和宏，请在项目根目录放一个 <code>compile_commands.json</code>（把它复制到那里：链接会被拒绝）。它的标志按允许列表读取，不在列表中的标志会让这三个工具都变成 <code>SC904</code>：</p>
+<ul>
+<li>允许：路径在项目内的 <code>-I</code>、<code>-isystem</code>、<code>-iquote</code> 和 <code>-include</code>；<code>-D</code>、<code>-U</code>、<code>-std=</code>、<code>-W...</code>（不含 <code>-Wl,</code>、<code>-Wp,</code>、<code>-Wa,</code>）、<code>-O</code>、<code>-g</code>、<code>-x c</code> 或 <code>-x c++</code>、<code>-m32</code>、<code>-m64</code>、<code>-march=</code>、<code>-mcpu=</code>、<code>-mtune=</code>，以及一小份 <code>-f</code> 标志（<code>-fPIC</code>、<code>-fno-exceptions</code>、<code>-fno-rtti</code>、<code>-fvisibility=hidden</code> 等）；</li>
+<li>忽略，因为不会构建也不会写入任何东西：<code>-c</code>、<code>-o</code>、<code>-MD</code>、<code>-MMD</code>、<code>-MP</code>、<code>-MF</code>、<code>-MT</code>、<code>-MQ</code>；</li>
+<li>拒绝：<code>-Xclang</code>、<code>-Xpreprocessor</code>、<code>-load</code>、<code>-fplugin</code>、<code>-fpass-plugin</code>、<code>--plugins</code>、<code>-specs</code>、<code>-B</code>、<code>--sysroot</code>、<code>-isysroot</code>、<code>-wrapper</code>、<code>@response</code> 文件、项目之外的任何路径，以及所有未列出的其他标志。</li>
+</ul>
+<p>每个条目的程序必须是 SimuCraft 解析出的编译器，或同一文件夹中它的 C++ 驱动；其他的都会被拒绝。工具不会读取你的数据库：它们得到的是我们自己生成的一份，带有允许的标志和该编译器。在 macOS 上，CMake 生成的数据库带有 <code>-isysroot</code>：请删除它（编译器自己能找到 SDK）。<code>.clang-tidy</code> 按允许列表读取键（<code>Checks</code>、<code>WarningsAsErrors</code>、<code>HeaderFilterRegex</code>、<code>CheckOptions</code>、带允许标志的 <code>ExtraArgs</code> 及少数其他）；插件、<code>InheritParentConfig</code> 和位于根目录之下的 <code>.clang-tidy</code> 会被拒绝。cppcheck 运行时不带 addon、规则文件和库路径。绝不会修复任何东西。</p>
+<p><strong>Julia。</strong> JET 和 Aqua 会加载你的包：它的顶层代码、<code>__init__</code> 和预编译都会运行，所以只批准你读过的包。它们以 <code>--startup-file=no --history-file=no</code>、离线（<code>JULIA_PKG_OFFLINE=true</code>）运行，缓存 depot 排在 <code>JULIA_DEPOT_PATH</code> 的最前面（Julia 唯一写入的 depot），你自己的 depot 在其后（只读），并使用固定的 <code>JULIA_LOAD_PATH</code>（该包、你的全局环境、标准库）。<code>Pkg.instantiate</code> 和 <code>Pkg.build</code> 从不运行，所以 <code>deps/build.jl</code> 从不运行：请先自己安装依赖。带 URL 的 <code>[sources]</code>，以及 <code>[sources]</code>、<code>[workspace]</code> 或 <code>Manifest.toml</code> 中位于项目之外的路径都会被拒绝，位于项目之上的 <code>Project.toml</code> 或 <code>Manifest.toml</code> 也一样。Aqua 在同一进程中运行其检查，不含 <code>persistent_tasks</code>。JuliaFormatter 不加载项目的任何代码，也不写入任何东西；它的 <code>.JuliaFormatter.toml</code> 按允许列表读取格式化选项。</p>
+<p><strong>关于 C 和 C++ 的更多说明。</strong> 项目之外的 <code>-I</code> 和 <code>-isystem</code>（系统包含文件夹）会被拒绝，<code>-isysroot</code> 也一样：请从在 macOS 上生成的数据库中删除它，编译器自己能找到 SDK。<code>directory</code> 位于项目之外的数据库（树外的 CMake 构建）在每个文件以及每个 <code>-I</code> 和 <code>-include</code> 路径都落在项目内时被接受；只会读取被检查文件的条目。项目中任何位置的预编译头（<code>*.pch</code>、<code>*.gch</code> 或 <code>*.gch</code> 文件夹）都会被拒绝。<code>.clang-tidy</code> 必须是朴素的 YAML：重复的键、锚点、别名和合并键（<code>&lt;&lt;</code>）会被拒绝，并且 clang-tidy 得到的是缓存中经过检查的副本，绝不是项目自己的文件。工具以 <code>LC_ALL=C</code> 运行，所以它们的消息是英文。一个编译器（解析出的那个）处理所有文件。后缀为 <code>.c</code>、<code>.cc</code>、<code>.cpp</code>、<code>.cxx</code>、<code>.c++</code> 和 <code>.C</code> 的文件会被检查；只有头文件的项目没有可检查的内容，C 工具处于空闲状态。</p>
+<p><strong>关于 Julia 的更多说明。</strong> 面对恶意代码，JET 和 Aqua 的结果只能作参考：包与报告结果的是同一个进程，想这样做的代码可以伪造出干净的结果。请只对你信任的代码使用它们。<code>JULIA_PKG_OFFLINE=true</code> 能阻止 Pkg 使用网络，但阻止不了包自身的代码，也阻止不了惰性下载的 artifact：它们可以访问网络。每个工具和每个摘要都有自己的缓存 depot（<code>&lt;cache&gt;/julia-depot/&lt;tool&gt;/&lt;digest&gt;</code>）；JET 和 Aqua 的 depot 在每次运行前都会清空，格式化器从不与它们共用一个。你自己的 depot 排在其后并保持只读，其中已有的预编译缓存仍可读取，所以第一次运行是可用的。第一次运行 JET 或 Aqua 会在全新的 depot 中预编译，可能需要在 <code>code</code> 部分设置更大的 <code>timeout_s</code>。<code>Project.toml</code> 中的 <code>entryfile</code>、<code>path</code> 和 <code>manifest</code>，以及每个清单（<code>Manifest.toml</code>、<code>JuliaManifest.toml</code>、<code>Manifest-v1.13.toml</code> 等）中的 <code>path</code> 和 <code>entryfile</code>，都必须指向项目内部且不经过符号链接；加载之后，运行器会检查包及其包含的每个文件都在项目内。与 Julia 一样，<code>JuliaProject.toml</code> 和带版本的清单优先于 <code>Project.toml</code> 和 <code>Manifest.toml</code>。</p>
+<h2 id="运行检查">运行检查</h2>
+<pre tabindex="0"><code class="language-bash">simucraft lint model.json --code
+simucraft lint model.json --code --fail-on error --format text
+</code></pre>
+<p>代码发现与模型的发现在同一个 <code>findings</code> 列表中，并带有更多字段：</p>
+<pre tabindex="0"><code class="language-json">{"rule": "clippy::needless_range_loop", "level": "warning", "message": "the loop variable `i` is only used to index `v`",
+ "block": null, "fix": null, "source": "code", "tool": "clippy", "lang": "rust", "file": "src/lib.rs", "line": 3, "col": 14}
+</code></pre>
+<p><code>file</code> 相对于项目，并且始终是项目内的普通文件。针对其他文件（依赖的、宏的）的发现会被省略。无法读取的输出是 <code>SC904</code>，绝不算通过。最多保留 5000 条发现。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>退出码</th>
+<th>何时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>配置、用法或文件错误，或使用 <code>--code</code> 时出现任何 <code>SC902</code>、<code>SC903</code> 或 <code>SC904</code>：无法进行检查</td>
+</tr>
+<tr>
+<td>1</td>
+<td>有发现达到或超过 <code>--fail-on</code></td>
+</tr>
+<tr>
+<td>0</td>
+<td>其他情况</td>
+</tr>
+</tbody>
+</table></div>
+<p>未获批准的工具是 <code>SC901</code>（错误），并且绝不运行。在默认的 <code>--fail-on never</code> 下，这只是一条发现。在 CI 中请使用 <code>--fail-on error</code>，这样什么都没批准的作业就不会通过。<code>SC901</code> 到 <code>SC904</code> 无法关闭；参见<a href="../model-checks-reference/" rel="nofollow ugc noopener noreferrer">模型检查参考</a>。</p>
+<h2 id="什么会被拒绝">什么会被拒绝</h2>
+<p>项目的配置不得让工具运行别的东西，也不得读取项目之外的内容。无论工具是否已获批准，以下情况都会以 <code>SC904</code> 拒绝：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>被拒绝的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cargo、clippy</td>
+<td>cargo 配置（<code>.cargo/config.toml</code> 和 <code>$CARGO_HOME/config.toml</code>）按允许列表读取：只有 <code>build.jobs</code>、<code>build.rustflags</code>、<code>target.&lt;triple&gt;.rustflags</code>、<code>term</code>、<code>net.offline</code>、<code>net.retry</code>、<code>http</code> 和 <code>cargo-new</code> 能通过，其余一律拒绝（<code>include</code>、<code>[alias]</code>、<code>[env]</code>、<code>[source]</code> 与 <code>replace-with</code>、<code>[patch]</code>、<code>paths</code>、<code>credential-alias</code>、凭据提供程序、<code>build.rustc*</code>、<code>[target]</code> 的 <code>runner</code> 和 <code>linker</code> 等）；<code>rustflags</code> 按允许列表逐个标志读取（带 lint 名称的 <code>-A</code>/<code>-W</code>/<code>-D</code>/<code>-F</code>、<code>--cap-lints</code>、<code>--cfg</code>、<code>--check-cfg</code>，以及带 <code>opt-level</code>、<code>debuginfo</code>、<code>target-cpu</code>、<code>target-feature</code>、<code>overflow-checks</code>、<code>panic</code>、<code>debug-assertions</code>、<code>codegen-units</code> 或 <code>incremental=false</code> 的 <code>-C</code>；<code>_</code> 视为 <code>-</code>），其他一律拒绝，例如 <code>--extern</code>、<code>-L</code>、<code>-l</code>、<code>--emit</code>、<code>-o</code>、<code>--out-dir</code>、<code>-Z</code>、链接器或 <code>@file</code>；<code>rust-toolchain.toml</code> 中的 <code>toolchain.path</code>；位于 crate 之外的 <code>package.build</code> 或目标 <code>path</code>；位于项目之外的 <code>path</code> 依赖、任何 <code>git</code> 依赖，以及这两种形式的 <code>[patch]</code> 或 <code>[replace]</code> 条目</td>
+</tr>
+<tr>
+<td>rustfmt</td>
+<td>指向项目之外文件的 <code>--config-path</code></td>
+</tr>
+<tr>
+<td>mypy</td>
+<td><code>python_executable</code>；不是项目内文件的 <code>plugins</code>；<code>junit_xml</code> 和每个 <code>*_report</code> 键（它们会写文件）</td>
+</tr>
+<tr>
+<td>ruff</td>
+<td>指向项目之外的 <code>extend</code>；<code>output-file</code>（它会写文件）</td>
+</tr>
+<tr>
+<td>pyright</td>
+<td><code>pythonPath</code>、<code>venvPath</code> 和 <code>venv</code>（也包括执行环境中的），以及 <code>extends</code>。Pyright 总是得到明确的 <code>--project</code>：你的 <code>pyrightconfig.json</code> 或 <code>[tool.pyright]</code>，否则是我们的一个空配置，并且它在我们的文件夹中启动</td>
+</tr>
+<tr>
+<td>clang-tidy、cppcheck、cc</td>
+<td>插件和加载器（<code>-Xclang</code>、<code>-load</code>、<code>-fplugin</code>、<code>-fpass-plugin</code>、<code>--plugins</code>、<code>--addon</code>、<code>--rule-file</code>、<code>--library</code>）、<code>-specs</code>、<code>-B</code>、<code>--sysroot</code>、<code>-isysroot</code>、<code>@response</code> 文件、项目之外的 <code>-include</code> 或 <code>-I</code>、其他不在允许列表中的编译标志；SimuCraft 没有解析出的编译器；允许列表之外的 <code>.clang-tidy</code> 键、<code>InheritParentConfig</code>、带被拒绝标志的 <code>ExtraArgs</code>；位于根目录之下的 <code>.clang-tidy</code> 或 <code>compile_commands.json</code></td>
+</tr>
+<tr>
+<td>JET、Aqua、JuliaFormatter</td>
+<td>带 URL 或项目之外路径的 <code>[sources]</code>、<code>[workspace]</code> 或 <code>Manifest.toml</code> 中位于项目之外的路径、位于项目之上的 <code>Project.toml</code> 或 <code>Manifest.toml</code>、包文件夹中的符号链接；对 JuliaFormatter，不是格式化选项的 <code>.JuliaFormatter.toml</code> 键；位于项目内的 Julia depot 或相对的 <code>JULIA_DEPOT_PATH</code></td>
+</tr>
+<tr>
+<td>全部</td>
+<td>位于项目文件夹之上的配置文件（用户自己的 <code>CARGO_HOME</code> 配置是唯一的例外，并且同样会被检查）；本身是符号链接的文件或配置；无论 <code>include</code> 和 <code>exclude</code> 如何设置，本身是链接、经由链接到达或位于项目之外的构建脚本；相对的 <code>CARGO_HOME</code> 或 <code>RUSTUP_HOME</code>，或没有 <code>HOME</code>；位于项目内的程序</td>
+</tr>
+</tbody>
+</table></div>
+<p>消息会指出文件和键。请删除该键，把设置移到项目内，或让项目保持自包含。<code>$CARGO_HOME/config.toml</code> 中有别名或 <code>rustc-wrapper</code> 的用户配置同样会被拒绝：请让 <code>CARGO_HOME</code> 指向另一个文件夹来运行代码检查，该文件夹的 <code>config.toml</code> 只含允许的设置。</p>
+<h2 id="在-ide-中">在 IDE 中</h2>
+<p>IDE 显示的是同样的检查，批准方式也相同：在你批准某个工具之前不会运行任何东西，已批准的工具只在你要求时运行。模型必须已保存，因为代码检查就是其所在项目的检查。</p>
+<p><strong>启用某种语言。</strong> 打开 <strong>Settings &gt; Model checks</strong>（或 Problems 面板标题中的 <strong>Set up checks</strong>），选择 <strong>This project</strong>，然后打开 <strong>Code checks</strong>。每种语言（Python、Rust、C / C++、Julia）各有一个开关，它会写入 <code>simucraft-lint.json</code> 中的 <code>code.languages</code>；文件的其他键保持不变。已启用的语言下，每个工具都有一行，其状态用文字表示：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Approved</td>
+<td>运行代码检查时，该工具会运行</td>
+<td><strong>Revoke</strong> 撤销批准</td>
+</tr>
+<tr>
+<td>Not approved</td>
+<td>你尚未在本项目中审查此工具</td>
+<td><strong>Approve…</strong></td>
+</tr>
+<tr>
+<td>Changed since approval</td>
+<td>工具、其版本或它读取的某个文件已更改</td>
+<td><strong>Approve…</strong> 显示更改的内容</td>
+</tr>
+<tr>
+<td>Tool missing</td>
+<td>找不到该程序；该行说明需要安装什么</td>
+<td><strong>Install page</strong> 打开该工具的官方页面</td>
+</tr>
+<tr>
+<td>Tool too old</td>
+<td>版本比检查所需的旧</td>
+<td><strong>Install page</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>缺失的工具绝不会显示为通过。提示与 Environments 标签页中的相同：对于未安装的 Rust 组件，该行会说明这一点，你在那里安装即可。</p>
+<p><strong>批准对话框。</strong> <strong>Approve…</strong> 会在任何东西运行之前打开一个对话框。它说明该工具以你的权限运行，列出程序及其版本、时间限制、工具执行的内容，以及批准所涵盖的文件（配置文件，对于 Rust 还有 <code>Cargo.toml</code> 和 <code>Cargo.lock</code> 文件）；每个文件附有其 SHA-256 摘要的前 12 位和一个 <strong>View</strong> 按钮，可只读查看该文件。位于 <code>CARGO_HOME</code> 中的文件在项目之外：它会连同其哈希一起列出，并标记为 <strong>not shown</strong>。当构建脚本、过程宏、mypy 插件、JET 或 Aqua 可以读取项目中的任何文件时，它会显示 <strong>The whole project</strong> 及文件数量，并附带一个 <strong>Open project folder</strong> 按钮：此后任何文件的变化都会再次询问。对话框的高度与内容相符，最高为窗口高度，文件列表可滚动。<strong>Cancel</strong> 拥有焦点，因此按 Enter 不会批准。<strong>Approve</strong> 记录的恰好是所显示的摘要；如果你查看之后某个文件发生了变化，则什么都不会被批准。</p>
+<p><strong>运行代码检查。</strong> 在 Command Palette 中选择 <strong>Run: Run code checks</strong>，或点击 Problems 中列表上方那一行的 <strong>Run code checks</strong>。项目启用了某种语言时，<strong>Update Diagram</strong> 也会运行这些检查。它们从不在每次编辑时运行，打开模型时也不会运行。运行是后台作业：窗口仍可使用，运行进行中时 <strong>Stop</strong> 在任何标签页中都可用；它会要求作业结束：结束其启动的每个工具并删除它们的临时文件夹，十秒后强制结束；上一次运行的结果会保留。同一时间只运行一次：另一个请求会提示 <strong>Code checks are already running</strong>。列表上方那一行显示 <strong>Code checks last ran 12:04.</strong>（本项目上一次运行的时间；若不是今天，日期排在前面）。运行结束时，状态栏会统计发现数量，并另外统计未能运行的工具：<strong>Code checks done: 1 finding, 1 tool did not run</strong>。</p>
+<p><strong>Problems。</strong> 每个发现占一行：其级别（用文字）、来源（括号中，例如 <code>clippy needless_range_loop</code>）、消息，以及下方带行和列的文件（<code>src/lib.rs:12:5</code>）。点击该行会在代码编辑器标签页中打开该文件并定位到对应的行和列（工具所命名的 <code>.csv</code>、<code>.png</code> 或 <code>.json</code> 也是如此）；列按字符计数。没有文件的行点击无效。未批准的工具是一个错误行（<code>SC901</code>：<em>code tool "python:ruff" is not approved, so it did not run</em>；悬停可看到完整文字），带有 <strong>Approve…</strong> 按钮，会打开对话框，即使当前正在使用代码编辑器标签页也是如此；缺失的工具（<code>SC902</code>）同样是错误行。重新检查模型时（这从不运行工具）代码行不会被删除；下一次运行会替换它们。</p>
+<h2 id="在-ci-中运行">在 CI 中运行</h2>
+<p>使用 <code>pull_request</code> 工作流，不要用 <code>pull_request_target</code>，并且不要给它任何机密。在 CI 中获批准的工具会运行拉取请求的代码，所以批准必须来自拉取请求之外。<code>--allow-launches</code> 为一次运行指名有人审查过的摘要。什么都不会被存储，并且该文件必须来自基础分支或 CI 配置，绝不能来自正在测试的检出内容（当它位于项目内时，<code>SC807</code> 会发出警告）。对代码检查而言，位于项目内的允许列表文件（包括通过链接）会被完全忽略：该工具仍是 <code>SC901</code>。</p>
+<pre tabindex="0"><code class="language-yaml">name: code-checks
+on: pull_request            # never pull_request_target
+permissions:
+  contents: read
+jobs:
+  code-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: pr
+          persist-credentials: false   # the code of the pull request must not find the token
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      # install SimuCraft, ruff, mypy and a Rust toolchain with clippy here, at pinned versions
+      - run: simucraft lint pr/model.json --code --fail-on error --allow-launches "$GITHUB_WORKSPACE/base/ci/code-checks-allowed.json"
+</code></pre>
+<p>允许列表由人在同样的目录布局上根据 <code>simucraft checks list --json</code> 一次性生成，并像代码一样审查：</p>
+<pre tabindex="0"><code class="language-json">{"format_version": 1, "entries": [{"kind": "code-check", "model": "/home/runner/work/repo/repo/pr", "key": "rust:clippy", "digest": "&lt;64 hex digits&gt;"}]}
+</code></pre>
+<p><code>model</code> 是存放 <code>simucraft-lint.json</code> 的文件夹的真实路径，而摘要包含程序的路径和版本，所以请在作业中固定工具的版本。当拉取请求修改了被覆盖的文件时，摘要就不再匹配，该工具变成 <code>SC901</code>，<code>--fail-on error</code> 会让作业失败，直到有人在基础分支上更新允许列表。</p>
+<h2 id="限制">限制</h2>
+<ul>
+<li>批准是同意，不是沙箱。获批准的工具以你的权限运行。Clippy 会编译 crate，所以项目的构建脚本和过程宏会运行（它们在摘要中）。注册表依赖的构建脚本和宏也会运行，只由 <code>Cargo.lock</code> 固定：这一缺口是被接受的。</li>
+<li>clippy 使用 <code>--locked --offline</code> 运行，所以请先自己用 <code>cargo fetch</code> 获取依赖。检查绝不会下载任何东西。</li>
+<li>工具在它自己的环境中运行：常用变量，例如 <code>PATH</code>、<code>HOME</code> 和临时文件夹，以及工具链的主目录。<code>SIMUCRAFT_*</code> 和所有其他变量都不会传入。它的缓存放在临时文件夹，绝不放进项目。<code>CARGO_HOME</code> 和 <code>RUSTUP_HOME</code> 是 SimuCraft 解析出的绝对文件夹。写出超过 64 MB 输出的工具会被停止（<code>SC904</code>）。</li>
+<li>运行超过 <code>timeout_s</code> 的工具会连同它的整个进程组一起被停止（<code>SC903</code>）。在 Windows 上，先脱离自己的孙进程可能会存活。</li>
+<li>根目录的 <code>.git</code> 文件夹不在批准范围内。对于以归档形式交付并自带 <code>.git</code> 的项目，<code>.git/</code> 下的文件不会进入摘要：请删除这样的 <code>.git</code>，或改用 git 克隆。</li>
+<li>代码检查从命令行运行，从 IDE 中的 <strong>Run code checks</strong> 运行，并在项目启用时通过 <strong>Update Diagram</strong> 运行。它们绝不会在打开、编辑或保存时运行。</li>
+<li>JET 和 Aqua 运行包的代码，也就运行其依赖的代码：依赖由 <code>Manifest.toml</code> 固定，但它们的源码在你的 depot 中，不在摘要里（与 clippy 的注册表 crate 相同的、已接受的缺口）。</li>
+<li>Julia 检查离线运行。你的 depot 中缺少某个依赖会得到 <code>SC904</code>：请自己实例化该包，然后重新运行检查。预编译缓存放在临时文件夹中的缓存 depot，绝不进入项目。</li>
+<li>clang-tidy、cppcheck 和 <code>cc</code> 会读取源文件所包含的头文件，也包括编译器在自己的系统文件夹中找到的头文件；它们不会运行其中的任何东西。</li>
+<li>这些决定记录在 <code>docs/adr/0093-model-check-packs-check-catalogue-and-code-check-runner.md</code> 中。</li>
+</ul>
+</div>
+<nav aria-label="验证中的更多指南" class="pager">
+<a class="button button-secondary" href="../write-a-model-check/" rel="prev">上一篇：编写模型检查</a><a class="button button-secondary" href="../model-checks-reference/" rel="next">下一篇：模型检查参考</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/code-checks/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/code-checks/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/code-checks/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/code-checks/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

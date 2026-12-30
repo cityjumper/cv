@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Audio processing - SimuCraft guides</title>
+<meta content="The Audio Processing library processes sound the way audio plug-ins do: in frames." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/audio-processing" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/audio-processing" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/audio-processing" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="Audio processing - SimuCraft guides" property="og:title"/>
+<meta content="The Audio Processing library processes sound the way audio plug-ins do: in frames." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/audio-processing" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-domains">Domains</a></li>
+<li aria-current="page" lang="en">Audio processing</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Audio processing</h1>
+<p class="lead" lang="en">The Audio Processing library processes sound the way audio plug-ins do: in frames.</p></header>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#audio-files">Audio files</a></li>
+<li class="toc-2"><a href="#frames-and-the-step-size">Frames and the step size</a></li>
+<li class="toc-2"><a href="#processing">Processing</a></li>
+<li class="toc-2"><a href="#microphone-and-speakers">Microphone and speakers</a></li>
+<li class="toc-2"><a href="#examples">Examples</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>The <strong>Audio Processing</strong> library processes sound the way audio plug-ins do: in <strong>frames</strong>. Each
+simulation step carries a frame of samples (512 by default) instead of one number, so a model runs
+audio at 16 kHz or 48 kHz in about real time. A frame knows its sample rate, and the general blocks
+work on it too: a <strong>Sum</strong> mixes audio, a <strong>Gain</strong> scales it.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Blocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sources</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">From Audio File</a> (WAV, FLAC, OGG, MP3, AIFF, M4A ...), <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Audio Oscillator</a> (tones, noise, chirps), <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Microphone</a></td>
+</tr>
+<tr>
+<td>Processing</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Audio Filter</a> (biquads), <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Echo</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Reverb</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Compressor</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Noise Gate</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Distortion</a></td>
+</tr>
+<tr>
+<td>Analysis</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Level Meter</a> (RMS and peak dBFS), <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Pitch Detector</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Spectrogram</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Waveform</a></td>
+</tr>
+<tr>
+<td>Sinks</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">To Audio File</a> (WAV, FLAC, OGG, MP3, AIFF; with a Play button), <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Speakers</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="audio-files">Audio files</h2>
+<p><strong>From Audio File</strong> reads WAV, FLAC, OGG/Vorbis, MP3, AIFF, AU and CAF (libsndfile), and with
+<a href="https://ffmpeg.org" rel="nofollow ugc noopener noreferrer">ffmpeg</a> installed anything ffmpeg decodes: M4A / AAC, Opus, WMA ... Stereo files
+are mixed to mono. <strong>To Audio File</strong> writes the format of its extension: <code>.wav</code>, <code>.flac</code>, <code>.ogg</code>,
+<code>.mp3</code> or <code>.aiff</code>; <em>Samples</em> chooses 16-bit or 32-bit float (WAV, AIFF) and 16 or 24-bit (FLAC).</p>
+<h2 id="frames-and-the-step-size">Frames and the step size</h2>
+<p>A source sets the frame period: frame size / sample rate, e.g. 512 / 16000 = 0.032 s. Use it as the
+model's <strong>fixed step</strong> (Run and Debug &gt; Solver), and give the Image Viewers a frame period that is a
+multiple of it (0.128 s = 4 frames). Processing blocks take the rate of their input and keep their
+state (filter memories, delay lines, envelopes) from frame to frame, so filtering in frames gives
+exactly the same samples as filtering the whole recording at once.</p>
+<p>Audio frames are not logged sample by sample or drawn on a Scope. Look at them with:</p>
+<ul>
+<li>a <strong>Level Meter</strong>: RMS and peak level in dBFS (0 dBFS = full scale), one value per frame, for a
+Scope or a Display; the Compressor's second output is its gain reduction in dB;</li>
+<li>a <strong>Pitch Detector</strong>: the fundamental frequency in Hz (YIN) and a clarity from 0 to 1;</li>
+<li>a <strong>Spectrogram</strong> or <strong>Waveform</strong>: images for the <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Image Viewer</a>, which plays
+them back with the run;</li>
+<li><strong>To Audio File</strong>: press <strong>▶ Play</strong> in its properties to hear the last run in the system's player.</li>
+</ul>
+<h2 id="processing">Processing</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>What it does</th>
+<th>Main settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audio Filter</td>
+<td>RBJ cookbook biquad</td>
+<td>low-pass, high-pass, band-pass, notch, peaking EQ, low / high shelf, all-pass; frequency, Q, gain</td>
+</tr>
+<tr>
+<td>Echo</td>
+<td><math display="inline"><mrow><mi>w</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mo>−</mo><mi>D</mi><mo stretchy="false">]</mo><mo>+</mo><mi>g</mi><mspace></mspace><mi>w</mi><mo stretchy="false">[</mo><mi>n</mi><mo>−</mo><mi>D</mi><mo stretchy="false">]</mo></mrow></math> added to the input</td>
+<td>delay, feedback, level</td>
+</tr>
+<tr>
+<td>Reverb</td>
+<td>Schroeder reverb: four damped combs and two all-pass diffusers</td>
+<td>room size, damping, mix</td>
+</tr>
+<tr>
+<td>Compressor</td>
+<td>above the threshold, the level rises 1/ratio dB per dB</td>
+<td>threshold, ratio, attack, release, make-up gain</td>
+</tr>
+<tr>
+<td>Noise Gate</td>
+<td>attenuates the signal below a threshold</td>
+<td>threshold, range, attack, hold, release</td>
+</tr>
+<tr>
+<td>Distortion</td>
+<td>soft (tanh) or hard clipping</td>
+<td>drive, mix, output level</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Audio Oscillator's <strong>Frequency input</strong> takes the tone's frequency from a signal (held for each
+frame, with a continuous phase), so ordinary blocks can play a melody or add vibrato.</p>
+<h2 id="microphone-and-speakers">Microphone and speakers</h2>
+<p>The <strong>Microphone</strong> records from the default input (or a named device) and the <strong>Speakers</strong> play on
+the default output, through <code>sounddevice</code> (PortAudio); a model with Speakers plays while it runs,
+so the run takes real time (untick <em>Play</em> to run silently and fast). While a Microphone records, the simulation
+runs in real time. macOS asks once for permission to use the microphone.</p>
+<p>Without a microphone, or with the environment variable <code>SIMUCRAFT_NO_DEVICES=1</code> (the tests set
+it), the Microphone plays its fallback, a <strong>test tone</strong> (220 Hz with vibrato) or <strong>silence</strong>, or
+stops with an error, so a model made for the microphone runs anywhere. The Speakers are silent then.
+Use headphones when a model plays what the microphone records, to avoid feedback.</p>
+<h2 id="examples">Examples</h2>
+<ul>
+<li><code>audio_effects_chain.json</code> (no microphone): a plucked riff from <code>data/audio/riff.wav</code> through a
+high-pass filter, compressor, echo and reverb, played on the speakers and written to
+<code>out/riff_effects.wav</code>, with levels, gain reduction and a spectrogram.</li>
+<li><code>audio_pitch_tracking.json</code> (no microphone): a voice with vibrato, made by an oscillator whose
+frequency comes from a Sine Wave, buried in noise, played on the speakers; the Pitch Detector
+follows it.</li>
+<li><code>audio_microphone.json</code> (with a microphone): records 10 s, gates the noise, meters the level,
+tracks the pitch of your voice, shows the spectrogram and writes <code>out/microphone.wav</code>.</li>
+</ul>
+</div>
+<nav aria-label="More guides in Domains" class="pager">
+<a class="button button-secondary" href="../des-animation-scenes/" rel="prev">Previous: Building an animation scene</a><a class="button button-secondary" href="../signal-processing/" rel="next">Next: Signal processing</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

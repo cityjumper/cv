@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>卡尔曼滤波位置跟踪 - SimuCraft 示例</title>
+<meta content="A cart is pushed by a known acceleration and by a random disturbance. Only its position is measured, through a noisy sensor. A Kalman Filter estimates the position and the velocity, and the velocity is never measured at all." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="卡尔曼滤波位置跟踪 - SimuCraft 示例" property="og:title"/>
+<meta content="A cart is pushed by a known acceleration and by a random disturbance. Only its position is measured, through a noisy sensor. A Kalman Filter estimates the position and the velocity, and the velocity is never measured at all." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/kalman_position_tracking/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-signals-and-dynamics">信号与动力学</a></li>
+<li aria-current="page" lang="en">Kalman filter position tracking</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">卡尔曼滤波位置跟踪</h1>
+<div class="lead" lang="zh"><p>一辆小车受已知加速度和随机扰动推动。只能通过带噪声的传感器测量其位置，而速度从未被测量。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Kalman Filter</a> 同时估计位置和速度。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-signals-and-dynamics">信号与动力学</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Discrete</span><span class="chip">Math Operations</span><span class="chip">Signal Routing</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="kalman_position_tracking.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=kalman_position_tracking">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/kalman_position_tracking.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/kalman_position_tracking-diagram-dark.webp"/> <img alt="模型的模块图：Kalman filter position tracking" decoding="async" fetchpriority="high" height="342" loading="eager" src="../../../static/gallery/kalman_position_tracking-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/kalman_position_tracking-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/kalman_position_tracking-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<ul>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Sine Wave</a> 给出指令加速度：幅值 0.5，频率 0.5 rad/s。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Random Number</a> 添加标准差为 <math display="inline"><mrow><msub><mi>σ</mi><mi>a</mi></msub></mrow></math> 的扰动加速度。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Discrete State-Space</a> 模块即小车：真实的位置和速度。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Random Number</a> 向位置添加标准差为 <math display="inline"><mrow><msub><mi>σ</mi><mi>v</mi></msub></mrow></math> 的白噪声。</li>
+<li>卡尔曼滤波器与小车和传感器以相同的采样时间 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> 运行。</li>
+</ul>
+<p>工作区设定 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.1</mn></mrow></math> s、<math display="inline"><mrow><msub><mi>σ</mi><mi>a</mi></msub><mo>=</mo><mn>0.5</mn></mrow></math> m/s²、<math display="inline"><mrow><msub><mi>σ</mi><mi>v</mi></msub><mo>=</mo><mn>0.5</mn></mrow></math> m。小车从位置 0 出发，初速度为 1 m/s。滤波器并不知道这一点：它从 <math display="inline"><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mo stretchy="false">[</mo><mn>0</mn><mtext> </mtext><mn>0</mn><msup><mo stretchy="false">]</mo><mi>T</mi></msup></mrow></math>、<math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mi>I</mi></mrow></math> 开始。运行时长 30 s，即 301 个采样点。</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学背景</h2>
+<p><strong>小车。</strong> 设状态为 <math display="inline"><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">[</mo><mi>p</mi><mtext> </mtext><mi>v</mi><msup><mo stretchy="false">]</mo><mi>T</mi></msup></mrow></math>，即位置和速度。加速度 <math display="inline"><mrow><msub><mi>a</mi><mi>k</mi></msub><mo>=</mo><msub><mi>u</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub></mrow></math> 为指令值加上扰动，在一个采样周期内保持不变。设 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> 为采样时间，则</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><msub><mi>T</mi><mi>s</mi></msub></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><mo>[</mo><mtable><mtr><mtd><msubsup><mi>T</mi><mi>s</mi><mn>2</mn></msubsup><mo>/</mo><mn>2</mn></mtd></mtr><mtr><mtd><msub><mi>T</mi><mi>s</mi></msub></mtd></mtr></mtable><mo>]</mo><mo stretchy="false">(</mo><msub><mi>u</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>v</mi><mi>k</mi></msub></mrow></math></div>
+<p>扰动 <math display="inline"><mrow><msub><mi>w</mi><mi>k</mi></msub></mrow></math> 的均值为零，方差为 <math display="inline"><mrow><msubsup><mi>σ</mi><mi>a</mi><mn>2</mn></msubsup></mrow></math>。传感器噪声 <math display="inline"><mrow><msub><mi>v</mi><mi>k</mi></msub></mrow></math> 的方差为 <math display="inline"><mrow><msubsup><mi>σ</mi><mi>v</mi><mn>2</mn></msubsup></mrow></math>。令输入向量 <math display="inline"><mrow><mi>B</mi><mo>=</mo><mo stretchy="false">[</mo><msubsup><mi>T</mi><mi>s</mi><mn>2</mn></msubsup><mo>/</mo><mn>2</mn><mo>,</mo><mtext> </mtext><msub><mi>T</mi><mi>s</mi></msub><msup><mo stretchy="false">]</mo><mi>T</mi></msup></mrow></math>。扰动通过同一向量进入系统，因此其在状态中的协方差为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>Q</mi><mo>=</mo><msubsup><mi>σ</mi><mi>a</mi><mn>2</mn></msubsup><mspace></mspace><mi>B</mi><msup><mi>B</mi><mi>T</mi></msup><mo>=</mo><msubsup><mi>σ</mi><mi>a</mi><mn>2</mn></msubsup><mo>[</mo><mtable><mtr><mtd><msubsup><mi>T</mi><mi>s</mi><mn>4</mn></msubsup><mo>/</mo><mn>4</mn></mtd><mtd><msubsup><mi>T</mi><mi>s</mi><mn>3</mn></msubsup><mo>/</mo><mn>2</mn></mtd></mtr><mtr><mtd><msubsup><mi>T</mi><mi>s</mi><mn>3</mn></msubsup><mo>/</mo><mn>2</mn></mtd><mtd><msubsup><mi>T</mi><mi>s</mi><mn>2</mn></msubsup></mtd></mtr></mtable><mo>]</mo><mo>,</mo><mspace></mspace><mi>R</mi><mo>=</mo><msubsup><mi>σ</mi><mi>v</mi><mn>2</mn></msubsup></mrow></math></div>
+<p>这就是常用的<em>离散白噪声加速度</em>模型。滤波器使用与被控对象相同的 <math display="inline"><mrow><mi>A</mi></mrow></math>、<math display="inline"><mrow><mi>B</mi></mrow></math>、<math display="inline"><mrow><mi>C</mi></mrow></math> 和 <math display="inline"><mrow><mi>Q</mi></mrow></math>，因此唯一的不匹配在于初始猜测。</p>
+<p><strong>滤波器。</strong> 卡尔曼滤波器用模型预测状态，并用每次位置读数修正该预测。它按两者的不确定性加权，不确定性记录在 <math display="inline"><mrow><mi>P</mi></mrow></math> 中。递推和增益的说明见模块页面 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Kalman Filter</a>。这里滤波器使用当前估计 <math display="inline"><mrow><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mo stretchy="false">|</mo><mi>k</mi></mrow></msub></mrow></math>，因此其输出包含同一采样点的测量值。</p>
+<p><strong>稳态。</strong> 此处 <math display="inline"><mrow><mi>A</mi></mrow></math>、<math display="inline"><mrow><mi>B</mi></mrow></math>、<math display="inline"><mrow><mi>C</mi></mrow></math>、<math display="inline"><mrow><mi>Q</mi></mrow></math> 和 <math display="inline"><mrow><mi>R</mi></mrow></math> 均为常数，因此 <math display="inline"><mrow><mi>P</mi></mrow></math> 收敛到离散代数黎卡提方程的解。此时增益变为常数：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>K</mi><mo>=</mo><mo stretchy="false">[</mo><mn>0.132</mn><mtext> </mtext><mtext> </mtext><mn>0.0932</mn><msup><mo stretchy="false">]</mo><mi>T</mi></msup></mrow></math></div>
+<p>增益作用于位置误差，并通过模型同时修正速度。误差的稳态标准差如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>位置 [m]</th>
+<th>速度 [m/s]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>传感器（原始测量）</td>
+<td>0.5</td>
+<td>未测量</td>
+</tr>
+<tr>
+<td>滤波器，更新后 <math display="inline"><mrow><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mi>|</mi><mi>k</mi></mrow></msub></mrow></math></td>
+<td>0.182</td>
+<td>0.185</td>
+</tr>
+<tr>
+<td>滤波器，预测 <math display="inline"><mrow><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mi>|</mi><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></math></td>
+<td>0.195</td>
+<td>0.191</td>
+</tr>
+</tbody>
+</table></div>
+<p>理论表明，滤波后的位置误差约为传感器误差的 <math display="inline"><mrow><mn>0.182</mn><mo>/</mo><mn>0.5</mn><mo>≈</mo><mn>0.36</mn></mrow></math> 倍。</p>
+<p><strong>为什么仅做差分不够。</strong> 最直接的速度估计是 <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math>。其噪声约为 <math display="inline"><mrow><msqrt><mrow><mn>2</mn></mrow></msqrt><mspace></mspace><msub><mi>σ</mi><mi>v</mi></msub><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub><mo>≈</mo><mn>7</mn></mrow></math> m/s，远大于 1 到 3 m/s 的信号。滤波器则结合位置历史与模型来获得速度：从 5 s 起，其误差为 0.24 m/s RMS（下表中为 0.237）。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>下列数值来自使用上述工作区取值的一次运行。随机种子对（扰动为 1，传感器为 2）给出一组特定的噪声序列。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>位置 RMS 误差，0-30 s：传感器</td>
+<td>0.507 m</td>
+</tr>
+<tr>
+<td>位置 RMS 误差，0-30 s：估计</td>
+<td>0.267 m</td>
+</tr>
+<tr>
+<td>位置 RMS 误差，从 5 s 起：传感器 / 估计</td>
+<td>0.489 m / 0.232 m</td>
+</tr>
+<tr>
+<td>速度 RMS 误差，0-30 s：估计</td>
+<td>0.332 m/s</td>
+</tr>
+<tr>
+<td>速度 RMS 误差，从 5 s 起：估计</td>
+<td>0.237 m/s</td>
+</tr>
+<tr>
+<td>速度 RMS 误差，从 5 s 起：对原始测量做差分</td>
+<td>6.86 m/s</td>
+</tr>
+<tr>
+<td>整个运行过程中的最大误差：传感器 / 位置估计</td>
+<td>1.82 m / 0.94 m</td>
+</tr>
+<tr>
+<td>从 5 s 起的最大速度误差</td>
+<td>0.51 m/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>滤波器开始时速度错误，但很快缩小了差距：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>真实速度 [m/s]</th>
+<th>估计速度 [m/s]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 s</td>
+<td>1.05</td>
+<td>0.17</td>
+</tr>
+<tr>
+<td>2 s</td>
+<td>1.45</td>
+<td>1.25</td>
+</tr>
+<tr>
+<td>5 s</td>
+<td>3.08</td>
+<td>2.96</td>
+</tr>
+</tbody>
+</table></div>
+<p>30 s 时，小车位于 70.92 m，估计值为 70.64 m。真实速度为 4.47 m/s，估计速度为 4.24 m/s。</p>
+<p><strong>运气不佳的一次。</strong> 理论表明滤波后的位置误差约为传感器误差的 0.36 倍。本次运行在整个 30 s 内得到 0.53（从 5 s 起为 0.47）。因此，典型的降低幅度比本次运行显示的更大。更改 Random Number 模块中的种子即可看到其他结果。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/kalman_position_tracking-plot-dark.webp"/> <img alt="Kalman filter position tracking仿真运行的信号图" decoding="async" height="1212" loading="lazy" src="../../../static/gallery/kalman_position_tracking-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.05 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">position</th><td>70.92</td><td>0</td><td>70.92</td></tr>
+<tr><th scope="row">measurement</th><td>70.64</td><td>-0.2282</td><td>70.64</td></tr>
+<tr><th scope="row">position estimate</th><td>70.64</td><td>0.3111</td><td>70.64</td></tr>
+<tr><th scope="row">velocity</th><td>4.473</td><td>0.7058</td><td>4.473</td></tr>
+<tr><th scope="row">velocity estimate</th><td>4.244</td><td>-0.304</td><td>4.244</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">试一试</h2>
+<ol>
+<li>运行模型。在 <em>Position</em> 示波器中，估计值跟随真实位置，而带噪声的测量值则明显更粗糙。</li>
+<li>打开 <em>Velocity</em> 示波器。小车以 1 m/s 运动时，估计值从 0 开始，几秒后达到真实值，尽管传感器从未报告速度。</li>
+<li>仅改变滤波器的过程噪声。选中 <em>Kalman filter</em> 模块，将其 <code>Q</code> 字段设为 <code>0.05**2 * np.outer([Ts**2/2, Ts], [Ts**2/2, Ts])</code> 后运行。此时滤波器更信任模型。位置 RMS 误差升至 0.680 m，速度 RMS 误差升至 0.460 m/s（0-30 s）。</li>
+<li>将 <code>Q</code> 设为 <code>5**2 * np.outer([Ts**2/2, Ts], [Ts**2/2, Ts])</code>。此时滤波器更信任测量。位置 RMS 误差降至 0.284 m，但速度 RMS 误差升至 0.547 m/s（0-30 s）。</li>
+<li>将 <code>Q</code> 恢复为 <code>sigma_a**2 * np.outer([Ts**2/2, Ts], [Ts**2/2, Ts])</code>。测试时不要改动工作区变量 <code>sigma_a</code>，因为它同时设定扰动，真实的小车也会随之改变。</li>
+<li>将卡尔曼滤波器的 <code>estimate</code> 设为 <code>Predicted x[k|k-1]</code> 后运行。此时滤波器只使用到上一个采样点的测量。位置 RMS 误差为 0.287 m，速度误差为 0.343 m/s（0-30 s）。从 5 s 起，误差分别为 0.250 m 和 0.248 m/s。当估计值要反馈到被控对象输入时，请使用此模式。</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">参考文献</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Kalman_filter" rel="nofollow ugc noopener noreferrer">Kalman filter (Wikipedia)</a></li>
+<li>R. E. Kalman, A New Approach to Linear Filtering and Prediction Problems, <em>J. Basic Eng.</em> 82(1), 35 (1960), <a href="https://doi.org/10.1115/1.3662552" rel="nofollow ugc noopener noreferrer">doi:10.1115/1.3662552</a></li>
+<li>R. Labbe, <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="nofollow ugc noopener noreferrer">Kalman and Bayesian Filters in Python</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Demux</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Discrete State-Space</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Kalman Filter</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Random Number</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sine Wave</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li> </ul>
+</section>
+<nav aria-label="信号与动力学中的更多示例" class="pager">
+<a class="button button-secondary" href="../../chirp_resonance/zh/" rel="prev">上一个：Finding a resonance with a chirp</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

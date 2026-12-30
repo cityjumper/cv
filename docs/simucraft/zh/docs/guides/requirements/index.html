@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>需求与可追溯性 - SimuCraft 指南</title>
+<meta content="需求集（.req.json）是一组需求。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/requirements" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/requirements" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/requirements" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/requirements" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/requirements" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/requirements" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/requirements" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="需求与可追溯性 - SimuCraft 指南" property="og:title"/>
+<meta content="需求集（.req.json）是一组需求。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/requirements" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-verification">验证</a></li>
+<li aria-current="page" lang="zh">需求与可追溯性</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">需求与可追溯性</h1>
+<p class="lead" lang="zh">需求集（.req.json）是一组需求。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/requirements/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/requirements/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/requirements/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/requirements/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#requirements-视图">Requirements 视图</a></li>
+<li class="toc-2"><a href="#创建和编辑需求">创建和编辑需求</a></li>
+<li class="toc-2"><a href="#链接模块双向">链接模块：双向</a></li>
+<li class="toc-2"><a href="#链接测试">链接测试</a></li>
+<li class="toc-2"><a href="#需求更改时">需求更改时</a></li>
+<li class="toc-2"><a href="#生成代码中的需求">生成代码中的需求</a></li>
+<li class="toc-2"><a href="#可追溯性矩阵与一致性检查">可追溯性矩阵与一致性检查</a></li>
+<li class="toc-2"><a href="#可追溯性图">可追溯性图</a></li>
+<li class="toc-2"><a href="#文件与-git">文件与 git</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>需求集</strong>（<code>*.req.json</code>）是一组需求。每条需求都可以链接到实现它的<strong>模块</strong>，以及验证它的<strong>测试</strong>（pytest 函数或测试
+线束模型）。链接可以双向跳转。需求一旦更改，它的链接会被标记为待审查。<strong>可追溯性矩阵</strong>和<strong>一致性检查</strong>显示哪些已覆盖、
+哪些缺失，<strong>Traceability Diagram</strong> 则把全部内容画成一张图。</p>
+<p>打开 <code>examples/pid_step.req.json</code>（位于 <code>pid_step.json</code> 旁边）即可试用。</p>
+<h2 id="requirements-视图">Requirements 视图</h2>
+<p>活动栏中的 <strong>Requirements</strong> 图标（剪贴板，位于 Testing 和 Documentation 之间）打开 Requirements 视图：</p>
+<ul>
+<li><strong>New…</strong> 创建一个需求集（会询问保存位置）并打开它。</li>
+<li><strong>Open…</strong> 从任意文件夹加载需求集。</li>
+<li><strong>Save</strong> 保存当前选项卡中的需求集（也可按 Ctrl+S）。<strong>Save All</strong> 保存所有有未保存更改的需求集。有未保存更改的需求集在
+名称后显示 ●。</li>
+<li><strong>Requirement sets</strong> 列出 SimuCraft 找到的所有需求集：工作区、Explorer 文件夹和已打开模型所在的文件夹中的需求集，以及
+已打开的选项卡。每一项显示其文件夹、需求数量、待审查的链接数以及没有任何链接的需求数。展开某个需求集可查看其需求，
+单击某条需求即可打开；单击 <strong>Open</strong>（或双击名称）可打开整个需求集。刷新图标会重新查找需求集。</li>
+</ul>
+<h2 id="创建和编辑需求">创建和编辑需求</h2>
+<p>Requirements 视图中的 <strong>New…</strong> 或 <strong>Explorer → ⋯ → New Requirement Set…</strong> 会询问文件保存位置，然后打开它。打开任何 <code>*.req.json</code> 文件也会进入同一个编辑器。</p>
+<ul>
+<li><strong>+ Add</strong> 在所选需求之后插入一条需求，并使用下一个可用 id（<code>REQ-6</code> 之后是 <code>REQ-7</code>，<code>SYS-009</code> 之后是 <code>SYS-010</code>）。
+<strong>↑ / ↓</strong> 调整顺序，<strong>Delete</strong> 删除所选需求。</li>
+<li>每条需求有一个 <strong>Id</strong>（为空或重复时显示为红色）、一个 <strong>Summary</strong>（摘要）和一个 <strong>Description</strong>（描述）。</li>
+<li>列表为每条需求显示已链接的模块数（▣）和测试数（✓），有链接待审查时显示 ▲。<strong>Filter requirements</strong> 在 id 和文本中搜索。</li>
+<li><strong>Save</strong>（Ctrl+S）保存文件。<strong>Title</strong> 是需求集在选择列表和图中显示的名称。</li>
+</ul>
+<h2 id="链接模块双向">链接模块：双向</h2>
+<p>*从需求出发：*在模型中选择一个模块（模型必须已保存），切换到需求集，选择需求并单击 <strong>Link selected block "…"</strong>。单击已
+链接的模块会打开其模型并选中该模块；如果模块位于子系统内，沿途的子系统会依次打开。<strong>×</strong> 删除链接。</p>
+<p>*从模块出发：*选择模块并查看 Properties 中的 <strong>Requirements</strong>。这里列出与该模块链接的所有需求：单击即可打开。
+<strong>Link to requirement…</strong> 把模块链接到 SimuCraft 能看到的任何需求集中的任何需求，<strong>Unlink</strong> 删除链接。SimuCraft 会在工作区、
+Explorer 文件夹和已打开模型所在的文件夹中查找需求集，也包括已打开的需求选项卡。一个模块可以实现多条需求，一条需求也可以
+由多个模块实现。</p>
+<p>在画布上，实现了需求的模块会在右上角上方为每条需求显示一个紫色标签（最多两个，其余显示为 <code>+n</code>）。<strong>单击标签即可打开该需求</strong>；
+悬停可查看其摘要。单击 <code>+n</code> 会选中该模块，其 Properties 列出全部需求。当标签对应的链接待审查时，标签显示为黄色。可在
+Run and Debug 中取消勾选 <em>Requirement badges</em> 来隐藏徽标。</p>
+<p>模块通过 id 路径识别（<code>4/2</code> 表示子系统 4 中的模块 2），重命名或移动模块时 id 路径不变。链接还会保存模块名称，因此一致性
+检查能发现重命名。</p>
+<h2 id="链接测试">链接测试</h2>
+<p><em>Verified by (tests)</em> 下的 <strong>Link test…</strong> 列出 Testing 视图已发现的测试：pytest 函数和测试线束（标记为 <em>harness</em>，<code>*_harness.json</code>）。
+已链接的测试显示最近一次的结果（✔ 通过，✘ 失败，● 尚未运行）；单击可打开其文件或线束模型。<strong>Run linked tests</strong> 只运行这些测试。</p>
+<p>在 Testing 视图中，每行测试都会显示它所验证的需求 id（悬停可查看摘要）。</p>
+<h2 id="需求更改时">需求更改时</h2>
+<p>每个链接都会记住创建链接或上次审查时的需求文本（摘要和描述）。修改文本后（行尾空白和 id 的改动除外），该需求的所有链接
+都会标记为 <strong>changed — review</strong>：</p>
+<ul>
+<li>需求编辑器显示黄色提示条，列表中显示 ▲；</li>
+<li>模块的 Properties 在需求旁显示 <em>changed — review</em>；</li>
+<li>Testing 视图以黄色显示该需求 id；</li>
+<li>一致性检查逐条列出这些链接。</li>
+</ul>
+<p>请确认模块或测试仍然符合需求所述，然后在该链接上单击 <strong>Confirm</strong>，或单击 <strong>Confirm all</strong>。确认模块链接时还会更新为模块的
+当前名称。</p>
+<h2 id="生成代码中的需求">生成代码中的需求</h2>
+<p><strong>Generate Code with AI…</strong>（Code Generation 视图）可以把每个模块的需求写入其代码：勾选 <em>Add linked requirements as comments</em>
+（它会显示链接到该模型或所选子系统的需求数量）。之后，每个已链接模块的代码会在其 <code>[block &lt;id&gt;]</code> 注释之后，按该语言的注释
+风格为每条需求加上一条注释：</p>
+<pre tabindex="0"><code class="language-c">/* [block 3] PID Controller */
+/* Requirement PID-1: The output shall track a unit step with no steady-state error */
+/* Requirement PID-2: The step response shall meet the transient specification */
+</code></pre>
+<p>如果 AI 模型漏掉了某条注释，SimuCraft 会自动补上。报告中的 <em>Traceability Report</em> 有一列 <strong>Requirements</strong>，因此除了模块
+和测试，你还可以把需求追溯到生成的代码。</p>
+<h2 id="可追溯性矩阵与一致性检查">可追溯性矩阵与一致性检查</h2>
+<p><strong>Matrix</strong> 以需求为行，以某个模型的 <strong>Blocks</strong>（从需求集中已链接的模型或已在选项卡中打开的模型中选择；不包括
+Inport/Outport 模块）或 <strong>Tests</strong> 为列。● 表示已链接，▲ 表示链接待审查。单击单元格可建立或取消链接，单击列标题可打开该
+模块或测试，单击行可编辑该需求。Σ 统计每行的链接数。</p>
+<p><strong>Check Consistency</strong> 报告：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>错误</th>
+<th>警告</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id 为空或重复</td>
+<td>需求没有摘要</td>
+</tr>
+<tr>
+<td>链接的模型无法读取</td>
+<td>模块在链接后被重命名</td>
+</tr>
+<tr>
+<td>链接的模块已不在其模型中</td>
+<td>链接待审查（需求已更改）</td>
+</tr>
+<tr>
+<td>找不到链接的测试（在发现测试之后）</td>
+<td>链接的测试失败</td>
+</tr>
+<tr>
+<td></td>
+<td>需求没有模块（<em>not implemented</em>）或没有测试（<em>not verified</em>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>单击某个问题即可选中对应的需求。<em>Consistent: no problems found</em> 表示每条需求都已实现、已验证、已审查，并且指向的对象都存在。</p>
+<h2 id="可追溯性图">可追溯性图</h2>
+<p><strong>Traceability Diagram</strong> 在需求文件旁写入 <code>&lt;名称&gt;.trace.svg</code> 并打开它。模块（按模型分组）在左，需求居中，测试在右。待
+审查的链接显示为橙色虚线，没有任何链接的需求显示红色边框。该 SVG 可以放入报告和文档（<code>![](pid_step.trace.svg)</code>），每次单击
+按钮都会重新生成。</p>
+<h2 id="文件与-git">文件与 git</h2>
+<p>需求集是带缩进、以换行符结尾的普通 JSON，便于 diff 和合并：</p>
+<pre tabindex="0"><code class="language-json">{
+  "title": "PID step response",
+  "requirements": [
+    {
+      "id": "PID-1",
+      "summary": "The output shall track a unit step with no steady-state error",
+      "description": "After a step of the reference from 0 to 1 at t = 1 s, …",
+      "links": [
+        { "kind": "block", "model": "pid_step.json", "block": "3", "name": "PID Controller", "reviewed": "54559afbee57" },
+        { "kind": "test", "test": "examples/tests/test_pid_step.py::test_tracks_the_step", "reviewed": "54559afbee57" }
+      ]
+    }
+  ]
+}
+</code></pre>
+<ul>
+<li>需求和链接保持原有顺序；保存未修改的需求集时，写出的字节完全相同。</li>
+<li>模型路径相对于需求文件，在所有平台上都使用 <code>/</code>。测试 id 是相对于工作区的 pytest id。</li>
+<li>链接保存在需求文件中，因此建立链接从不修改模型文件。</li>
+<li><code>reviewed</code> 是需求文本的简短指纹。如果合并改变了某条需求的文本，它的链接会显示为待审查。</li>
+<li>多个需求集可以链接相同的模块，例如每个子系统或每份规格文档各用一个文件。</li>
+</ul>
+</div>
+<nav aria-label="验证中的更多指南" class="pager">
+<a class="button button-secondary" href="../testing-models/" rel="prev">上一篇：测试模型</a><a class="button button-secondary" href="../architecture/" rel="next">下一篇：架构：部件、接口、分配与硬件</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/requirements/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/requirements/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/requirements/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/requirements/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

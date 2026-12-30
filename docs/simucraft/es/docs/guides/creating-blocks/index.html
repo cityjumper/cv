@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Crear bloques - guías de SimuCraft</title>
+<meta content="Un bloque no necesita una función de paso." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/creating-blocks" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/creating-blocks" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/creating-blocks" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/creating-blocks" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/creating-blocks" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/creating-blocks" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/creating-blocks" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Crear bloques - guías de SimuCraft" property="og:title"/>
+<meta content="Un bloque no necesita una función de paso." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/creating-blocks" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-extending-simucraft">Ampliar SimuCraft</a></li>
+<li aria-current="page" lang="es">Crear bloques</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Crear bloques</h1>
+<p class="lead" lang="es">Un bloque no necesita una función de paso.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/creating-blocks/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/creating-blocks/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/creating-blocks/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/creating-blocks/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#1-qué-ruta">1. ¿Qué ruta?</a></li>
+<li class="toc-2"><a href="#2-bloques-de-python">2. Bloques de Python</a></li>
+<li class="toc-3"><a href="#2a-bloque-sin-estados">2a. Bloque sin estados</a></li>
+<li class="toc-3"><a href="#2b-bloque-con-estado-discreto">2b. Bloque con estado discreto</a></li>
+<li class="toc-3"><a href="#2c-bloque-con-estado-continuo">2c. Bloque con estado continuo</a></li>
+<li class="toc-3"><a href="#2d-paso-directo-feedthrough">2d. Paso directo (feedthrough)</a></li>
+<li class="toc-3"><a href="#2e-parámetros-y-widgets">2e. Parámetros y widgets</a></li>
+<li class="toc-3"><a href="#2f-puertos">2f. Puertos</a></li>
+<li class="toc-2"><a href="#3-código-compilado-y-de-otros-lenguajes-solo-co-simulation">3. Código compilado y de otros lenguajes: solo Co-Simulation</a></li>
+<li class="toc-2"><a href="#4-lista-de-verificación-tras-crear-un-bloque">4. Lista de verificación tras crear un bloque</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>Un bloque <strong>no</strong> necesita una función de paso. Un bloque integrado, como una Ganancia (Gain), un Integrador (Integrator) o una
+Saturación (Saturation), es una clase de Python que sobrescribe solo los métodos que necesita. La función de paso que quizá
+tenga en mente pertenece a un único lugar: un componente de <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> escrito en C, Rust, Julia u
+otro lenguaje, que se comunica con la simulación a través de un protocolo. Esta guía muestra todas las rutas y, después, la
+recomendada.</p>
+<h2 id="1-qué-ruta">1. ¿Qué ruta?</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Ruta</th>
+<th>Lenguaje</th>
+<th>Dónde vive el código</th>
+<th>Úsela cuando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Clase Python Block</strong> (predeterminada y recomendada)</td>
+<td>Python</td>
+<td><code>python/user_blocks/*.py</code>, o la biblioteca</td>
+<td>La lógica es una fórmula, una máquina de estados o un filtro. Esto cubre casi todos los bloques.</td>
+</tr>
+<tr>
+<td><strong>Asistente New Block</strong></td>
+<td>Python</td>
+<td>Library → <strong>New Block</strong> escribe <code>user_blocks/&lt;file&gt;.py</code></td>
+<td>Quiere un archivo inicial con puertos, parámetros y estados ya definidos. Edite después la clase generada.</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation: C</strong></td>
+<td>C</td>
+<td>su archivo <code>.c</code>, compilado en la primera ejecución</td>
+<td>Ya tiene código en C, como un modelo de planta o un controlador.</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation: Rust</strong></td>
+<td>Rust</td>
+<td>su archivo <code>.rs</code> o un proyecto de Cargo</td>
+<td>Tiene código en Rust, o quiere usar crates.</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation: Julia</strong></td>
+<td>Julia</td>
+<td>su archivo <code>.jl</code> o un proyecto de Julia</td>
+<td>Tiene código en Julia, o quiere usar sus paquetes.</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation: auxiliar en Python</strong></td>
+<td>Python</td>
+<td>un proceso aparte, opcionalmente con su propio proyecto uv</td>
+<td>El código debe ejecutarse en otra versión o entorno de Python.</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation: Ejecutable</strong></td>
+<td>cualquiera</td>
+<td>cualquier programa que lea y escriba líneas</td>
+<td>El lenguaje no tiene auxiliar: Go, Fortran, un script de shell.</td>
+</tr>
+<tr>
+<td><strong>FMI 3.0</strong></td>
+<td>cualquiera</td>
+<td>un archivo <code>.fmu</code>, o un componente ejecutado como FMU</td>
+<td>El modelo procede de otra herramienta (Modelica, herramientas de diagramas de bloques, …).</td>
+</tr>
+<tr>
+<td><strong>DCP</strong></td>
+<td>cualquiera</td>
+<td>un esclavo DCP 1.0, aquí o en otra máquina</td>
+<td>Un dispositivo o equipo independiente ya ejecuta el modelo.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Empiece por la clase Python Block. Elija una ruta de Co-Simulation solo cuando el código ya exista en otro lenguaje o deba
+ejecutarse en su propio entorno. La co-simulación añade un proceso, un protocolo y un retardo de un paso en la salida (véase
+<a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">co-simulación</a>).</p>
+<p><strong>Solo los componentes de Co-Simulation implementan <code>init</code> y <code>step</code>.</strong> Un bloque de Python implementa los métodos que necesite
+de la lista de la sección 2. Un bloque sin estados solo necesita <code>output</code>. Un bloque con estados necesita además <code>n_states</code> y
+<code>derivative</code>.</p>
+<h2 id="2-bloques-de-python">2. Bloques de Python</h2>
+<p>Un bloque de Python es una subclase de <code>Block</code> con el decorador <code>@block</code>. La clase base está en
+<code>python/src/simucraft/core.py</code>. Impórtela desde el paquete:</p>
+<pre tabindex="0"><code class="language-python">from simucraft import Block, Param, block
+</code></pre>
+<p>Estos son los miembros que puede sobrescribir:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Miembro</th>
+<th>Cuándo se llama</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setup(self)</code></td>
+<td>una vez, al construir el bloque</td>
+<td>leer <code>self.p</code> (parámetros evaluados); asignar <code>self.sample_time</code></td>
+</tr>
+<tr>
+<td><code>n_states(self)</code> / <code>initial_state(self)</code></td>
+<td>en la construcción</td>
+<td>el número de estados continuos y sus valores iniciales</td>
+</tr>
+<tr>
+<td><code>output(self, t, x, u)</code></td>
+<td>en cada evaluación</td>
+<td>devolver la lista de salidas, una entrada por puerto de salida</td>
+</tr>
+<tr>
+<td><code>derivative(self, t, x, u)</code></td>
+<td>en cada evaluación de un bloque continuo</td>
+<td>devolver dx/dt, una entrada por estado</td>
+</tr>
+<tr>
+<td><code>update(self, t, x, u)</code></td>
+<td>después de las salidas; bloques continuos (<code>sample_time</code> 0) en cada paso mayor, bloques discretos solo en los instantes de muestreo</td>
+<td>cambiar el estado discreto guardado en <code>self</code></td>
+</tr>
+<tr>
+<td><code>poles(self)</code></td>
+<td>para la comprobación de estabilidad</td>
+<td>devolver los polos de la dinámica lineal</td>
+</tr>
+<tr>
+<td><code>checks(self, ctx)</code></td>
+<td>comprobaciones del modelo</td>
+<td>devolver advertencias <code>(level, message)</code></td>
+</tr>
+<tr>
+<td><code>close(self)</code></td>
+<td>al final de una ejecución</td>
+<td>liberar recursos</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>n_states</code> y <code>initial_state</code> deben ser baratos y deterministas. El motor puede llamar a <code>n_states()</code> más de una vez mientras compila el modelo.</p>
+<p>Los atributos de clase describen el bloque: <code>type_name</code>, <code>category</code>, <code>label</code>, <code>params</code>, <code>inputs</code>, <code>outputs</code>, <code>size</code>,
+<code>feedthrough</code>, <code>sample_time</code>, <code>doc</code> y <code>references</code>, y otros; véase <code>Block</code> en <code>python/src/simucraft/core.py</code> para la lista completa. Ejemplos son <code>description</code>, <code>icon</code>, <code>rate</code>, <code>record</code> y <code>allow_unconnected</code>. Las entradas llegan como floats, bools o arrays de numpy
+(véase <a href="../signals-and-dimensions/" rel="nofollow ugc noopener noreferrer">señales y dimensiones</a>).</p>
+<h3 id="2a-bloque-sin-estados">2a. Bloque sin estados</h3>
+<p>El bloque más sencillo. Solo se escribe <code>output</code>. Este es <code>SoftSaturation</code> de <code>python/user_blocks/soft_saturation.py</code>:</p>
+<pre tabindex="0"><code class="language-python">import math
+
+from simucraft import Block, Param, block
+
+
+@block
+class SoftSaturation(Block):
+    """Smooth saturation: limit * tanh(u / limit)."""
+    type_name = "Soft Saturation"
+    category = "Discontinuities"
+    label = "tanh"
+    params = [Param.slider("limit", 1, "Limit", min=0.1, max=10, step=0.1)]
+    size = (44, 40)
+
+    def output(self, t, x, u):
+        lim = self.p["limit"]
+        return [lim * math.tanh(u[0] / lim)]
+</code></pre>
+<h3 id="2b-bloque-con-estado-discreto">2b. Bloque con estado discreto</h3>
+<p>Un bloque con tiempo de muestreo conserva su estado entre muestras. Asigne <code>self.sample_time</code> en <code>setup</code>. El motor llama a
+<code>output</code> en cada paso y asigna <code>self.hit</code> en los instantes de muestreo. Recalcule la salida solo en un instante de muestreo.
+Cambie el estado en <code>update</code>, que se ejecuta solo en esos instantes. Un bloque cuya salida corre a una tasa distinta de <code>sample_time</code> (conserva una muestra de cada <math display="inline"><mrow><mi>M</mi></mrow></math>, o reúne tramas) devuelve ese periodo desde <code>out_rate()</code> y asigna <code>rate_transition = True</code>, para que las comprobaciones de tasa lo reconozcan (véase <a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">tiempos de muestreo</a>). El patrón sigue la base <code>Discrete</code> de
+<code>library/discrete.py</code>, aquí escrito para un único bloque. Es una versión simplificada del Unit Delay integrado. Tiene el nombre
+de tipo "My Unit Delay" para no chocar con el bloque integrado:</p>
+<pre tabindex="0"><code class="language-python">from simucraft import Block, Param, block
+
+
+@block
+class UnitDelay(Block):
+    """Delay the input by one sample: y[k] = u[k-1]."""
+    type_name = "My Unit Delay"
+    category = "Discrete"
+    label = "1/z"
+    feedthrough = False  # la salida procede del estado guardado, no de u
+    params = [Param.expr("initial", 0, "Initial condition"),
+              Param.number("sample_time", 0.1, "Sample time", min=1e-6, step=0.01, unit="s")]
+    size = (40, 40)
+
+    def setup(self):
+        self.sample_time = float(self.p["sample_time"])
+        self.state = float(self.p["initial"])
+        self.y = self.state
+
+    def output(self, t, x, u):
+        if self.hit:
+            self.y = self.state
+        return [self.y]
+
+    def update(self, t, x, u):
+        self.state = u[0]
+</code></pre>
+<p>En un instante de muestreo, <code>output</code> copia el estado guardado en <code>self.y</code>. Devuelve <code>self.y</code> en cada paso. Después, <code>update</code>
+guarda la entrada en <code>self.state</code>, de modo que la salida en un instante es la entrada del instante anterior. Entre muestras,
+<code>output</code> devuelve el valor retenido en <code>self.y</code>, de modo que la salida mantiene su valor.</p>
+<h3 id="2c-bloque-con-estado-continuo">2c. Bloque con estado continuo</h3>
+<p>Un bloque con estados los integra mediante el solucionador. Sobrescriba <code>n_states</code>, <code>initial_state</code>, <code>derivative</code> y <code>output</code>.
+El patrón sigue a <code>Integrator</code> de <code>library/continuous.py</code>. Este es un retardo de primer orden, <math display="inline"><mrow><mi>τ</mi><mover><mi>y</mi><mo>˙</mo></mover><mo>=</mo><mi>K</mi><mi>u</mi><mo>−</mo><mi>y</mi></mrow></math>:</p>
+<pre tabindex="0"><code class="language-python">from simucraft import Block, Param, block
+
+
+@block
+class FirstOrderLag(Block):
+    """First-order lag: tau * y' = K * u - y."""
+    type_name = "First-Order Lag"
+    category = "Continuous"
+    params = [Param.expr("K", 1, "Gain"),
+              Param.expr("tau", 0.1, "Time constant", unit="s", help="Must be positive")]
+    feedthrough = False  # output() lee solo el estado
+
+    def setup(self):
+        if self.p["tau"] &lt;= 0:
+            raise ValueError("tau must be &gt; 0")
+
+    def n_states(self):
+        return 1
+
+    def initial_state(self):
+        return [0.0]
+
+    def poles(self):
+        return [complex(-1.0 / self.p["tau"])]
+
+    def output(self, t, x, u):
+        return [x[0]]
+
+    def derivative(self, t, x, u):
+        return [(self.p["K"] * u[0] - x[0]) / self.p["tau"]]
+</code></pre>
+<p>Como <code>output</code> no lee <code>u</code>, <code>feedthrough = False</code> permite cerrar un lazo a través de este bloque sin lazo algebraico.
+<code>derivative</code> sí lee <code>u</code>, lo cual está permitido. Proporcione <code>poles</code> cuando pueda, para que la comprobación de estabilidad del
+solucionador conozca la dinámica del bloque.</p>
+<h3 id="2d-paso-directo-feedthrough">2d. Paso directo (feedthrough)</h3>
+<p><code>feedthrough</code> indica si <code>output</code> lee la entrada <code>u</code>. Su valor predeterminado es <code>True</code>. Asígnelo a <code>False</code> cuando <code>output</code>
+dependa solo de estados o de valores guardados, como en <code>UnitDelay</code> e <code>Integrator</code>. Un lazo de realimentación que pasa solo
+por bloques con paso directo es un lazo algebraico, y el motor se detiene con "algebraic loop detected".</p>
+<h3 id="2e-parámetros-y-widgets">2e. Parámetros y widgets</h3>
+<p>Cada entrada de <code>params</code> es un <code>Param</code>. El primer argumento es el nombre. El modelo guarda cada valor como cadena, y el motor
+lo evalúa en <code>self.p[name]</code>. Constructores:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Constructor</th>
+<th>Widget</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Param.expr(name, default, label)</code></td>
+<td>expresión en una línea</td>
+<td>el valor predeterminado para la mayoría de parámetros</td>
+</tr>
+<tr>
+<td><code>Param.text</code> / <code>Param.code</code></td>
+<td>texto plano / código multilínea</td>
+<td>no se evalúan como números</td>
+</tr>
+<tr>
+<td><code>Param.number(name, default, label, min, max, step)</code></td>
+<td>cuadro numérico</td>
+<td><code>unit=</code> muestra la unidad</td>
+</tr>
+<tr>
+<td><code>Param.slider(name, default, label, min, max, step)</code></td>
+<td>control deslizante</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Param.dropdown(name, default, options, label)</code></td>
+<td>cuadro combinado</td>
+<td><code>options</code> es una lista de cadenas</td>
+</tr>
+<tr>
+<td><code>Param.dtype_combo(name, default, options, label)</code></td>
+<td>cuadro combinado editable</td>
+<td>texto libre con <code>options</code> como menú predefinido; se usa para tipos de datos, donde <code>fixdt(signed, word length, fraction length)</code> se valida antes de conservarlo</td>
+</tr>
+<tr>
+<td><code>Param.checkbox(name, default, label)</code></td>
+<td>activado/desactivado</td>
+<td>el valor es <code>True</code> o <code>False</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Todas las palabras clave aceptan <code>help=</code> (el texto que se muestra en Properties), <code>unit=</code>, <code>group=</code> (una sección plegable) y
+<code>enabled_if=</code> (el nombre de una casilla que debe estar activada). Dé a cada parámetro un texto <code>help</code> que indique su significado
+y sus unidades. Por ejemplo, el bloque Gain usa
+<code>Param.expr("K", 1, "Gain", help="Scalar, vector or matrix, e.g. 2, [1 2] or [1 0; 0 2]")</code>.</p>
+<h3 id="2f-puertos">2f. Puertos</h3>
+<p><code>inputs</code> y <code>outputs</code> son un entero o una regla que lee un parámetro. Un entero es fijo:</p>
+<pre tabindex="0"><code class="language-python">inputs = 2
+outputs = 1
+</code></pre>
+<p>Una regla es un diccionario con <code>param</code> (el nombre del parámetro) y <code>rule</code>. El número de puertos se toma del texto del
+parámetro:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Puertos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signs</code></td>
+<td>uno por cada <code>+</code> o <code>-</code> (usada por Sum)</td>
+</tr>
+<tr>
+<td><code>muldiv</code></td>
+<td>uno por cada <code>*</code> o <code>/</code> (usada por Product)</td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>el número del parámetro, como mínimo 1</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>el número del parámetro, como mínimo 0</td>
+</tr>
+<tr>
+<td><code>csv</code></td>
+<td>uno por cada coma o salto de línea, como mínimo 1</td>
+</tr>
+<tr>
+<td><code>names</code></td>
+<td>uno por cada coma o salto de línea, puede ser 0. Una casilla <code>plus</code> añade uno más</td>
+</tr>
+<tr>
+<td><code>lines</code></td>
+<td>uno por cada línea no vacía; <code>#</code> inicia un comentario. Una casilla <code>plus</code> añade uno más</td>
+</tr>
+<tr>
+<td><code>flag</code></td>
+<td>un puerto cuando su casilla está activada, ninguno cuando está desactivada</td>
+</tr>
+<tr>
+<td><code>optional</code></td>
+<td>un puerto, más uno cuando su casilla está activada</td>
+</tr>
+</tbody>
+</table></div>
+<p>Para <code>flag</code> y <code>optional</code>, <code>param</code> nombra el parámetro de la casilla. Para <code>names</code> y <code>lines</code>, <code>param</code> nombra el parámetro de texto y <code>plus</code> nombra la casilla, como en
+<code>{"param": "outputs", "rule": "names", "plus": "state_output"}</code>.</p>
+<p><code>base</code> suma un número constante de puertos a cualquier regla, p. ej. <code>{"param": "inputs", "rule": "lines", "base": 1}</code> para un bloque con una entrada fija más una por línea.</p>
+<pre tabindex="0"><code class="language-python">inputs = {"param": "signs", "rule": "signs"}
+</code></pre>
+<p>Devuelva desde <code>output</code> un valor por cada puerto de salida, en el orden de los puertos.</p>
+<h2 id="3-código-compilado-y-de-otros-lenguajes-solo-co-simulation">3. Código compilado y de otros lenguajes: solo Co-Simulation</h2>
+<p>Los bloques de Rust, C y Julia solo se construyen mediante el bloque <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a>. Un componente es un
+programa aparte con dos funciones, <code>init</code> y <code>step</code>. Los auxiliares de <code>python/src/simucraft/cosim/lib/</code> implementan el
+protocolo de líneas. Las plantillas completas de cada lenguaje, el protocolo y las reglas de temporización están en
+<a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">co-simulación</a>. Las formas siguientes usan los nombres reales de los auxiliares.</p>
+<p><strong>C</strong> (<code>#include "simucraft_cosim.h"</code>, <code>sc_run(n_in, n_out, init, step)</code>):</p>
+<pre tabindex="0"><code class="language-c">#include "simucraft_cosim.h"
+
+static void init(const sc_params *p, double t0, double h) { /* sc_param(p, "gain", 1.0) lee un parámetro */ }
+
+static void step(double t, double dt, const double *u, double *out) { out[0] = u[0]; }
+
+int main(void) { return sc_run(1, 1, init, step); }
+</code></pre>
+<p><strong>Rust</strong> (incluya el auxiliar con <code>include!</code>, <code>impl Component</code>, <code>run(n_in, n_out, &amp;mut c)</code>):</p>
+<pre tabindex="0"><code class="language-rust">include!(concat!(env!("SIMUCRAFT_COSIM_LIB"), "/simucraft_cosim.rs"));
+
+struct Gain { k: f64 }
+
+impl Component for Gain {
+    fn init(&amp;mut self, p: &amp;Params, _t0: f64, _h: f64) { self.k = p.get("gain", 1.0); }
+    fn step(&amp;mut self, _t: f64, _dt: f64, u: &amp;[f64], y: &amp;mut [f64]) { y[0] = self.k * u[0]; }
+}
+
+fn main() { run(1, 1, &amp;mut Gain { k: 1.0 }); }
+</code></pre>
+<p><strong>Julia</strong> (<code>SimuCraftCosim.run(step; n_in, n_out, init)</code>):</p>
+<pre tabindex="0"><code class="language-julia">include(joinpath(ENV["SIMUCRAFT_COSIM_LIB"], "SimuCraftCosim.jl"))
+using .SimuCraftCosim
+
+const s = Dict("gain" =&gt; 1.0)
+init(p, t0, h) = s["gain"] = get(p, "gain", 1.0)
+step(t, dt, u) = [s["gain"] * u[1]]
+
+SimuCraftCosim.run(step; n_in = 1, n_out = 1, init = init)
+</code></pre>
+<p><strong>Auxiliar en Python</strong> (<code>from simucraft.cosim import run</code>, <code>run(step, n_in, n_out, init)</code>):</p>
+<pre tabindex="0"><code class="language-python">from simucraft.cosim import run
+
+
+def step(t, dt, u):
+    return [2.0 * u[0]]
+
+
+run(step, n_in=1, n_out=1)
+</code></pre>
+<p>Cada lenguaje tiene una plantilla completa y probada en <code>python/src/simucraft/cosim/templates/</code>, y la guía
+<a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">co-simulación</a> las muestra todas. Los fragmentos anteriores muestran solo la forma de las funciones y
+los nombres de los auxiliares. No son componentes completos. Parta de la plantilla probada de su lenguaje y cambie su paso
+(<code>step</code>). <code>init</code> es opcional en los cuatro auxiliares: Python acepta <code>init=None</code>, C acepta un <code>init</code> nulo, Rust tiene un método <code>init</code> por defecto, y Julia acepta un <code>init=</code> por defecto.</p>
+<p><strong>Limitaciones que debe aceptar:</strong></p>
+<ul>
+<li>Cada entrada y salida es un escalar. Las señales vectoriales y matriciales deben dividirse en puertos escalares.</li>
+<li>Las salidas van retrasadas un paso de comunicación respecto a las entradas. El bloque no tiene paso directo.</li>
+<li>El paso de comunicación es fijo durante toda la ejecución. La dinámica más rápida que el paso debe subdividirse dentro del
+componente.</li>
+<li>Cada bloque de Co-Simulation ejecuta su propio proceso, excepto un FMU, que se ejecuta en el proceso de simulación. Los lenguajes compilados se siguen construyendo en la primera ejecución.</li>
+</ul>
+<p><strong>No use Co-Simulation cuando</strong> la lógica sea una fórmula o un filtro pequeño (escriba un bloque de Python), cuando necesite
+señales vectoriales o eventos precisos a nivel de muestra, o cuando el retardo del paso distorsione un lazo rápido. Use en ese
+caso la ruta de Python.</p>
+<h2 id="4-lista-de-verificación-tras-crear-un-bloque">4. Lista de verificación tras crear un bloque</h2>
+<ol>
+<li><strong>Parámetros.</strong> Cada entrada de <code>params</code> tiene un widget, un valor predeterminado y un texto <code>help</code> que indica el significado
+y las unidades.</li>
+<li><strong>Documentación.</strong> Escriba un atributo <code>doc</code>, o un archivo <code>docs/&lt;block_type&gt;.md</code> junto al módulo, con las fórmulas. Véase
+<a href="../writing-blocks-and-docs/" rel="nofollow ugc noopener noreferrer">escribir bloques y documentación</a>.</li>
+<li><strong>Pruebas.</strong> Añada un pytest con una docstring de una línea en <code>python/tests/</code>. Compruebe la salida para una entrada conocida
+y ejecute un modelo pequeño con <code>simulate</code>.</li>
+<li><strong>Ejemplo.</strong> Añada un modelo de ejemplo que use el bloque, con su prueba de modelo en <code>examples/tests/</code>. Véase
+<a href="../testing-models/" rel="nofollow ugc noopener noreferrer">probar modelos</a>.</li>
+<li><strong>Traducciones.</strong> Actualice todas las traducciones (<code>.zh.md</code>, <code>.hi.md</code>, <code>.es.md</code>, <code>.fr.md</code>) en el mismo cambio que la página
+en inglés. La convención del repositorio es que todos los idiomas avanzan juntos (<code>/translate-docs</code>).</li>
+</ol>
+</div>
+<nav aria-label="Más guías en Ampliar SimuCraft" class="pager">
+<a class="button button-secondary" href="../writing-blocks-and-docs/" rel="next">Siguiente: Escribir bloques y su documentación</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/creating-blocks/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/creating-blocks/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/creating-blocks/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/creating-blocks/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

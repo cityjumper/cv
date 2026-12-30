@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "workspace": "# Which plant the Variant Model uses: \"linear\" or \"nonlinear\"\nPLANT = \"nonlinear\"\n",
+  "sim": {
+    "stop_time": "10",
+    "step": "1e-3",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Reference",
+      "pos": [
+        40,
+        160
+      ],
+      "params": {}
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Sum A",
+      "pos": [
+        150,
+        97
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Model Reference",
+      "name": "Controller A",
+      "pos": [
+        210,
+        85
+      ],
+      "params": {
+        "model": "controller.json",
+        "execution": "Inline",
+        "num_inputs": "1",
+        "num_outputs": "1"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Variant Model",
+      "name": "Plant Variant",
+      "pos": [
+        380,
+        85
+      ],
+      "params": {
+        "choices": "PLANT == \"linear\" : plant_linear.json\nPLANT == \"nonlinear\" : plant_nonlinear.json",
+        "num_inputs": "1",
+        "num_outputs": "1"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Sum",
+      "name": "Sum B",
+      "pos": [
+        150,
+        237
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Model Reference",
+      "name": "Controller B",
+      "pos": [
+        210,
+        225
+      ],
+      "params": {
+        "model": "controller.json",
+        "execution": "Inline",
+        "num_inputs": "1",
+        "num_outputs": "1"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Model Reference",
+      "name": "Plant (own env)",
+      "pos": [
+        380,
+        225
+      ],
+      "params": {
+        "model": "plant.json",
+        "execution": "Co-simulation",
+        "comm_step": "0.01",
+        "num_inputs": "1",
+        "num_outputs": "1",
+        "python_env": "plant_env"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Scope",
+      "name": "Compare",
+      "pos": [
+        600,
+        150
+      ],
+      "params": {
+        "num_inputs": "3"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        8,
+        1
+      ],
+      "name": "y inline variant",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        2
+      ],
+      "name": "y co-sim",
+      "log": true
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ],
+      "name": "reference"
+    }
+  ]
+}

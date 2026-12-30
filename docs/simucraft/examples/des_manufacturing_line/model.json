@@ -1,0 +1,413 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "480",
+  "step": "0.5",
+  "solver": "ode1"
+ },
+ "workspace": "# A production line over one 8-hour shift (time in minutes)\ntakt = 2.2          # minutes between raw parts\nbuffer_b = 4        # conveyor places between cutting and welding\nbuffer_c = 3        # conveyor places between welding and painting\nscrap_p = 0.05      # share of parts failing inspection\nbox_size = 6        # parts per box\n",
+ "description": "A production line: cutting, two welding cells and painting, separated by short conveyors (finite buffers). Machines break down and are repaired; a full conveyor blocks the machine before it. Inspection scraps 5 %, good parts are packed in boxes of six and shipped. Shows blocking, breakdowns, batching and the bottleneck in the buffer levels and utilisations.",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Entity Generator",
+   "name": "Raw parts",
+   "pos": [
+    40,
+    160
+   ],
+   "params": {
+    "interarrival": "takt",
+    "first": "0",
+    "etype": "Part",
+    "icon": "⚙️",
+    "color": "#90a4ae"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Entity Queue",
+   "name": "Raw store",
+   "pos": [
+    180,
+    160
+   ],
+   "params": {
+    "outputs": "n"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Entity Server",
+   "name": "Cutting",
+   "pos": [
+    320,
+    160
+   ],
+   "params": {
+    "capacity": "1",
+    "service": "triangular(1.3, 1.7, 2.3)",
+    "failures": "true",
+    "ttf": "exponential(90)",
+    "ttr": "exponential(8)",
+    "outputs": "util, down"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Entity Queue",
+   "name": "Conveyor B",
+   "pos": [
+    460,
+    160
+   ],
+   "params": {
+    "capacity": "buffer_b",
+    "outputs": "n"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Entity Server",
+   "name": "Welding",
+   "pos": [
+    600,
+    160
+   ],
+   "params": {
+    "capacity": "2",
+    "service": "exponential(3.9)",
+    "outputs": "util"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Entity Queue",
+   "name": "Conveyor C",
+   "pos": [
+    740,
+    160
+   ],
+   "params": {
+    "capacity": "buffer_c",
+    "outputs": "n"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Entity Server",
+   "name": "Painting",
+   "pos": [
+    880,
+    160
+   ],
+   "params": {
+    "capacity": "1",
+    "service": "1.8",
+    "failures": "true",
+    "ttf": "exponential(150)",
+    "ttr": "exponential(12)",
+    "outputs": "util, down"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Entity Output Switch",
+   "name": "Inspection",
+   "pos": [
+    1020,
+    160
+   ],
+   "params": {
+    "n": "2",
+    "criterion": "Probabilities",
+    "probs": "[1 - scrap_p, scrap_p]"
+   }
+  },
+  {
+   "id": 9,
+   "type": "Entity Batch",
+   "name": "Packing",
+   "pos": [
+    1160,
+    120
+   ],
+   "params": {
+    "size": "box_size",
+    "etype": "Box",
+    "icon": "📦"
+   }
+  },
+  {
+   "id": 10,
+   "type": "Entity Delay",
+   "name": "Shipping conveyor",
+   "pos": [
+    1300,
+    120
+   ],
+   "params": {
+    "delay": "4"
+   }
+  },
+  {
+   "id": 11,
+   "type": "Entity Terminator",
+   "name": "Shipped",
+   "pos": [
+    1440,
+    120
+   ],
+   "params": {
+    "outputs": "count"
+   }
+  },
+  {
+   "id": 12,
+   "type": "Entity Terminator",
+   "name": "Scrap",
+   "pos": [
+    1160,
+    260
+   ],
+   "params": {
+    "outputs": "count"
+   }
+  },
+  {
+   "id": 13,
+   "type": "Scope",
+   "name": "Buffers",
+   "pos": [
+    460,
+    320
+   ],
+   "params": {
+    "num_inputs": "3",
+    "title": "Raw store, conveyor B, conveyor C"
+   }
+  },
+  {
+   "id": 14,
+   "type": "Scope",
+   "name": "Breakdowns",
+   "pos": [
+    880,
+    320
+   ],
+   "params": {
+    "num_inputs": "2",
+    "title": "Cutting down, painting down"
+   }
+  },
+  {
+   "id": 15,
+   "type": "Display",
+   "name": "Boxes shipped",
+   "pos": [
+    1440,
+    260
+   ],
+   "params": {}
+  },
+  {
+   "id": 16,
+   "type": "Entity Animation",
+   "name": "Animation",
+   "pos": [
+    40,
+    320
+   ],
+   "params": {
+    "scene": "scenes/manufacturing_line.scene.json",
+    "speed": "4",
+    "time_unit": "min",
+    "title": "Production line: one shift"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    1000
+   ],
+   "dst": [
+    2,
+    1000
+   ]
+  },
+  {
+   "src": [
+    2,
+    1001
+   ],
+   "dst": [
+    3,
+    1000
+   ]
+  },
+  {
+   "src": [
+    3,
+    1001
+   ],
+   "dst": [
+    4,
+    1000
+   ]
+  },
+  {
+   "src": [
+    4,
+    1001
+   ],
+   "dst": [
+    5,
+    1000
+   ]
+  },
+  {
+   "src": [
+    5,
+    1001
+   ],
+   "dst": [
+    6,
+    1000
+   ]
+  },
+  {
+   "src": [
+    6,
+    1001
+   ],
+   "dst": [
+    7,
+    1000
+   ]
+  },
+  {
+   "src": [
+    7,
+    1001
+   ],
+   "dst": [
+    8,
+    1000
+   ]
+  },
+  {
+   "src": [
+    8,
+    1001
+   ],
+   "dst": [
+    9,
+    1000
+   ]
+  },
+  {
+   "src": [
+    8,
+    1002
+   ],
+   "dst": [
+    12,
+    1000
+   ]
+  },
+  {
+   "src": [
+    9,
+    1001
+   ],
+   "dst": [
+    10,
+    1000
+   ]
+  },
+  {
+   "src": [
+    10,
+    1001
+   ],
+   "dst": [
+    11,
+    1000
+   ]
+  },
+  {
+   "src": [
+    2,
+    0
+   ],
+   "dst": [
+    13,
+    0
+   ],
+   "name": "raw store",
+   "log": true
+  },
+  {
+   "src": [
+    4,
+    0
+   ],
+   "dst": [
+    13,
+    1
+   ],
+   "name": "conveyor B",
+   "log": true
+  },
+  {
+   "src": [
+    6,
+    0
+   ],
+   "dst": [
+    13,
+    2
+   ],
+   "name": "conveyor C",
+   "log": true
+  },
+  {
+   "src": [
+    3,
+    1
+   ],
+   "dst": [
+    14,
+    0
+   ],
+   "name": "cutting down",
+   "log": true
+  },
+  {
+   "src": [
+    7,
+    1
+   ],
+   "dst": [
+    14,
+    1
+   ],
+   "name": "painting down",
+   "log": true
+  },
+  {
+   "src": [
+    11,
+    0
+   ],
+   "dst": [
+    15,
+    0
+   ],
+   "name": "boxes",
+   "log": true
+  }
+ ]
+}

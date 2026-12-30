@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>用蒙特卡洛法分析火箭远地点分布 - SimuCraft 示例</title>
+<meta content="A small rocket flies a vertical 3-DOF flight with Rocket Flight: a constant 200 N thrust for 3 s, 1 kg of propellant, a Cd of 0.5 and a body radius of 5 cm. Two quantities are uncertain from unit to unit: the motor thrust T and the dry mass m_dry (nominal 2 kg). Both are workspace variables, so the Monte Carlo of the Sensitivity Analysis can vary them. The question is how far the apogee spreads." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/rocket_apogee_sweep/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/rocket_apogee_sweep" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/rocket_apogee_sweep/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/rocket_apogee_sweep/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/rocket_apogee_sweep/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/rocket_apogee_sweep/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/rocket_apogee_sweep" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="用蒙特卡洛法分析火箭远地点分布 - SimuCraft 示例" property="og:title"/>
+<meta content="A small rocket flies a vertical 3-DOF flight with Rocket Flight: a constant 200 N thrust for 3 s, 1 kg of propellant, a Cd of 0.5 and a body radius of 5 cm. Two quantities are uncertain from unit to unit: the motor thrust T and the dry mass m_dry (nominal 2 kg). Both are workspace variables, so the Monte Carlo of the Sensitivity Analysis can vary them. The question is how far the apogee spreads." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/rocket_apogee_sweep/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-aerospace">航空航天</a></li>
+<li aria-current="page" lang="en">Rocket apogee distribution with Monte Carlo</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">用蒙特卡洛法分析火箭远地点分布</h1>
+<div class="lead" lang="zh"><p>一枚小型火箭以 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Rocket Flight</a> 进行竖直 3-DOF 飞行：恒定推力 200 N，持续 3 s，推进剂 1 kg，Cd 为 0.5，机身半径 5 cm。有两个量在不同个体之间存在不确定性：发动机推力 <code>T</code> 和干质量 <code>m_dry</code>（标称值 2 kg）。二者都是工作区变量，因此灵敏度分析的蒙特卡洛可以改变它们。问题是远地点的散布有多大。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-aerospace">航空航天</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Aerospace</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="rocket_apogee_sweep.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=rocket_apogee_sweep">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/rocket_apogee_sweep.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/rocket_apogee_sweep-diagram-dark.webp"/> <img alt="模型的模块图：Rocket apogee distribution with Monte Carlo" decoding="async" fetchpriority="high" height="836" loading="eager" src="../../../static/gallery/rocket_apogee_sweep-diagram-light.webp" width="542"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/rocket_apogee_sweep-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/rocket_apogee_sweep-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">数学背景</h2>
+<p><strong>远地点。</strong> 燃烧期间火箭的加速度为 <math display="inline"><mrow><mi>a</mi><mo>=</mo><mi>T</mi><mo>/</mo><mi>m</mi><mo>−</mo><mi>g</mi><mo>−</mo><mi>D</mi><mo>/</mo><mi>m</mi></mrow></math>，其中 <math display="inline"><mrow><mi>D</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>ρ</mi><msup><mi>v</mi><mn>2</mn></msup><msub><mi>C</mi><mi>d</mi></msub><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup></mrow></math> 为阻力，质量 <math display="inline"><mrow><mi>m</mi></mrow></math> 从 <math display="inline"><mrow><msub><mi>m</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">y</mi></mrow></msub><mo>+</mo><msub><mi>m</mi><mi>p</mi></msub></mrow></math> 降至 <math display="inline"><mrow><msub><mi>m</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">y</mi></mrow></msub></mrow></math>。燃烧结束后，火箭在重力和阻力作用下继续向上运动，直到 <math display="inline"><mrow><msub><mi>v</mi><mi>z</mi></msub><mo>=</mo><mn>0</mn></mrow></math>，即远地点。推力越大，燃烧结束时的速度越大，远地点就越高；干质量越大，同样推力下火箭越重，远地点就越低。</p>
+<p><strong>蒙特卡洛。</strong> 每个不确定变量在其公差范围内围绕标称值均匀抽样，每个样本对整个模型仿真一次，并记录远地点。随后该标签页报告远地点的均值、最小值、最大值和标准差，以及每个变量与远地点之间的皮尔逊相关系数，从而显示哪个变量影响更大。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>标称飞行（<code>T</code> = 200 N，<code>m_dry</code> = 2 kg），来自仿真：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>远地点</td>
+<td>951.8 m，在 13.35 s 时到达</td>
+</tr>
+<tr>
+<td>最大速度</td>
+<td>燃烧结束时（3.0 s）为 179.1 m/s</td>
+</tr>
+<tr>
+<td>最大马赫数</td>
+<td>0.53</td>
+</tr>
+<tr>
+<td>竖直加速度</td>
+<td>从 -47.2 到 62.4 m/s²</td>
+</tr>
+</tbody>
+</table></div>
+<p>灵敏度分析，信号 <code>apogee</code>，<code>T</code> ±10 %，<code>m_dry</code> ±15 %，20 个样本，种子 1：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>统计量</th>
+<th>远地点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最小值</td>
+<td>829.2 m</td>
+</tr>
+<tr>
+<td>均值</td>
+<td>936.8 m</td>
+</tr>
+<tr>
+<td>最大值</td>
+<td>1022.1 m</td>
+</tr>
+<tr>
+<td>标准差</td>
+<td>60.4 m</td>
+</tr>
+</tbody>
+</table></div>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>与远地点的相关性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>T</code></td>
+<td>+0.85</td>
+</tr>
+<tr>
+<td><code>m_dry</code></td>
+<td>-0.59</td>
+</tr>
+</tbody>
+</table></div>
+<p>推力起主导作用，每个相关系数的符号都与上文的物理分析一致。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/rocket_apogee_sweep-plot-dark.webp"/> <img alt="Rocket apogee distribution with Monte Carlo仿真运行的信号图" decoding="async" height="984" loading="lazy" src="../../../static/gallery/rocket_apogee_sweep-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.69 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">h</th><td>951.8</td><td>0</td><td>951.8</td></tr>
+<tr><th scope="row">vz</th><td>4.29e-12</td><td>0</td><td>179.1</td></tr>
+<tr><th scope="row">az</th><td>-9.807</td><td>-47.16</td><td>62.37</td></tr>
+<tr><th scope="row">mach</th><td>1.275e-14</td><td>0</td><td>0.5279</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">试一试</h2>
+<ol>
+<li>运行模型，观察 Altitude、Vertical motion 和 Mach；两个显示器分别显示远地点和最大速度。16 s 的停止时间约为到达远地点时间的 1.2 倍。</li>
+<li>Control Design &gt; <strong>Sensitivity Analysis</strong>：信号 <code>apogee</code>，变量 <code>T</code>（±10 %）和 <code>m_dry</code>（±15 %），20 个样本，种子 1。</li>
+<li><strong>Run Monte Carlo</strong>：结果列出每个样本的远地点。查看相关性条：<code>T</code> 比 <code>m_dry</code> 更重要。</li>
+<li>将样本数增至 100 以获得更平滑的分布，或将某个变量改为正态分布并比较散布。</li>
+<li>把推力公差收紧到 ±5 %，看它能消除多少远地点散布。</li>
+</ol>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">参考资料</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Monte_Carlo_method" rel="nofollow ugc noopener noreferrer">蒙特卡洛方法（维基百科）</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Tsiolkovsky_rocket_equation" rel="nofollow ugc noopener noreferrer">火箭方程（维基百科）</a></li>
+<li><a href="https://docs.rocketpy.org/" rel="nofollow ugc noopener noreferrer">RocketPy 文档</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Sensitivity_analysis" rel="nofollow ugc noopener noreferrer">灵敏度分析（维基百科）</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Display</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Rocket Flight</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li> </ul>
+</section>
+<nav aria-label="航空航天中的更多示例" class="pager">
+<a class="button button-secondary" href="../../aero_glider_longitudinal/zh/" rel="prev">上一个：Glider longitudinal flight: ISA atmosphere and an airfoil polar</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

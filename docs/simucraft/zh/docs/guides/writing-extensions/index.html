@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>编写扩展 - SimuCraft 指南</title>
+<meta content="扩展可以在不修改 SimuCraft 代码的情况下为其增加功能。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-extensions" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="编写扩展 - SimuCraft 指南" property="og:title"/>
+<meta content="扩展可以在不修改 SimuCraft 代码的情况下为其增加功能。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">编写扩展</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">编写扩展</h1>
+<p class="lead" lang="zh">扩展可以在不修改 SimuCraft 代码的情况下为其增加功能。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/writing-extensions/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/writing-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/writing-extensions/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/writing-extensions/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="章节" class="guide-chapters">
+<h2 class="guide-side-h">章节</h2>
+<ol>
+<li><span aria-current="page">编写扩展</span></li>
+<li><a href="01-manifest-and-contributions/">清单与贡献项</a></li>
+<li><a href="02-code-extensions/">编写代码扩展</a></li>
+<li><a href="03-views-model-api-network/">视图、模型 API 与网络</a></li>
+<li><a href="04-testing-and-checking/">测试与检查</a></li>
+<li><a href="05-sample-and-reference/">示例与参考</a></li>
+<li><a href="06-importers-codegen-hooks-mcp/">导入器、代码生成、钩子与 MCP 工具</a></li>
+</ol>
+</nav>
+<div class="prose guide-prose" lang="zh">
+<p><strong>扩展</strong>可以在不修改 SimuCraft 代码的情况下为其增加功能。扩展是一个文件夹，包含一个清单
+（<code>extension.yaml</code>）和若干数据文件：主题、设置项、快捷键、模型模板、片段和示例、Markdown 指南以及组件包。
+这些都是<strong>声明式的</strong>（<code>extension_spec: '1'</code>）：其中的任何内容都不会运行，SimuCraft 只读取这些文件、对其进行检查并显示出来。</p>
+<p><strong>代码扩展</strong>（<code>extension_spec: '2'</code>）还附带一个在沙盒中运行的 WebAssembly 组件。详见下文的<a href="02-code-extensions/#代码扩展" rel="nofollow ugc noopener noreferrer">代码扩展</a>。
+要安装和管理扩展，请阅读<a href="../installing-extensions/" rel="nofollow ugc noopener noreferrer">安装和管理扩展</a>。</p>
+<p>设计见 ADR 0060（包格式、存储、索引和安全模式）、ADR 0061（代码运行时）以及 ADR 0062（权限）。组件包是打包在一起的组件，见
+<a href="../marketplace-components/#安装组件包" rel="nofollow ugc noopener noreferrer">使用市场组件</a>和 ADR 0059。<code>icon</code> 字段遵循 ADR 0058。</p>
+<h2 id="章节">章节</h2>
+<ol>
+<li><a href="01-manifest-and-contributions/" rel="nofollow ugc noopener noreferrer">清单与贡献项</a></li>
+<li><a href="02-code-extensions/" rel="nofollow ugc noopener noreferrer">编写代码扩展</a></li>
+<li><a href="03-views-model-api-network/" rel="nofollow ugc noopener noreferrer">视图、模型 API 与网络</a></li>
+<li><a href="04-testing-and-checking/" rel="nofollow ugc noopener noreferrer">测试与检查</a></li>
+<li><a href="05-sample-and-reference/" rel="nofollow ugc noopener noreferrer">示例与参考</a></li>
+<li><a href="06-importers-codegen-hooks-mcp/" rel="nofollow ugc noopener noreferrer">导入器、代码生成、钩子与 MCP 工具</a></li>
+</ol>
+<h2 id="小节">小节</h2>
+<ul>
+<li><span id="新建扩展"></span><a href="01-manifest-and-contributions/#新建扩展" rel="nofollow ugc noopener noreferrer">新建扩展</a></li>
+<li><span id="文件夹结构"></span><a href="01-manifest-and-contributions/#文件夹结构" rel="nofollow ugc noopener noreferrer">文件夹结构</a></li>
+<li><span id="清单extensionyaml"></span><a href="01-manifest-and-contributions/#清单extensionyaml" rel="nofollow ugc noopener noreferrer">清单：<code>extension.yaml</code></a></li>
+<li><span id="贡献类型"></span><a href="01-manifest-and-contributions/#贡献类型" rel="nofollow ugc noopener noreferrer">贡献类型</a> <span id="主题"></span> <span id="设置项"></span> <span id="快捷键"></span> <span id="模板片段和示例"></span> <span id="指南"></span> <span id="图标"></span> <span id="组件包bundles"></span> <span id="规范-1-中的权限"></span></li>
+<li><span id="代码扩展"></span><a href="02-code-extensions/#代码扩展" rel="nofollow ugc noopener noreferrer">代码扩展</a> <span id="用哪种语言"></span> <span id="最小清单"></span> <span id="激活事件"></span> <span id="命令"></span> <span id="上下文菜单"></span> <span id="权限"></span> <span id="git-历史与复制"></span> <span id="组件"></span> <span id="json-rpc-方法api-10"></span> <span id="git-与图像及复制方法"></span> <span id="限制"></span> <span id="检查它"></span></li>
+<li><span id="用-rust-编写代码扩展"></span><a href="02-code-extensions/#用-rust-编写代码扩展" rel="nofollow ugc noopener noreferrer">用 Rust 编写代码扩展</a></li>
+<li><span id="视图"></span><a href="03-views-model-api-network/#视图" rel="nofollow ugc noopener noreferrer">视图</a> <span id="节点"></span></li>
+<li><span id="模型-api"></span><a href="03-views-model-api-network/#模型-api" rel="nofollow ugc noopener noreferrer">模型 API</a> <span id="modelget"></span> <span id="modelapplyedit"></span> <span id="模型通知"></span></li>
+<li><span id="lint-规则"></span><a href="03-views-model-api-network/#lint-规则" rel="nofollow ugc noopener noreferrer">Lint 规则</a></li>
+<li><span id="网络"></span><a href="03-views-model-api-network/#网络" rel="nofollow ugc noopener noreferrer">网络</a> <span id="策略"></span> <span id="请求"></span></li>
+<li><span id="测试"></span><a href="04-testing-and-checking/#测试" rel="nofollow ugc noopener noreferrer">测试</a></li>
+<li><span id="扩展开发宿主"></span><a href="04-testing-and-checking/#扩展开发宿主" rel="nofollow ugc noopener noreferrer">扩展开发宿主</a></li>
+<li><span id="主题令牌"></span><a href="04-testing-and-checking/#主题令牌" rel="nofollow ugc noopener noreferrer">主题令牌</a></li>
+<li><span id="检查扩展"></span><a href="04-testing-and-checking/#检查扩展" rel="nofollow ugc noopener noreferrer">检查扩展</a></li>
+<li><span id="示例solarized-ocean"></span><a href="05-sample-and-reference/#示例solarized-ocean" rel="nofollow ugc noopener noreferrer">示例：Solarized Ocean</a></li>
+<li><span id="供助手使用的工具"></span><a href="05-sample-and-reference/#供助手使用的工具" rel="nofollow ugc noopener noreferrer">供助手使用的工具</a></li>
+<li><span id="校验代码"></span><a href="05-sample-and-reference/#校验代码" rel="nofollow ugc noopener noreferrer">校验代码</a></li>
+<li><span id="导入器与导出器"></span><a href="06-importers-codegen-hooks-mcp/#导入器与导出器" rel="nofollow ugc noopener noreferrer">导入器与导出器</a></li>
+</ul>
+</div>
+<nav aria-label="章节" class="pager">
+<a class="button button-secondary" href="01-manifest-and-contributions/" rel="next">下一篇：清单与贡献项</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/writing-extensions/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/writing-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/writing-extensions/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/writing-extensions/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

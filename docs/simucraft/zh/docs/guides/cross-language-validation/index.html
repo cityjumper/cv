@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>比较组件的各种实现 - SimuCraft 指南</title>
+<meta content="一个组件可以有多种实现：同一套数学在 Python、Julia、Rust 或 C 中实现（参见用 Python 编写组件、Julia、Rust 和 C）。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/cross-language-validation" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/cross-language-validation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/cross-language-validation" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/cross-language-validation" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/cross-language-validation" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/cross-language-validation" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/cross-language-validation" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="比较组件的各种实现 - SimuCraft 指南" property="og:title"/>
+<meta content="一个组件可以有多种实现：同一套数学在 Python、Julia、Rust 或 C 中实现（参见用 Python 编写组件、Julia、Rust 和 C）。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/cross-language-validation" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">比较组件的各种实现</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">比较组件的各种实现</h1>
+<p class="lead" lang="zh">一个组件可以有多种实现：同一套数学在 Python、Julia、Rust 或 C 中实现（参见用 Python 编写组件、Julia、Rust 和 C）。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/cross-language-validation/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/cross-language-validation/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/cross-language-validation/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/cross-language-validation/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#比较的内容">比较的内容</a></li>
+<li class="toc-2"><a href="#何时两个数字一致">何时两个数字一致</a></li>
+<li class="toc-2"><a href="#指标">指标</a></li>
+<li class="toc-2"><a href="#阅读报告">阅读报告</a></li>
+<li class="toc-3"><a href="#json-报告">JSON 报告</a></li>
+<li class="toc-2"><a href="#选项">选项</a></li>
+<li class="toc-2"><a href="#写在别处的输出">写在别处的输出</a></li>
+<li class="toc-2"><a href="#为-crust-或其他语言添加运行器">为 C++、Rust 或其他语言添加运行器</a></li>
+<li class="toc-2"><a href="#在持续集成中">在持续集成中</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>一个组件可以有多种实现：同一套数学在 Python、Julia、Rust 或 C 中实现（参见<a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">用 Python 编写组件</a>、<a href="../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">Julia</a>、<a href="../rust-component-sdk/" rel="nofollow ugc noopener noreferrer">Rust</a> 和 <a href="../c-component-sdk/" rel="nofollow ugc noopener noreferrer">C</a>）。<code>simucraft component compare</code> 用于判断它们是否<strong>等价</strong>：每种实现都运行相同的参考数据集，其输出必须在组件规范的容差范围内与保存的期望值相符。它从不要求结果逐位相同。</p>
+<pre tabindex="0"><code class="language-bash">cd python
+uv run python -m simucraft component compare ../components/pid ../components/pid-jl
+</code></pre>
+<p>该命令会运行组件的代码（Julia 需要已安装，Rust 和 C 需要其工具链）。与 <code>component test</code> 一样，它会先验证每个文件夹，并且不会运行无效清单中的任何内容。</p>
+<h2 id="比较的内容">比较的内容</h2>
+<ul>
+<li><strong>参考是第一个文件夹。</strong> 它的清单拥有参考数据集（<code>validation.references</code>，其中 <code>y:</code> 列是期望输出，并带有版本号）以及容差。每种实现，包括第一种，都与这些保存的值进行比较。如果只让两种实现相互比较，那么两个同样错误的实现也会通过，因此两者之间的成对差异仅作为信息报告。</li>
+<li><strong>哪些实现。</strong> 每个文件夹贡献其所有 SimuCraft 认识的语言（<code>python</code>、<code>julia</code>、<code>rust</code>、<code>c</code>）的实现；<code>--language L</code>（可重复使用）只保留指定的语言。像 <code>components/pid-jl</code> 这样的 Julia 孪生组件是第二个文件夹，它具有相同的契约。至少需要两种实现（否则退出码为 2）。使用 <code>--baseline LABEL</code> 时，由该实现所在的文件夹而不是第一个文件夹拥有数据集。</li>
+<li><strong>契约。</strong> 当有多个文件夹时，它们清单中的接口、维度、参数（名称、顺序、类型、默认值、范围、选项）以及执行方式必须相同；同名数据集的 <code>t</code> 列和 <code>u:</code> 列单元格必须相同，且书写方式一致。出现差异时，会在查看数值之前就使比较失败（<code>compare.contract_differs</code>、<code>compare.inputs_differ</code>）。</li>
+</ul>
+<h2 id="何时两个数字一致">何时两个数字一致</h2>
+<p>判定标准来自组件规范（第 8 节），逐元素检查：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>情况</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有限值</td>
+<td><code>abs(actual - expected) &lt;= abs + rel * abs(expected)</code></td>
+</tr>
+<tr>
+<td>NaN</td>
+<td>只与 NaN 匹配；NaN 与数字比较是不一致（类型 <code>nonfinite</code>）</td>
+</tr>
+<tr>
+<td>无穷大</td>
+<td>只与相同的无穷大匹配（<code>+inf</code> 与 <code>-inf</code> 不一致）</td>
+</tr>
+<tr>
+<td><code>-0.0</code> 和 <code>0.0</code></td>
+<td>相等；NaN 的符号和负载被忽略</td>
+</tr>
+<tr>
+<td>复数值</td>
+<td>规范中单独的 <code>.re</code> 和 <code>.im</code> 列，各自单独检查（不取模）</td>
+</tr>
+<tr>
+<td>形状</td>
+<td>输出的秩（维数）必须与数据集列所需的秩一致，且列中指明的每个索引都必须存在（数据集可以只列出较大输出中的部分元素）；否则该输出的每个元素都失败（<code>compare.shape_mismatch</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>容差</strong>来自基准清单：先看每个输出的覆盖设置（<code>validation.outputs</code>），否则用 <code>validation.tolerance</code>，再否则两者都为 <code>1e-9</code>。候选实现不能放宽它自己的容差带，也不会采用两份清单中较宽松的那一个。<code>--tolerance ABS,REL</code> 会替换这些容差，但仅用于本地探索；报告会记录 <code>"source": "cli"</code>。有些容差是绝对值：FFT 的 <code>1e-9</code> 远高于量级为 1 的输入的舍入误差，但量级为 1e6 及以上的输入仅因末位比特的差异就可能超过它，这正是规范所规定的，也是会被报告的情况。</p>
+<p><strong>时间序列。</strong> 离散组件的求值方式与引擎相同：只有在采样点上才计算其输出并推进其状态，两者之间输出保持不变。连续的有状态组件需要求解器，会被报告为 <code>runner.unavailable</code>（退出码 3）。</p>
+<p><strong>网格。</strong> 每种经过测试框架运行的实现都使用数据集自身的行。写在别处的输出（<code>--outputs</code>，见下文）通过 <code>--resample</code> 放到参考网格上：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exact</code>（默认）</td>
+<td>行数相同，且每个时间都在参考时间的 <code>1e-9 * max(1, abs(t))</code> 范围内</td>
+</tr>
+<tr>
+<td><code>zoh</code></td>
+<td>每个参考时间处及之前的最后一个采样；适用于离散输出和保持输出</td>
+</tr>
+<tr>
+<td><code>linear</code></td>
+<td>恰好命中该时间的采样原样使用，否则进行线性插值；相邻值不是有限数时为 NaN；不做外推</td>
+</tr>
+</tbody>
+</table></div>
+<p>重采样可能掩盖采样命中上的差一错误，因此默认是 <code>exact</code>，也是可信服务应当使用的唯一方法。</p>
+<h2 id="指标">指标</h2>
+<p>对每个输出，以及对每个（数据集，实现）组合和整个比较，计算以下指标：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_abs_error</code></td>
+<td>在有限数对上 <code>abs(actual - expected)</code> 的最大值</td>
+</tr>
+<tr>
+<td><code>max_rel_error</code></td>
+<td>在 <code>expected != 0</code> 的有限数对上 <code>abs(actual - expected) / abs(expected)</code> 的最大值；若没有这样的数对则为 <code>null</code>；期望值为零的数对计入 <code>rel_excluded_zero</code></td>
+</tr>
+<tr>
+<td><code>mean_error</code></td>
+<td>在有限数对上的平均绝对误差</td>
+</tr>
+<tr>
+<td><code>max_tol_ratio</code></td>
+<td><code>abs(actual - expected) / (abs + rel * abs(expected))</code> 的最大值；不超过 1 即通过；允许误差为 0 时结果为无穷大，除非两个值相等</td>
+</tr>
+<tr>
+<td><code>nonfinite_matched</code></td>
+<td>相互一致的 NaN 和无穷大数对（它们不计入其他指标）</td>
+</tr>
+<tr>
+<td><code>nonfinite_mismatched</code></td>
+<td>涉及 NaN 或无穷大且不一致的数对（也计入 <code>mismatches</code>）</td>
+</tr>
+<tr>
+<td><code>elements</code>、<code>mismatches</code></td>
+<td>比较过的值的个数，以及超出容差的值的个数</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>随时间变化的误差</strong>是：对每一行，各输出中的最大误差（绝对误差以及以容差为单位的误差；非有限值不一致时为 <code>inf</code>），相对于 <code>t</code> 绘制；对于没有时间的数据集，则相对于行号。报告最多包含 200 个点：每 <code>bucket</code> 行为一个连续桶，取每个桶中的<strong>最大值</strong>（绝不取平均，以免丢失峰值）。<code>--series-dir DIR</code> 会把每次运行的完整序列写入 <code>DIR/&lt;dataset&gt;__&lt;label&gt;.csv</code>。</p>
+<h2 id="阅读报告">阅读报告</h2>
+<p>一个通过的例子（来自本仓库中集合的 Python 和 Julia 组件的实测数字）：</p>
+<pre tabindex="0"><code class="language-text">simucraft/fft 1.0.0: PASSED (compare.passed) python, julia agree with the reference within the tolerance on 3 dataset(s)
+  python: python 3.14.2 [harness, package] (baseline)
+  julia: julia 1.13.4 [harness, package]
+  ...
+  PASSED sine_8 / julia: max abs 0, max rel 0, mean 0, tol ratio 0
+  PASSED random_12 / julia: max abs 1.78e-15, max rel 11.2, mean 3.11e-16, tol ratio 1.28e-06
+  PASSED step_5 / julia: max abs 6.66e-16, max rel 3.58, mean 2.07e-16, tol ratio 6.66e-07
+  summary: max abs 1.78e-15, max rel 11.2, mean 9.54e-17, tol ratio 1.28e-06, 0 mismatches in 6000 values
+</code></pre>
+<p>FFT 的孪生组件并非逐位相等（旋转因子的正弦和余弦在末位比特上有所不同），但它距离容差只有百万分之一。相对误差很大，仅出现在期望值接近零的地方。<code>pid</code> 和 <code>matmul</code> 的孪生组件在其数据集上完全相等（<code>matmul</code> 的 <code>nonfinite</code> 数据集让 NaN 和无穷大经过两种语言计算：<code>inf * 0</code> 和 <code>inf + (-inf)</code> 得到 NaN，有限数乘以无穷大得到无穷大，且位置一致）。</p>
+<p>一个<strong>故意写错的</strong>实现会以清晰的报告失败。这里 <code>pid-bad</code> 文件夹是 <code>components/pid</code> 的副本，只是把微分项的符号改反了（<code>p.P * e + p.I * x[0] - p.D * d</code>）。副本还必须获得另一个模块类型名，因为两个同类型的模块不能同时加载：把 <code>python/pid.py</code> 中的 <code>(Collection)</code> 替换为 <code>(Collection bad)</code>，否则副本会因 <code>runner.exception</code>（"block type 'PID (Collection)' already exists"）而失败。</p>
+<pre tabindex="0"><code class="language-text">$ simucraft component compare components/pid pid-bad --reference sine_limited
+simucraft/pid 1.0.0: FAILED (compare.mismatch) 1 of 2 runs did not agree
+  pid:python: python 3.14.2 [harness, package] (baseline)
+  pid-bad:python: python 3.14.2 [harness, package]
+  dataset sine_limited version 1 (200 rows, sha256 26f7d8e7f4f5)
+  PASSED sine_limited / pid:python: max abs 0, max rel 0, mean 0, tol ratio 0
+  FAILED sine_limited / pid-bad:python: max abs 8, max rel 9.32, mean 3.32, tol ratio 3.03e+12; first: row 1 (t=0.0), y:u: got -1.5, expected 3.5
+         160 of 200 values differ (compare.mismatch)
+  summary: max abs 8, max rel 9.32, mean 1.66, tol ratio 3.03e+12, 160 mismatches in 400 values
+</code></pre>
+<p>在数据集 <code>step</code> 上，同一副本会通过：该数据集以默认的 <code>D = 0</code> 运行，此时 <code>D</code> 的符号不可能有影响。比较的敏锐程度取决于数据集，这也是集合的数据集还使用参数、限幅、NaN 和病态输入的原因。</p>
+<p>代码按严重程度从高到低排列（报告的代码是其各结果中最严重的代码）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>代码</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>error</code></td>
+<td><code>runner.unavailable</code></td>
+<td>无法在此运行：没有 Julia 或编译器、连续的有状态组件、缺少输出文件夹</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td><code>runner.exception</code>、<code>runner.timeout</code></td>
+<td>实现或其输出文件失败</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.shape_mismatch</code></td>
+<td>某输出的形状不同（或某列缺失或多余）</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.nonfinite_mismatch</code></td>
+<td>期望为数字处出现 NaN 或无穷大，或者反过来</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.mismatch</code></td>
+<td>某个值超出容差</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.contract_differs</code>、<code>compare.inputs_differ</code>、<code>compare.grid_mismatch</code></td>
+<td>清单、输入或时间网格不匹配</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.no_reference</code></td>
+<td>基准没有参考数据集：无法证明等价，因此这种情况永远不会通过</td>
+</tr>
+<tr>
+<td><code>passed</code></td>
+<td><code>compare.passed</code></td>
+<td>每种实现在每个数据集上都一致</td>
+</tr>
+</tbody>
+</table></div>
+<p>退出码：<code>0</code> 通过，<code>1</code> 失败，<code>2</code> 参数错误（例如实现少于两种），<code>3</code> 状态为 <code>error</code>：运行器无法运行或已崩溃。无法运行的运行器从不会被悄悄跳过。</p>
+<h3 id="json-报告">JSON 报告</h3>
+<p><code>--json</code> 会输出报告（<code>simucraft.comparison-report</code>，<code>report_version</code> 为 1；模式文件是 <code>python/src/simucraft/component/schema/comparison-report-v1.json</code>）。键按排序输出；非有限数字使用字符串 <code>"nan"</code>、<code>"inf"</code> 和 <code>"-inf"</code>，未知指标为 <code>null</code>。除指标外，它还包含<strong>可复现性元数据</strong>：参考数据集及其版本、文件和 <code>sha256</code>，容差及其来源；对每种实现，还包括组件 id 和版本、入口、<code>language_version</code>、锁文件及其 <code>sha256</code>，以及运行它的运行时（<code>{"name": "julia", "version": "1.13.4"}</code>；Rust 和 C 报告运行器构建时所用的编译器）。下面是失败示例报告的节选（列表已截断）：</p>
+<pre tabindex="0"><code class="language-json">{
+  "report_version": 1,
+  "kind": "simucraft.comparison-report",
+  "status": "failed",
+  "code": "compare.mismatch",
+  "baseline": "pid:python",
+  "tolerance": {"default": {"abs": 1e-12, "rel": 1e-12}, "outputs": {}, "source": "manifest"},
+  "reference_datasets": [{"file": "references/sine_limited.csv", "kind": "time_series", "name": "sine_limited", "rows": 200,
+                          "sha256": "26f7d8e7f4f55d3852e49709f7cdd56e5e20b019b0b8ef906003b04da250af27", "version": "1"}],
+  "summary": {"elements": 400, "max_abs_error": 8.0, "max_rel_error": 9.320538012378403, "max_tol_ratio": 3026016559671.044,
+              "mean_error": 1.66143809093698, "mismatches": 160, "nonfinite_matched": 0, "nonfinite_mismatched": 0,
+              "rel_excluded_zero": 0},
+  "results": [{
+    "dataset": "sine_limited", "implementation": "pid-bad:python", "status": "failed", "code": "compare.mismatch",
+    "grid": {"method": "exact", "rows": 200},
+    "error_over_time": {"bucket": 1, "x": "t", "x_values": [0.0, 0.05, 0.1, "..."],
+                        "max_abs_error": [5.0, 5.632910185363, 5.15942929180145, "..."]},
+    "mismatches": [{"abs_error": 5.0, "actual": -1.5, "allowed": 4.5e-12, "column": "y:u", "expected": 3.5, "kind": "value",
+                    "row": 1, "t": 0.0}],
+    "n_mismatches": 160
+  }]
+}
+</code></pre>
+<p>不一致项列表最多包含 20 条（<code>n_mismatches</code> 为总数）。报告对象的 <code>to_validation_check()</code> 给出与市场验证报告中 <code>cross_language</code> 检查相同的数据，只是会被裁剪到大小上限之内。</p>
+<h2 id="选项">选项</h2>
+<pre tabindex="0"><code class="language-text">simucraft component compare PATH [PATH ...] [--language L]... [--outputs LABEL=DIR]... [--baseline LABEL]
+        [--reference NAME]... [--tolerance ABS,REL] [--resample exact|zoh|linear] [--series-dir DIR] [--json]
+simucraft component compute PATH [--language L] [--reference NAME]... --out DIR [--json]
+simucraft component test PATH [--language L]
+</code></pre>
+<p><code>--reference NAME</code> 把比较限制在某些数据集上。<code>component test --language L</code> 会在拥有多种实现的组件中运行该实现的数据集和测试，而不是默认的 Python、Julia、Rust、C 中的第一个（它不能与 <code>--update</code> 同时使用）。</p>
+<h2 id="写在别处的输出">写在别处的输出</h2>
+<p><code>component compute</code> 会在参考数据集上运行一种实现，并把它的计算结果以与参考相同的 CSV 格式写出：<code>DIR/&lt;dataset&gt;.csv</code>（<code>t</code> 和 <code>u:</code> 单元格按读取时的样子保存，<code>y:</code> 值则为能还原出同一个数字的最短文本，并以 <code>nan</code>、<code>inf</code> 和 <code>-inf</code> 表示），以及 <code>DIR/run.json</code>（实现、其运行时以及数据集的版本和哈希）：</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component compute ../components/matmul --reference nonfinite --out /tmp/mm-out
+</code></pre>
+<pre tabindex="0"><code class="language-text">"u:A[0,0]","u:A[0,1]","u:A[1,0]","u:A[1,1]","u:B[0,0]","u:B[0,1]","u:B[1,0]","u:B[1,1]","y:C[0,0]","y:C[0,1]","y:C[1,0]","y:C[1,1]"
+inf,1,2,3,0,1,1,1,nan,inf,3.0,5.0
+inf,-inf,1,1,1,1,1,1,nan,nan,2.0,2.0
+2,0.5,-1,3,inf,1,0,1,inf,2.5,-inf,2.0
+nan,1,1,1,1,0,0,1,nan,nan,1.0,1.0
+1,2,3,4,5,6,7,8,19.0,22.0,43.0,50.0
+</code></pre>
+<p><code>compare --outputs LABEL=DIR</code> 会把这样的文件夹当作又一种实现读取，且不运行任何组件代码。读取时采取防御性做法：文件最大 64 MiB，并且读取会在超过参考行数的第一行处停止（使用 <code>zoh</code> 和 <code>linear</code> 时，则在一个固定上限之后停止）；<code>y:</code> 列必须与参考完全一致（缺少或多出的列即为形状不一致）；<code>u:</code> 列（如果存在）必须与参考逐单元格相等（<code>compare.inputs_differ</code>）；单元格必须是普通的十进制或指数形式的数字、<code>nan</code>、<code>inf</code> 或 <code>-inf</code>，否则运行出错。没有 <code>t</code> 列的数据集没有可用于重采样的时间，因此无论 <code>--resample</code> 如何设置，其行都必须完全一致。从文件读取的数字的来源（provenance）始终为 <code>external</code>，<code>run.json</code> 的内容则只是生产者声明的内容。服务端用它处理来自沙箱的文件，你也可以用它处理不属于 SimuCraft 语言的工具：</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component compare ../components/pid --outputs octave=/tmp/pid-octave --reference step
+</code></pre>
+<h2 id="为-crust-或其他语言添加运行器">为 C++、Rust 或其他语言添加运行器</h2>
+<p>有两条路径；对于已经是 SimuCraft 语言（Python、Julia、Rust、C）的语言，两者都不需要。</p>
+<ol>
+<li><strong>写出 CSV。</strong> 任何能读取参考数据集并以参考格式写出 <code>&lt;dataset&gt;.csv</code> 的工具都可以作为运行器：一个数值脚本、一个 C++ 程序，或一个框图模型。运行它，然后执行 <code>compare --outputs octave=DIR</code>。如果希望报告中包含版本信息，可以添加一个 <code>run.json</code>，内容为 <code>{"implementation": {"language": "octave", "runtime": {"name": "octave", "version": "9.2"}}}</code>。除此之外不需要任何其他内容，SimuCraft 也不会运行你的代码。</li>
+<li><strong>编写语言插件。</strong> 在 <code>python/src/simucraft/component/languages/</code> 中添加一个模块（一个 <code>Language</code> 子类，其 <code>implementation()</code> 使用 <code>rpc.py</code> 的 JSON 行协议，即 <code>load</code>、<code>init</code>、<code>output</code>、<code>step</code>、<code>quit</code>），并在 <code>languages/__init__.py</code> 的 <code>_MODULES</code> 和 <code>ORDER</code> 中加入一项，同时在 Rust 的 <code>LANGUAGES</code> 列表中加入一项，与 Julia、Rust 和 C 的做法相同。这样组件就会像其他语言一样通过测试框架运行，<code>compare</code>、<code>compute</code> 和 <code>test --language</code> 无需任何改动即可用于该语言。通过 C 组件的头文件 ABI 实现 C++ 是这类插件的后续版本。</li>
+</ol>
+<p>在代码中，扩展点是 <code>simucraft.component.compare.runners</code> 中的 <code>Runner</code> 协议：一个 <code>label</code>、一个 <code>language</code>、<code>info()</code>（即上文的元数据）、<code>run(dataset, reference)</code>（每行的 <code>y:</code> 值，以及形状问题）和 <code>close()</code>。<code>HarnessRunner</code> 和 <code>CsvRunner</code> 是两种实现；<code>compare(runners, Source(root, manifest))</code> 接受其中任意一个列表。</p>
+<h2 id="在持续集成中">在持续集成中</h2>
+<p>退出码就是结论，<code>--json</code> 则是产物：</p>
+<pre tabindex="0"><code class="language-yaml">- run: uv run python -m simucraft component compare ../components/pid ../components/pid-jl --json &gt; compare.json
+  working-directory: python
+</code></pre>
+<p><code>.github/workflows/ci.yml</code> 中的 Julia 和原生作业会运行 <code>python/tests/test_component_compare.py</code>：四个入门组件（PID、矩阵乘法、FFT 和卡尔曼滤波器）与它们的 Julia 孪生组件进行比较，还包括 <code>nonfinite</code> 数据集、必须失败的故意写错的副本（微分符号翻转、形状错误、隐藏的 NaN 和无穷大、FFT 中 1e-6 和 1e-13 的误差），以及 <code>low-pass</code> 示例在 Python、Julia、Rust 和 C 中的实现。若某语言的工具链未安装，则跳过该语言的测试，但其纯 Python 检查始终运行。</p>
+</div>
+<nav aria-label="扩展 SimuCraft中的更多指南" class="pager">
+<a class="button button-secondary" href="../component-validation/" rel="prev">上一篇：验证组件</a><a class="button button-secondary" href="../component-collection/" rel="next">下一篇：官方组件集</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/cross-language-validation/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/cross-language-validation/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/cross-language-validation/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/cross-language-validation/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

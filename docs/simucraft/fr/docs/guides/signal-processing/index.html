@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Traitement du signal - guides SimuCraft</title>
+<meta content="Les blocs Signal Processing qui travaillent sur des trames permettent à un modèle de regarder un signal comme le ferait un analyseur de spectre : rassembler des échantillons dans une trame, l'atténuer aux bords avec une…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/signal-processing" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/signal-processing" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/signal-processing" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/signal-processing" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/signal-processing" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/signal-processing" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/signal-processing" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Traitement du signal - guides SimuCraft" property="og:title"/>
+<meta content="Les blocs Signal Processing qui travaillent sur des trames permettent à un modèle de regarder un signal comme le ferait un analyseur de spectre : rassembler des échantillons dans une trame, l'atténuer aux bords avec une…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/signal-processing" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Exemples</a>
+
+<a href="../../../languages/">Langages</a>
+<a aria-current="true" href="../../">Documentation</a>
+<a href="../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentation</a></li>
+<li><a href="../../#group-domains">Domaines</a></li>
+<li aria-current="page" lang="fr">Traitement du signal</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Traitement du signal</h1>
+<p class="lead" lang="fr">Les blocs Signal Processing qui travaillent sur des trames permettent à un modèle de regarder un signal comme le ferait un analyseur de spectre : rassembler des échantillons dans une trame, l'atténuer aux bords avec une…</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/signal-processing/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/signal-processing/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/signal-processing/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/signal-processing/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#trames">Trames</a></li>
+<li class="toc-2"><a href="#fenêtres">Fenêtres</a></li>
+<li class="toc-2"><a href="#la-fft-et-la-ifft">La FFT et la IFFT</a></li>
+<li class="toc-2"><a href="#densité-spectrale-de-puissance-et-corrélation">Densité spectrale de puissance et corrélation</a></li>
+<li class="toc-2"><a href="#conception-de-filtres">Conception de filtres</a></li>
+<li class="toc-2"><a href="#multicadence">Multicadence</a></li>
+<li class="toc-2"><a href="#génération-de-code">Génération de code</a></li>
+<li class="toc-2"><a href="#exemples">Exemples</a></li>
+<li class="toc-2"><a href="#limites">Limites</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>Les blocs <strong>Signal Processing</strong> qui travaillent sur des <strong>trames</strong> permettent à un modèle de regarder un signal comme le ferait
+un analyseur de spectre : rassembler des échantillons dans une trame, l'atténuer aux bords avec une fenêtre, en prendre la
+transformée de Fourier, modifier le spectre et revenir en arrière. Ce guide couvre les blocs de trame. Les blocs audio
+(<a href="../../../../docs/guides/audio-processing/" rel="nofollow ugc noopener noreferrer">traitement audio</a>) utilisent les mêmes trames.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloc</th>
+<th>Ce qu'il fait</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Buffer</a></td>
+<td>échantillons en entrée, trames de <math display="inline"><mrow><mi>N</mi></mrow></math> échantillons en sortie, avec un recouvrement</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Unbuffer</a></td>
+<td>trames en entrée, échantillons en sortie</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Function</a></td>
+<td>multiplie chaque trame par une fenêtre de Hann, Hamming, Blackman, Kaiser, flat-top ou rectangulaire</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">FFT</a></td>
+<td>transformée de Fourier discrète de chaque trame, unilatérale ou bilatérale, avec une sortie de fréquence</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">IFFT</a></td>
+<td>la transformée inverse, avec une sortie réelle ou complexe</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Power Spectral Density</a></td>
+<td>estimation de Welch ou par périodogramme de la puissance par hertz, avec son vecteur de fréquences</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Convolution</a></td>
+<td>une trame filtrée par un noyau, par canal</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Cross-correlation</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Autocorrelation</a></td>
+<td>similitude à chaque décalage : recherche de retard et de période</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">RMS</a></td>
+<td>valeur efficace par trame ou glissante</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Peak Finder</a></td>
+<td>les <math display="inline"><mrow><mi>K</mi></mrow></math> meilleurs maxima locaux, avec valeurs, indices et compte</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Envelope Detector</a></td>
+<td>enveloppe de Hilbert par trame, ou un suiveur à maintien de crête</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Upsample</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Decimate</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resample</a></td>
+<td>changent la fréquence d'échantillonnage de <math display="inline"><mrow><mi>L</mi></mrow></math>, <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>M</mi></mrow></math> ou <math display="inline"><mrow><mi>p</mi><mo>/</mo><mi>q</mi></mrow></math>, avec le filtre anti-repliement intégré</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Filter Design</a></td>
+<td>un filtre IIR à partir de sa spécification (famille, réponse, ordre, fréquences de coupure), exécuté en sections du second ordre, avec aperçu de la réponse</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="trames">Trames</h2>
+<p>Une trame est un vecteur <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mo stretchy="false">)</mo></mrow></math> pour un canal, ou une matrice <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mi>C</mi><mo stretchy="false">)</mo></mrow></math> pour <math display="inline"><mrow><mi>C</mi></mrow></math> canaux : les échantillons se succèdent le long
+du premier axe, et les canaux sont les colonnes (voir <a href="../signals-and-dimensions/" rel="nofollow ugc noopener noreferrer">signaux et dimensions</a>). Une trame porte
+avec elle sa fréquence d'échantillonnage <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub></mrow></math>, à travers les opérations arithmétiques et les blocs qui conservent les échantillons
+(Window Function, IFFT) ; un bloc qui en a besoin (la sortie de fréquence de la FFT) la lit donc sur son entrée :
+<em>Sample rate</em> = <code>inherit</code>. Quand il n'y a pas de fréquence, tapez le nombre en Hz à la place ; sans l'un ni l'autre, le bloc
+s'arrête avec une erreur qui le dit.</p>
+<p>Le <strong>Frame Buffer</strong> transforme un flux d'échantillons à <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> en trames. Avec <math display="inline"><mrow><mi>N</mi></mrow></math> échantillons par trame et un <em>Overlap</em> de <math display="inline"><mrow><mi>L</mi></mrow></math>
+échantillons, une nouvelle trame est complète tous les <math display="inline"><mrow><mi>h</mi><mo>=</mo><mi>N</mi><mo>−</mo><mi>L</mi></mrow></math> échantillons ; la cadence des trames est donc <math display="inline"><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>h</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math>, et la
+ligne après le bloc est à <math display="inline"><mrow><msubsup><mi>T</mi><mi>s</mi><mi>′</mi></msubsup><mo>=</mo><mi>h</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></math>. Une entrée vectorielle de <math display="inline"><mrow><mi>C</mi></mrow></math> éléments donne des trames de <math display="inline"><mrow><mi>C</mi></mrow></math> canaux. La première trame est émise après <math display="inline"><mrow><mi>h</mi></mrow></math> échantillons et est complétée par la <em>Initial condition</em> dans ses <math display="inline"><mrow><mi>L</mi></mrow></math> premiers échantillons ; avant cela, la sortie est une trame de la condition initiale. Un modèle avec une Ramp à <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.01</mn></mrow></math> s branchée sur un Frame
+Buffer avec <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>8</mn></mrow></math> et un recouvrement de 4, puis une Window Function, affiche sur la ligne après le buffer <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.04</mn></mrow></math> s : c'est
+ce qu'indiquent l'affichage <em>Sample time colors</em> et les informations de compilation. Pour la vérification d'un bloc multi-cadence, voir
+<a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">temps d'échantillonnage</a>.</p>
+<p>Le <strong>Frame Unbuffer</strong> fait le contraire et s'exécute à la période d'échantillonnage que vous lui donnez, soit la période de trame
+divisée par <math display="inline"><mrow><mi>N</mi></mrow></math> (<math display="inline"><mrow><mn>1</mn><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></math> de la trame) ; il avertit si elles ne concordent pas. Un Frame Buffer suivi d'un Frame Unbuffer restitue le
+signal <math display="inline"><mrow><mi>N</mi></mrow></math> échantillons plus tard, soit la longueur d'une trame, avec la condition initiale en premier. L'Unbuffer exige des trames qui ne se recouvrent pas (pas d'<em>Overlap</em> dans le buffer) et avertit lorsqu'une nouvelle trame arrive trop tôt.</p>
+<h2 id="fenêtres">Fenêtres</h2>
+<p>Une FFT suppose que la trame se répète indéfiniment. Une sinusoïde qui a un nombre entier de cycles dans la trame remplit cette
+condition, et son spectre est une raie nette. Toute autre sinusoïde présente un saut à la fin de la trame et au recommencement de
+celle-ci, et son énergie <strong>fuit</strong> vers les cases voisines. Une fenêtre atténue les bords de la trame pour supprimer ce saut, au prix
+d'un lobe principal plus large et d'une amplitude plus faible.</p>
+<p>Prenez une sinusoïde d'amplitude 1 à 130 Hz, échantillonnée à <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math> kHz, en trames de <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>64</mn></mrow></math> : les cases sont espacées de
+<math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mi>N</mi><mo>=</mo><mn>15.625</mn></mrow></math> Hz, et 130 Hz tombe entre la case 8 (125 Hz) et la case 9 (140.6 Hz). FFT unilatérale avec une mise à l'échelle <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>N</mi></mrow></math>
+sur la dernière trame d'une simulation de 0.3 s :</p>
+<p>| Fenêtre | Pic (case 8) | Amplitude lue comme <math display="inline"><mrow><mn>2</mn><mspace></mspace><mo stretchy="false">|</mo><mi>X</mi><mo stretchy="false">|</mo><mo>/</mo><mtext>coherent gain</mtext></mrow></math> | Case 18, dix cases plus loin, par rapport au pic |
+| --- | --- | --- | --- |
+| Rectangulaire | 0.4129 | 0.826 | -26.2 dB |
+| Hann | 0.2339 | 0.936 | -69.9 dB |</p>
+<p>La fenêtre de Hann lit l'amplitude à 7 % près, contre 17 % pour la fenêtre rectangulaire, et sa fuite à dix cases est inférieure
+de 44 dB. Le coût se paie dans le lobe principal : Hann a une largeur de bande de bruit équivalente de 1.5 case. La table des fenêtres
+de la page <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Function</a> donne le gain cohérent et la largeur de bande de bruit de chaque fenêtre. Pour
+une trame analysée en boucle, utilisez les fenêtres <strong>périodiques</strong> (le réglage par défaut) ; les fenêtres <strong>symétriques</strong> servent à
+la conception de filtres RIF. Une sinusoïde à exactement 125 Hz (8 cycles en 64 échantillons) donne toute son énergie à la case 8 avec
+la fenêtre rectangulaire ; avec Hann, les deux cases voisines portent la moitié de la valeur de la raie, et le reste est nul.</p>
+<h2 id="la-fft-et-la-ifft">La FFT et la IFFT</h2>
+<p>La <strong>FFT</strong> travaille sur chaque trame le long de ses échantillons (chaque canal d'une trame <math display="inline"><mrow><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mi>C</mi><mo stretchy="false">)</mo></mrow></math> séparément). Elle coïncide avec
+<code>numpy.fft</code> aux arrondis près, de sorte que le modèle et un script Python donnent le même résultat.</p>
+<ul>
+<li><strong>Les valeurs complexes sont deux signaux réels.</strong> Le bloc a une entrée, la partie réelle ; <em>Imaginary input</em> ajoute un second port
+pour un signal complexe. Les sorties sont les parties réelle et imaginaire, ou le module et la phase (en radians), au choix.
+<em>Frequency output</em> ajoute une troisième sortie avec la fréquence de chaque case, en Hz.</li>
+<li><strong>Unilatérale ou bilatérale.</strong> Le spectre d'un signal réel est symétrique : un spectre unilatéral conserve les cases de 0 à
+<math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mn>2</mn></mrow></math> (<math display="inline"><mrow><mi>⌊</mi><mi>N</mi><mo>/</mo><mn>2</mn><mi>⌋</mi><mo>+</mo><mn>1</mn></mrow></math> cases). Un spectre bilatéral conserve les <math display="inline"><mrow><mi>N</mi></mrow></math> cases, dans l'ordre de numpy : de 0 jusqu'à
+juste en dessous de <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mn>2</mn></mrow></math>, puis les fréquences négatives.</li>
+<li><strong>Mise à l'échelle</strong> aucune, <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>N</mi></mrow></math> ou orthonormée (<math display="inline"><mrow><mn>1</mn><mo>/</mo><msqrt><mi>N</mi></msqrt></mrow></math>), et <strong>FFT length</strong> : un nombre complète la trame avec des zéros ou
+la tronque.</li>
+<li><strong>Les trames de spectre portent la fréquence d'échantillonnage du signal temporel</strong>, de sorte que la IFFT qui suit peut la transmettre
+à sa sortie.</li>
+</ul>
+<p>La <strong>IFFT</strong> en est le miroir. Choisissez la mise à l'échelle qui annule celle de la FFT (la valeur par défaut, <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>N</mi></mrow></math>, n'en annule
+aucune) ; pour un spectre unilatéral d'un signal de longueur impaire, indiquez la <em>Output length</em>. Une FFT suivie d'une IFFT rend la
+trame aux arrondis près : pour la sinusoïde de 130 Hz ci-dessus, mise en buffer, transformée, inversée puis désegmentée, l'écart maximal
+entre le signal mis en buffer et le signal de départ est de <math display="inline"><mrow><mn>4.4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math>.</p>
+<p>Modifier le spectre entre les deux (un masque, un gain par bande) est le but de ce couple ; gardez-le symétrique conjugué (ou
+unilatéral) et la sortie reste réelle.</p>
+<h2 id="densité-spectrale-de-puissance-et-corrélation">Densité spectrale de puissance et corrélation</h2>
+<p>L'amplitude d'une FFT dépend de la longueur de la trame et de la fenêtre. La <strong>densité spectrale de puissance</strong> (PSD) n'en dépend pas : c'est la puissance par hertz, en <math display="inline"><mrow><msup><mtext>V</mtext><mn>2</mn></msup><mo>/</mo><mtext>Hz</mtext></mrow></math>, si bien que l'aire sous elle entre deux fréquences est la puissance de cette bande. Le bloc <strong>Power Spectral Density</strong> la calcule par la <strong>méthode de Welch</strong> (la trame est découpée en segments qui se recouvrent, chacun est débarrassé de sa tendance, fenêtré et transformé, et les périodogrammes sont moyennés : une estimation plus lisse, de résolution <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mtext>segment</mtext></mrow></math>) ou par un seul <strong>périodogramme</strong> de la trame entière. Il a deux sorties, Pxx et la fréquence de chaque case, et il concorde avec <code>scipy.signal.welch</code> et <code>periodogram</code>. Prenez le sinus d'amplitude 1 à 125 Hz, à <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math> kHz, en trames de 256 échantillons et un segment Welch de 64 échantillons (Hann) : il y a 33 cases espacées de 15.625 Hz, le pic est à 125 Hz avec <math display="inline"><mrow><mn>0.02133</mn><mtext> </mtext><msup><mtext>V</mtext><mn>2</mn></msup><mo>/</mo><mtext>Hz</mtext></mrow></math> (<math display="inline"><mrow><mo>−</mo><mn>16.71</mn></mrow></math> dB/Hz), et <math display="inline"><mrow><mo>∑</mo><msub><mi>P</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mspace></mspace><mi>Δ</mi><mi>f</mi><mo>=</mo><mn>0.5</mn><mtext> </mtext><msup><mtext>V</mtext><mn>2</mn></msup></mrow></math>, la puissance d'un sinus d'amplitude 1 (son RMS vaut <math display="inline"><mrow><mn>0.7071</mn></mrow></math>, par le bloc <strong>RMS</strong>). Le spectre unilatéral replie les fréquences négatives sur les positives, si bien que la somme est la puissance totale, sans facteur deux à retenir.</p>
+<p>L'<strong>Autocorrelation</strong> compare une trame à elle-même décalée de chaque décalage. Pour le même sinus (8 échantillons par cycle) avec la mise à l'échelle <em>Coefficient</em>, elle vaut 1 au décalage 0, <math display="inline"><mrow><mo>−</mo><mn>0.9844</mn></mrow></math> au décalage 4 (un demi-cycle) et <math display="inline"><mrow><mn>0.9688</mn></mrow></math> au décalage 8 (un cycle entier) : un signal périodique montre sa période comme le premier pic après le décalage 0. La <strong>Cross-correlation</strong> compare deux trames : si le second sinus est retardé de 3 échantillons, la valeur au décalage <math display="inline"><mrow><mo>−</mo><mn>3</mn></mrow></math> est <math display="inline"><mrow><mn>0.9844</mn></mrow></math> contre <math display="inline"><mrow><mo>−</mo><mn>0.7071</mn></mrow></math> au décalage 0, donc le pic donne le retard. Un signal périodique répète le pic à chaque période (ici aussi au décalage 5), donc utilisez du bruit ou des impulsions quand le retard peut dépasser une période. La sortie <em>Lag output</em> donne le décalage de chaque échantillon, en échantillons ; divisez par <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub></mrow></math> pour des secondes. Les modes sont ceux de numpy et scipy : <em>full</em> (<math display="inline"><mrow><mi>N</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></mrow></math> décalages), <em>same</em> (<math display="inline"><mrow><mi>N</mi></mrow></math>) et <em>valid</em> (seulement là où les deux se recouvrent complètement), par canal.</p>
+<p>La <strong>Convolution</strong> filtre une trame avec un noyau, comme une moyenne glissante de 4 échantillons (une Constant <code>np.ones((4, 1)) / 4</code> : une colonne ; une ligne <code>[a b c]</code> est un échantillon de trois canaux, pas un noyau). En mode <em>Valid</em>, la trame de 256 échantillons donne 253 échantillons, dont le plus grand est <math display="inline"><mrow><mn>0.6036</mn></mrow></math> pour le sinus à 125 Hz, soit le gain du filtre <math display="inline"><mrow><mn>0.653</mn></mrow></math> fois <math display="inline"><mrow><mi>cos</mi><mo stretchy="false">(</mo><mi>π</mi><mo>/</mo><mn>8</mn><mo stretchy="false">)</mo></mrow></math> selon la position des échantillons sur le cycle.</p>
+<p>Le <strong>Peak Finder</strong> rapporte les <math display="inline"><mrow><mi>K</mi></mrow></math> meilleurs pics d'une trame dans des sorties de taille fixe : les valeurs (NaN là où elles ne sont pas utilisées), les indices (-1 là où ils ne sont pas utilisés) et le nombre. Avec <em>Max peaks</em> 3 et <em>Min height</em> 0.9, il trouve les pics du sinus aux indices 2, 10 et 18, à 8 échantillons d'écart. Le <strong>Envelope Detector</strong> suit le contour d'une oscillation : le mode Hilbert est le module du signal analytique de chaque trame (de 1 à <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math> pour ce sinus, qui a des cycles entiers dans la trame), et le <em>Peak hold</em> est un suiveur qui fonctionne échantillon par échantillon, avec un <em>Attack time</em> et un <em>Release time</em> (une attaque de 0.5 ms et une relâche de 20 ms laissent une ondulation entre 0.9167 et 0.9887 sur le sinus). RMS et le suiveur de maintien de crête fonctionnent aussi sur un flux d'échantillons (<em>Running</em> et <em>Peak hold</em>), à leur propre <em>Sample time</em> ; les autres modes prennent la cadence de leur entrée.</p>
+<h2 id="conception-de-filtres">Conception de filtres</h2>
+<p>Le bloc <strong>Filter Design</strong> transforme une spécification en filtre : choisissez la <em>Family</em> (Butterworth, Tchebychev I ou II, elliptique, Bessel), la <em>Response</em> (passe-bas, passe-haut, passe-bande, coupe-bande), l'<em>Order</em> et les fréquences de coupure en Hz ; le bloc conçoit le filtre avec <code>scipy.signal</code> et l'exécute en sections du second ordre, une par paire de pôles (la disposition du <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete SOS Filter</a>, dont il partage la génération de code). <em>Sample rate</em> <strong>inherit</strong> conçoit pour <math display="inline"><mrow><mn>1</mn><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math> du <em>Sample time</em> du bloc. Une fréquence de coupure égale ou supérieure à la moitié de la fréquence d'échantillonnage est une erreur, avec sa raison.</p>
+<p>Quand le bloc est sélectionné, le panneau Propriétés trace le module (dB) et la phase de la réponse conçue. Un passe-bas de Butterworth d'ordre 4 à 100 Hz avec un temps d'échantillonnage de 1 ms fait 2 sections, avec un gain de <math display="inline"><mrow><mo>−</mo><mn>3.03</mn><mspace></mspace><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">B</mi></mrow></mrow></math> à 100 Hz et de <math display="inline"><mrow><mo>−</mo><mn>50.1</mn><mspace></mspace><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">B</mi></mrow></mrow></math> à 300 Hz ; un sinus d'amplitude 1 à 300 Hz ressort avec un pic de 0.0030. <strong>Add as Discrete SOS Filter block</strong> ajoute sous le bloc un Discrete SOS Filter ordinaire avec les mêmes coefficients (le bloc Filter Design reste). L'outil <a href="../control-design/" rel="nofollow ugc noopener noreferrer">Filter Designer</a> conçoit aussi des filtres FIR et par ordre minimal, et les insère dans un modèle.</p>
+<h2 id="multicadence">Multicadence</h2>
+<p><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Upsample</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Decimate</a> et <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resample</a> changent la fréquence d'échantillonnage d'un signal. Ils travaillent <strong>sur des échantillons</strong> (un scalaire, un vecteur ou une matrice, élément par élément, comme <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Downsample</a>) et ne sont pas des blocs de trames : une trame en entrée est une erreur qui renvoie à Frame Unbuffer.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloc</th>
+<th>Période d'échantillonnage de sortie</th>
+<th>Le bloc est</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upsample, facteur <math display="inline"><mrow><mi>L</mi></mrow></math></td>
+<td><math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>L</mi></mrow></math></td>
+<td>insertion de zéros ou maintien : <em>Zeros</em> donne <math display="inline"><mrow><mi>y</mi><mo stretchy="false">[</mo><mi>n</mi><mi>L</mi><mo stretchy="false">]</mo><mo>=</mo><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo></mrow></math> et 0 ailleurs</td>
+</tr>
+<tr>
+<td>Decimate, facteur <math display="inline"><mrow><mi>M</mi></mrow></math></td>
+<td><math display="inline"><mrow><mi>M</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></math></td>
+<td><code>lfilter(h, 1, x)[::M]</code>, <math display="inline"><mrow><mi>h</mi></mrow></math> = FIR de Hamming <code>firwin(order + 1, 1 / M)</code> ou le vôtre</td>
+</tr>
+<tr>
+<td>Resample, <math display="inline"><mrow><mi>p</mi><mo>/</mo><mi>q</mi></mrow></math></td>
+<td><math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mspace></mspace><mi>q</mi><mo>/</mo><mi>p</mi></mrow></math></td>
+<td><code>upfirdn(h, x, p, q)</code>, <math display="inline"><mrow><mi>h</mi></mrow></math> = le filtre de Kaiser de <code>resample_poly</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Période d'échantillonnage</strong> est toujours la période de l'<strong>entrée</strong>. En interne, un bloc multicadence tourne à la plus rapide de ses cadences d'entrée et de sortie (Upsample à <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>L</mi></mrow></math>, Resample à <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mi>p</mi></mrow></math>, Decimate à <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math>) et compte les pas pour savoir quand prendre une entrée et quand produire une sortie ; les informations de compilation et l'affichage <em>Couleurs des périodes d'échantillonnage</em> montrent la cadence de <strong>sortie</strong>, et le bloc suivant est vérifié par rapport à elle : un Unit Delay après un Decimate avec <math display="inline"><mrow><mi>M</mi><mo>=</mo><mn>4</mn></mrow></math> prend <math display="inline"><mrow><mn>4</mn><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></math>, et un Unit Delay à <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> reçoit l'avertissement de cadence habituel. Le pas fixe du modèle doit diviser la période interne (pour <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn></mrow></math> ms et Resample 3/2, un pas de 1/3 ms).</p>
+<p>Les filtres sont <strong>causaux et sans compensation du retard</strong> : la sortie est en retard sur l'entrée du retard de groupe, <math display="inline"><mrow><mtext>order</mtext><mo>/</mo><mn>2</mn></mrow></math> échantillons d'entrée pour le Decimate par défaut et <math display="inline"><mrow><mn>10</mn><mo>max</mo><mo stretchy="false">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false">)</mo><mo>/</mo><mi>p</mi></mrow></math> pour Resample (<code>resample_poly</code> décale son résultat pour supprimer ce retard ; un bloc d'un modèle en cours d'exécution ne le peut pas). Les filtres s'exécutent comme des sommes polyphasées : un Decimate ne calcule donc que la sortie sur <math display="inline"><mrow><mi>M</mi></mrow></math> qu'il conserve.</p>
+<p>Le repliement est la raison du filtre. Une sinusoïde de 200 Hz et d'amplitude 1 échantillonnée à 1 kHz et réduite avec <math display="inline"><mrow><mi>M</mi><mo>=</mo><mn>4</mn></mrow></math> (nouvelle cadence de 250 Hz, donc 200 Hz est au-dessus de la nouvelle fréquence de Nyquist de 125 Hz) sort d'un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Downsample</a> comme un alias à 50 Hz avec un pic de 0.9511, et d'un Decimate avec le filtre par défaut (ordre 30) avec un pic de 0.0028. Une sinusoïde de 10 Hz traverse le Decimate avec un pic de 1.0011 (l'ondulation de la bande passante du filtre) et le Downsample avec 0.9980. Une sinusoïde de 100 Hz traversant Resample 3/2 sort avec un pic de 0.9942 sur la grille de sortie. (Pics des 0.2 dernières secondes d'une simulation de 0.4 s.) Le filtre de Decimate a un gain exactement égal à 1 en continu : une entrée constante ressort donc inchangée une fois le filtre rempli ; pour Resample il vaut environ 1 (une petite ondulation due au filtre polyphasé).</p>
+<h2 id="génération-de-code">Génération de code</h2>
+<p><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Buffer</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Frame Unbuffer</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Function</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">FFT</a> et <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">IFFT</a> sont générés en C, C++, Rust, Python et Julia : une chaîne comme Frame Buffer, Window Function, FFT, IFFT et Frame Unbuffer s'exécute dans le programme généré et les tests la comparent au moteur. Une trame est un tableau plat, ligne par ligne, avec les canaux en colonnes. La transformée est une somme directe avec une table de cosinus et de sinus, exécutée une fois par trame (à l'échantillon qui la complète), donc elle coïncide avec le moteur à l'arrondi près, pas au dernier bit ; le tampon, la fenêtre et le dé-tampon coïncident à l'arrondi de leur source. Une transformée de plus de 16384 points ou de plus de <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>28</mn></mrow></msup></mrow></math> produits (points, bins et canaux), une convolution ou corrélation de plus de <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>28</mn></mrow></msup></mrow></math> produits (lignes d'entrée, lignes de sortie et canaux), une trame, une fenêtre de RMS glissant ou un filtre de plus de <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>20</mn></mrow></msup></mrow></math> éléments et une sortie de fréquences sans fréquence d'échantillonnage sont refusés avec G522. Ces blocs ne génèrent pas de HDL (une cible HDL est refusée) et n'acceptent pas de signaux en virgule fixe. <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Convolution</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Cross-correlation</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Autocorrelation</a> et <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">RMS</a> sont aussi générés : une somme directe sur le résultat complet avec les modes du moteur (Same commence à la ligne <math display="inline"><mrow><mo stretchy="false">(</mo><mi>M</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math> du résultat complet, donc une trame impaire avec un noyau pair coïncide aussi), les mises à l'échelle et la sortie des décalages, une fois par trame ; un noyau d'un canal sert pour tous les canaux et les sommes coïncident avec le moteur à l'arrondi près. Le RMS glissant est une moyenne mobile des carrés. <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Upsample</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Decimate</a> et <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resample</a> s'exécutent sur la période d'échantillonnage interne du bloc (la période d'entrée pour Decimate, divisée par <math display="inline"><mrow><mi>L</mi></mrow></math> pour Upsample et par <math display="inline"><mrow><mi>p</mi></mrow></math> pour Resample), donc leur sortie coïncide avec celle du moteur à chaque pas et se maintient entre les instants de sortie ; les filtres de Decimate et Resample somment dans un autre ordre que le moteur, ils coïncident donc à l'arrondi près. Power Spectral Density, Peak Finder et Envelope Detector sont refusés avec G521 (voir <a href="../code-generation-process/" rel="nofollow ugc noopener noreferrer">limitations de la génération de code</a>).</p>
+<h2 id="exemples">Exemples</h2>
+<ul>
+<li><a href="../../#example-spectrum_round_trip" rel="nofollow ugc noopener noreferrer">Aller-retour spectral</a> : Frame Buffer, Window Function, FFT, un masque de fréquences, IFFT et Frame Unbuffer ; avec une fenêtre rectangulaire, sans recouvrement et des tons sur des raies exactes, les tons conservés reviennent à l'arrondi près et le ton supprimé et le bruit disparaissent. Il est généré en entier.</li>
+<li><a href="../../#example-filter_design_multirate" rel="nofollow ugc noopener noreferrer">Filtrage anti-repliement avant décimation</a> : Filter Design et Decimate face à un Downsample simple, avec la suppression du brouilleur et le SNR mesurés à partir des blocs Power Spectral Density (qui ne sont pas encore générés, G521).</li>
+</ul>
+<h2 id="limites">Limites</h2>
+<ul>
+<li>La génération de code ne couvre pas encore la PSD, Peak Finder et Envelope Detector ; elle les refuse avec G521 (voir
+<a href="../code-generation-process/" rel="nofollow ugc noopener noreferrer">limitations de la génération de code</a>).</li>
+<li>Une ligne <math display="inline"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></math> (une Constant <code>[a b c]</code>) est un échantillon de <math display="inline"><mrow><mi>N</mi></mrow></math> canaux, et non une trame ; Window Function, FFT et IFFT le signalent par un avertissement, et Frame Buffer le lit comme <math display="inline"><mrow><mi>N</mi></mrow></math> canaux (avertissement au-delà de 16).</li>
+<li>Window Function, FFT et IFFT mettent en cache leur sortie selon l'identité du tableau d'entrée : un bloc personnalisé qui modifie son tableau de sortie sur place donne des résultats périmés.</li>
+<li>Une trame est un signal comme un autre : enregistrer une grande trame à chaque pas alourdit les oscilloscopes et le Data Inspector,
+n'enregistrez donc que ce dont vous avez besoin.</li>
+</ul>
+</div>
+<nav aria-label="Autres guides dans Domaines" class="pager">
+<a class="button button-secondary" href="../../../../docs/guides/audio-processing/" rel="prev">Précédent : Audio processing</a><a class="button button-secondary" href="../image-processing/" rel="next">Suivant : Traitement d'images</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/signal-processing/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/signal-processing/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/signal-processing/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/signal-processing/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

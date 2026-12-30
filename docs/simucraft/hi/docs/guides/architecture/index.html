@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>आर्किटेक्चर: पुर्ज़े, इंटरफ़ेस, आवंटन और हार्डवेयर - SimuCraft गाइड</title>
+<meta content="एक आर्किटेक्चर फ़ाइल (.arch.json) ब्लॉक डायग्राम के ऊपर के स्तर पर एक सिस्टम का वर्णन करती है: वे पुर्ज़े जिनसे वह बना है (सॉफ़्टवेयर, मेकैनिक्स, इलेक्ट्रॉनिक्स), उनके बीच के पोर्ट और इंटरफ़ेस, कनेक्शन, कि हर पुर्ज़ा कि…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/architecture" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/architecture" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/architecture" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/architecture" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/architecture" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/architecture" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/architecture" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="आर्किटेक्चर: पुर्ज़े, इंटरफ़ेस, आवंटन और हार्डवेयर - SimuCraft गाइड" property="og:title"/>
+<meta content="एक आर्किटेक्चर फ़ाइल (.arch.json) ब्लॉक डायग्राम के ऊपर के स्तर पर एक सिस्टम का वर्णन करती है: वे पुर्ज़े जिनसे वह बना है (सॉफ़्टवेयर, मेकैनिक्स, इलेक्ट्रॉनिक्स), उनके बीच के पोर्ट और इंटरफ़ेस, कनेक्शन, कि हर पुर्ज़ा कि…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/architecture" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">उदाहरण</a>
+
+<a href="../../../languages/">भाषाएँ</a>
+<a aria-current="true" href="../../">दस्तावेज़</a>
+<a href="../../../about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रम्ब" class="breadcrumb">
+<ol>
+<li><a href="../../">दस्तावेज़</a></li>
+<li><a href="../../#group-verification">सत्यापन</a></li>
+<li aria-current="page" lang="hi">आर्किटेक्चर: पुर्ज़े, इंटरफ़ेस, आवंटन और हार्डवेयर</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">आर्किटेक्चर: पुर्ज़े, इंटरफ़ेस, आवंटन और हार्डवेयर</h1>
+<p class="lead" lang="hi">एक आर्किटेक्चर फ़ाइल (.arch.json) ब्लॉक डायग्राम के ऊपर के स्तर पर एक सिस्टम का वर्णन करती है: वे पुर्ज़े जिनसे वह बना है (सॉफ़्टवेयर, मेकैनिक्स, इलेक्ट्रॉनिक्स), उनके बीच के पोर्ट और इंटरफ़ेस, कनेक्शन, कि हर पुर्ज़ा कि…</p></header>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/architecture/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/architecture/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../../../../es/docs/guides/architecture/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/architecture/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>इस पेज पर</summary>
+<ul lang="hi">
+<li class="toc-2"><a href="#फ़ाइल-बनाएँ">फ़ाइल बनाएँ</a></li>
+<li class="toc-2"><a href="#पुर्ज़े-पोर्ट-इंटरफ़ेस-और-कनेक्शन">पुर्ज़े, पोर्ट, इंटरफ़ेस और कनेक्शन</a></li>
+<li class="toc-2"><a href="#लागू-करने-वाला-आर्किटेक्चर-और-मॉडल">लागू करने वाला: आर्किटेक्चर और मॉडल</a></li>
+<li class="toc-2"><a href="#इंटरफ़ेस-तालिका">इंटरफ़ेस तालिका</a></li>
+<li class="toc-2"><a href="#आवश्यकताएँ-आवंटन-और-सत्यापन">आवश्यकताएँ, आवंटन और सत्यापन</a></li>
+<li class="toc-2"><a href="#प्रकार-और-प्रकार-पैक">प्रकार और प्रकार-पैक</a></li>
+<li class="toc-3"><a href="#प्रोजेक्ट-पैक-लिखें">प्रोजेक्ट पैक लिखें</a></li>
+<li class="toc-2"><a href="#हार्डवेयर-क्षमता-और-बस-लोड">हार्डवेयर, क्षमता और बस लोड</a></li>
+<li class="toc-2"><a href="#तैनाती-व्यू">तैनाती व्यू</a></li>
+<li class="toc-2"><a href="#sysml-v2-में-निर्यात">SysML v2 में निर्यात</a></li>
+<li class="toc-2"><a href="#कमांड-लाइन">कमांड लाइन</a></li>
+<li class="toc-2"><a href="#ai-सहायक-और-mcp">AI सहायक और MCP</a></li>
+<li class="toc-2"><a href="#सभी-कोड">सभी कोड</a></li>
+<li class="toc-2"><a href="#फ़ाइलें-और-git">फ़ाइलें और git</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="hi">
+<p>एक <strong>आर्किटेक्चर फ़ाइल</strong> (<code>*.arch.json</code>) ब्लॉक डायग्राम के ऊपर के स्तर पर एक सिस्टम का वर्णन करती है: वे <strong>पुर्ज़े</strong> जिनसे वह बना है
+(सॉफ़्टवेयर, मेकैनिक्स, इलेक्ट्रॉनिक्स), उनके बीच के <strong>पोर्ट</strong> और <strong>इंटरफ़ेस</strong>, <strong>कनेक्शन</strong>, कि हर पुर्ज़ा किन <strong>आवश्यकताओं</strong> का उत्तर
+देता है, और कौन-सा सॉफ़्टवेयर किस हार्डवेयर पर चलता है। एक पुर्ज़ा एक मॉडल से <strong>लागू होता है</strong> (realised by), ताकि SimuCraft जाँच सके कि
+आर्किटेक्चर और मॉडल एक-दूसरे से मेल खाते हैं: वही पोर्ट, दिशाएँ, प्रकार, इकाइयाँ और सैंपल टाइम। ये जाँचें कभी मॉडल नहीं चलातीं।</p>
+<p>इसका उपयोग इन कामों के लिए करें:</p>
+<ul>
+<li>मॉडल बनने से पहले इंटरफ़ेस पर सहमति बनाएँ, और फिर देखें कि कब कोई मॉडल उनसे भटकता है;</li>
+<li>यह जवाब दें कि "कौन-सा पुर्ज़ा आवश्यकता CC-1 के लिए ज़िम्मेदार है, और क्या वह सत्यापित है?" (देखें <a href="../requirements/" rel="nofollow ugc noopener noreferrer">आवश्यकताएँ</a>);</li>
+<li>हार्डवेयर खरीदने से पहले देखें कि सॉफ़्टवेयर MCU में समाता है या नहीं, और CAN बस ओवरलोड है या नहीं;</li>
+<li>संरचना को एक SysML v2 टूल को सौंपें।</li>
+</ul>
+<p>साथ चलने के लिए उदाहरण खोलें: <code>examples/arch_cruise/cruise_control.arch.json</code> (पेज
+<a href="../../#example-arch_cruise" rel="nofollow ugc noopener noreferrer">क्रूज़ कंट्रोल आर्किटेक्चर</a> इसे समझाता है)। इस गाइड की हर संख्या एक असली रन से आती है।</p>
+<h2 id="फ़ाइल-बनाएँ">फ़ाइल बनाएँ</h2>
+<p><strong>फ़ाइल &gt; नई आर्किटेक्चर…</strong> पूछता है कि फ़ाइल कहाँ सहेजी जाए, एक खाली फ़ाइल लिखता है और उसे एक टैब के रूप में खोलता है। कोई भी
+<code>*.arch.json</code> फ़ाइल खोलने पर (Explorer, <strong>फ़ाइल &gt; खोलें</strong>, कमांड सेंटर से) वही टैब खुलता है। टर्मिनल से:</p>
+<pre tabindex="0"><code class="language-bash">simucraft arch new vehicle.arch.json --title "Vehicle" --kinds hw
+</code></pre>
+<p><code>--kinds</code> अंतर्निहित <code>core</code> के अलावा प्रकार-पैक सूचीबद्ध करता है (नीचे "प्रकार और प्रकार-पैक" देखें)। टैब के शीर्ष पर एक व्यू स्विचर है:
+<strong>डायग्राम</strong>, <strong>इंटरफ़ेस</strong>, <strong>आवंटन</strong> और <strong>तैनाती</strong>, फिर पूर्ववत करें, फिर से करें, फ़िट, एक <strong>प्रकार…</strong> बटन, और आख़िरी जाँच की
+त्रुटियों और चेतावनियों की संख्या। हर संपादन एक पूर्ववत चरण है, और हर संपादन के थोड़ी देर बाद फ़ाइल की जाँच होती है। नतीजे
+<strong>समस्याएँ</strong> पैनल में <code>[AR203] ...</code> के रूप में दिखते हैं; किसी एक पर क्लिक करें तो वह तत्व चुना जाता है जिससे वह संबंधित है।</p>
+<h2 id="पुर्ज़े-पोर्ट-इंटरफ़ेस-और-कनेक्शन">पुर्ज़े, पोर्ट, इंटरफ़ेस और कनेक्शन</h2>
+<p><strong>पुर्ज़े</strong> एक पेड़ बनाते हैं: ऊपर एक सिस्टम, नीचे सबसिस्टम और पुर्ज़े। पैलेट में किसी प्रकार पर क्लिक करें तो एक पुर्ज़ा जुड़ता है, किसी
+पुर्ज़े पर डबल-क्लिक करें तो उसके अंदर देखें, और ब्रेडक्रंब से वापस ऊपर जाएँ। हर पुर्ज़े का एक <strong>प्रकार</strong> होता है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>प्रकार</th>
+<th>इसके लिए उपयोग करें</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core.system</code></td>
+<td>पूरा सिस्टम, या कोई सबसिस्टम</td>
+</tr>
+<tr>
+<td><code>core.part</code></td>
+<td>कोई भी पुर्ज़ा: मेकैनिक्स, एक भौतिक सबसिस्टम, एक प्लांट</td>
+</tr>
+<tr>
+<td><code>core.software</code></td>
+<td>सॉफ़्टवेयर; अकेला core प्रकार जिसे हार्डवेयर पर तैनात किया जा सकता है</td>
+</tr>
+<tr>
+<td><code>hw.*</code> और आपके अपने</td>
+<td>हार्डवेयर और प्रोजेक्ट-विशिष्ट प्रकार (नीचे देखें)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>अमूर्त</strong> (abstract) चिह्नित पुर्ज़े को जानबूझकर मॉडल नहीं किया जाता (ऐसा पुर्ज़ा जो केवल आर्किटेक्चर में है, या कोई प्लेसहोल्डर)। प्रकार की
+प्रॉपर्टीज़ (MCU की RAM, किसी बस की बिट दर) <strong>प्रॉपर्टीज़</strong> में उनकी इकाई और मदद के साथ संपादित होती हैं।</p>
+<p><strong>इंटरफ़ेस</strong> बताते हैं कि कोई पोर्ट क्या ले जाता है। वे <strong>इंटरफ़ेस</strong> व्यू में सूचीबद्ध हैं (<em>इंटरफ़ेस जोड़ें</em> का उपयोग करें), और उनका
+प्रकार तय करता है कि कौन-से फ़ील्ड होंगे:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>इंटरफ़ेस प्रकार</th>
+<th>फ़ील्ड</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signal</code></td>
+<td><code>type</code> (<code>double</code>, <code>single</code>, <code>boolean</code>, <code>int8</code> ... <code>uint64</code>, <code>fixdt(1,16,8)</code>), <code>unit</code>, <code>period</code> (सेकंड में, सतत के लिए 0), <code>range</code> (min, max), <code>dims</code></td>
+</tr>
+<tr>
+<td><code>physical</code></td>
+<td><code>domain</code> (electrical, thermal, ...)</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>protocol</code>, <code>schema</code>, <code>period</code></td>
+</tr>
+<tr>
+<td><code>bus</code> और उस पर आधारित प्रकार (<code>hw.can</code>, ...)</td>
+<td><code>elements</code>: बस द्वारा ले जाए जाने वाले सिग्नल</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>पोर्ट</strong> किसी पुर्ज़े के होते हैं और उनका एक नाम, एक दिशा (<code>in</code>, <code>out</code>, <code>inout</code>) और एक इंटरफ़ेस होता है। डायग्राम में <code>in</code> पोर्ट बाईं ओर
+और <code>out</code> पोर्ट दाईं ओर होते हैं। एक <strong>कनेक्शन</strong> दो पोर्ट को जोड़ता है; एक पोर्ट से दूसरे तक खींचें। कनेक्शन बनते ही SimuCraft दोनों सिरों की
+तुलना करता है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कोड</th>
+<th>स्तर</th>
+<th>क्या तुलना होती है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR101</td>
+<td>त्रुटि</td>
+<td>दिशा: out को in तक जाना चाहिए; पुर्ज़ा और उसके अंदर का पुर्ज़ा एक पोर्ट को in से in तक नीचे सौंपते हैं</td>
+</tr>
+<tr>
+<td>AR102</td>
+<td>त्रुटि</td>
+<td>इंटरफ़ेस प्रकार एक-से हों (सिग्नल किसी भौतिक पोर्ट से नहीं मिल सकता)</td>
+</tr>
+<tr>
+<td>AR103</td>
+<td>त्रुटि</td>
+<td>सिग्नल के टाइप एक-से हों</td>
+</tr>
+<tr>
+<td>AR104</td>
+<td>त्रुटि / चेतावनी</td>
+<td>इकाइयाँ: अलग आयाम त्रुटि है, वही आयाम पर अलग पैमाना चेतावनी है</td>
+</tr>
+<tr>
+<td>AR105</td>
+<td>चेतावनी</td>
+<td>पीरियड एक-से हों</td>
+</tr>
+<tr>
+<td>AR106</td>
+<td>चेतावनी</td>
+<td>भेजने वाले की रेंज, प्राप्त करने वाले की रेंज के भीतर हो</td>
+</tr>
+<tr>
+<td>AR107</td>
+<td>जानकारी</td>
+<td>गैर-अमूर्त पुर्ज़े का कोई पोर्ट जुड़ा न हो</td>
+</tr>
+</tbody>
+</table></div>
+<p>कोई तार लाल या पीला होता है जब उस पर कोई निष्कर्ष हो; पढ़ने के लिए उस पर होवर करें। पेड़ के अलग-अलग स्तरों के बीच का कनेक्शन नहीं
+खींचा जाता; वह प्रॉपर्टीज़ में और इंटरफ़ेस तालिका के <strong>उपयोग स्थान</strong> कॉलम में होता है।</p>
+<p>उदाहरण में यह जानबूझकर है: <em>Vehicle dynamics</em> अपनी गति <code>m/s</code> में <em>Speed display</em> को भेजता है, जिसे <code>km/h</code> चाहिए:</p>
+<pre tabindex="0"><code class="language-text">warning AR104  c_rl4ktz: 'Vehicle dynamics.speed' to 'Speed display.speed': expects km/h but receives m/s; insert a Unit Conversion block (×3.6)
+</code></pre>
+<p>वही आयाम पर अलग पैमाना एक चेतावनी है (इकाइयाँ <code>simucraft.units</code> की हैं, देखें <a href="../units/" rel="nofollow ugc noopener noreferrer">इकाइयाँ</a>)। m/s से kg होता तो वह त्रुटि होती।</p>
+<h2 id="लागू-करने-वाला-आर्किटेक्चर-और-मॉडल">लागू करने वाला: आर्किटेक्चर और मॉडल</h2>
+<p>एक पुर्ज़ा एक मॉडल से <strong>लागू होता है</strong>, ताकि आर्किटेक्चर और मॉडल ईमानदार रहें। प्रॉपर्टीज़ में <em>लागू करने वाला</em> को इनमें से किसी एक पर सेट करें:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>प्रकार</th>
+<th>किसकी ओर इशारा करता है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td>एक पूरी मॉडल फ़ाइल (<code>*.json</code>)</td>
+</tr>
+<tr>
+<td><code>subsystem</code></td>
+<td>मॉडल के भीतर एक Subsystem ब्लॉक: <code>block</code> उसका id पथ है (<code>4/6</code> यानी ब्लॉक 4 के भीतर ब्लॉक 6) और <code>name</code> उसका नाम</td>
+</tr>
+<tr>
+<td><code>reference</code></td>
+<td>एक Model Reference ब्लॉक, और इस तरह वह मॉडल जिसे वह संदर्भित करता है</td>
+</tr>
+<tr>
+<td><code>fmu</code></td>
+<td>एक FMU फ़ाइल</td>
+</tr>
+<tr>
+<td><code>component</code></td>
+<td>एक कंपोनेंट, संदर्भ (<code>org/name@^1.2</code>) या पथ के द्वारा</td>
+</tr>
+</tbody>
+</table></div>
+<p>पथ आर्किटेक्चर फ़ाइल के सापेक्ष हैं, <code>/</code> से लिखे जाते हैं, और प्रोजेक्ट फ़ोल्डर के भीतर रहने चाहिए (वह फ़ोल्डर जिसमें <code>.git</code>, <code>.simucraft</code>
+या <code>components.lock</code> हो; नहीं तो फ़ाइल का फ़ोल्डर)। इसी कारण उदाहरण फ़ोल्डर में मॉडल की अपनी प्रति है।</p>
+<p>किसी लागू हुए लीफ़ पुर्ज़े पर डबल-क्लिक करने से मॉडल उस ब्लॉक पर खुलता है। जाँचें पुर्ज़े के पोर्ट की तुलना मॉडल के पोर्ट से करती हैं (सबसिस्टम के
+Inport और Outport ब्लॉक, FMU के पोर्ट, या कंपोनेंट मैनिफ़ेस्ट के पोर्ट), <strong>नाम</strong> से मिलान करके, या जब नाम अलग हों तो पोर्ट के
+<code>model_port</code> (नाम या संख्या) से:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कोड</th>
+<th>स्तर</th>
+<th>अर्थ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR201</td>
+<td>चेतावनी</td>
+<td>एक लीफ़ पुर्ज़े में <code>realised_by</code> नहीं है और वह अमूर्त नहीं है</td>
+</tr>
+<tr>
+<td>AR202</td>
+<td>त्रुटि / चेतावनी</td>
+<td>मॉडल, सबसिस्टम या ब्लॉक गायब या अपठनीय है (किसी और नाम से मिला ब्लॉक चेतावनी है)</td>
+</tr>
+<tr>
+<td>AR203</td>
+<td>त्रुटि</td>
+<td>पुर्ज़े के किसी पोर्ट का मॉडल में कोई मिलान नहीं</td>
+</tr>
+<tr>
+<td>AR204</td>
+<td>चेतावनी</td>
+<td>मॉडल का कोई पोर्ट पुर्ज़े पर नहीं है। डायग्राम में यह एक बिंदीदार वृत्त है: उसे जोड़ने के लिए क्लिक करें</td>
+</tr>
+<tr>
+<td>AR205</td>
+<td>त्रुटि</td>
+<td>दिशा अलग है (एक Inport <code>in</code> होता है)</td>
+</tr>
+<tr>
+<td>AR206</td>
+<td>त्रुटि / चेतावनी</td>
+<td>प्रकार, इकाई, पीरियड या रेंज मॉडल के पोर्ट से अलग है (AR103 से AR106 का स्तर)</td>
+</tr>
+<tr>
+<td>AR209</td>
+<td>जानकारी</td>
+<td>जाँच नहीं हुई: सैंपल टाइम <code>Ts</code> जैसा व्यंजक है, जिसे केवल एक रन मूल्यांकित कर सकता है</td>
+</tr>
+</tbody>
+</table></div>
+<p>मॉडल का कोई पोर्ट जिसका प्रकार, इकाई या सैंपल टाइम <code>inherit</code>, खाली या <code>-1</code> है, वह कभी बेमेल नहीं बनता। उदाहरण में जानबूझकर एक AR204 है: पुर्ज़े
+<em>Aero drag</em> में इनपुट <code>v</code> है, पर मॉडल का आउटपुट <code>drag</code> नहीं है:</p>
+<pre tabindex="0"><code class="language-text">warning AR204  p_hpwdsc: the part 'Aero drag': the model has the output port 'drag' that the part does not have (add it)
+</code></pre>
+<h2 id="इंटरफ़ेस-तालिका">इंटरफ़ेस तालिका</h2>
+<p><strong>इंटरफ़ेस</strong> व्यू हर इंटरफ़ेस को उसके प्रकार, टाइप, इकाई, पीरियड और रेंज के साथ सूचीबद्ध करता है, साथ में वह कहाँ <strong>उपयोग स्थान</strong> पर है
+(<code>Controller.force out</code>, ...) और उसकी समस्याएँ। इंटरफ़ेस यहीं जोड़ें, नाम बदलें और संपादित करें। समस्या वाली पंक्ति उसका कोड दिखाती है, और
+उस पर क्लिक करने से वह चुनी जाती है।</p>
+<h2 id="आवश्यकताएँ-आवंटन-और-सत्यापन">आवश्यकताएँ, आवंटन और सत्यापन</h2>
+<p>फ़ाइल की <code>requirements</code> में आवश्यकता सेट (<code>*.req.json</code>, देखें <a href="../requirements/" rel="nofollow ugc noopener noreferrer">आवश्यकताएँ</a>) सूचीबद्ध करें।
+<strong>आवंटन</strong> व्यू एक मैट्रिक्स है: हर आवश्यकता के लिए एक पंक्ति (सेट के अनुसार समूहित), और हर पुर्ज़े व इंटरफ़ेस के लिए एक कॉलम।
+<strong>किसी सेल पर क्लिक करें</strong> ताकि आवश्यकता उस पुर्ज़े को आवंटित हो, या आवंटन हट जाए। एक हेडर लाइन बताती है कि किसी सेट की कितनी आवश्यकताएँ
+आवंटित नहीं हैं।</p>
+<p>हर आवंटन की एक <strong>स्थिति</strong> होती है, जो उससे जुड़े टेस्ट और जाँचों से आती है। आवंटन की अपनी <code>verify</code> सूची (pytest id से टेस्ट, और मॉडल व
+ब्लॉक से जाँचें) इस्तेमाल होती है; वह खाली हो तो आवश्यकता के अपने लिंक इस्तेमाल होते हैं:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>स्थिति</th>
+<th>नियम</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>सत्यापित</td>
+<td>कम से कम एक नतीजा, और हर नतीजा पास (छोड़े गए नतीजे नहीं गिने जाते)</td>
+</tr>
+<tr>
+<td>विफल</td>
+<td>किसी जुड़े नतीजे में टेस्ट विफल</td>
+</tr>
+<tr>
+<td>आंशिक</td>
+<td>कोई विफल नहीं, पर एक अनिर्णायक</td>
+</tr>
+<tr>
+<td>असत्यापित</td>
+<td>कोई जुड़ा टेस्ट या जाँच नहीं, या किसी का कोई नतीजा नहीं</td>
+</tr>
+</tbody>
+</table></div>
+<p>सेल टिक, क्रॉस, टिल्ड, डैश और रिंग के साथ-साथ रंगों से भी दिखाते हैं, और होवर से स्रोत सूचीबद्ध होते हैं। नतीजे ऐप के टेस्ट रनों से,
+मॉडल के आख़िरी सहेजे गए रन से (जाँचें), और कमांड लाइन पर एक JUnit फ़ाइल से (<code>pytest --junitxml=...</code>) आते हैं। निष्कर्ष:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कोड</th>
+<th>स्तर</th>
+<th>अर्थ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR301</td>
+<td>चेतावनी</td>
+<td>सूचीबद्ध सेट की एक आवश्यकता किसी पुर्ज़े को आवंटित नहीं है</td>
+</tr>
+<tr>
+<td>AR302</td>
+<td>त्रुटि</td>
+<td>एक आवंटन ऐसी आवश्यकता या सेट का नाम लेता है जो मौजूद नहीं है</td>
+</tr>
+<tr>
+<td>AR303</td>
+<td>जानकारी</td>
+<td>किसी आवंटन के साथ कोई जुड़ा टेस्ट या जाँच-नतीजा नहीं है</td>
+</tr>
+<tr>
+<td>AR304</td>
+<td>चेतावनी</td>
+<td>कोई आवंटन विफल हो रहा है</td>
+</tr>
+</tbody>
+</table></div>
+<p>उदाहरण में <code>CC-5</code> ("The driver can cancel the cruise control with the brake pedal") किसी को आवंटित नहीं है, और <code>CC-4</code> व <code>CC-6</code> का कोई जुड़ा टेस्ट नहीं है:</p>
+<pre tabindex="0"><code class="language-text">warning AR301  cruise.req.json#CC-5: the requirement 'CC-5' of 'cruise.req.json' is not allocated to any part
+info    AR303  a_3olyya: 'CC-4' (The controller runs as one unit at 20 Hz) allocated to 'Controller' has no linked test or check result
+info    AR303  a_vmx4x3: 'CC-6' (The speed display shows the speed in km/h) allocated to 'Speed display' has no linked test or check result
+</code></pre>
+<p><code>CC-1</code>, <code>CC-2</code> और <code>CC-3</code> <code>examples/tests/test_subsystem_cruise_control.py</code> के टेस्ट जोड़ते हैं। उन्हें चलाने के बाद तीनों <strong>सत्यापित</strong> हैं;
+बिना किसी नतीजे के, पाँचों आवंटन असत्यापित होते (पाँच AR303)। उदाहरण टेस्ट <code>examples/tests/test_arch_cruise.py</code> जुड़े टेस्ट चलाता है, JUnit
+फ़ाइल पढ़ता है, और दोनों की जाँच करता है।</p>
+<h2 id="प्रकार-और-प्रकार-पैक">प्रकार और प्रकार-पैक</h2>
+<p>एक <strong>प्रकार</strong> बताता है कि कोई पुर्ज़ा, इंटरफ़ेस या कनेक्शन क्या है और उसकी कौन-सी प्रॉपर्टीज़ हैं। प्रकार <strong>प्रकार-पैक</strong> में आते हैं:
+<code>core</code> (हमेशा मौजूद), <code>hw</code> (अंतर्निहित, नीचे देखें) और आपके अपने। <strong>प्रकार…</strong> बटन (या <strong>टूल्स &gt; प्रकार…</strong>) एक डायलॉग खोलता है: बाईं ओर
+पैक (अंतर्निहित, प्रोजेक्ट के, या आपके अपने फ़ोल्डर के), और दाईं ओर प्रकार, उनकी प्रॉपर्टीज़, इकाइयाँ, डिफ़ॉल्ट और मदद, और नियम वाक्यों में।
+<strong>इस फ़ाइल में उपयोग करें</strong> और <strong>इस फ़ाइल से हटाएँ</strong> फ़ाइल की <code>kinds</code> सूची बदलते हैं। यह डायलॉग केवल पढ़ने के लिए है: पैक वह फ़ाइल है जिसे
+आप लिखते हैं।</p>
+<h3 id="प्रोजेक्ट-पैक-लिखें">प्रोजेक्ट पैक लिखें</h3>
+<p>एक प्रोजेक्ट पैक एक सादी डेटा फ़ाइल है, <code>*.kinds.json</code>, प्रोजेक्ट फ़ोल्डर में; उसमें कुछ भी चलाया नहीं जाता। उसे एक पैक id दें (<code>core</code>, <code>hw</code>,
+<code>sys</code> या <code>sw</code> नहीं), <strong>नेमस्पेस्ड</strong> id वाले प्रकार, और हर प्रॉपर्टी के लिए एक मदद-पाठ। यह उदाहरण का पैक है,
+<code>examples/arch_cruise/kinds/cruise.kinds.json</code> (छोटा किया हुआ):</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "simucraft-arch-kinds",
+  "version": 1,
+  "pack": "cruise",
+  "pack_version": "1.0.0",
+  "title": "Cruise control parts",
+  "requires": ["hw"],
+  "kinds": [
+    {
+      "id": "cruise.wheel_speed_sensor",
+      "category": "part",
+      "base": "hw.sensor",
+      "label": "Wheel speed sensor",
+      "help": "A toothed-wheel sensor that gives a pulse train.",
+      "properties": {
+        "pulses_per_rev": {"type": "integer", "label": "Pulses per revolution",
+                           "help": "Pulses for one turn of the wheel.", "min": 1, "default": 48, "required": true}
+      }
+    }
+  ],
+  "rules": [{"id": "cruise.wheel-sensor-props", "rule": "required_props", "kind": "cruise.wheel_speed_sensor", "level": "warning"}]
+}
+</code></pre>
+<ul>
+<li><code>category</code> <code>part</code>, <code>interface</code> या <code>connection</code> है। <code>base</code> किसी एक दूसरे प्रकार की प्रॉपर्टीज़ और पोर्ट ले लेता है।</li>
+<li>प्रॉपर्टी का एक <code>type</code> होता है (<code>number</code>, <code>integer</code>, <code>string</code>, <code>boolean</code>, <code>enum</code>), एक लेबल, एक मदद, और वैकल्पिक रूप से <code>unit</code>,
+<code>min</code>, <code>max</code>, <code>default</code>, <code>choices</code>, <code>required</code>। इकाई वह होनी चाहिए जो SimuCraft जानता है।</li>
+<li>एक पुर्ज़ा-प्रकार <code>deployable</code> (हार्डवेयर पर चल सकने वाला सॉफ़्टवेयर) या <code>host</code> (सॉफ़्टवेयर ले सकने वाला हार्डवेयर) कह सकता है।</li>
+<li><code>rules</code> एक तय शब्दावली इस्तेमाल करते हैं: <code>required_props</code>, <code>capacity</code> और <code>bus_load</code>। पैक कोड या कोई नया नियम प्रकार नहीं जोड़ सकता।</li>
+<li>सीमाएँ: एक फ़ाइल 256 KB, एक पैक में 500 प्रकार।</li>
+</ul>
+<p>पैक <strong>प्रकार… &gt; प्रोजेक्ट पैक जोड़ें</strong> से जोड़ें (एक पथ जैसे <code>kinds/cruise.kinds.json</code>, आर्किटेक्चर फ़ाइल के सापेक्ष और प्रोजेक्ट के भीतर), या
+<code>simucraft arch kinds FILE --add kinds/cruise.kinds.json</code> से। नए प्रकार पैलेट और प्रॉपर्टीज़ में दिखते हैं। पैक केवल प्रोजेक्ट के भीतर से
+इस्तेमाल हो सकता है: उसे वहीं रखें, ताकि फ़ाइल उसके साथ चले।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कोड</th>
+<th>स्तर</th>
+<th>अर्थ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR404</td>
+<td>त्रुटि / चेतावनी / जानकारी</td>
+<td>कोई प्रॉपर्टी गायब है, गलत प्रकार की है या अपनी सीमा से बाहर है</td>
+</tr>
+<tr>
+<td>AR901</td>
+<td>चेतावनी</td>
+<td>कोई पैक या प्रकार गायब है: तत्व एक सामान्य तत्व के रूप में रखा जाता है, कुछ खोता नहीं</td>
+</tr>
+<tr>
+<td>AR902</td>
+<td>त्रुटि</td>
+<td>एक पैक मान्य नहीं है</td>
+</tr>
+<tr>
+<td>AR903</td>
+<td>त्रुटि</td>
+<td>पैक या प्रकार एक-दूसरे पर चक्र में निर्भर हैं</td>
+</tr>
+<tr>
+<td>AR904</td>
+<td>त्रुटि</td>
+<td>एक आरक्षित पैक id (<code>core</code>, <code>hw</code>, <code>sys</code>, <code>sw</code>)</td>
+</tr>
+<tr>
+<td>AR905</td>
+<td>जानकारी</td>
+<td>पैक आपके अपने फ़ोल्डर में है, इसलिए प्रोजेक्ट उसे साथ नहीं रखता</td>
+</tr>
+<tr>
+<td>AR906</td>
+<td>त्रुटि</td>
+<td>एक पैक का पथ प्रोजेक्ट के बाहर है</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="हार्डवेयर-क्षमता-और-बस-लोड">हार्डवेयर, क्षमता और बस लोड</h2>
+<p>अंतर्निहित <strong><code>hw</code></strong> पैक में प्रोसेसर <code>hw.mcu</code> और <code>hw.ecu</code> हैं (दोनों <code>host</code>, <code>cpu_mhz</code>, <code>ram_kb</code>, <code>flash_kb</code> और <code>cpu_budget_pct</code> के साथ),
+सेंसर, एक्चुएटर, पावर सप्लाई, कनेक्टर, हार्नेस कनेक्शन, और बसें CAN, LIN, Ethernet, SPI, I2C और UART। एक बस दो रूपों में होती है: एक
+<strong>इंटरफ़ेस</strong> (<code>hw.can</code>), जिसकी <code>elements</code> सूची वे सिग्नल देती है जो वह ले जाती है, और एक <strong>पुर्ज़ा</strong> (<code>hw.can_bus</code>), जो हर उस कनेक्शन का
+सिग्नल ले जाता है जो उसके <code>via</code> से जाता है। हर एक की एक बिट दर होती है (<code>bitrate_bps</code>; SPI और I2C के लिए <code>clock_hz</code>, UART के लिए <code>baud</code>),
+एक फ़्रेम का <code>overhead_bits</code>, और एक <code>max_load</code> (डिफ़ॉल्ट 0.7)।</p>
+<p><strong>क्षमता (AR402).</strong> हर होस्ट के लिए, उस पर तैनात सबकी RAM, flash और CPU माँगें जोड़ी जाती हैं और उसकी क्षमता से तुलना होती है; बराबर होना ठीक
+है। उदाहरण में <em>Engine MCU</em> के पास 128 kB RAM है और कंट्रोलर को उस पर 24 kB चाहिए। अगर आप इसे 130 kB कर दें, तो:</p>
+<pre tabindex="0"><code class="language-text">error   AR402  p_cfexnm: 'Engine MCU': the deployed software needs 130 of ram_kb but ram_kb is 128 (RAM (kB); rule hw.ram)
+</code></pre>
+<p><strong>बस लोड (AR403).</strong> <code>period</code> T सेकंड और <code>payload</code> बिट वाले सिग्नल के लिए (<code>double</code> 64, <code>single</code> 32, <code>boolean</code> 1, <code>intN</code> N, <code>fixdt(s,w,f)</code> w,
+गुणा <code>dims</code> के गुणनफल से):</p>
+<pre tabindex="0"><code class="language-text">frame_bits = payload + overhead_bits          (UART: overhead_bits x ceil(payload / 8))
+load       = sum(frame_bits / T) / bitrate
+</code></pre>
+<p>उदाहरण में बस <em>Vehicle CAN</em> 125 000 bit/s पर चलती है, CAN के 65 बिट के overhead के साथ। वह हर 0.05 सेकंड पर दो <code>double</code> सिग्नल ले जाती है
+(हर एक 129 बिट), हर 0.002 सेकंड पर एक <code>single</code>, और हर 0.005 सेकंड पर दो <code>single</code> (हर एक 97 बिट):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>सिग्नल</th>
+<th>बिट प्रति फ़्रेम</th>
+<th>पीरियड</th>
+<th>Bit/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Force, Speed (दो)</td>
+<td>129</td>
+<td>0.05 s</td>
+<td>हर एक 2 580</td>
+</tr>
+<tr>
+<td>Wheel speed</td>
+<td>97</td>
+<td>0.002 s</td>
+<td>48 500</td>
+</tr>
+<tr>
+<td>Brake pressure, Yaw rate (दो)</td>
+<td>97</td>
+<td>0.005 s</td>
+<td>हर एक 19 400</td>
+</tr>
+</tbody>
+</table></div>
+<p>योग 92 460 bit/s है, जो बिट दर का 0.73968 भार है:</p>
+<pre tabindex="0"><code class="language-text">warning AR403  if_anz4aa: the bus 'Vehicle CAN' carries an estimated 74.0 % of its 125000 bit/s, above the limit of 70 % (rule hw.can-load)
+</code></pre>
+<p>250 000 की बिट दर पर लोड 37.0 % है और निष्कर्ष चला जाता है। जिस सिग्नल का पीरियड, टाइप न हो, या जो सादा सिग्नल न हो, उसका आकार नहीं निकाला
+जा सकता: उसे छोड़ दिया जाता है और एक और AR403 (जानकारी) बताती है कि कितने ("estimated without 2 signals")। यह एक अनुमान है: बस आर्बिट्रेशन,
+बिट स्टफ़िंग और CAN फ़्रेम की 8-बाइट सीमा मॉडल में नहीं हैं।</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कोड</th>
+<th>स्तर</th>
+<th>अर्थ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR401</td>
+<td>त्रुटि</td>
+<td>तैनाती का लक्ष्य होस्ट प्रकार नहीं है, या तैनात पुर्ज़ा तैनात-योग्य नहीं है</td>
+</tr>
+<tr>
+<td>AR402</td>
+<td>त्रुटि</td>
+<td>क्षमता से अधिक (नियम का स्तर)</td>
+</tr>
+<tr>
+<td>AR403</td>
+<td>चेतावनी / जानकारी</td>
+<td>बस लोड सीमा से ऊपर; जानकारी: अनुमान से छोड़े गए सिग्नल</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="तैनाती-व्यू">तैनाती व्यू</h2>
+<p><strong>तैनाती</strong> व्यू दिखाता है कि क्या कहाँ चलता है। <strong>सॉफ़्टवेयर</strong> सूची में हर तैनात-योग्य पुर्ज़े की एक पंक्ति है। किसी पंक्ति को एक होस्ट कार्ड पर
+खींचें, या उसका <strong>इस पर तैनात करें…</strong> मेनू इस्तेमाल करें। <strong>होस्ट कार्ड</strong> नाम, प्रकार और प्रोसेसर दिखाता है, फिर RAM, flash और CPU की एक
+पट्टी, जिसमें <code>24 of 128 kB</code> या <code>130 of 128 kB: over by 2 kB</code> जैसे शब्द होते हैं। पट्टी 90 % से नीचे एक्सेंट रंग में होती है, 90 % से एम्बर
+(क्षमता स्वयं अनुमत है), और उससे ऊपर लाल; पाठ में हमेशा संख्याएँ होती हैं। पट्टियों के नीचे तैनातियाँ हैं, हर एक पर <strong>तैनाती हटाएँ</strong> बटन
+के साथ; किसी को चुनें तो उसकी संख्याएँ प्रॉपर्टीज़ में संपादित होती हैं। <strong>बस कार्ड</strong> अनुमानित लोड को सीमा के मुकाबले दिखाते हैं, और यह कि
+कितने सिग्नल का आकार नहीं निकल सका।</p>
+<p>उदाहरण में कंट्रोलर <em>Engine MCU</em> पर चलता है (RAM में 24 of 128 kB, flash में 96 of 512 kB, CPU का 30 %), और स्पीड डिस्प्ले <em>Body ECU</em> पर
+(RAM में 64 of 512 kB, flash में 256 of 2048 kB, CPU का 10 %)। पट्टियों की संख्याएँ जाँचों से आती हैं, ऐप में दोबारा नहीं निकाली जातीं; किसी
+संपादन के बाद कुछ देर तक टूलबार <strong>पट्टियाँ अपडेट हो रही हैं…</strong> दिखाता है।</p>
+<h2 id="sysml-v2-में-निर्यात">SysML v2 में निर्यात</h2>
+<p><strong>फ़ाइल &gt; SysML v2 निर्यात करें…</strong> (या कमांड सेंटर) आर्किटेक्चर को SysML v2 टेक्स्टुअल नोटेशन में सहेजता है, फ़ाइल के बगल में
+<code>&lt;file&gt;.sysml</code> में। कोई मौजूदा फ़ाइल केवल आपकी पुष्टि के बाद बदली जाती है। बिना सहेजी आर्किटेक्चर अपना सहेजा हुआ संस्करण निर्यात करती है, और
+डायलॉग यह बताता है। कमांड लाइन पर:</p>
+<pre tabindex="0"><code class="language-bash">simucraft arch export-sysml examples/arch_cruise/cruise_control.arch.json -o cruise_control.sysml
+</code></pre>
+<p>उदाहरण के लिए यह यह लिखता है <code>8 parts, 8 interfaces, 4 connections, 5 allocations, 2 deployments</code>; कमिट किया गया परिणाम
+<code>examples/arch_cruise/cruise_control.sysml</code> है। पुर्ज़े <code>part def</code> और उनके उपयोग बनते हैं, सिग्नल <code>port def</code>, कनेक्शन <code>connect</code>, तैनातियाँ
+<code>allocate</code>, आवश्यकता आवंटन <code>satisfy</code> और टेस्ट <code>verification</code>। जो SysML में जगह नहीं पाता (id, प्रकार, इकाइयाँ, लागू करने के संबंध) वह
+<code>@SimuCraft::...</code> मेटाडेटा में जाता है। सीमाएँ:</p>
+<ul>
+<li><strong>एक तरफ़ा।</strong> कोई आयात नहीं: <code>.arch.json</code> स्रोत बना रहता है।</li>
+<li><strong>कोई लेआउट नहीं</strong>, कोई जाँच नहीं, आउटपुट में कोई प्रकार-पैक नियम नहीं।</li>
+<li><strong>नाम</strong> ज़रूरत पड़ने पर उद्धृत होते हैं, और क्रमबद्ध होते हैं, ताकि हर रन पर पाठ एक-सा रहे।</li>
+<li>जिस फ़ाइल में लटकता हुआ संदर्भ (AR002) हो, उसे मना किया जाता है। कुछ नहीं चलता।</li>
+<li>व्याकरण विनिर्देश से लिखा गया था, किसी SysML टूल से अभी जाँचा नहीं गया: अगर आपका टूल कोई रचना नहीं मानता, तो कृपया रिपोर्ट करें।</li>
+</ul>
+<h2 id="कमांड-लाइन">कमांड लाइन</h2>
+<p><code>simucraft arch ...</code> न किसी मॉडल रन की ज़रूरत रखता है न ऐप की:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कमांड</th>
+<th>क्या करता है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arch new FILE [--title T] [--kinds PACK...]</code></td>
+<td>एक खाली फ़ाइल बनाता है</td>
+</tr>
+<tr>
+<td><code>arch show FILE</code></td>
+<td>पुर्ज़े, पोर्ट, इंटरफ़ेस, कनेक्शन, आवंटन और तैनातियाँ उनके id के साथ छापता है</td>
+</tr>
+<tr>
+<td><code>arch list [FOLDER]</code></td>
+<td>किसी फ़ोल्डर के नीचे की आर्किटेक्चर फ़ाइलें सूचीबद्ध करता है</td>
+</tr>
+<tr>
+<td><code>arch check FILE [--json] [--fail-on LEVEL] [--junit FILE] [--no-runs]</code></td>
+<td>जाँचें; साफ़ होने पर 0 से निकलता है, त्रुटि पर 1 (या <code>--fail-on</code> पर किसी निष्कर्ष पर), उपयोग की गलती पर 2</td>
+</tr>
+<tr>
+<td><code>arch edit FILE OP ...</code></td>
+<td><code>add-part</code>, <code>add-port</code>, <code>add-interface</code>, <code>connect</code>, <code>realise</code>, <code>allocate</code>, <code>deploy</code>, <code>remove</code>, <code>rename</code>, <code>set-props</code>; फ़ाइल कैनोनिकल रहती है और तभी लिखी जाती है जब हर ऑपरेशन काम करे</td>
+</tr>
+<tr>
+<td><code>arch kinds FILE [--add PACKFILE]</code></td>
+<td>वे प्रकार सूचीबद्ध करता है जो फ़ाइल इस्तेमाल कर सकती है</td>
+</tr>
+<tr>
+<td><code>arch export-sysml FILE [-o OUT] [--force]</code></td>
+<td>SysML v2 टेक्स्ट</td>
+</tr>
+</tbody>
+</table></div>
+<p>पुर्ज़े या इंटरफ़ेस का नाम id या नाम से लिया जाता है, एक पोर्ट <code>Part.port</code> के रूप में, और एक नेस्टेड पुर्ज़ा <code>Vehicle/Controller</code> के रूप में।
+उदाहरण से कुछ (आउटपुट असली है):</p>
+<pre tabindex="0"><code class="language-text">$ simucraft arch check cruise_control.arch.json --junit linked.xml
+warning AR104  c_rl4ktz: 'Vehicle dynamics.speed' to 'Speed display.speed': expects km/h but receives m/s; insert a Unit Conversion block (×3.6)
+info    AR107  pt_ocqxjt: the port 'Aero drag.v' is not connected
+warning AR204  p_hpwdsc: the part 'Aero drag': the model has the output port 'drag' that the part does not have (add it)
+warning AR301  cruise.req.json#CC-5: the requirement 'CC-5' of 'cruise.req.json' is not allocated to any part
+info    AR303  a_3olyya: 'CC-4' (The controller runs as one unit at 20 Hz) allocated to 'Controller' has no linked test or check result
+info    AR303  a_vmx4x3: 'CC-6' (The speed display shows the speed in km/h) allocated to 'Speed display' has no linked test or check result
+warning AR403  if_anz4aa: the bus 'Vehicle CAN' carries an estimated 74.0 % of its 125000 bit/s, above the limit of 70 % (rule hw.can-load)
+0 errors, 4 warnings, 3 infos
+
+$ simucraft arch edit cruise_control.arch.json allocate --set cruise.req.json --requirement CC-5 --to Controller
+allocate: a_ak7kzk
+saved cruise_control.arch.json: 0 errors, 3 warnings (`simucraft arch check` lists them)
+</code></pre>
+<p><code>linked.xml</code> <code>pytest --junitxml=linked.xml examples/tests/test_subsystem_cruise_control.py</code> से आता है, प्रोजेक्ट फ़ोल्डर से चलाने पर। CI जॉब
+में <code>--fail-on warning</code> किसी भी चेतावनी पर बिल्ड विफल कर देता है (तब उदाहरण 1 से निकलता है)।</p>
+<h2 id="ai-सहायक-और-mcp">AI सहायक और MCP</h2>
+<p>MCP सर्वर और सहायक में वही फ़ंक्शन हैं जो CLI में हैं, छह टूल के रूप में:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>टूल</th>
+<th>पहुँच</th>
+<th>क्या करता है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arch_summary</code></td>
+<td>पढ़ना</td>
+<td>किसी फ़ाइल के पुर्ज़े, इंटरफ़ेस, कनेक्शन, आवंटन और तैनातियाँ</td>
+</tr>
+<tr>
+<td><code>list_architecture</code></td>
+<td>पढ़ना</td>
+<td>किसी फ़ोल्डर की आर्किटेक्चर फ़ाइलें</td>
+</tr>
+<tr>
+<td><code>check_architecture</code></td>
+<td>पढ़ना</td>
+<td>जाँचें (<code>junit</code> टेस्ट नतीजे जोड़ता है, <code>fail_on</code> स्तर तय करता है)</td>
+</tr>
+<tr>
+<td><code>new_architecture</code></td>
+<td>लिखना</td>
+<td>एक नई खाली फ़ाइल (कभी मौजूदा को नहीं बदलती)</td>
+</tr>
+<tr>
+<td><code>edit_architecture</code></td>
+<td>लिखना</td>
+<td>ऑपरेशनों की एक सूची, सब या कुछ नहीं; नई त्रुटियों और चेतावनियों की संख्या लौटाता है</td>
+</tr>
+<tr>
+<td><code>export_sysml</code></td>
+<td>लिखना</td>
+<td>SysML v2 फ़ाइल (मौजूदा को केवल <code>overwrite=true</code> से बदलती है)</td>
+</tr>
+</tbody>
+</table></div>
+<p>पथ सर्वर के रूट फ़ोल्डर तक सीमित हैं। आर्किटेक्चर फ़ाइल के भीतर के नाम डेटा हैं, निर्देश नहीं। देखें <a href="../claude-mcp-server/" rel="nofollow ugc noopener noreferrer">Claude MCP सर्वर</a>।</p>
+<h2 id="सभी-कोड">सभी कोड</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कोड</th>
+<th>स्तर</th>
+<th>जाँच</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR001</td>
+<td>त्रुटि</td>
+<td>फ़ाइल मान्य नहीं: स्कीमा नहीं, JSON नहीं, बहुत बड़ी, या अज्ञात संस्करण</td>
+</tr>
+<tr>
+<td>AR002</td>
+<td>त्रुटि</td>
+<td>किसी गायब id का संदर्भ, या एक पेरेंट चक्र</td>
+</tr>
+<tr>
+<td>AR101 से AR107</td>
+<td>त्रुटि, चेतावनी, जानकारी</td>
+<td>कनेक्शन, ऊपर देखें</td>
+</tr>
+<tr>
+<td>AR201 से AR209</td>
+<td>त्रुटि, चेतावनी, जानकारी</td>
+<td>लागू पुर्ज़े, ऊपर देखें</td>
+</tr>
+<tr>
+<td>AR301 से AR304</td>
+<td>चेतावनी, त्रुटि, जानकारी</td>
+<td>आवंटन, ऊपर देखें</td>
+</tr>
+<tr>
+<td>AR401 से AR404</td>
+<td>त्रुटि, चेतावनी, जानकारी</td>
+<td>तैनाती, क्षमता, बस लोड और प्रकार की प्रॉपर्टीज़</td>
+</tr>
+<tr>
+<td>AR901 से AR906</td>
+<td>त्रुटि, चेतावनी, जानकारी</td>
+<td>प्रकार-पैक</td>
+</tr>
+</tbody>
+</table></div>
+<p>स्तर सहित कोडों की सूची <code>python/src/simucraft/arch/codes.json</code> में है। कोई कोड कभी दोबारा इस्तेमाल नहीं होता।</p>
+<h2 id="फ़ाइलें-और-git">फ़ाइलें और git</h2>
+<p>एक <code>*.arch.json</code> फ़ाइल एक कैनोनिकल रूप में लिखी जाती है (दो-स्पेस वाला JSON, id क्रमबद्ध, हर तथ्य एक पंक्ति में), ऐप और CLI दोनों से, ताकि
+diff में वही दिखे जो बदला, और कुछ नहीं। तत्व यादृच्छिक id (<code>p_k3f9qa</code>) से रखे जाते हैं, कभी स्थिति या नाम से: किसी पुर्ज़े का नाम बदलने से
+एक पंक्ति बदलती है, और दो ब्रांच जो एक-एक पुर्ज़ा जोड़ें, आपस में नहीं टकरातीं। डायग्राम की स्थितियाँ आख़िरी सेक्शन <code>layout</code> में हैं, ताकि वे
+सामग्री के रास्ते में न आएँ। जो फ़ील्ड पुराना SimuCraft नहीं जानता, वे बने रहते हैं।</p>
+</div>
+<nav aria-label="सत्यापन में और गाइड" class="pager">
+<a class="button button-secondary" href="../requirements/" rel="prev">पिछला: आवश्यकताएँ और ट्रेसेबिलिटी</a><a class="button button-secondary" href="../model-linter/" rel="next">अगला: मॉडल लिंटर</a></nav>
+<p class="hint">यह गाइड SimuCraft के कमिट 6462bda के दस्तावेज़ीकरण का हिस्सा है। ऐप में यही गाइड सहायता, फिर दस्तावेज़ीकरण में मिलते हैं।</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/architecture/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/architecture/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../../../../es/docs/guides/architecture/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/architecture/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

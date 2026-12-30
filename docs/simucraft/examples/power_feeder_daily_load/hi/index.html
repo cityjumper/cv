@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>एक दिन का फ़ीडर: pandapower से लोड फ़्लो और शॉर्ट सर्किट - SimuCraft उदाहरण</title>
+<meta content="A low-voltage feeder of a village: a 20 kV grid (250 MVA short-circuit power) feeds a 630 kVA transformer to 0.4 kV, and two cable sections run to the houses. The network is read from six CSV tables (examples/data/power_feeder/, written by examples/data/make_power_feeder.py) into a Power Network. A Power Flow solves it every 15 minutes for 24 hours; the load profile scales the houses and the PV profile scales the roof PV plant. Short Circuit gives the fault levels once, and Write Table saves them." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="एक दिन का फ़ीडर: pandapower से लोड फ़्लो और शॉर्ट सर्किट - SimuCraft उदाहरण" property="og:title"/>
+<meta content="A low-voltage feeder of a village: a 20 kV grid (250 MVA short-circuit power) feeds a 630 kVA transformer to 0.4 kV, and two cable sections run to the houses. The network is read from six CSV tables (examples/data/power_feeder/, written by examples/data/make_power_feeder.py) into a Power Network. A Power Flow solves it every 15 minutes for 24 hours; the load profile scales the houses and the PV profile scales the roof PV plant. Short Circuit gives the fault levels once, and Write Table saves them." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-power-systems">पावर सिस्टम</a></li>
+<li aria-current="page" lang="en">Feeder over a day: load flow and short circuit with pandapower</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">एक दिन का फ़ीडर: pandapower से लोड फ़्लो और शॉर्ट सर्किट</h1>
+<div class="lead" lang="hi"><p>एक गाँव का लो-वोल्टेज फ़ीडर: एक 20 kV ग्रिड (250 MVA शॉर्ट-सर्किट पावर) 630 kVA ट्रांसफ़ॉर्मर के ज़रिए 0.4 kV तक पहुँचाता है, और दो केबल खंड घरों तक जाते हैं। नेटवर्क छह CSV तालिकाओं (<code>examples/data/power_feeder/</code>, <code>examples/data/make_power_feeder.py</code> द्वारा लिखी गई) से पढ़कर एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Power Network</a> में बनता है। एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Power Flow</a> हर 15 मिनट पर 24 घंटे के लिए इसे हल करता है; लोड प्रोफ़ाइल घरों को और PV प्रोफ़ाइल छत के PV प्लांट को स्केल करती है। <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Short Circuit</a> फ़ॉल्ट स्तर एक बार देता है, और <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Write Table</a> उन्हें सहेजता है।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>उन्नत</span>
+<span class="badge badge-warn"><span aria-hidden="true" class="badge-mark">!</span>केवल स्क्रीनशॉट</span> </p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-power-systems">पावर सिस्टम</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">ETL</span><span class="chip">Logic and Bit Operations</span><span class="chip">Power Systems</span><span class="chip">Sinks</span><span class="chip">Sources</span><span class="chip">Verification</span></dd></div><div><dt>टैग</dt><dd class="chips" lang="en"><span class="chip">needs-power</span></dd></div><div><dt>आवश्यकताएँ</dt><dd class="chips" lang="en"><span class="chip">power</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="power_feeder_daily_load.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=power_feeder_daily_load">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/power_feeder_daily_load.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/power_feeder_daily_load-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Feeder over a day: load flow and short circuit with pandapower" decoding="async" fetchpriority="high" height="891" loading="eager" src="../../../static/gallery/power_feeder_daily_load-diagram-light.webp" width="799"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/power_feeder_daily_load-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/power_feeder_daily_load-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>ब्लॉक</th>
+<th>मॉडल</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Buses</em>, <em>External grid</em>, <em>Transformer</em>, <em>Cables</em>, <em>Houses</em>, <em>Roof PV</em> (Read Table)</td>
+<td>हर pandapower तालिका के लिए एक CSV: <code>bus</code>, <code>ext_grid</code>, <code>trafo</code>, <code>line</code>, <code>load</code>, <code>sgen</code></td>
+</tr>
+<tr>
+<td><em>Feeder</em> (Power Network)</td>
+<td>स्रोत <em>tables</em>, तालिकाएँ <code>bus, ext_grid, trafo, line, load, sgen</code></td>
+</tr>
+<tr>
+<td><em>Day profile</em> (Read Table), <em>Profile</em> (Table To Signals)</td>
+<td><code>power_feeder_profiles.csv</code>: हर 900 s पर <code>load_pu</code> और <code>pv_pu</code>, दो सिग्नल के रूप में</td>
+</tr>
+<tr>
+<td><em>Load flow</em> (Power Flow)</td>
+<td><math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> = 900 s; इनपुट <code>load[*].scaling</code> और <code>sgen[PV End].scaling</code>; आउटपुट <em>End</em> और <em>Mid</em> पर वोल्टेज, ट्रांसफ़ॉर्मर और <em>Cable 1</em> की लोडिंग, <code>losses_mw</code> और <code>converged</code></td>
+</tr>
+<tr>
+<td><em>Undervoltage</em> (Relational Operator), <em>EN 50160 band</em> (Check Bounds)</td>
+<td>यदि अंत का वोल्टेज 0.95 pu से नीचे हो तो चिह्नित (यह इस उदाहरण की योजना-सीमा है, किसी मानक की सीमा नहीं); आवश्यकता EN 50160 की सीमाओं से प्रेरित एक सरल जाँच है कि हर 15 मिनट का मान 0.90 से 1.10 pu (<math display="inline"><mrow><msub><mi>U</mi><mi>n</mi></msub><mi>±</mi><mn>10</mn></mrow></math> %) के भीतर रहे</td>
+</tr>
+<tr>
+<td><em>Fault levels</em> (Short Circuit), <em>Fault CSV</em> (Write Table)</td>
+<td>पीक धारा के साथ अधिकतम तीन-फ़ेज़ धाराएँ, <code>out/power_feeder_fault_levels.csv</code> में लिखी गईं</td>
+</tr>
+</tbody>
+</table></div>
+<p>फ़ीडर: ट्रांसफ़ॉर्मर 20/0.4 kV, <math display="inline"><mrow><msub><mi>u</mi><mi>k</mi></msub></mrow></math> = 6 %; <em>Cable 1</em> 150 m NAYY 4x150 SE से <em>Mid</em> तक (घरों का पीक लोड 40 kW); <em>Cable 2</em> 200 m NAYY 4x50 SE से <em>End</em> तक (60 kW, साथ में छत का 80 kW PV)। प्रोफ़ाइल चिकने वक्र हैं, मापन नहीं: रात में लोड उसके पीक का 0.30 है, 07:30 पर एक उभार है और शाम 19:00 पर चरम पर है; PV प्रोफ़ाइल 06:00 से 18:00 तक सूरज का अनुसरण करती है।</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">गणितीय पृष्ठभूमि</h2>
+<p>AC पावर फ़्लो हर बस पर पावर संतुलन <math display="inline"><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><msub><mo>∑</mo><mi>k</mi></msub><msubsup><mi>Y</mi><mrow><mi>i</mi><mi>k</mi></mrow><mo>*</mo></msubsup><msubsup><mi>V</mi><mi>k</mi><mo>*</mo></msubsup></mrow></math> से बस के जटिल वोल्टेज <math display="inline"><mrow><mi>V</mi></mrow></math> निकालता है, जिसमें ग्रिड 1.0 pu पर स्लैक बस है। pandapower इसे Newton-Raphson से हल करता है, हर स्टेप को पिछले परिणाम से शुरू करते हुए। फ़ीडर के लिए, हर खंड पर वोल्टेज ड्रॉप लगभग <math display="inline"><mrow><mi>Δ</mi><mi>U</mi><mo>≈</mo><mo stretchy="false">(</mo><mi>R</mi><mi>P</mi><mo>+</mo><mi>X</mi><mi>Q</mi><mo stretchy="false">)</mo><mo>/</mo><mi>U</mi></mrow></math> है, इसीलिए शाम के लोड वाली पतली <em>Cable 2</em> सबसे कम वोल्टेज देती है, और दोपहर का PV प्लांट, जो केबल में वापस फ़ीड करता है, वोल्टेज को ग्रिड के 1.0 pu से ऊपर उठाता है। फ़ॉल्ट धारा <math display="inline"><mrow><msup><msubsup><mi>I</mi><mi>k</mi><mi>′</mi></msubsup><mi>′</mi></msup><mo>=</mo><mi>c</mi><mspace></mspace><msub><mi>U</mi><mi>n</mi></msub><mo>/</mo><mo stretchy="false">(</mo><msqrt><mn>3</mn></msqrt><mspace></mspace><mo stretchy="false">|</mo><msub><mi>Z</mi><mi>k</mi></msub><mo stretchy="false">|</mo><mo stretchy="false">)</mo></mrow></math> है, जिसमें IEC 60909 का वोल्टेज फ़ैक्टर <math display="inline"><mrow><mi>c</mi><mo>=</mo><mn>1.1</mn></mrow></math> है।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">परिणाम</h2>
+<p>रन से कॉपी किए गए (मॉडल टेस्ट इन्हें फिर से गणना करता है; टेस्ट में लिखा backward-forward sweep वोल्टेज से 3e-4 pu के भीतर सहमत है):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मात्रा</th>
+<th>रात (00:00)</th>
+<th>दोपहर (12:00)</th>
+<th>शाम का पीक (19:00)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>लोड प्रोफ़ाइल <math display="inline"><mrow><mi>l</mi></mrow></math>, PV प्रोफ़ाइल</td>
+<td>0.3000, 0</td>
+<td>0.4111, 1.0</td>
+<td>1.0, 0</td>
+</tr>
+<tr>
+<td><em>End</em> पर वोल्टेज</td>
+<td>0.9763 pu</td>
+<td>1.0468 pu</td>
+<td>0.9167 pu</td>
+</tr>
+<tr>
+<td><em>Mid</em> पर वोल्टेज</td>
+<td>0.9918 pu</td>
+<td>1.0052 pu</td>
+<td>0.9715 pu</td>
+</tr>
+<tr>
+<td>ट्रांसफ़ॉर्मर लोडिंग</td>
+<td>5.36 %</td>
+<td>6.18 %</td>
+<td>18.08 %</td>
+</tr>
+<tr>
+<td><em>Cable 1</em> की लोडिंग</td>
+<td>17.2 %</td>
+<td>20.8 %</td>
+<td>60.0 %</td>
+</tr>
+<tr>
+<td>लॉस</td>
+<td>1.7 kW</td>
+<td>3.8 kW</td>
+<td>7.7 kW</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>सबसे कम अंत-वोल्टेज 19:00 पर 0.9167 pu है और सबसे अधिक 11:30 पर 1.0474 pu, इसलिए <em>EN 50160 band</em> आवश्यकता (हर 15 मिनट का मान 0.90 से 1.10 pu के भीतर) पास होती है। यह अनुपालन परीक्षण नहीं है: EN 50160 स्वयं एक सप्ताह के 95 % समय में 10 मिनट के औसत मान <math display="inline"><mrow><msub><mi>U</mi><mi>n</mi></msub></mrow></math> के <math display="inline"><mrow><mi>±</mi><mn>10</mn></mrow></math> % के भीतर, और हर समय +10 % / −15 % के भीतर माँगता है। अंत का वोल्टेज 17:30 से 20:45 तक, 14 स्टेप के लिए 0.95 pu से नीचे है।</li>
+<li>PV के बिना (वही मॉडल, पर जिसकी प्रोफ़ाइल में <code>pv_pu</code> 0 है) दोपहर 12 बजे <em>End</em> का वोल्टेज 0.9673 pu होता: PV प्लांट उसे 0.0794 pu, लगभग 8 %, ऊपर उठाता है। PV कनेक्शन के लिए वोल्टेज-वृद्धि सीमा इसी के बारे में है।</li>
+<li>दिन भर का नेटवर्क लॉस 67.0 kWh (15 मिनट के 96 अंतरालों पर ट्रेपेज़ॉइड नियम, मॉडल टेस्ट द्वारा दर्ज लॉस से गणना) है, जिसका पीक 7.68 kW है 19:00 पर।</li>
+</ul>
+<p>फ़ॉल्ट स्तर (अधिकतम, तीन-फ़ेज़, PV इनवर्टर <math display="inline"><mrow><mi>k</mi><msub><mi>I</mi><mi>n</mi></msub></mrow></math> के साथ योगदान करता है, <math display="inline"><mrow><mi>k</mi><mo>=</mo><mn>1.2</mn></mrow></math>):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>बस</th>
+<th><math display="inline"><mrow><msup><msubsup><mi>I</mi><mi>k</mi><mi>′</mi></msubsup><mi>′</mi></msup></mrow></math></th>
+<th><math display="inline"><mrow><msup><msubsup><mi>S</mi><mi>k</mi><mi>′</mi></msubsup><mi>′</mi></msup></mrow></math></th>
+<th><math display="inline"><mrow><msub><mi>R</mi><mi>k</mi></msub></mrow></math></th>
+<th><math display="inline"><mrow><msub><mi>X</mi><mi>k</mi></msub></mrow></math></th>
+<th><math display="inline"><mrow><msub><mi>i</mi><mi>p</mi></msub></mrow></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grid (20 kV)</td>
+<td>7.220 kA</td>
+<td>250.12 MVA</td>
+<td>0.1751 Ω</td>
+<td>1.7513 Ω</td>
+<td>17.82 kA</td>
+</tr>
+<tr>
+<td>Substation (0.4 kV)</td>
+<td>15.971 kA</td>
+<td>11.065 MVA</td>
+<td>0.00263 Ω</td>
+<td>0.01586 Ω</td>
+<td>36.34 kA</td>
+</tr>
+<tr>
+<td>Mid</td>
+<td>5.969 kA</td>
+<td>4.136 MVA</td>
+<td>0.03383 Ω</td>
+<td>0.02786 Ω</td>
+<td>8.816 kA</td>
+</tr>
+<tr>
+<td>End</td>
+<td>1.683 kA</td>
+<td>1.166 MVA</td>
+<td>0.16223 Ω</td>
+<td>0.04446 Ω</td>
+<td>2.423 kA</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Grid</em> पर 250.12 MVA ग्रिड के 250 MVA और PV इन्वर्टर के 0.12 MVA (<math display="inline"><mrow><mi>k</mi><msub><mi>I</mi><mi>n</mi></msub></mrow></math>) का योग है; यह योगदान अन्य पंक्तियों में भी शामिल है।</p>
+<p>केबलों के साथ इम्पीडेंस ठीक उनके डेटा के अनुसार बढ़ता है: <em>Substation</em> से <em>Mid</em> तक <math display="inline"><mrow><mi>R</mi></mrow></math> में 0.208 · 0.15 = 0.0312 Ω, और <em>Mid</em> से <em>End</em> तक 0.642 · 0.20 = 0.1284 Ω। फ़ीडर के अंत में फ़ॉल्ट धारा केवल 1.68 kA है, जो ट्रांसफ़ॉर्मर पर की धारा का दसवाँ हिस्सा है, और यह प्रोटेक्शन सेटिंग के लिए मायने रखता है: वहाँ भी एक फ़्यूज़ को ट्रिप करना होगा।</p>
+<div><div class="callout callout-info" role="note">
+<p class="callout-title">रन के कोई नतीजे नहीं</p> <p>गैलरी बनाते समय SimuCraft ने यह उदाहरण नहीं चलाया: <span lang="en">needs power</span>। ऊपर का डायग्राम मॉडल का स्क्रीनशॉट है।</p>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">इसे आज़माएँ</h2>
+<ol>
+<li><code>load.csv</code> में <em>Houses End</em> का <code>p_mw</code> धीरे-धीरे बढ़ाएँ: <em>EN 50160 band</em> आवश्यकता विफल होने से पहले फ़ीडर कितना लोड ढोता है?</li>
+<li>PV प्लांट की प्रोफ़ाइल 0 करके उसे बंद करें, या <code>sgen.csv</code> में 0.15 MW करें, और दोपहर के <em>End</em> वोल्टेज को 1.05 pu के मुकाबले देखें।</li>
+<li><em>Load flow</em> में दूसरा इनपुट जोड़ें, <code>trafo[*].tap_pos</code>, −1 या 1 वाले Constant से: एक टैप स्टेप 2.5 % है।</li>
+<li><em>Fault levels</em> का <em>Case</em> <em>min</em> पर सेट करें, सबसे कम फ़ॉल्ट स्तर के लिए (प्रोटेक्शन सेटिंग के लिए)।</li>
+<li>किसी CSV में गलत बस-नाम डालें, और वह त्रुटि संदेश देखें जो तालिका और पंक्ति का नाम बताता है।</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">संदर्भ</h2>
+<ul>
+<li>Thurner et al., pandapower: an open-source Python tool for convenient modeling, analysis and optimization of electric power systems, IEEE Trans. Power Systems 33(6), 2018.</li>
+<li>IEC 60909-0:2016, Short-circuit currents in three-phase a.c. systems.</li>
+<li>EN 50160, Voltage characteristics of electricity supplied by public distribution systems.</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Check Bounds</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Constant</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Power Flow</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Power Network</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Read Table</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Relational Operator</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Short Circuit</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Table To Signals</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Write Table</a></li> </ul>
+</section>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

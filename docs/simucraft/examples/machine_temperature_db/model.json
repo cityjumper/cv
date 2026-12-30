@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "3600",
+    "step": "1"
+  },
+  "workspace": "machine = 1     # machines.id in data/factory.db (1 pump, 2 fan, 3 compressor)\ntau = 600       # thermal time constant [s]\nR = 2.0         # temperature rise per kW [degC/kW]\nambient = 20    # [degC]\n",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "From Database",
+      "name": "Measured load",
+      "pos": [
+        40,
+        60
+      ],
+      "params": {
+        "database": "data/factory.db",
+        "query": "SELECT t, load_kw FROM measurements WHERE machine_id = :machine ORDER BY t",
+        "columns": "load_kw"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Transfer Fcn",
+      "name": "Thermal model",
+      "pos": [
+        220,
+        45
+      ],
+      "params": {
+        "numerator": "[R]",
+        "denominator": "[tau 1]"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Constant",
+      "name": "Ambient",
+      "pos": [
+        220,
+        140
+      ],
+      "params": {
+        "value": "ambient"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Sum",
+      "name": "Sum",
+      "pos": [
+        380,
+        60
+      ],
+      "params": {
+        "signs": "++"
+      }
+    },
+    {
+      "id": 5,
+      "type": "From Database",
+      "name": "Measured temperature",
+      "pos": [
+        40,
+        230
+      ],
+      "params": {
+        "database": "data/factory.db",
+        "query": "SELECT t, temperature_c FROM measurements WHERE machine_id = :machine ORDER BY t",
+        "columns": "temperature_c"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Scope",
+      "name": "Temperature",
+      "pos": [
+        520,
+        80
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Temperature (degC): model, measured"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "load_kw",
+      "log": true
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        1
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ],
+      "name": "model_c",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ],
+      "name": "measured_c",
+      "log": true
+    }
+  ]
+}

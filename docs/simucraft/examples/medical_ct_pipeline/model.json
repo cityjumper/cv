@@ -1,0 +1,419 @@
+{
+  "version": 1,
+  "description": "Synthetic CT: window, filter, segment and measure a Shepp-Logan head phantom, then rigidly register a rotated and shifted copy.",
+  "sim": {
+    "stop_time": "0.2",
+    "step": "0.1",
+    "solver": "ode1"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Medical Phantom",
+      "name": "Fixed CT",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "phantom": "Shepp-Logan 3D",
+        "size": "48",
+        "spacing": "[1 1 1]",
+        "noise": "10",
+        "seed": "0",
+        "rotation": "0",
+        "shift": "[0 0 0]"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Intensity Window",
+      "name": "Window",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "mode": "Window",
+        "preset": "CT soft tissue 40/400",
+        "center": "40",
+        "width": "400",
+        "p_low": "1",
+        "p_high": "99"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Volume Filter",
+      "name": "Smooth",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "filter": "Gaussian",
+        "size": "1",
+        "dims": "3D"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Volume Threshold",
+      "name": "Segment",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "method": "Range",
+        "lower": "0.425",
+        "upper": "0.55",
+        "largest_component": "true",
+        "fill_holes": "true"
+      }
+    },
+    {
+      "id": 5,
+      "type": "ROI Statistics",
+      "name": "ROI",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {}
+    },
+    {
+      "id": 6,
+      "type": "Display",
+      "name": "ROI voxels, mL, mean, std, min, max",
+      "pos": [
+        910,
+        80
+      ],
+      "params": {
+        "format": "short"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Medical Phantom",
+      "name": "Moving CT",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "phantom": "Shepp-Logan 3D",
+        "size": "48",
+        "spacing": "[1 1 1]",
+        "noise": "10",
+        "seed": "1",
+        "rotation": "6",
+        "shift": "[0 3 -2]"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Rigid Registration",
+      "name": "Register",
+      "pos": [
+        230,
+        190
+      ],
+      "params": {
+        "dims": "3D",
+        "metric": "Normalised cross-correlation",
+        "levels": "3",
+        "max_iter": "6"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Display",
+      "name": "tz ty tx rz ry rx",
+      "pos": [
+        910,
+        190
+      ],
+      "params": {
+        "format": "short"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Display",
+      "name": "NCC metric",
+      "pos": [
+        910,
+        300
+      ],
+      "params": {
+        "format": "short"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Volume Slice",
+      "name": "Window slice",
+      "pos": [
+        400,
+        190
+      ],
+      "params": {
+        "view": "Axial",
+        "mode": "Slice",
+        "position": "0.5"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Volume Slice",
+      "name": "Mask slice",
+      "pos": [
+        740,
+        190
+      ],
+      "params": {
+        "view": "Axial",
+        "mode": "Slice",
+        "position": "0.5"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Volume Slice",
+      "name": "Registered slice",
+      "pos": [
+        400,
+        300
+      ],
+      "params": {
+        "view": "Axial",
+        "mode": "Slice",
+        "position": "0.5"
+      }
+    },
+    {
+      "id": 14,
+      "type": "Image Viewer",
+      "name": "Windowed",
+      "pos": [
+        910,
+        410
+      ],
+      "params": {
+        "sample_time": "0.1",
+        "max_width": "192",
+        "colormap": "gray"
+      }
+    },
+    {
+      "id": 15,
+      "type": "Image Viewer",
+      "name": "Segmentation",
+      "pos": [
+        910,
+        520
+      ],
+      "params": {
+        "sample_time": "0.1",
+        "max_width": "192",
+        "colormap": "gray"
+      }
+    },
+    {
+      "id": 16,
+      "type": "Image Viewer",
+      "name": "Registered",
+      "pos": [
+        910,
+        630
+      ],
+      "params": {
+        "sample_time": "0.1",
+        "max_width": "192",
+        "colormap": "gray"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "hu"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "windowed"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "smoothed"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ],
+      "name": "mask"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        1,
+        1
+      ],
+      "dst": [
+        5,
+        2
+      ],
+      "name": "spacing"
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ],
+      "name": "roi"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        1
+      ]
+    },
+    {
+      "src": [
+        8,
+        1
+      ],
+      "dst": [
+        9,
+        0
+      ],
+      "name": "params"
+    },
+    {
+      "src": [
+        8,
+        2
+      ],
+      "dst": [
+        10,
+        0
+      ],
+      "name": "metric"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ]
+    },
+    {
+      "src": [
+        11,
+        0
+      ],
+      "dst": [
+        14,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ]
+    },
+    {
+      "src": [
+        12,
+        0
+      ],
+      "dst": [
+        15,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        13,
+        0
+      ]
+    },
+    {
+      "src": [
+        13,
+        0
+      ],
+      "dst": [
+        16,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>डिस्क्रीट-इवेंट सिमुलेशन का गणित - SimuCraft गाइड</title>
+<meta content="यह गाइड Discrete Event लाइब्रेरी के पीछे का गणित समझाती है: समय कैसे आगे बढ़ता है, यादृच्छिक संख्याएँ और आगमन कैसे बनते हैं, ब्लॉक कौन-से कतार नियम मानते हैं, सांख्यिकी कैसे गणना होती है और परिणामों को कतार सिद्धांत से…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/discrete-event-mathematics" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/discrete-event-mathematics" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/discrete-event-mathematics" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/discrete-event-mathematics" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/discrete-event-mathematics" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/discrete-event-mathematics" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/discrete-event-mathematics" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="डिस्क्रीट-इवेंट सिमुलेशन का गणित - SimuCraft गाइड" property="og:title"/>
+<meta content="यह गाइड Discrete Event लाइब्रेरी के पीछे का गणित समझाती है: समय कैसे आगे बढ़ता है, यादृच्छिक संख्याएँ और आगमन कैसे बनते हैं, ब्लॉक कौन-से कतार नियम मानते हैं, सांख्यिकी कैसे गणना होती है और परिणामों को कतार सिद्धांत से…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/discrete-event-mathematics" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">उदाहरण</a>
+
+<a href="../../../languages/">भाषाएँ</a>
+<a aria-current="true" href="../../">दस्तावेज़</a>
+<a href="../../../about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रम्ब" class="breadcrumb">
+<ol>
+<li><a href="../../">दस्तावेज़</a></li>
+<li><a href="../../#group-domains">डोमेन</a></li>
+<li aria-current="page" lang="hi">डिस्क्रीट-इवेंट सिमुलेशन का गणित</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">डिस्क्रीट-इवेंट सिमुलेशन का गणित</h1>
+<p class="lead" lang="hi">यह गाइड Discrete Event लाइब्रेरी के पीछे का गणित समझाती है: समय कैसे आगे बढ़ता है, यादृच्छिक संख्याएँ और आगमन कैसे बनते हैं, ब्लॉक कौन-से कतार नियम मानते हैं, सांख्यिकी कैसे गणना होती है और परिणामों को कतार सिद्धांत से…</p></header>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/discrete-event-mathematics/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/discrete-event-mathematics/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../../../../es/docs/guides/discrete-event-mathematics/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/discrete-event-mathematics/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>इस पेज पर</summary>
+<ul lang="hi">
+<li class="toc-2"><a href="#1-डिस्क्रीट-इवेंट-गतिकी">1. डिस्क्रीट-इवेंट गतिकी</a></li>
+<li class="toc-3"><a href="#समय-आधारित-इंजन-के-साथ-युग्मन">समय-आधारित इंजन के साथ युग्मन</a></li>
+<li class="toc-2"><a href="#2-यादृच्छिक-संख्याएँ">2. यादृच्छिक संख्याएँ</a></li>
+<li class="toc-3"><a href="#जनरेटर-और-धाराएँ">जनरेटर और धाराएँ</a></li>
+<li class="toc-3"><a href="#वितरण">वितरण</a></li>
+<li class="toc-2"><a href="#3-आगमन-प्रक्रियाएँ">3. आगमन प्रक्रियाएँ</a></li>
+<li class="toc-2"><a href="#4-कतारें-सर्वर-और-ब्लॉकिंग">4. कतारें, सर्वर और ब्लॉकिंग</a></li>
+<li class="toc-3"><a href="#कतार-नियम">कतार नियम</a></li>
+<li class="toc-3"><a href="#क्षमताएँ-slots-तंत्र">क्षमताएँ: Slots तंत्र</a></li>
+<li class="toc-3"><a href="#सेवा-के-बाद-ब्लॉकिंग">सेवा के बाद ब्लॉकिंग</a></li>
+<li class="toc-3"><a href="#खराबियाँ">खराबियाँ</a></li>
+<li class="toc-2"><a href="#5-संसाधन-रूटिंग-और-बैचिंग">5. संसाधन, रूटिंग और बैचिंग</a></li>
+<li class="toc-2"><a href="#6-सांख्यिकी">6. सांख्यिकी</a></li>
+<li class="toc-3"><a href="#लिटिल-का-नियम">लिटिल का नियम</a></li>
+<li class="toc-2"><a href="#7-आउटपुट-विश्लेषण">7. आउटपुट विश्लेषण</a></li>
+<li class="toc-3"><a href="#simucraft-में-simucraftdesexperiment">SimuCraft में: simucraft.des.experiment</a></li>
+<li class="toc-2"><a href="#8-कतार-सिद्धांत-से-सत्यापन">8. कतार सिद्धांत से सत्यापन</a></li>
+<li class="toc-2"><a href="#9-एनिमेशन">9. एनिमेशन</a></li>
+<li class="toc-2"><a href="#संदर्भ">संदर्भ</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="hi">
+<p>यह गाइड <a href="../discrete-event-simulation/" rel="nofollow ugc noopener noreferrer">Discrete Event</a> लाइब्रेरी के पीछे का गणित समझाती है: समय कैसे आगे बढ़ता है, यादृच्छिक
+संख्याएँ और आगमन कैसे बनते हैं, ब्लॉक कौन-से कतार नियम मानते हैं, सांख्यिकी कैसे गणना होती है और परिणामों को कतार सिद्धांत से कैसे जाँचा गया।
+हर खंड बताता है कि SimuCraft वास्तव में क्या करता है और आगे कहाँ पढ़ें। कोड <code>python/src/simucraft/des/</code> (कर्नेल, यादृच्छिक चर, निर्यात) और
+<code>python/src/simucraft/library/des.py</code> (ब्लॉक) में है।</p>
+<h2 id="1-डिस्क्रीट-इवेंट-गतिकी">1. डिस्क्रीट-इवेंट गतिकी</h2>
+<p>डिस्क्रीट-इवेंट प्रणाली की अवस्था <math display="inline"><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> केवल इवेंट समयों <math display="inline"><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>≤</mo><msub><mi>t</mi><mn>2</mn></msub><mo>≤</mo><mo>…</mo></mrow></math> पर बदलती है और उनके बीच स्थिर रहती है (खंडशः स्थिर पथ)।
+इसलिए सिमुलेशन निर्धारित इवेंट्स की एक <strong>भविष्य इवेंट सूची</strong> (FEL) रखता है और बार-बार:</p>
+<ol>
+<li>FEL से सबसे पहला इवेंट <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo>,</mo><msub><mi>e</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></math> निकालता है,</li>
+<li>घड़ी को <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub></mrow></math> पर सेट करता है,</li>
+<li><math display="inline"><mrow><msub><mi>e</mi><mi>k</mi></msub></mrow></math> चलाता है, जो अवस्था बदलता है और भविष्य के इवेंट निर्धारित या रद्द कर सकता है।</li>
+</ol>
+<p>इसे <em>next-event time advance</em> कहते हैं (Law, अध्याय 1)। SimuCraft <strong>process-interaction</strong> दृष्टिकोण अपनाता है: हर एंटिटी एक SimPy प्रक्रिया
+(Python जनरेटर) है जो ब्लॉक से ब्लॉक जाती है और इवेंट देकर प्रतीक्षा करती है (<code>timeout(d)</code>, क्षमता मिलना, गेट खुलना)। SimPy FEL को
+<math display="inline"><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mtext>प्राथमिकता</mtext><mo>,</mo><mtext>प्रविष्टि क्रमांक</mtext><mo stretchy="false">)</mo></mrow></math> के अनुसार क्रमित बाइनरी हीप में रखता है, इसलिए एक साथ होने वाले इवेंट एक तय, दोहराए जा सकने वाले
+क्रम में चलते हैं (Matloff; SimPy दस्तावेज़)। <math display="inline"><mrow><mi>n</mi></mrow></math> लंबित इवेंट्स के लिए निकालने और डालने की लागत <math display="inline"><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></mrow></math> है।</p>
+<h3 id="समय-आधारित-इंजन-के-साथ-युग्मन">समय-आधारित इंजन के साथ युग्मन</h3>
+<p>किसी मॉडल के सभी डिस्क्रीट-इवेंट ब्लॉक एक नेटवर्क ब्लॉक से बदल दिए जाते हैं, जिसके पास एक <code>simpy.Environment</code> होता है। सॉल्वर के हर मुख्य स्टेप
+<math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> पर:</p>
+<ol>
+<li><strong>output</strong> — <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub><mo>≤</mo><msub><mi>t</mi><mi>j</mi></msub></mrow></math> वाले सभी इवेंट चलाए जाते हैं (<code>run(until=t_j)</code>, फिर ठीक <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> पर अंकित इवेंट), और सांख्यिकी आउटपुट पढ़े जाते हैं:
+वे <math display="inline"><mrow><msubsup><mi>t</mi><mi>j</mi><mrow><mo>+</mo></mrow></msubsup></mrow></math> पर की अवस्था हैं;</li>
+<li><strong>update</strong> — सिग्नल इनपुट <math display="inline"><mrow><mi>u</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></math> लैच होते हैं; उनके प्रभाव (गेट खुलता है, सर्वरों की संख्या बदलती है, आगमन दर बदलती है) <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> पर के इवेंट हैं,
+जो <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> के आउटपुट पढ़े जाने के बाद तुरंत चलाए जाते हैं।</li>
+</ol>
+<p>नेटवर्क में डायरेक्ट फ़ीडथ्रू नहीं है: <math display="inline"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math> पर पढ़ा गया इनपुट <math display="inline"><mrow><msub><mi>t</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math> से आउटपुट को प्रभावित करता है। इसलिए इससे गुज़रने वाले फ़ीडबैक लूप (कतार की
+लंबाई → लॉजिक → गेट) सुपरिभाषित हैं, कोई बीजगणितीय लूप नहीं। इवेंट समय सटीक हैं और स्टेप <math display="inline"><mrow><mi>h</mi></mrow></math> पर निर्भर नहीं करते। केवल सिग्नलों से आदान-प्रदान
+नमूना-आधारित है: दो स्टेप के बीच बदलने वाला सिग्नल अधिकतम <math display="inline"><mrow><mi>h</mi></mrow></math> की देरी से असर करता है। यह हाइब्रिड सिमुलेशन का सामान्य <em>master-step</em> युग्मन है
+(Zeigler आदि, अध्याय 9)। सॉल्वर के बीच के चरण (Runge–Kutta मध्य बिंदु) पिछले मुख्य स्टेप के आउटपुट देखते हैं, इसलिए इवेंट घड़ी कभी पीछे नहीं जाती।</p>
+<h2 id="2-यादृच्छिक-संख्याएँ">2. यादृच्छिक संख्याएँ</h2>
+<h3 id="जनरेटर-और-धाराएँ">जनरेटर और धाराएँ</h3>
+<p>मान NumPy के डिफ़ॉल्ट बिट जनरेटर <strong>PCG64</strong> (O'Neill 2014) से आते हैं, जिसकी अवधि <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>128</mn></mrow></msup></mrow></math> है। नमूना लेने वाले हर ब्लॉक का अपना जनरेटर है,
+जिसे दो पूर्णांकों से बने <code>SeedSequence</code> से आरंभ किया जाता है: मॉडल सीड (वर्कस्पेस वेरिएबल <code>des_seed</code>, डिफ़ॉल्ट 0) और ब्लॉक के पथ नाम का
+CRC-32 हैश:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mtext>stream</mtext><mi>b</mi></msub><mo>=</mo><mtext>PCG64</mtext><mo>(</mo><mtext>SeedSequence</mtext><mo stretchy="false">(</mo><mo stretchy="false">[</mo><mspace></mspace><mtext>des\_seed</mtext><mo>,</mo><mtext> </mtext><mtext>crc32</mtext><mo stretchy="false">(</mo><msub><mtext>path</mtext><mi>b</mi></msub><mo stretchy="false">)</mo><mspace></mspace><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mo>)</mo><mo>.</mo></mrow></math></div>
+<p><code>SeedSequence</code> अपने इनपुट को दूर-दूर की अवस्थाओं में मिलाता है, इसलिए धाराएँ स्वतंत्र जैसी व्यवहार करती हैं (NumPy दस्तावेज़; बहु-धाराओं पर
+L'Ecuyer 2017)। इससे दो गुण मिलते हैं:</p>
+<ul>
+<li><strong>पुनरुत्पादकता।</strong> एक ही मॉडल और सीड एक ही रन देते हैं।</li>
+<li><strong>साझा यादृच्छिक संख्याएँ (CRN)।</strong> किसी ब्लॉक की धारा केवल उसके नाम और सीड पर निर्भर है। दूसरे ब्लॉक जोड़ने, हटाने या बदलने से उसकी यादृच्छिक
+संख्याएँ नहीं खिसकतीं, इसलिए एक ही सीड से तुलना किए गए दो विन्यास समान आगमन और सेवा समय देखते हैं। माध्यों के अंतर <math display="inline"><mrow><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover></mrow></math> के लिए CRN
+धनात्मक सहसंबंध लाता है और
+<math display="inline"><mrow><mo>Var</mo><mo stretchy="false">(</mo><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo>=</mo><mo>Var</mo><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>+</mo><mo>Var</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mn>2</mn><mo>Cov</mo><mo stretchy="false">(</mo><mover><mi>X</mi><mo stretchy="true">¯</mo></mover><mo>,</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow></math> घटाता है
+(Law, अध्याय 11)।</li>
+</ul>
+<h3 id="वितरण">वितरण</h3>
+<p>अवधियाँ और गुण Python एक्सप्रेशन हैं; वितरण फ़ंक्शन ब्लॉक की धारा से नमूना लेते हैं:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>फ़ंक्शन</th>
+<th>वितरण</th>
+<th>कार्यान्वयन</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exponential(m)</code></td>
+<td><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>m</mi></mrow></mfrac><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi><mo>/</mo><mi>m</mi></mrow></msup></mrow></math>, माध्य <math display="inline"><mrow><mi>m</mi></mrow></math></td>
+<td>NumPy घातांकीय; <math display="inline"><mrow><mi>m</mi><mo>≤</mo><mn>0</mn></mrow></math> पर 0</td>
+</tr>
+<tr>
+<td><code>uniform(a, b)</code></td>
+<td><math display="inline"><mrow><mi>U</mi><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></math></td>
+<td>NumPy एकसमान</td>
+</tr>
+<tr>
+<td><code>triangular(a, c, b)</code></td>
+<td>न्यूनतम <math display="inline"><mrow><mi>a</mi></mrow></math>, बहुलक <math display="inline"><mrow><mi>c</mi></mrow></math>, अधिकतम <math display="inline"><mrow><mi>b</mi></mrow></math>; माध्य <math display="inline"><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo stretchy="false">)</mo><mo>/</mo><mn>3</mn></mrow></math></td>
+<td>NumPy त्रिकोणीय</td>
+</tr>
+<tr>
+<td><code>normal(μ, σ, lo=0)</code></td>
+<td><math display="inline"><mrow><mi>x</mi><mo>≥</mo><mi>l</mi><mi>o</mi></mrow></math> पर काटा गया सामान्य</td>
+<td><strong>अस्वीकृति</strong>: <math display="inline"><mrow><mi>x</mi><mo>≥</mo><mi>l</mi><mi>o</mi></mrow></math> होने तक अधिकतम 64 प्रयास, वरना <math display="inline"><mrow><mo>max</mo><mo stretchy="false">(</mo><mi>l</mi><mi>o</mi><mo>,</mo><mi>μ</mi><mo stretchy="false">)</mo></mrow></math></td>
+</tr>
+<tr>
+<td><code>lognormal(m, s)</code></td>
+<td><math display="inline"><mrow><mi>X</mi></mrow></math> का <strong>माध्य <math display="inline"><mrow><mi>m</mi></mrow></math> और मानक विचलन <math display="inline"><mrow><mi>s</mi></mrow></math></strong> वाला लॉगनॉर्मल</td>
+<td><math display="inline"><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mi>ln</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><mo>/</mo><msup><mi>m</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math>, <math display="inline"><mrow><mi>μ</mi><mo>=</mo><mi>ln</mi><mi>m</mi><mo>−</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></math>, <math display="inline"><mrow><mi>X</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>μ</mi><mo>+</mo><mi>σ</mi><mi>Z</mi></mrow></msup></mrow></math></td>
+</tr>
+<tr>
+<td><code>erlang(k, m)</code></td>
+<td><math display="inline"><mrow><mi>k</mi></mrow></math> घातांकीयों का योग, माध्य <math display="inline"><mrow><mi>m</mi></mrow></math></td>
+<td>आकार <math display="inline"><mrow><mi>k</mi></mrow></math>, पैमाना <math display="inline"><mrow><mi>m</mi><mo>/</mo><mi>k</mi></mrow></math> वाला गामा</td>
+</tr>
+<tr>
+<td><code>gamma(k, θ)</code></td>
+<td>गामा, माध्य <math display="inline"><mrow><mi>k</mi><mi>θ</mi></mrow></math></td>
+<td>NumPy गामा</td>
+</tr>
+<tr>
+<td><code>weibull(k, λ)</code></td>
+<td><math display="inline"><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>x</mi><mo>/</mo><mi>λ</mi><msup><mo stretchy="false">)</mo><mi>k</mi></msup></mrow></msup></mrow></math></td>
+<td><math display="inline"><mrow><mi>λ</mi><mo>·</mo></mrow></math> NumPy Weibull(<math display="inline"><mrow><mi>k</mi></mrow></math>)</td>
+</tr>
+<tr>
+<td><code>poisson(λ)</code>, <code>bernoulli(p)</code>, <code>randint(a, b)</code></td>
+<td>असतत</td>
+<td>NumPy; <code>randint</code> में <math display="inline"><mrow><mi>b</mi></mrow></math> शामिल</td>
+</tr>
+<tr>
+<td><code>discrete({v: p, …})</code></td>
+<td><math display="inline"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>=</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><mo>/</mo><mo>∑</mo><mi>p</mi></mrow></math></td>
+<td>सामान्यीकृत संभावनाएँ, व्युत्क्रम रूपांतरण</td>
+</tr>
+</tbody>
+</table></div>
+<p>लॉगनॉर्मल के पैरामीटर <math display="inline"><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>X</mi><mo stretchy="false">]</mo><mo>=</mo><msup><mi>e</mi><mrow><mi>μ</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></msup></mrow></math> और <math display="inline"><mrow><mo>Var</mo><mi>X</mi><mo>=</mo><mo stretchy="false">(</mo><msup><mi>e</mi><mrow><msup><mi>σ</mi><mn>2</mn></msup></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mspace></mspace><msup><mi>e</mi><mrow><mn>2</mn><mi>μ</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow></msup></mrow></math> को <math display="inline"><mrow><mi>μ</mi><mo>,</mo><mi>σ</mi></mrow></math> के लिए
+हल करके मिलते हैं। इस तरह अवधियाँ स्वयं राशि के माध्य और फैलाव से पैरामीटरित होती हैं, जैसे आँकड़े आमतौर पर बताए जाते हैं। सामान्य वितरण काटा जाता
+है क्योंकि अवधि ऋणात्मक नहीं हो सकती। अस्वीकृति के साथ, जब <math display="inline"><mrow><mi>μ</mi></mrow></math> शून्य से लगभग <math display="inline"><mrow><mn>2</mn><mi>σ</mi></mrow></math> के भीतर हो तो माध्य थोड़ा बढ़ जाता है, और तब लॉगनॉर्मल या
+गामा बेहतर मॉडल है (Law, अध्याय 6, इनपुट वितरण चुनने पर)।</p>
+<h2 id="3-आगमन-प्रक्रियाएँ">3. आगमन प्रक्रियाएँ</h2>
+<p><strong>नवीकरण आगमन।</strong> <em>Time between arrivals</em> <math display="inline"><mrow><mi>A</mi></mrow></math> के साथ आगमन अंतराल <math display="inline"><mrow><msub><mi>A</mi><mn>1</mn></msub><mo>,</mo><msub><mi>A</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo></mrow></math> स्वतंत्र रूप से लिए जाते हैं, इसलिए आगमन एक नवीकरण प्रक्रिया
+बनाते हैं। <code>exponential(m)</code> दर <math display="inline"><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mi>m</mi></mrow></math> की <strong>पॉइसन प्रक्रिया</strong> देता है: लंबाई <math display="inline"><mrow><mi>τ</mi></mrow></math> के अंतराल में आगमनों की संख्या Poisson<math display="inline"><mrow><mo stretchy="false">(</mo><mi>λ</mi><mi>τ</mi><mo stretchy="false">)</mo></mrow></math>
+है, और असंयुक्त अंतरालों के आगमन स्वतंत्र हैं।</p>
+<p><strong>समय-परिवर्ती (असमांगी) पॉइसन आगमन।</strong> <em>Arrival rate from input</em> के साथ दर <math display="inline"><mrow><mi>λ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> एक सिग्नल है, जो मुख्य स्टेपों के बीच स्थिर रहता है: तीव्रता
+खंडशः स्थिर है। जनरेटर वर्तमान दर से <math display="inline"><mrow><mi>A</mi><mi>~</mi><mtext>Exp</mtext><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow></math> लेता है। यदि आगमन से पहले दर <math display="inline"><mrow><msup><mi>λ</mi><mi>′</mi></msup></mrow></math> हो जाए, तो लंबित मान छोड़ दिया जाता है और
+बदलाव के क्षण से नया <math display="inline"><mrow><msup><mi>A</mi><mi>′</mi></msup><mi>~</mi><mtext>Exp</mtext><mo stretchy="false">(</mo><msup><mi>λ</mi><mi>′</mi></msup><mo stretchy="false">)</mo></mrow></math> लिया जाता है। यह <strong>स्मृतिहीनता</strong> के कारण सटीक है,</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>&gt;</mo><mi>s</mi><mo>+</mo><mi>u</mi><mspace></mspace><mo stretchy="false">|</mo><mspace></mspace><mi>A</mi><mo>&gt;</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>&gt;</mo><mi>u</mi><mo stretchy="false">)</mo><mo>,</mo></mrow></math></div>
+<p>यानी घातांकीय घड़ी का शेष समय फिर से घातांकीय होता है। हर दर-परिवर्तन पर घड़ी फिर शुरू करने से तीव्रता <math display="inline"><mrow><mi>λ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> वाली असमांगी पॉइसन प्रक्रिया मिलती
+है, जिसकी <math display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo stretchy="false">]</mo></mrow></math> में आगमन संख्या Poisson<math display="inline"><mrow><mrow><mo fence="true" stretchy="true">(</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>λ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi><mo fence="true" stretchy="true">)</mo></mrow></mrow></math> है (Ross, अध्याय 5)। दर 0 होने पर आगमन तब तक रुकते हैं जब तक दर
+फिर धनात्मक न हो। विकल्प, <em>thinning</em> (Lewis &amp; Shedler 1979), को ऊपरी सीमा <math display="inline"><mrow><msub><mi>λ</mi><mrow><mo>max</mo></mrow></msub></mrow></math> चाहिए; घड़ी फिर शुरू करने को नहीं।</p>
+<p><strong>Maximum number of entities</strong> <math display="inline"><mrow><mi>N</mi></mrow></math> आगमनों के बाद जनरेटर रोकता है। <strong>First arrival time</strong> पहले आगमन अंतराल की जगह लेता है।</p>
+<h2 id="4-कतारें-सर्वर-और-ब्लॉकिंग">4. कतारें, सर्वर और ब्लॉकिंग</h2>
+<h3 id="कतार-नियम">कतार नियम</h3>
+<p>कतार एंटिटी को तब तक रखती है जब तक अगला ब्लॉक एक को स्वीकार न करे, फिर छोड़ती है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>क्रम</th>
+<th>अगली एंटिटी</th>
+<th>बराबरी</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIFO</td>
+<td>सबसे पहले आई</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LIFO</td>
+<td>सबसे बाद में आई</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Priority</td>
+<td>प्राथमिकता गुण का सबसे छोटा मान</td>
+<td>सबसे पहले आई (FIFO)</td>
+</tr>
+</tbody>
+</table></div>
+<p>प्राथमिकता <strong>नॉन-प्रीएम्प्टिव</strong> है: सेवा में चल रही एंटिटी को अधिक ज़रूरी आगमन कभी नहीं रोकता। प्राथमिकता वर्गों वाली M/G/1 कतार के लिए Cobham का
+सूत्र वर्ग <math display="inline"><mrow><mi>k</mi></mrow></math> की औसत प्रतीक्षा देता है (वर्ग <math display="inline"><mrow><mn>1</mn><mo>…</mo><mi>K</mi></mrow></math>, वर्ग 1 सबसे ज़रूरी, <math display="inline"><mrow><msub><mi>ρ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><mi>E</mi><mo stretchy="false">[</mo><msub><mi>S</mi><mi>i</mi></msub><mo stretchy="false">]</mo></mrow></math>, <math display="inline"><mrow><msub><mi>σ</mi><mi>k</mi></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>≤</mo><mi>k</mi></mrow></msub><msub><mi>ρ</mi><mi>i</mi></msub></mrow></math>):</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>W</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>λ</mi><mi>i</mi></msub><mi>E</mi><mo stretchy="false">[</mo><msubsup><mi>S</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn></mrow><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>σ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>σ</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></mfrac><mo>.</mo></mrow></math></div>
+<p>यह दिखाता है कि ज़रूरी वर्ग कम प्रतीक्षा क्यों करते हैं जबकि सबसे कम ज़रूरी वर्ग भीड़ को सोखता है (Kleinrock, खंड 2, अध्याय 3)। परीक्षण
+<code>test_priority_queue_serves_urgent_entities_first</code> औसत प्रतीक्षाओं का क्रम जाँचता है।</p>
+<h3 id="क्षमताएँ-slots-तंत्र">क्षमताएँ: Slots तंत्र</h3>
+<p>सर्वर, सीमित कतारें, रिसोर्स पूल और SimPy Process ब्लॉक एक ही मूल तंत्र साझा करते हैं: एक क्षमता <math display="inline"><mrow><mi>c</mi></mrow></math> (संभवतः <math display="inline"><mrow><mo>∞</mo></mrow></math>, संभवतः सिग्नल से बदलती) और
+<math display="inline"><mrow><mo stretchy="false">(</mo><mtext>कुंजी</mtext><mo>,</mo><mtext>आगमन क्रमांक</mtext><mo stretchy="false">)</mo></mrow></math> से क्रमित अनुरोधों की पंक्ति। <math display="inline"><mrow><mi>a</mi></mrow></math> इकाइयों का अनुरोध तब स्वीकृत होता है जब <math display="inline"><mrow><mtext>उपयोग में</mtext><mo>+</mo><mi>a</mi><mo>≤</mo><mi>c</mi></mrow></math> हो, और पंक्ति
+के आगे वाले को उसके पीछे वालों से पहले स्वीकृति मिलनी चाहिए (<strong>कड़ा क्रम, आगे निकलना नहीं</strong>)। इससे बड़े अनुरोध वंचित नहीं रहते। जब <math display="inline"><mrow><mi>c</mi></mrow></math> उपयोग में चल
+रही इकाइयों से कम हो जाए, तो कोई इकाई वापस नहीं ली जाती; नई स्वीकृतियाँ पर्याप्त इकाइयाँ खाली होने तक प्रतीक्षा करती हैं।</p>
+<h3 id="सेवा-के-बाद-ब्लॉकिंग">सेवा के बाद ब्लॉकिंग</h3>
+<p>हर स्थानांतरण <em>pull with blocking</em> नियम मानता है: एंटिटी ब्लॉक <math display="inline"><mrow><mi>A</mi></mrow></math> से ब्लॉक <math display="inline"><mrow><mi>B</mi></mrow></math> में तभी जाती है जब <math display="inline"><mrow><mi>B</mi></mrow></math> ने उसे क्षमता दे दी हो। जिस सर्वर ने एंटिटी का
+काम पूरा कर लिया पर जिसका अगला ब्लॉक भरा है, वह एंटिटी <strong>और अपना सर्वर</strong> रखे रहता है। कतार नेटवर्क साहित्य में इसे <strong>सेवा के बाद ब्लॉकिंग</strong> (BAS,
+जिसे manufacturing या type-1 blocking भी कहते हैं; Perros 1994) कहते हैं। इसलिए सीमित बफ़र स्टेशनों को जोड़ते हैं। भरा बफ़र अपने पहले की मशीन को रोकता
+है (<em>blocking</em>), और खाली बफ़र अपने बाद की मशीन को बेकार बैठाता है (<em>starving</em>), जैसा विनिर्माण उदाहरण में। <em>When full = Discard</em> वाली कतार इसके बजाय
+भरी पाने वाले आगमनों को गिरा देती है (<strong>balking</strong>, या <em>loss</em>)। बिना कतार की सीमा में यह Erlang हानि प्रणाली है, जिसकी ब्लॉकिंग संभावना Erlang B सूत्र
+देता है।</p>
+<h3 id="खराबियाँ">खराबियाँ</h3>
+<p>खराबी वाला सर्वर चालू समय <math display="inline"><mrow><mi>U</mi><mi>~</mi></mrow></math> <em>time to failure</em> और बंद समय <math display="inline"><mrow><mi>D</mi><mi>~</mi></mrow></math> <em>time to repair</em> के बीच बारी-बारी से चलता है, दोनों कैलेंडर समय में। मरम्मत
+के दौरान क्षमता 0 होती है, चल रही सेवाएँ रुकती हैं और अपने शेष समय के साथ <strong>फिर शुरू</strong> होती हैं (preemptive-resume), और पूरी पर ब्लॉक एंटिटी वहीं रहती
+हैं। दीर्घकालिक उपलब्धता नवीकरण-पुरस्कार अनुपात है</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>U</mi><mo stretchy="false">]</mo></mrow><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>U</mi><mo stretchy="false">]</mo><mo>+</mo><mi>E</mi><mo stretchy="false">[</mo><mi>D</mi><mo stretchy="false">]</mo></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>μ</mi><mrow><mtext>eff</mtext></mrow></msub><mo>=</mo><mi>A</mi><mspace></mspace><mi>μ</mi><mo>,</mo></mrow></math></div>
+<p>इसलिए औसत सेवा <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>μ</mi></mrow></math> वाली मशीन औसतन दर <math display="inline"><mrow><mi>A</mi><mi>μ</mi></mrow></math> वाली धीमी मशीन जैसी व्यवहार करती है, पर अतिरिक्त परिवर्तनशीलता के साथ (Hopp &amp; Spearman, अध्याय
+8)। परीक्षण <code>test_breakdowns_take_the_expected_share_of_time</code> <math display="inline"><mrow><mi>A</mi><mo>≈</mo><mn>40</mn><mo>/</mo><mn>50</mn></mrow></math> जाँचता है।</p>
+<h2 id="5-संसाधन-रूटिंग-और-बैचिंग">5. संसाधन, रूटिंग और बैचिंग</h2>
+<p><strong>Seize / Release।</strong> Resource Pool एक Slots क्षमता है जिसकी इकाइयों की पहचान <math display="inline"><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo></mrow></math> है, पहले सबसे छोटा खाली क्रमांक (एनिमेशन इसे उपयोग करता
+है)। Seize प्राथमिकता एक्सप्रेशन को कुंजी बनाकर <math display="inline"><mrow><mi>a</mi></mrow></math> इकाइयाँ माँगता है (छोटा पहले, फिर FIFO)। एक पूल के सभी Seize ब्लॉकों के लिए एक ही क्रमित प्रतीक्षा
+पंक्ति है, इसलिए प्राथमिकताएँ उनके बीच भी लागू होती हैं। इकाइयाँ Release तक रखी जाती हैं।</p>
+<p><strong>Output Switch।</strong></p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मानदंड</th>
+<th>नियम</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Round robin</td>
+<td>आउटपुट <math display="inline"><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Probabilities</td>
+<td>संभावना <math display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>/</mo><mo>∑</mo><mi>p</mi></mrow></math> से आउटपुट <math display="inline"><mrow><mi>i</mi></mrow></math> (ब्लॉक की धारा पर व्युत्क्रम रूपांतरण)</td>
+</tr>
+<tr>
+<td>By expression</td>
+<td>एंटिटी से गणना किया गया आउटपुट क्रमांक</td>
+</tr>
+<tr>
+<td>Shortest queue (<strong>JSQ</strong>)</td>
+<td>सबसे छोटे <em>भार</em> वाला आउटपुट, बराबरी पर सबसे छोटा क्रमांक; कतार का भार उसकी लंबाई और उसके बाद के ब्लॉक का भार है, सर्वर का भार सेवा में संख्या, बंद गेट का <math display="inline"><mrow><mo>∞</mo></mrow></math></td>
+</tr>
+<tr>
+<td>First available</td>
+<td>पहला आउटपुट जो अभी स्वीकार कर सके; वरना नेटवर्क में अगले बदलाव की प्रतीक्षा करके फिर जाँचें</td>
+</tr>
+</tbody>
+</table></div>
+<p>एक जैसे घातांकीय सर्वरों के लिए अवस्था-स्वतंत्र नियमों में JSQ इष्टतम है (Winston 1977), और कई अन्य मामलों में इष्टतम के क़रीब। यह समानांतर लेनों को
+संतुलित करता है, जो बारी-बारी या यादृच्छिक बँटवारा नहीं करते। पॉइसन प्रवाह को संभावनाओं <math display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math> से यादृच्छिक रूप से बाँटने पर दर <math display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub><mi>λ</mi></mrow></math> वाले
+स्वतंत्र पॉइसन प्रवाह मिलते हैं, जो Jackson नेटवर्क विश्लेषण का आधार है (Kleinrock, खंड 1, अध्याय 4)।</p>
+<p><strong>बैचिंग।</strong> Entity Batch हर <math display="inline"><mrow><mi>N</mi></mrow></math> लगातार आगमनों से एक बैच बनाता है। बैच का सिस्टम में समय उसके सबसे पुराने सदस्य के बनने से गिना जाता है, इसलिए यह लीड
+टाइम मापता है। Unbatch सदस्यों को उनके मूल क्रम में छोड़ता है।</p>
+<h2 id="6-सांख्यिकी">6. सांख्यिकी</h2>
+<p>Law (अध्याय 1) के अनुसार दो प्रकार की सांख्यिकी एकत्र की जाती है:</p>
+<p><strong>समय-स्थायी</strong> (खंडशः स्थिर गिनती <math display="inline"><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math>: ब्लॉक में एंटिटी, व्यस्त इकाइयाँ)। कर्नेल हर बदलाव <math display="inline"><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></math> पर वक्र के नीचे का क्षेत्रफल अद्यतन करता है:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mover><mi>n</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>T</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>n</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>T</mi></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mi>n</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mspace></mspace><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math></div>
+<p><strong>टैली</strong> (हर एंटिटी का एक मान)। ब्लॉक में औसत समय <math display="inline"><mrow><mover><mi>W</mi><mo stretchy="true">¯</mo></mover><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></msubsup><mo stretchy="false">(</mo><msub><mi>d</mi><mi>j</mi></msub><mo>−</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></math> है, जो निकल चुकी <math display="inline"><mrow><mi>N</mi></mrow></math> एंटिटी पर लिया जाता है, जहाँ
+<math display="inline"><mrow><msub><mi>a</mi><mi>j</mi></msub></mrow></math> आगमन और <math display="inline"><mrow><msub><mi>d</mi><mi>j</mi></msub></mrow></math> प्रस्थान है। टर्मिनेटर पर सिस्टम में औसत समय <math display="inline"><mrow><msub><mi>a</mi><mi>j</mi></msub></mrow></math> की जगह निर्माण समय उपयोग करता है।</p>
+<p>समय के साथ बदल सकने वाली क्षमता के साथ <strong>उपयोग</strong> दो समय-औसतों का अनुपात है,</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>U</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mtext>busy</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>c</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow></mfrac><mo>,</mo></mrow></math></div>
+<p>जो स्थिर क्षमता के लिए <math display="inline"><mrow><mover><mi>n</mi><mo stretchy="true">¯</mo></mover><mo>/</mo><mi>c</mi></mrow></math> बन जाता है। व्यस्त में ब्लॉक सर्वर भी शामिल हैं, क्योंकि वे घिरे हुए हैं। <strong>थ्रूपुट</strong> <math display="inline"><mrow><mi>X</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>N</mi><mrow><mtext>out</mtext></mrow></msub><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>/</mo><mi>T</mi></mrow></math> है।</p>
+<h3 id="लिटिल-का-नियम">लिटिल का नियम</h3>
+<p>किसी भी ब्लॉक या उप-प्रणाली के लिए, जिसमें एंटिटी आती-जाती हैं, लंबे रन में</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>L</mi><mo>=</mo><mi>λ</mi><mi>W</mi><mo>,</mo></mrow></math></div>
+<p>जहाँ <math display="inline"><mrow><mi>L</mi></mrow></math> अंदर की समय-औसत संख्या, <math display="inline"><mrow><mi>λ</mi></mrow></math> थ्रूपुट और <math display="inline"><mrow><mi>W</mi></mrow></math> अंदर का औसत समय है (Little 1961)। यह आगमन और सेवा वितरणों और कतार नियम से स्वतंत्र रूप से
+लागू होता है। कर्नेल <math display="inline"><mrow><mi>L</mi></mrow></math> और <math display="inline"><mrow><mi>W</mi></mrow></math> को स्वतंत्र रूप से गणना करता है (क्षेत्रफल बनाम टैली), इसलिए लिटिल का नियम मॉडल और स्वयं कर्नेल दोनों की जाँच है।
+<code>test_littles_law_and_conservation</code> इसे एक M/M/1 कतार पर 3 % के भीतर जाँचता है, और साथ में एक संरक्षण नियम भी: बनाई गई = कतार में + सेवा में + निकल चुकी।</p>
+<h2 id="7-आउटपुट-विश्लेषण">7. आउटपुट विश्लेषण</h2>
+<p>यादृच्छिक मॉडल का एक रन एक साकार रूप देता है; उसकी सांख्यिकी यादृच्छिक चर है।</p>
+<p><strong>प्रारंभिक पूर्वाग्रह।</strong> रन खाली शुरू होते हैं, इसलिए शुरुआती अवलोकन पक्षपाती होते हैं (<em>initialisation bias</em>)। स्थिर-अवस्था मापों के लिए एक वार्म-अप
+अवधि छोड़ दें, जिसे उदाहरण के लिए Welch की आलेखीय विधि से चुना जाए: कई प्रतिकृतियों पर किसी सांख्यिकी का चल-औसत बनाएँ और जहाँ वह सपाट हो वहाँ काटें
+(Law, अध्याय 9)। सांख्यिकी आउटपुट सिग्नल हैं, इसलिए वार्म-अप को Data Inspector या किसी परीक्षण में काटा जा सकता है।</p>
+<p><strong>प्रतिकृतियाँ।</strong> <math display="inline"><mrow><mi>R</mi></mrow></math> स्वतंत्र प्रतिकृतियाँ चलाएँ (अलग-अलग <code>des_seed</code>), जो अनुमान <math display="inline"><mrow><msub><mi>Y</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>Y</mi><mi>R</mi></msub></mrow></math> दें। माध्य के लिए <math display="inline"><mrow><mn>100</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false">)</mo><mspace></mspace><mi>%</mi></mrow></math> विश्वास
+अंतराल है</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><mi>±</mi><msub><mi>t</mi><mrow><mi>R</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace></mspace><mn>1</mn><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></msub><mspace></mspace><mfrac><mrow><mi>S</mi></mrow><mrow><msqrt><mi>R</mi></msqrt></mrow></mfrac><mo>,</mo><mspace></mspace><msup><mi>S</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>R</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munder><mo>∑</mo><mi>r</mi></munder><mo stretchy="false">(</mo><msub><mi>Y</mi><mi>r</mi></msub><mo>−</mo><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>.</mo></mrow></math></div>
+<p>प्रतिकृतियाँ सबसे सरल मान्य विधि हैं क्योंकि <math display="inline"><mrow><msub><mi>Y</mi><mi>r</mi></msub></mrow></math> स्वतंत्र हैं। विकल्प, batch means, एक लंबे रन को बैचों में बाँटता है, जिन्हें लगभग स्वतंत्र होने लायक़
+लंबा होना चाहिए। दो डिज़ाइनों की तुलना के लिए दोनों में एक ही सीड उपयोग करें (CRN, खंड 2) और युग्मित अंतरों पर अंतराल बनाएँ (Law, अध्याय 10–11)।</p>
+<h3 id="simucraft-में-simucraftdesexperiment">SimuCraft में: <code>simucraft.des.experiment</code></h3>
+<p><code>replicate</code> <math display="inline"><mrow><mover><mi>Y</mi><mo stretchy="true">¯</mo></mover></mrow></math>, <math display="inline"><mrow><mi>S</mi></mrow></math> और अर्ध-चौड़ाई <math display="inline"><mrow><msub><mi>t</mi><mrow><mi>R</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>0.975</mn></mrow></msub><mspace></mspace><mi>S</mi><mo>/</mo><msqrt><mi>R</mi></msqrt></mrow></math> की गणना करता है (Student के क्वांटाइल तालिका से, <math display="inline"><mrow><mn>1</mn><mo>/</mo><mtext>df</mtext></mrow></math> में
+अंतर्वेशित)। <code>compare</code> हर विन्यास को उन्हीं सीड पर चलाता है और युग्मित अंतरों <math display="inline"><mrow><msub><mi>D</mi><mi>r</mi></msub><mo>=</mo><msubsup><mi>Y</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>−</mo><msubsup><mi>Y</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow></math> की सांख्यिकी लौटाता है, जिनका
+अंतराल <math display="inline"><mrow><mover><mi>D</mi><mo stretchy="true">¯</mo></mover><mi>±</mi><msub><mi>t</mi><mrow><mi>R</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>0.975</mn></mrow></msub><mspace></mspace><msub><mi>S</mi><mi>D</mi></msub><mo>/</mo><msqrt><mi>R</mi></msqrt></mrow></math> है; साझा यादृच्छिक संख्याओं के साथ <math display="inline"><mrow><msub><mi>S</mi><mi>D</mi></msub></mrow></math> अलग-अलग माध्यों के <math display="inline"><mrow><mi>S</mi></mrow></math> से बहुत छोटा होता है।</p>
+<p><strong>सिम्युलेटेड एनीलिंग से अनुकूलन।</strong> <code>anneal</code> एक असतत डिज़ाइन स्थान <math display="inline"><mrow><mi>x</mi></mrow></math> (हर निर्देशांक एक क्रमित सूची, जैसे चार्जरों की संख्या और शक्तियाँ)
+पर उद्देश्य <math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math> को न्यूनतम करता है, जहाँ <math display="inline"><mrow><mi>f</mi></mrow></math> का अनुमान सिमुलेशन से लगाया जाता है:</p>
+<ol>
+<li>आरंभिक डिज़ाइन पर <math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math> का मूल्यांकन करें (<math display="inline"><mrow><mi>R</mi></mrow></math> तय सीड पर माध्य, उद्देश्य फ़ंक्शन द्वारा लागतों के साथ जोड़ा गया);</li>
+<li>एक पड़ोसी <math display="inline"><mrow><msup><mi>x</mi><mi>′</mi></msup></mrow></math> प्रस्तावित करें: एक निर्देशांक को पास के मान पर ले जाएँ;</li>
+<li>Metropolis संभावना <math display="inline"><mrow><mo>min</mo><mo stretchy="false">{</mo><mn>1</mn><mo>,</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><msup><mi>x</mi><mi>′</mi></msup><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mi>T</mi></mrow></msup><mo stretchy="false">}</mo></mrow></math> से स्वीकार करें;</li>
+<li>ठंडा करें, <math display="inline"><mrow><msub><mi>T</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>α</mi><msub><mi>T</mi><mi>k</mi></msub></mrow></math> (<math display="inline"><mrow><mi>α</mi><mo>=</mo><mn>0.9</mn></mrow></math>, <math display="inline"><mrow><msub><mi>T</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">|</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>/</mo><mn>10</mn></mrow></math>), और बजट ख़त्म होने तक दोहराएँ।</li>
+</ol>
+<p>कुछ बदतर चालें स्वीकार करने से खोज स्थानीय न्यूनतम से निकल पाती है (Kirkpatrick, Gelatt &amp; Vecchi 1983)। चूँकि हर डिज़ाइन <strong>उन्हीं</strong> सीड पर
+परखा जाता है, खोज के दौरान <math display="inline"><mrow><mi>f</mi></mrow></math>, <math display="inline"><mrow><mi>x</mi></mrow></math> का निर्धारक फ़ंक्शन है (sample-average approximation), इसलिए शोर पड़ोसियों की तुलना को भ्रमित नहीं करता,
+और हर डिज़ाइन एक बार सिमुलेट होता है (कैश)। अनुमानित मानों का न्यूनतम नीचे की ओर पक्षपाती होता है (<em>optimiser's curse</em>, Smith &amp; Winkler
+2006), इसलिए सबसे अच्छे डिज़ाइन की नए सीड पर <strong>पुष्टि</strong> होनी चाहिए, जैसा <code>des_bus_depot_optimize.py</code> करता है (Fu 2015 सिमुलेशन अनुकूलन का
+सर्वेक्षण करता है)।</p>
+<h2 id="8-कतार-सिद्धांत-से-सत्यापन">8. कतार सिद्धांत से सत्यापन</h2>
+<p>कर्नेल को बंद-रूप परिणामों से परखा गया है (<code>python/tests/test_des.py</code>)।</p>
+<p><strong>M/M/c (Erlang C)।</strong> दर <math display="inline"><mrow><mi>λ</mi></mrow></math> के पॉइसन आगमन, दर <math display="inline"><mrow><mi>μ</mi></mrow></math> वाले <math display="inline"><mrow><mi>c</mi></mrow></math> घातांकीय सर्वर, प्रस्तावित भार <math display="inline"><mrow><mi>a</mi><mo>=</mo><mi>λ</mi><mo>/</mo><mi>μ</mi></mrow></math>, उपयोग <math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mi>a</mi><mo>/</mo><mi>c</mi><mo>&lt;</mo><mn>1</mn></mrow></math>। किसी आगमन
+को प्रतीक्षा करनी पड़े इसकी संभावना और कतार में औसत प्रतीक्षा हैं</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mfrac><mrow><msup><mi>a</mi><mi>c</mi></msup></mrow><mrow><mi>c</mi><mo>!</mo></mrow></mfrac><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac></mrow><mrow><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>c</mi><mo>−</mo><mn>1</mn></mrow></msubsup><mfrac><mrow><msup><mi>a</mi><mi>k</mi></msup></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mi>a</mi><mi>c</mi></msup></mrow><mrow><mi>c</mi><mo>!</mo></mrow></mfrac><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>W</mi><mi>q</mi></msub><mo>=</mo><mfrac><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mrow><mi>c</mi><mi>μ</mi><mo>−</mo><mi>λ</mi></mrow></mfrac><mo>.</mo></mrow></math></div>
+<p><math display="inline"><mrow><mi>λ</mi><mo>=</mo><mn>0.5</mn></mrow></math>, <math display="inline"><mrow><mn>1</mn><mo>/</mo><mi>μ</mi><mo>=</mo><mn>3</mn></mrow></math>, <math display="inline"><mrow><mi>c</mi><mo>=</mo><mn>2</mn></mrow></math> (<math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mn>0.75</mn></mrow></math>) के लिए परीक्षण माँगता है कि सिमुलेटेड <math display="inline"><mrow><msub><mi>W</mi><mi>q</mi></msub></mrow></math> (20 000 समय इकाइयों की 3 प्रतिकृतियों का माध्य)
+<math display="inline"><mrow><mi>C</mi><mo>/</mo><mo stretchy="false">(</mo><mi>c</mi><mi>μ</mi><mo>−</mo><mi>λ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>3.86</mn></mrow></math> के 12 % के भीतर हो, और उपयोग 0.75 के 0.02 के भीतर। विकास के दौरान <math display="inline"><mrow><mi>ρ</mi><mo>=</mo><mn>0.875</mn></mrow></math> पर 8 प्रतिकृतियों ने सटीक 11.43 के
+मुक़ाबले <math display="inline"><mrow><msub><mi>W</mi><mi>q</mi></msub><mo>=</mo><mn>11.62</mn><mi>±</mi><mn>0.26</mn></mrow></math> दिया, और 0.875 के मुक़ाबले 0.877 उपयोग।</p>
+<p><strong>अंतर्ज्ञान के लिए सन्निकटन।</strong> सामान्य आगमन और सेवा वाले एकल सर्वर (G/G/1) के लिए Kingman का सूत्र</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>W</mi><mi>q</mi></msub><mo>≈</mo><mfrac><mrow><mi>ρ</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac><mo>·</mo><mfrac><mrow><msubsup><mi>c</mi><mi>a</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>c</mi><mi>s</mi><mn>2</mn></msubsup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>·</mo><mi>E</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo></mrow></math></div>
+<p>(<math display="inline"><mrow><msub><mi>c</mi><mi>a</mi></msub></mrow></math>, <math display="inline"><mrow><msub><mi>c</mi><mi>s</mi></msub></mrow></math> = परिवर्तन गुणांक) सभी उदाहरणों में दिखा व्यवहार समझाता है: उपयोग 1 के क़रीब पहुँचने पर प्रतीक्षा <math display="inline"><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false">)</mo></mrow></math> की तरह बढ़ती है, और
+परिवर्तनशीलता के अनुपात में (Kingman 1961; Hopp &amp; Spearman, अध्याय 8)।</p>
+<p>अन्य परीक्षण समय-परिवर्ती पॉइसन प्रवाह की आगमन संख्या को <math display="inline"><mrow><mo>∫</mo><mi>λ</mi><mspace></mspace><mi>d</mi><mi>t</mi></mrow></math> से, संभाव्य रूटिंग के हिस्सों, LIFO क्रम, सीमित बफ़र के साथ ब्लॉकिंग,
+त्याग, खराबियों में उपलब्धता, बैच गिनती और SimPy Process के संसाधनों को जाँचते हैं। <code>test_codegen.py</code> जाँचता है कि <strong>View Code</strong> (बनाया गया प्रोग्राम)
+डिस्क्रीट-इवेंट मॉडल के लिए इंजन के परिणाम दोहराता है।</p>
+<h2 id="9-एनिमेशन">9. एनिमेशन</h2>
+<p>एनिमेशन इवेंट लॉग को फिर से चलाता है; यह दोबारा सिमुलेट नहीं करता। हर एंटिटी के इवेंट समय के अनुसार क्रमित होते हैं। प्रदर्शन समय <math display="inline"><mrow><mi>τ</mi></mrow></math> पर एक
+द्विआधारी खोज <math display="inline"><mrow><mi>τ</mi></mrow></math> तक का अंतिम इवेंट ढूँढती है, जो एंटिटी का ब्लॉक और स्थिति देता है (प्रति एंटिटी <math display="inline"><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mi>m</mi><mo stretchy="false">)</mo></mrow></math>)। ब्लॉक के भीतर:</p>
+<ul>
+<li>कतारें और Seize ब्लॉक: ब्लॉक के क्रम (FIFO, LIFO या प्राथमिकता, खंड 4 की तरह) में स्थान <math display="inline"><mrow><mi>r</mi></mrow></math> पंक्ति के <math display="inline"><mrow><mi>r</mi></mrow></math>-वें स्थान पर;</li>
+<li>सर्वर: एक तय स्लॉट, प्रवेश पर सबसे छोटा खाली स्लॉट, निकलने तक बना रहता है;</li>
+<li>देरी: सीन पथ पर उसकी <strong>चाप लंबाई</strong> के अंश <math display="inline"><mrow><mi>f</mi><mo>=</mo><mo stretchy="false">(</mo><mi>τ</mi><mo>−</mo><msub><mi>t</mi><mrow><mtext>प्रवेश</mtext></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mtext>पूर्ण</mtext></mrow></msub><mo>−</mo><msub><mi>t</mi><mrow><mtext>प्रवेश</mtext></mrow></msub><mo stretchy="false">)</mo></mrow></math> पर स्थिति;</li>
+<li>संसाधन इकाइयाँ: <math display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>t</mi><mrow><mtext>seize</mtext></mrow></msub><mo>,</mo><msub><mi>t</mi><mrow><mtext>release</mtext></mrow></msub><mo stretchy="false">)</mo></mrow></math> के दौरान उन्हें रखने वाली एंटिटी के पास।</li>
+</ul>
+<p>ब्लॉकों के बीच की चाल मॉडल समय में शून्य होती है। इन्हें वास्तविक समय में घातांकीय स्मूदिंग से बनाया जाता है,
+<math display="inline"><mrow><mi>x</mi><mo>←</mo><mi>x</mi><mo>+</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mrow><mo>*</mo></mrow></msup><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo><mo>min</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>10</mn><mspace></mspace><mi>Δ</mi><mi>t</mi><mo stretchy="false">)</mo></mrow></math>, ताकि छलाँगें गति जैसी दिखें पर कोई समय न बदले। चार्ट सांख्यिकी वाली ही खंडशः स्थिर श्रृंखलाएँ
+उपयोग करते हैं। सिस्टम में समय का हिस्टोग्राम <math display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mo>max</mo><mo stretchy="false">]</mo></mrow></math> पर 24 तय बिन उपयोग करता है।</p>
+<h2 id="संदर्भ">संदर्भ</h2>
+<ul>
+<li>A. M. Law, <em>Simulation Modeling and Analysis</em>, 5वाँ संस्करण, McGraw-Hill, 2015 — इवेंट शेड्यूलिंग (अध्याय 1), इनपुट वितरण (अध्याय 6),
+यादृच्छिक संख्याएँ और चर (अध्याय 7–8), आउटपुट विश्लेषण (अध्याय 9–11)</li>
+<li>J. Banks, J. S. Carson, B. L. Nelson, D. M. Nicol, <em>Discrete-Event System Simulation</em>, 5वाँ संस्करण, Pearson, 2010</li>
+<li>B. P. Zeigler, A. Muzy, E. Kofman, <em>Theory of Modeling and Simulation</em>, तीसरा संस्करण, Academic Press, 2018 — DEVS और हाइब्रिड युग्मन</li>
+<li>N. Matloff, <em>Introduction to Discrete-Event Simulation and the SimPy Language</em>, UC Davis, 2008; SimPy दस्तावेज़,
+<a href="https://simpy.readthedocs.io" rel="nofollow ugc noopener noreferrer">https://simpy.readthedocs.io</a></li>
+<li>M. E. O'Neill, <em>PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number
+Generation</em>, HMC-CS-2014-0905, 2014; NumPy random दस्तावेज़, <a href="https://numpy.org/doc/stable/reference/random/" rel="nofollow ugc noopener noreferrer">https://numpy.org/doc/stable/reference/random/</a></li>
+<li>P. L'Ecuyer, "History of uniform random number generation", <em>Proc. Winter Simulation Conference</em>, 2017</li>
+<li>S. M. Ross, <em>Introduction to Probability Models</em>, 12वाँ संस्करण, Academic Press, 2019 — पॉइसन प्रक्रियाएँ (अध्याय 5)</li>
+<li>P. A. W. Lewis, G. S. Shedler, "Simulation of nonhomogeneous Poisson processes by thinning", <em>Naval Research
+Logistics Quarterly</em> 26(3), 1979</li>
+<li>L. Kleinrock, <em>Queueing Systems</em>, खंड 1 (Theory, 1975) और खंड 2 (Computer Applications, 1976), Wiley</li>
+<li>H. G. Perros, <em>Queueing Networks with Blocking</em>, Oxford University Press, 1994</li>
+<li>W. J. Hopp, M. L. Spearman, <em>Factory Physics</em>, तीसरा संस्करण, Waveland, 2011</li>
+<li>W. Winston, "Optimality of the shortest line discipline", <em>Journal of Applied Probability</em> 14(1), 1977</li>
+<li>J. D. C. Little, "A proof for the queuing formula L = λW", <em>Operations Research</em> 9(3), 1961</li>
+<li>J. F. C. Kingman, "The single server queue in heavy traffic", <em>Proc. Cambridge Philosophical Society</em> 57(4), 1961</li>
+<li>P. D. Welch, "The statistical analysis of simulation results", <em>Computer Performance Modeling Handbook</em> में,
+Academic Press, 1983</li>
+<li>S. Kirkpatrick, C. D. Gelatt, M. P. Vecchi, "Optimization by simulated annealing", <em>Science</em> 220(4598), 1983</li>
+<li>J. E. Smith, R. L. Winkler, "The optimizer's curse", <em>Management Science</em> 52(3), 2006</li>
+<li>M. C. Fu, ed., <em>Handbook of Simulation Optimization</em>, Springer, 2015</li>
+</ul>
+</div>
+<nav aria-label="डोमेन में और गाइड" class="pager">
+<a class="button button-secondary" href="../discrete-event-simulation/" rel="prev">पिछला: डिस्क्रीट-इवेंट सिमुलेशन</a><a class="button button-secondary" href="../des-animation-scenes/" rel="next">अगला: एनिमेशन सीन बनाना</a></nav>
+<p class="hint">यह गाइड SimuCraft के कमिट 6462bda के दस्तावेज़ीकरण का हिस्सा है। ऐप में यही गाइड सहायता, फिर दस्तावेज़ीकरण में मिलते हैं।</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/discrete-event-mathematics/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/discrete-event-mathematics/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../../../../es/docs/guides/discrete-event-mathematics/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/discrete-event-mathematics/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

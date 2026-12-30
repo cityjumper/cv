@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Départ sur une journée : flux de charge et court-circuit avec pandapower - exemples SimuCraft</title>
+<meta content="A low-voltage feeder of a village: a 20 kV grid (250 MVA short-circuit power) feeds a 630 kVA transformer to 0.4 kV, and two cable sections run to the houses. The network is read from six CSV tables (examples/data/power_feeder/, written by examples/data/make_power_feeder.py) into a Power Network. A Power Flow solves it every 15 minutes for 24 hours; the load profile scales the houses and the PV profile scales the roof PV plant. Short Circuit gives the fault levels once, and Write Table saves them." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/fr" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Départ sur une journée : flux de charge et court-circuit avec pandapower - exemples SimuCraft" property="og:title"/>
+<meta content="A low-voltage feeder of a village: a 20 kV grid (250 MVA short-circuit power) feeds a 630 kVA transformer to 0.4 kV, and two cable sections run to the houses. The network is read from six CSV tables (examples/data/power_feeder/, written by examples/data/make_power_feeder.py) into a Power Network. A Power Flow solves it every 15 minutes for 24 hours; the load profile scales the houses and the PV profile scales the roof PV plant. Short Circuit gives the fault levels once, and Write Table saves them." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/power_feeder_daily_load/fr" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../fr/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../fr/ide/">IDE</a>
+<a aria-current="true" href="../../../fr/examples/">Exemples</a>
+
+<a href="../../../fr/languages/">Langages</a>
+<a href="../../../fr/docs/">Documentation</a>
+<a href="../../../fr/about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../../fr/examples/">Exemples</a></li>
+<li><a href="../../../fr/examples/#g-power-systems">Systèmes d'énergie</a></li>
+<li aria-current="page" lang="en">Feeder over a day: load flow and short circuit with pandapower</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Départ sur une journée : flux de charge et court-circuit avec pandapower</h1>
+<div class="lead" lang="fr"><p>Un départ basse tension d’un village : un réseau 20 kV (puissance de court-circuit de 250 MVA) alimente un transformateur de 630 kVA vers 0,4 kV, et deux tronçons de câble desservent les maisons. Le réseau est lu depuis six tables CSV (<code>examples/data/power_feeder/</code>, écrites par <code>examples/data/make_power_feeder.py</code>) vers un <a href="../../../fr/docs/#blocks" rel="nofollow ugc noopener noreferrer">Power Network</a>. Un <a href="../../../fr/docs/#blocks" rel="nofollow ugc noopener noreferrer">Power Flow</a> le résout toutes les 15 minutes pendant 24 heures ; le profil de charge met à l’échelle les maisons et le profil PV met à l’échelle la centrale photovoltaïque de toiture. <a href="../../../fr/docs/#blocks" rel="nofollow ugc noopener noreferrer">Short Circuit</a> donne les niveaux de défaut une seule fois, et <a href="../../../fr/docs/#blocks" rel="nofollow ugc noopener noreferrer">Write Table</a> les enregistre.</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>Avancé</span>
+<span class="badge badge-warn"><span aria-hidden="true" class="badge-mark">!</span>Capture d'écran seulement</span> </p>
+<dl class="field-list">
+<div><dt>Groupe</dt><dd><a href="../../../fr/examples/#g-power-systems">Systèmes d'énergie</a></dd></div>
+<div><dt>Domaines</dt><dd class="chips" lang="en"><span class="chip">ETL</span><span class="chip">Logic and Bit Operations</span><span class="chip">Power Systems</span><span class="chip">Sinks</span><span class="chip">Sources</span><span class="chip">Verification</span></dd></div><div><dt>Étiquettes</dt><dd class="chips" lang="en"><span class="chip">needs-power</span></dd></div><div><dt>Prérequis</dt><dd class="chips" lang="en"><span class="chip">power</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="power_feeder_daily_load.json" href="../model.json">Télécharger le modèle JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=power_feeder_daily_load">Ouvrir dans SimuCraft</a>
+<span class="hint">SimuCraft doit être installé ; il demande confirmation avant d'ouvrir l'exemple. Dans SimuCraft : Aide &gt; Exemples, ou Fichier &gt; Ouvrir <code>examples/power_feeder_daily_load.json</code>.</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/power_feeder_daily_load-diagram-dark.webp"/> <img alt="Diagramme de blocs du modèle : Feeder over a day: load flow and short circuit with pandapower" decoding="async" fetchpriority="high" height="891" loading="eager" src="../../../static/gallery/power_feeder_daily_load-diagram-light.webp" width="799"/>
+</picture>
+</div>
+<figcaption class="hint">
+    Le diagramme de blocs du modèle, tel que SimuCraft le dessine (commit 8ef9658).
+    <a class="only-light" href="../../../static/gallery/power_feeder_daily_load-diagram-light.webp">Ouvrir le diagramme en pleine taille</a><a class="only-dark" href="../../../static/gallery/power_feeder_daily_load-diagram-dark.webp">Ouvrir le diagramme en pleine taille</a> </figcaption>
+</figure>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="fr">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloc</th>
+<th>Modèle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Buses</em>, <em>External grid</em>, <em>Transformer</em>, <em>Cables</em>, <em>Houses</em>, <em>Roof PV</em> (Read Table)</td>
+<td>un CSV par table pandapower : <code>bus</code>, <code>ext_grid</code>, <code>trafo</code>, <code>line</code>, <code>load</code>, <code>sgen</code></td>
+</tr>
+<tr>
+<td><em>Feeder</em> (Power Network)</td>
+<td><em>tables</em> sources, tables <code>bus, ext_grid, trafo, line, load, sgen</code></td>
+</tr>
+<tr>
+<td><em>Day profile</em> (Read Table), <em>Profile</em> (Table To Signals)</td>
+<td><code>power_feeder_profiles.csv</code> : <code>load_pu</code> et <code>pv_pu</code> toutes les 900 s, en deux signaux</td>
+</tr>
+<tr>
+<td><em>Load flow</em> (Power Flow)</td>
+<td><math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> = 900 s ; entrées <code>load[*].scaling</code> et <code>sgen[PV End].scaling</code> ; sorties les tensions à <em>End</em> et <em>Mid</em>, le taux de charge du transformateur et de <em>Cable 1</em>, <code>losses_mw</code> et <code>converged</code></td>
+</tr>
+<tr>
+<td><em>Undervoltage</em> (Relational Operator), <em>EN 50160 band</em> (Check Bounds)</td>
+<td>la tension en bout inférieure à 0,95 pu est signalée (un seuil de planification de cet exemple, pas une limite d’une norme) ; l’exigence est un contrôle simple, inspiré des limites de EN 50160, que chaque valeur de 15 minutes reste entre 0,90 et 1,10 pu (<math display="inline"><mrow><msub><mi>U</mi><mi>n</mi></msub><mi>±</mi><mn>10</mn></mrow></math> %)</td>
+</tr>
+<tr>
+<td><em>Fault levels</em> (Short Circuit), <em>Fault CSV</em> (Write Table)</td>
+<td>courants triphasés maximaux avec le courant de crête, écrits dans <code>out/power_feeder_fault_levels.csv</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Le départ : transformateur 20/0,4 kV, <math display="inline"><mrow><msub><mi>u</mi><mi>k</mi></msub></mrow></math> = 6 % ; <em>Cable 1</em> 150 m de NAYY 4x150 SE jusqu’à <em>Mid</em> (charge de pointe des maisons 40 kW) ; <em>Cable 2</em> 200 m de NAYY 4x50 SE jusqu’à <em>End</em> (60 kW, plus 80 kW de PV de toiture). Les profils sont des courbes lissées, non des mesures : la charge vaut 0,30 de sa pointe la nuit, présente une bosse à 07 h 30 et culmine le soir à 19 h ; le profil PV suit le soleil de 06 h à 18 h.</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">Fondements mathématiques</h2>
+<p>Le flux de puissance en courant alternatif calcule les tensions complexes des bus <math display="inline"><mrow><mi>V</mi></mrow></math> à partir du bilan de puissance <math display="inline"><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><msub><mo>∑</mo><mi>k</mi></msub><msubsup><mi>Y</mi><mrow><mi>i</mi><mi>k</mi></mrow><mo>*</mo></msubsup><msubsup><mi>V</mi><mi>k</mi><mo>*</mo></msubsup></mrow></math> à chaque bus, le réseau étant le bus de référence à 1,0 pu. pandapower le résout par Newton-Raphson, en partant à chaque pas du résultat précédent. Pour un départ, la chute de tension est à peu près <math display="inline"><mrow><mi>Δ</mi><mi>U</mi><mo>≈</mo><mo stretchy="false">(</mo><mi>R</mi><mi>P</mi><mo>+</mo><mi>X</mi><mi>Q</mi><mo stretchy="false">)</mo><mo>/</mo><mi>U</mi></mrow></math> le long de chaque tronçon ; c’est pourquoi le câble fin <em>Cable 2</em>, avec la charge du soir, donne la tension la plus basse, et pourquoi la centrale PV de midi, qui injecte dans le câble, élève la tension au-dessus du 1,0 pu du réseau. Le courant de défaut est <math display="inline"><mrow><msup><msubsup><mi>I</mi><mi>k</mi><mi>′</mi></msubsup><mi>′</mi></msup><mo>=</mo><mi>c</mi><mspace></mspace><msub><mi>U</mi><mi>n</mi></msub><mo>/</mo><mo stretchy="false">(</mo><msqrt><mn>3</mn></msqrt><mspace></mspace><mo stretchy="false">|</mo><msub><mi>Z</mi><mi>k</mi></msub><mo stretchy="false">|</mo><mo stretchy="false">)</mo></mrow></math> avec le facteur de tension <math display="inline"><mrow><mi>c</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow></math> de la CEI 60909.</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">Résultats</h2>
+<p>Copiés depuis l’exécution (le test du modèle les recalcule ; un balayage aval-amont écrit dans le test concorde avec les tensions à 3e-4 pu) :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Grandeur</th>
+<th>Nuit (00 h 00)</th>
+<th>Midi (12 h 00)</th>
+<th>Pointe du soir (19 h 00)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Profil de charge <math display="inline"><mrow><mi>l</mi></mrow></math>, profil PV</td>
+<td>0,3000, 0</td>
+<td>0,4111, 1,0</td>
+<td>1,0, 0</td>
+</tr>
+<tr>
+<td>Tension à <em>End</em></td>
+<td>0,9763 pu</td>
+<td>1,0468 pu</td>
+<td>0,9167 pu</td>
+</tr>
+<tr>
+<td>Tension à <em>Mid</em></td>
+<td>0,9918 pu</td>
+<td>1,0052 pu</td>
+<td>0,9715 pu</td>
+</tr>
+<tr>
+<td>Taux de charge du transformateur</td>
+<td>5,36 %</td>
+<td>6,18 %</td>
+<td>18,08 %</td>
+</tr>
+<tr>
+<td>Taux de charge de <em>Cable 1</em></td>
+<td>17,2 %</td>
+<td>20,8 %</td>
+<td>60,0 %</td>
+</tr>
+<tr>
+<td>Pertes</td>
+<td>1,7 kW</td>
+<td>3,8 kW</td>
+<td>7,7 kW</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>La tension minimale en bout est de 0,9167 pu à 19 h et la maximale de 1,0474 pu à 11 h 30, donc l’exigence <em>EN 50160 band</em> (chaque valeur de 15 minutes entre 0,90 et 1,10 pu) est satisfaite. Ce n’est pas un essai de conformité : EN 50160 demande des valeurs moyennes sur 10 minutes dans <math display="inline"><mrow><mi>±</mi><mn>10</mn></mrow></math> % de <math display="inline"><mrow><msub><mi>U</mi><mi>n</mi></msub></mrow></math> pendant 95 % d’une semaine, et dans +10 % / −15 % à tout instant. La tension en bout est inférieure à 0,95 pu pendant 14 pas, de 17 h 30 à 20 h 45.</li>
+<li>Sans PV (le même modèle avec un profil dont <code>pv_pu</code> vaut 0), la tension à <em>End</em> à midi serait de 0,9673 pu : la centrale PV l’élève de 0,0794 pu, soit environ 8 %. C’est à cela que sert une limite de hausse de tension pour les raccordements PV.</li>
+<li>Les pertes du réseau sur la journée sont de 67,0 kWh (règle des trapèzes sur les 96 intervalles de 15 minutes, calculée par le test du modèle à partir des pertes enregistrées), avec une pointe de 7,68 kW à 19 h.</li>
+</ul>
+<p>Niveaux de défaut (maximaux, triphasés, l’onduleur PV contribuant avec <math display="inline"><mrow><mi>k</mi><msub><mi>I</mi><mi>n</mi></msub></mrow></math>, <math display="inline"><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow></math>) :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bus</th>
+<th><math display="inline"><mrow><msup><msubsup><mi>I</mi><mi>k</mi><mi>′</mi></msubsup><mi>′</mi></msup></mrow></math></th>
+<th><math display="inline"><mrow><msup><msubsup><mi>S</mi><mi>k</mi><mi>′</mi></msubsup><mi>′</mi></msup></mrow></math></th>
+<th><math display="inline"><mrow><msub><mi>R</mi><mi>k</mi></msub></mrow></math></th>
+<th><math display="inline"><mrow><msub><mi>X</mi><mi>k</mi></msub></mrow></math></th>
+<th><math display="inline"><mrow><msub><mi>i</mi><mi>p</mi></msub></mrow></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grid (20 kV)</td>
+<td>7,220 kA</td>
+<td>250,12 MVA</td>
+<td>0,1751 Ω</td>
+<td>1,7513 Ω</td>
+<td>17,82 kA</td>
+</tr>
+<tr>
+<td>Substation (0,4 kV)</td>
+<td>15,971 kA</td>
+<td>11,065 MVA</td>
+<td>0,00263 Ω</td>
+<td>0,01586 Ω</td>
+<td>36,34 kA</td>
+</tr>
+<tr>
+<td>Mid</td>
+<td>5,969 kA</td>
+<td>4,136 MVA</td>
+<td>0,03383 Ω</td>
+<td>0,02786 Ω</td>
+<td>8,816 kA</td>
+</tr>
+<tr>
+<td>End</td>
+<td>1,683 kA</td>
+<td>1,166 MVA</td>
+<td>0,16223 Ω</td>
+<td>0,04446 Ω</td>
+<td>2,423 kA</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les 250,12 MVA en <em>Grid</em> sont les 250 MVA du réseau plus 0,12 MVA apportés par l’onduleur photovoltaïque (<math display="inline"><mrow><mi>k</mi><msub><mi>I</mi><mi>n</mi></msub></mrow></math>), qui figure aussi dans les autres lignes.</p>
+<p>L’impédance croît le long des câbles exactement selon leurs données : de <em>Substation</em> à <em>Mid</em>, <math display="inline"><mrow><mi>R</mi></mrow></math> augmente de 0,208 · 0,15 = 0,0312 Ω, et de <em>Mid</em> à <em>End</em> de 0,642 · 0,20 = 0,1284 Ω. Le courant de défaut en bout de départ n’est que de 1,68 kA, soit un dixième de celui au transformateur, ce qui compte pour les réglages de protection : un fusible doit encore déclencher à cet endroit.</p>
+<div><div class="callout callout-info" role="note">
+<p class="callout-title">Pas de résultats d'une exécution</p> <p>SimuCraft n'a pas exécuté cet exemple lors de la création de la galerie : <span lang="en">needs power</span>. Le diagramme ci-dessus est une capture d'écran du modèle.</p>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">Essayez</h2>
+<ol>
+<li>Augmentez pas à pas <code>p_mw</code> de <em>Houses End</em> dans <code>load.csv</code> : quelle charge le départ supporte-t-il avant que l’exigence <em>EN 50160 band</em> ne échoue ?</li>
+<li>Mettez la centrale PV hors service en réglant son profil à 0, ou ramenez-la à 0,15 MW dans <code>sgen.csv</code>, et comparez la tension de midi à <em>End</em> avec 1,05 pu.</li>
+<li>Ajoutez une seconde entrée à <em>Load flow</em>, <code>trafo[*].tap_pos</code>, depuis une Constant de −1 ou 1 : un cran de prise vaut 2,5 %.</li>
+<li>Réglez <em>Case</em> de <em>Fault levels</em> sur <em>min</em> pour les niveaux de défaut les plus bas (pour les réglages de protection).</li>
+<li>Mettez un mauvais nom de bus dans un CSV pour voir le message d’erreur qui indique la table et la ligne.</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">Références</h2>
+<ul>
+<li>Thurner et al., pandapower: an open-source Python tool for convenient modeling, analysis and optimization of electric power systems, IEEE Trans. Power Systems 33(6), 2018.</li>
+<li>CEI 60909-0:2016, Courants de court-circuit dans les réseaux triphasés à courant alternatif.</li>
+<li>EN 50160, Caractéristiques de la tension de l’électricité fournie par les réseaux publics de distribution.</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">Blocs utilisés</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../fr/docs/#blocks">Check Bounds</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Constant</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Power Flow</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Power Network</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Read Table</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Relational Operator</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Short Circuit</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Table To Signals</a></li><li><a class="chip" href="../../../fr/docs/#blocks">Write Table</a></li> </ul>
+</section>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

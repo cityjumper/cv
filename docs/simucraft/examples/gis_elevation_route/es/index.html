@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Ruta de elevación: un vehículo sobre un DEM - ejemplos de SimuCraft</title>
+<meta content="Raster ETL in one model. A small digital elevation model (DEM, data/gis_dem.tif) is a GeoTIFF in longitude and latitude (EPSG:4326): 52 by 13 cells of 0.0004 by 0.0003 degrees, about 28 m by 33 m. A vehicle simulated with two integrators drives a straight route in UTM zone 30N metres (EPSG:32630). Points From Columns turns each position into a point, and Sample Raster reprojects the points to the DEM and interpolates the elevation (Method bilinear). A Derived Column with SQL window functions turns the samples into a profile with the distance along the route and the gradient, and an Aggregate gives the total climb and the steepest grade. Raster Statistics summarises the DEM, and Zonal Statistics gives the elevation inside the three zones of the geofence example. The DEM is made by the script examples/data/make_gis_dem.py." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/es" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Ruta de elevación: un vehículo sobre un DEM - ejemplos de SimuCraft" property="og:title"/>
+<meta content="Raster ETL in one model. A small digital elevation model (DEM, data/gis_dem.tif) is a GeoTIFF in longitude and latitude (EPSG:4326): 52 by 13 cells of 0.0004 by 0.0003 degrees, about 28 m by 33 m. A vehicle simulated with two integrators drives a straight route in UTM zone 30N metres (EPSG:32630). Points From Columns turns each position into a point, and Sample Raster reprojects the points to the DEM and interpolates the elevation (Method bilinear). A Derived Column with SQL window functions turns the samples into a profile with the distance along the route and the gradient, and an Aggregate gives the total climb and the steepest grade. Raster Statistics summarises the DEM, and Zonal Statistics gives the elevation inside the three zones of the geofence example. The DEM is made by the script examples/data/make_gis_dem.py." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/gis_elevation_route/es" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../es/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../es/ide/">IDE</a>
+<a aria-current="true" href="../../../es/examples/">Ejemplos</a>
+
+<a href="../../../es/languages/">Lenguajes</a>
+<a href="../../../es/docs/">Documentación</a>
+<a href="../../../es/about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../../es/examples/">Ejemplos</a></li>
+<li><a href="../../../es/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Elevation route: a vehicle over a DEM</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Ruta de elevación: un vehículo sobre un DEM</h1>
+<div class="lead" lang="es"><p>ETL ráster en un solo modelo. Un pequeño modelo digital de elevaciones (DEM, <code>data/gis_dem.tif</code>) es un GeoTIFF en longitud y latitud (EPSG:4326): 52 por 13 celdas de 0.0004 por 0.0003 grados, unos 28 m por 33 m. Un vehículo simulado con dos integradores recorre una ruta recta en metros UTM zona 30N (EPSG:32630). <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">Points From Columns</a> convierte cada posición en un punto, y <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">Sample Raster</a> reproyecta los puntos al DEM e interpola la elevación (<em>Method</em> <code>bilinear</code>). Un <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">Derived Column</a> con funciones de ventana SQL convierte las muestras en un perfil con la distancia a lo largo de la ruta y la pendiente, y un <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">Aggregate</a> da el desnivel positivo total y la pendiente más pronunciada. <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">Raster Statistics</a> resume el DEM, y <a href="../../../es/docs/#blocks" rel="nofollow ugc noopener noreferrer">Zonal Statistics</a> da la elevación dentro de las tres zonas del <a href="../../gis_vehicle_geofence/es/" rel="nofollow ugc noopener noreferrer">ejemplo de geovalla</a>. El DEM lo genera el script <code>examples/data/make_gis_dem.py</code>.</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>Intermedio</span>
+</p>
+<dl class="field-list">
+<div><dt>Grupo</dt><dd><a href="../../../es/examples/#g-etl">ETL</a></dd></div>
+<div><dt>Dominios</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">ETL</span><span class="chip">GIS</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="gis_elevation_route.json" href="../model.json">Descargar el modelo en JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=gis_elevation_route">Abrir en SimuCraft</a>
+<span class="hint">Requiere tener SimuCraft instalado; le pregunta antes de abrir el ejemplo. En SimuCraft: Ayuda &gt; Ejemplos, o Archivo &gt; Abrir <code>examples/gis_elevation_route.json</code>.</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_elevation_route-diagram-dark.webp"/> <img alt="Diagrama de bloques del modelo: Elevation route: a vehicle over a DEM" decoding="async" fetchpriority="high" height="405" loading="eager" src="../../../static/gallery/gis_elevation_route-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    El diagrama de bloques del modelo, tal como lo dibuja SimuCraft (commit 8ef9658).
+    <a class="only-light" href="../../../static/gallery/gis_elevation_route-diagram-light.webp">Abrir el diagrama a tamaño completo</a><a class="only-dark" href="../../../static/gallery/gis_elevation_route-diagram-dark.webp">Abrir el diagrama a tamaño completo</a> </figcaption>
+</figure>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="es">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Modelo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Speed x</em>, <em>x</em>, <em>Speed y</em>, <em>y</em> (Constant, Integrator)</td>
+<td>7 m/s y 0.5 m/s desde <code>E0 = 500000</code>, <code>N0 = 5710000</code> m</td>
+</tr>
+<tr>
+<td><em>Route</em> (Signals To Table)</td>
+<td>columnas <code>x, y</code>, una fila por segundo</td>
+</tr>
+<tr>
+<td><em>Route points</em> (Points From Columns)</td>
+<td><code>x</code>, <code>y</code>, CRS <code>EPSG:32630</code></td>
+</tr>
+<tr>
+<td><em>Elevation</em> (Sample Raster)</td>
+<td><code>data/gis_dem.tif</code>, banda 1, <code>bilinear</code>, columna <code>elevation</code></td>
+</tr>
+<tr>
+<td><em>Profile</em> (Derived Column)</td>
+<td><code>step</code>, <code>distance</code> (suma acumulada de <code>step</code>), <code>rise</code> y <code>gradient = 100 * rise / step</code> (porcentaje)</td>
+</tr>
+<tr>
+<td><em>Profile columns</em>, <em>Profile CSV</em></td>
+<td><code>t, distance, elevation, rise, gradient</code> a <code>out/gis_route_profile.csv</code></td>
+</tr>
+<tr>
+<td><em>Route summary</em>, <em>Summary CSV</em></td>
+<td>elevación de inicio y final, punto más alto, desnivel positivo total, pendiente más pronunciada a <code>out/gis_route_summary.csv</code></td>
+</tr>
+<tr>
+<td><em>DEM overview</em>, <em>DEM CSV</em> (Raster Statistics)</td>
+<td><code>out/gis_dem_stats.csv</code></td>
+</tr>
+<tr>
+<td><em>Zones</em>, <em>Zone elevation</em>, <em>Zone columns</em>, <em>Zone CSV</em></td>
+<td><code>data/gis_zones.geojson</code>; media, mínimo, máximo y recuento, prefijo <code>elev_</code>, a <code>out/gis_zone_elevation.csv</code></td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">Fundamento matemático</h2>
+<p>El terreno bajo el DEM es una superficie suave de los desplazamientos UTM <math display="inline"><mrow><mi>e</mi><mo>=</mo><mi>E</mi><mo>−</mo><msub><mi>E</mi><mn>0</mn></msub></mrow></math> y <math display="inline"><mrow><mi>n</mi><mo>=</mo><mi>N</mi><mo>−</mo><msub><mi>N</mi><mn>0</mn></msub></mrow></math> en metros:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>z</mi><mo stretchy="false">(</mo><mi>e</mi><mo>,</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mn>20</mn><mo>+</mo><mn>0.05</mn><mspace></mspace><mi>e</mi><mo>+</mo><mn>0.02</mn><mspace></mspace><mi>n</mi><mo>+</mo><mn>25</mn><mspace></mspace><mi>exp</mi><mspace></mspace><mrow><mo fence="true" stretchy="true">(</mo><mo>−</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>e</mi><mo>−</mo><mn>400</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><msup><mi>n</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo>·</mo><msup><mn>150</mn><mn>2</mn></msup></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>un plano que sube hacia el noreste y una colina de 25 m de altura a 400 m al este del origen. El generador la evalúa en los centros de celda. El vehículo cumple <math display="inline"><mrow><mi>e</mi><mo>=</mo><mn>7</mn><mi>t</mi></mrow></math>, <math display="inline"><mrow><mi>n</mi><mo>=</mo><mn>0.5</mn><mspace></mspace><mi>t</mi></mrow></math>, así que avanza <math display="inline"><mrow><msqrt><mrow><msup><mn>7</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.5</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>7.018</mn></mrow></math> m cada segundo y la ruta mide 842.1 m tras 120 s en el mapa UTM (medida sobre el elipsoide WGS84 mide 842.48 m, un 0.04 % más). La interpolación bilineal reproduce un plano exactamente y una superficie curva con un error de unos <math display="inline"><mrow><msup><mi>h</mi><mn>2</mn></msup><msup><mi>f</mi><mi>″</mi></msup><mo>/</mo><mn>8</mn></mrow></math>, que para celdas de 30 m y esta colina son unos centímetros a 0.14 m; el test del modelo comprueba 0.2 m. El perfil se muestrea una vez por segundo, así que la pendiente es una diferencia sobre 7 m (un punto en la mitad exterior de celda del DEM recibiría el valor del borde; la interpolación se limita allí): el valor más pronunciado que muestran las muestras es algo inferior a la pendiente máxima real.</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">Resultados</h2>
+<p>Copiados de la ejecución (el test del modelo los recalcula a partir de la fórmula del terreno):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tiempo (s)</th>
+<th>Distancia (m)</th>
+<th>Elevación (m)</th>
+<th>Pendiente (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0.00</td>
+<td>20.73</td>
+<td>ninguna (primera muestra)</td>
+</tr>
+<tr>
+<td>30</td>
+<td>210.54</td>
+<td>41.89</td>
+<td>14.11</td>
+</tr>
+<tr>
+<td>60</td>
+<td>421.07</td>
+<td>65.76</td>
+<td>3.07</td>
+</tr>
+<tr>
+<td>90</td>
+<td>631.61</td>
+<td>59.76</td>
+<td>-2.29</td>
+</tr>
+<tr>
+<td>120</td>
+<td>842.14</td>
+<td>63.52</td>
+<td>4.42</td>
+</tr>
+</tbody>
+</table></div>
+<p>La ruta empieza en 20.73 m, sube por el lado oeste de la colina hasta su punto más alto de 66.14 m (a los 65 s, 456.2 m) y termina en 63.52 m. El desnivel positivo total, la suma de los ascensos positivos, es 49.82 m, más que el ascenso neto de 42.79 m porque la ruta baja un poco detrás de la colina. La pendiente más pronunciada es 15.0 % a los 35 s (245.6 m); la máxima analítica del terreno a lo largo de las mismas muestras es 15.06 %.</p>
+<p>El DEM tiene 672 celdas con datos y 4 celdas nodata (un bloque de 2 por 2 en la esquina noreste, que la ruta no alcanza), mínimo 9.61 m, máximo 87.00 m y media 53.39 m. Las zonas (celdas cuyo centro está dentro de la zona, 42 cada una):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Zona</th>
+<th>Media (m)</th>
+<th>Mín. (m)</th>
+<th>Máx. (m)</th>
+<th>Celdas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>depot</td>
+<td>41.27</td>
+<td>28.94</td>
+<td>54.02</td>
+<td>42</td>
+</tr>
+<tr>
+<td>yard</td>
+<td>59.05</td>
+<td>56.46</td>
+<td>62.11</td>
+<td>42</td>
+</tr>
+<tr>
+<td>annex</td>
+<td>75.01</td>
+<td>69.19</td>
+<td>80.84</td>
+<td>42</td>
+</tr>
+</tbody>
+</table></div>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/gis_elevation_route-plot-dark.webp"/> <img alt="Gráfica de las señales de la ejecución de la simulación de Elevation route: a vehicle over a DEM" decoding="async" height="984" loading="lazy" src="../../../static/gallery/gis_elevation_route-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">La gráfica de una ejecución real (1,07 s), generada por SimuCraft en el commit 8ef9658.</figcaption>
+</figure>
+<h3 id="run-values-h">Valores de la ejecución de la simulación (generados)</h3>
+<div aria-label="Valores de la ejecución de la simulación" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">Señal</th><th scope="col">Final</th><th scope="col">Mín</th><th scope="col">Máx</th></tr></thead>
+<tbody>
+<tr><th scope="row">Speed x:1</th><td>7</td><td>7</td><td>7</td></tr>
+<tr><th scope="row">x</th><td>5.008e+05</td><td>5e+05</td><td>5.008e+05</td></tr>
+<tr><th scope="row">Speed y:1</th><td>0.5</td><td>0.5</td><td>0.5</td></tr>
+<tr><th scope="row">y</th><td>5.71e+06</td><td>5.71e+06</td><td>5.71e+06</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">Pruébalo</h2>
+<ol>
+<li>Ejecute el modelo y seleccione la línea tras <em>Elevation</em>. La pestaña de datos muestra la columna <code>elevation</code> junto a la columna <code>geometry(EPSG:32630)</code>. El perfil está en <code>out/gis_route_profile.csv</code>.</li>
+<li>Cambie <em>Method</em> de <em>Elevation</em> a <code>nearest</code>: el perfil se convierte en una escalera. 88 de los 120 pasos no tienen ningún ascenso y la pendiente más pronunciada es 58.9 % a los 36 s: la elevación salta 4.14 m en un borde de celda dentro de un paso de 7 m. Es un artefacto de muestreo de la escalera, no del terreno (copiado de una ejecución).</li>
+<li>Active <em>All cells touched</em> en <em>Zone elevation</em>: cada zona cuenta ahora las 56 celdas que toca su área en lugar de 42, y la media de depot pasa a 39.07 m (copiado de una ejecución).</li>
+</ol>
+<p><strong>Tests:</strong> <code>examples/tests/test_gis_elevation_route.py</code>.</p>
+<p>Véase la <a href="../../../es/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">guía de ETL</a> para los bloques ráster y cómo se relaciona un ráster con la columna de geometría.</p>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">Bloques usados</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../es/docs/#blocks">Aggregate</a></li><li><a class="chip" href="../../../es/docs/#blocks">Constant</a></li><li><a class="chip" href="../../../es/docs/#blocks">Derived Column</a></li><li><a class="chip" href="../../../es/docs/#blocks">Integrator</a></li><li><a class="chip" href="../../../es/docs/#blocks">Points From Columns</a></li><li><a class="chip" href="../../../es/docs/#blocks">Raster Statistics</a></li><li><a class="chip" href="../../../es/docs/#blocks">Read Features</a></li><li><a class="chip" href="../../../es/docs/#blocks">Sample Raster</a></li><li><a class="chip" href="../../../es/docs/#blocks">Select Columns</a></li><li><a class="chip" href="../../../es/docs/#blocks">Signals To Table</a></li><li><a class="chip" href="../../../es/docs/#blocks">Write Table</a></li><li><a class="chip" href="../../../es/docs/#blocks">Zonal Statistics</a></li> </ul>
+</section>
+<nav aria-label="Más ejemplos en ETL" class="pager">
+<a class="button button-secondary" href="../../gis_vehicle_geofence/es/" rel="prev">Anterior: Vehicle geofence: zones, UTM and enter and exit events</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

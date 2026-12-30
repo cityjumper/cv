@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>用 Rust 编写代码扩展 - SimuCraft 指南</title>
+<meta content="代码扩展可以为 SimuCraft 添加视图、命令、菜单项和比较标签页。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/rust-extensions" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-extensions" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/rust-extensions" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/rust-extensions" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/rust-extensions" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/rust-extensions" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-extensions" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="用 Rust 编写代码扩展 - SimuCraft 指南" property="og:title"/>
+<meta content="代码扩展可以为 SimuCraft 添加视图、命令、菜单项和比较标签页。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/rust-extensions" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">用 Rust 编写代码扩展</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">用 Rust 编写代码扩展</h1>
+<p class="lead" lang="zh">代码扩展可以为 SimuCraft 添加视图、命令、菜单项和比较标签页。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/rust-extensions/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/rust-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/rust-extensions/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/rust-extensions/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#你要构建的内容">你要构建的内容</a></li>
+<li class="toc-2"><a href="#准备工作">准备工作</a></li>
+<li class="toc-2"><a href="#新建项目">新建项目</a></li>
+<li class="toc-2"><a href="#srcsimucraft_extrs-中的-sdk">src/simucraft_ext.rs 中的 SDK</a></li>
+<li class="toc-3"><a href="#特征trait">特征（trait）</a></li>
+<li class="toc-3"><a href="#类型化调用">类型化调用</a></li>
+<li class="toc-3"><a href="#视图">视图</a></li>
+<li class="toc-3"><a href="#view_resolved-钩子">view_resolved 钩子</a></li>
+<li class="toc-2"><a href="#清单">清单</a></li>
+<li class="toc-2"><a href="#查找图像集">查找图像集</a></li>
+<li class="toc-2"><a href="#视图及其事件">视图及其事件</a></li>
+<li class="toc-2"><a href="#打开比较">打开比较</a></li>
+<li class="toc-2"><a href="#菜单">菜单</a></li>
+<li class="toc-2"><a href="#接受实际图片">接受实际图片</a></li>
+<li class="toc-2"><a href="#测试">测试</a></li>
+<li class="toc-2"><a href="#扩展开发宿主">扩展开发宿主</a></li>
+<li class="toc-2"><a href="#构建与打包">构建与打包</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+<li class="toc-2"><a href="#文件选择器图片剪贴板和-git-图定位">文件选择器、图片剪贴板和 Git 图定位</a></li>
+<li class="toc-2"><a href="#两个提交和已更改的设置">两个提交和已更改的设置</a></li>
+<li class="toc-2"><a href="#尚未提供的功能">尚未提供的功能</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>代码扩展</strong>可以为 SimuCraft 添加视图、命令、菜单项和比较标签页。它的代码是一个 WebAssembly 组件，运行在自己的沙盒进程中，因此崩溃时只会停止该扩展，而不会停止 SimuCraft。本指南以一个真实的示例 <strong>Image Compare</strong> 为例进行讲解，并说明如何使用 <code>simucraft ext new --lang rust</code> 构建你自己的扩展。</p>
+<p>完整的 API 参考见<a href="../writing-extensions/#code-extensions" rel="nofollow ugc noopener noreferrer">编写扩展</a>，其中列出了全部方法、限制和错误码。要安装并允许某个扩展，请阅读<a href="../installing-extensions/" rel="nofollow ugc noopener noreferrer">安装和管理扩展</a>。</p>
+<h2 id="你要构建的内容">你要构建的内容</h2>
+<p>Image Compare 会找出你的测试生成的图片，将它们与预期图片评分，并打开比较标签页。它由以下部分组成：</p>
+<ul>
+<li>一个侧边栏视图 <strong>Image Compare</strong>，每个图像集占一行（包括其名称、状态以及变化像素所占的比例）；</li>
+<li>一个设置项 <strong>Image Compare: Sets</strong>，包含在你的项目中查找图像集的规则；</li>
+<li>双击某一行，会打开一个比较标签页，并排显示预期图片和实际图片；</li>
+<li>文件（Files）中的菜单项（对两张已标记的图片为 <strong>Compare Images</strong>，对一张图片为 <strong>Accept actual</strong>）、源代码管理（Source Control）中的 <strong>Compare with HEAD</strong>，以及 Git 图（Git Graph）中的 <strong>Compare with Parent</strong> 和 <strong>Compare with Working Tree</strong>；</li>
+<li><strong>Accept actual</strong>，它会在你每次确认后，将实际图片复制覆盖预期图片。</li>
+<li>需要 API 1.3 的操作：<strong>Compare Picked Images...</strong>（用文件对话框选两张图片）、<strong>Copy Diff Image</strong>（把差异图放到剪贴板）和 <strong>Open in Git Graph</strong>（见下文“文件选择器、图片剪贴板和 Git 图定位”）。</li>
+<li>需要 API 1.4 的操作：Git 图中的 <strong>Compare Between These Commits</strong>（选中两个提交，然后右键点击）和立即生效的设置（见下文“两个提交和已更改的设置”）。</li>
+</ul>
+<p>示例位于 <code>examples/extensions/image-compare-rs/</code>，其 README 列出了各个文件。视图和比较标签页的截图不在代码仓库中，因此本指南用文字来描述它们。</p>
+<h2 id="准备工作">准备工作</h2>
+<p>你需要 Rust（通过 <code>rustup</code> 安装）和 <code>wasm32-wasip2</code> 目标。你还需要 <code>uv</code> 来运行 SimuCraft 命令行：</p>
+<pre tabindex="0"><code class="language-bash">rustup target add wasm32-wasip2
+</code></pre>
+<p>请在仓库的 <code>python/</code> 文件夹中运行本指南中的命令，或者，如果 <code>simucraft</code> 在你的 PATH 中，直接使用它。</p>
+<h2 id="新建项目">新建项目</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext new ../image-compare --lang rust --id acme.image-compare --title "Image Compare"
+</code></pre>
+<ul>
+<li><code>&lt;dir&gt;</code> 是要创建的文件夹。它必须是新建的或为空。</li>
+<li><code>--id</code> 的格式为 <code>publisher.name</code>：小写字母、数字和连字符。</li>
+<li><code>--lang rust</code> 会写入一个 Rust 代码扩展。<code>--lang python</code> 目前会被拒绝。Python 代码扩展目前还不实用，参见<a href="../writing-extensions/#用哪种语言" rel="nofollow ugc noopener noreferrer">用哪种语言？</a>。旧的标志 <code>--code</code> 仍然可用，其含义与 <code>--lang rust</code> 相同。</li>
+</ul>
+<p>该文件夹分为两部分。顶层是 Cargo 项目：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Cargo.toml</code></td>
+<td>crate（其名称即 <code>.wasm</code> 文件的文件名）</td>
+</tr>
+<tr>
+<td><code>src/lib.rs</code></td>
+<td>你的代码：模板中的视图、命令和 lint 规则</td>
+</tr>
+<tr>
+<td><code>src/simucraft_ext.rs</code></td>
+<td>从发布版复制而来的 SDK。你可以阅读和修改它</td>
+</tr>
+<tr>
+<td><code>wit/extension.wit</code></td>
+<td>接口。请勿编辑</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>extension/</code> 文件夹是 SimuCraft 加载的包：<code>extension.yaml</code>、<code>README.md</code>、<code>icon.svg</code>，以及包含一个初始测试和一个夹具模型的 <code>tests/</code>。</p>
+<p>MCP 服务器也有相同的选择。工具 <code>ext_new</code> 接受 <code>lang: "rust"</code>（或旧的 <code>code: true</code>），参见<a href="../writing-extensions/#tools-for-assistants" rel="nofollow ugc noopener noreferrer">面向助手的工具</a>。</p>
+<h2 id="srcsimucraft_extrs-中的-sdk"><code>src/simucraft_ext.rs</code> 中的 SDK</h2>
+<p>原始接口是一个输入、一个输出的函数：<code>handle(message)</code> 接收每条 JSON-RPC 消息，<code>host.call</code> 发送请求。SDK 对两者进行了封装，因此你编写的是方法，而不是 JSON。它只需要 crate <code>serde_json</code> 和 <code>wit-bindgen</code>。</p>
+<h3 id="特征trait">特征（trait）</h3>
+<p>你的扩展是一个实现了 <code>Extension</code> 的类型。每个方法都有默认实现，因此你只需编写用到的方法：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>SimuCraft 何时调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialize(&amp;Init)</code></td>
+<td>扩展加载时调用一次。<code>init.granted</code> 列出你获得的权限</td>
+</tr>
+<tr>
+<td><code>command(id, Option&lt;MenuArg&gt;)</code></td>
+<td>某个命令运行时：来自命令面板、快捷键、状态栏或菜单项</td>
+</tr>
+<tr>
+<td><code>resolve_view(view) -&gt; Option&lt;Json&gt;</code></td>
+<td>SimuCraft 请求你的某个视图的树</td>
+</tr>
+<tr>
+<td><code>view_resolved(view)</code></td>
+<td><code>resolve_view</code> 的应答发送之后</td>
+</tr>
+<tr>
+<td><code>view_event(&amp;ViewEvent)</code></td>
+<td>用户在视图中选择、切换、修改、点击或提交某项内容时</td>
+</tr>
+<tr>
+<td><code>lint(model, rules)</code></td>
+<td>对打开的模型运行 lint 规则时</td>
+</tr>
+<tr>
+<td><code>notification(method, params)</code></td>
+<td>其他任何通知，例如 <code>model/didOpen</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>然后在 <code>lib.rs</code> 的顶层注册该类型一次：</p>
+<pre tabindex="0"><code class="language-rust">mod simucraft_ext;
+use simucraft_ext::*;
+
+#[derive(Default)]
+struct Ext;
+
+impl Extension for Ext {
+    fn command(&amp;mut self, id: &amp;str, _arg: Option&lt;MenuArg&gt;) {
+        if id == "acme.image-compare.hello" {
+            show_message("Hello!");
+        }
+    }
+}
+
+simucraft_ext::register!(Ext);
+</code></pre>
+<p><code>dispatch</code>（由已注册的入口点调用）读取每条消息，调用相应的方法，并为需要应答的请求发送回复。你的代码没有应答的请求会得到 <code>null</code>，因此未知方法不会使扩展崩溃。</p>
+<h3 id="类型化调用">类型化调用</h3>
+<p>对 SimuCraft 的调用返回 <code>RpcResult&lt;T&gt;</code>。错误为 <code>Err(RpcError { code, message })</code>，其中 <code>code</code> 是 JSON-RPC 错误码（<code>PERMISSION_DENIED</code> 为 -32001，<code>NOT_FOUND</code> 为 -32002，<code>NO_GESTURE</code> 为 -32007，<code>CANCELLED</code> 为 -32008）。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>调用</th>
+<th>需要</th>
+<th>返回</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setting(key)</code></td>
+<td>扩展自己的设置项</td>
+<td>其中一项设置的值</td>
+</tr>
+<tr>
+<td><code>read_file(Root::Project, path)</code></td>
+<td><code>files.read:project</code></td>
+<td>最大 4 MiB 的 UTF-8 文本文件</td>
+</tr>
+<tr>
+<td><code>model_get()</code></td>
+<td><code>files.read:model</code> 或 <code>model.edit</code></td>
+<td>打开的模型</td>
+</tr>
+<tr>
+<td><code>git_log(path, max)</code></td>
+<td><code>git:read</code></td>
+<td>提交列表，最新的在前</td>
+</tr>
+<tr>
+<td><code>image_metrics(&amp;a, &amp;b, threshold)</code></td>
+<td>每个来源的权限</td>
+<td>一次比较的数值</td>
+</tr>
+<tr>
+<td><code>open_image_compare(&amp;Compare)</code></td>
+<td>用户手势以及来源</td>
+<td>一个比较标签页</td>
+</tr>
+<tr>
+<td><code>copy_file(from, to)</code></td>
+<td>手势、<code>files.read:project</code> 以及匹配的授权</td>
+<td>在用户同意后复制文件</td>
+</tr>
+<tr>
+<td><code>show_message</code>、<code>output</code>、<code>status_bar</code>、<code>update_view</code></td>
+<td>无</td>
+<td>提示、Output 频道、状态栏项、新的树</td>
+</tr>
+<tr>
+<td><code>call(method, params)</code>、<code>notify(method, params)</code></td>
+<td>取决于方法</td>
+<td>原始 JSON-RPC，用于 SDK 没有对应函数的方法</td>
+</tr>
+</tbody>
+</table></div>
+<p>来源为 <code>Source::file(path)</code>、<code>Source::git(rev, path)</code> 和 <code>Source::Missing</code>。比较标签页是一个 <code>Compare</code>，包含标题和若干 <code>Pane</code>（每个为一个标签和一个来源）。</p>
+<h3 id="视图">视图</h3>
+<p>视图是一棵树，你用 <code>view::</code> 函数构建它，并从 <code>resolve_view</code> 返回：</p>
+<ul>
+<li><code>view::markdown(text)</code> 是文本（Markdown）；</li>
+<li><code>view::table(id, columns, rows)</code> 是表格。每列为 <code>(id, label, width)</code>，每行为 <code>view::row(id, cells)</code>；</li>
+<li><code>view::form(id, fields, submit)</code> 包含 <code>view::checkbox</code>、<code>view::button</code>、<code>view::text</code>、<code>view::number</code> 和 <code>view::choice</code>；</li>
+<li><code>view::stack(children)</code> 将节点上下排列。</li>
+</ul>
+<p>每个节点都有一个 id。<code>view_event</code> 会收到节点、事件类型（<code>select</code>、<code>toggle</code>、<code>change</code>、<code>click</code>、<code>submit</code>）以及发生事件的项或字段。发生更改后，使用 <code>update_view(view, &amp;tree)</code> 发送新的树。</p>
+<h3 id="view_resolved-钩子"><code>view_resolved</code> 钩子</h3>
+<p><code>resolve_view</code> 必须立即应答。SDK 会先发送应答，然后调用 <code>view_resolved</code>。示例使用此钩子开始第一批评分，因此用户能立即看到各行，评分随后逐步填入。你放在 <code>view_resolved</code> 中的工作仍然计入同一条消息的截止时间（见<a href="#限制" rel="nofollow ugc noopener noreferrer">限制</a>）。</p>
+<h2 id="清单">清单</h2>
+<p>示例中的 <code>extension/extension.yaml</code> 声明了扩展可以做什么。每项权限都需要用户在扩展运行前授予。下面是示例所请求的权限及其原因。</p>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:project
+  - git:read
+  - files.read:picked
+  - clipboard.write:image
+  - files.write:project:snapshots/*.png
+  - files.write:project:docs/media/*.png
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>权限</th>
+<th>示例为何需要它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files.read:project</code></td>
+<td>读取各图像集的图片，以及文件（Files）或源代码管理菜单背后的文件。<code>copy_file</code> 也会读取其源文件</td>
+</tr>
+<tr>
+<td><code>git:read</code>（<strong>强</strong>）</td>
+<td>读取 Git 图和与 HEAD 比较所需的图片旧版本，以及提交列表。它还会读取每个提交和已删除的文件，因此同意对话框会对此发出警告</td>
+</tr>
+<tr>
+<td><code>files.read:picked</code></td>
+<td>让 <strong>Compare Picked Images...</strong> 在文件对话框中请你选择两张图片，并且只读取这两张。扩展不会知道它们在哪里</td>
+</tr>
+<tr>
+<td><code>clipboard.write:image</code></td>
+<td>让 <strong>Copy Diff Image</strong> 把两个标记文件的差异图放到剪贴板。图片由 SimuCraft 绘制</td>
+</tr>
+<tr>
+<td><code>files.write:project:snapshots/*.png</code>（<strong>强</strong>）</td>
+<td>允许 Accept actual 替换 <code>snapshots/</code> 中的图片。项目中的其他内容都无法被写入</td>
+</tr>
+<tr>
+<td><code>files.write:project:docs/media/*.png</code>（<strong>强</strong>）</td>
+<td>对 <code>docs/media/</code> 同样适用，示例测试的图表在此被接受</td>
+</tr>
+</tbody>
+</table></div>
+<p>示例没有请求 <code>files.write:project</code>（它会允许写入任何文件），也没有请求网络或模型访问权限。</p>
+<p>清单的其余部分声明了 SimuCraft 何时启动代码：</p>
+<ul>
+<li><code>activationEvents</code> 为侧边栏视图列出 <code>onView:</code>，为每个命令列出 <code>onCommand:</code>。只有在这些事件发生时代码才会运行。</li>
+<li><code>contributes.commands</code> 为每个命令指定标题。<code>contributes.views</code> 将视图放入侧边栏。</li>
+<li><code>contributes.settings</code> 有三项设置：<code>sets</code>（文本，即规则，见下文）、<code>threshold</code>（0 到 255 之间的数字：当某个通道的差值超过此值时，像素即视为不同）以及 <code>onlyDiffering</code>（是/否设置）。</li>
+<li><code>contributes.menus</code> 将命令放入菜单。每个项都有一个 <code>when</code>，其中包含 <code>selection</code>（<code>single</code>、<code>pair</code> 等）以及它适用的文件扩展名。见<a href="#菜单" rel="nofollow ugc noopener noreferrer">菜单</a>。</li>
+</ul>
+<h2 id="查找图像集">查找图像集</h2>
+<p>设置项 <code>sets</code> 保存若干规则，规则之间以 <code>;</code> 分隔。每条规则为以下两种之一：</p>
+<ul>
+<li><code>actual -&gt; expected</code>，或</li>
+<li><code>actual -&gt; expected -&gt; previous</code>。</li>
+</ul>
+<p>第一个模式用于查找实际图片。它可以使用 <code>*</code>（单个名称内的任意字符序列）、<code>?</code>（一个字符）以及 <code>**</code>（任意数量的文件夹，也可以为零个）。它的最后一部分必须包含 <code>{name}</code>，用于捕获图像集的名称（一个或多个字符）。其他模式是包含 <code>{name}</code> 的普通路径。以 <code>/</code> 开头的路径从项目文件夹开始计算，其他任何路径都相对于实际图片所在的位置。</p>
+<p>默认规则如下：</p>
+<pre tabindex="0"><code>**/{name}.actual.png -&gt; {name}.expected.png -&gt; {name}.previous.png; target/shots/{name}.png -&gt; /docs/media/{name}.png; **/{name}.new.png -&gt; {name}.png -&gt; {name}.old.png
+</code></pre>
+<p>因此，写入 <code>snapshots/login.actual.png</code> 的测试会与 <code>snapshots/login.expected.png</code> 进行比较，<code>target/shots/chart.png</code> 会与 <code>docs/media/chart.png</code> 进行比较。没有预期图片的图像集会被标记为 <strong>New</strong>。</p>
+<p>规则有以下限制：</p>
+<ul>
+<li>模式的一个部分中最多使用 4 个 <code>*</code>，以保证匹配速度；</li>
+<li><code>**</code> 不会进入以点开头的文件夹，也不会进入 <code>target</code> 或 <code>node_modules</code>；</li>
+<li><code>expected</code> 和 <code>previous</code> 是普通路径：不能包含 <code>*</code>、<code>?</code> 或 <code>..</code>；</li>
+<li>无法读取的规则会在视图中报告为 <code>rule 2: ...</code>，其他规则仍会运行；</li>
+<li>对项目的遍历会在 20 000 个条目、12 层文件夹、500 个图像集或 1 秒时停止。视图随后会提示搜索因达到某个限制而停止，因此请把规则写得更具体。</li>
+</ul>
+<p>图像集按名称排序。每一行的 id 为 <code>s</code> 加上其位置，因此 <code>s4</code> 是第五个图像集。</p>
+<h2 id="视图及其事件">视图及其事件</h2>
+<p>视图列出每个图像集及其状态和评分。状态前面带有一个符号，因此它不依赖颜色：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>显示</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>… Pending</code></td>
+<td>尚未评分</td>
+</tr>
+<tr>
+<td><code>= Same</code></td>
+<td>像素相同（变化比例为 <code>0.00 %</code>）</td>
+</tr>
+<tr>
+<td><code>≠ Differs</code></td>
+<td>像素不同，并显示变化比例</td>
+</tr>
+<tr>
+<td><code>↔ Resized</code></td>
+<td>实际图片尺寸不同，不显示比例</td>
+</tr>
+<tr>
+<td><code>+ New</code></td>
+<td>还没有预期图片</td>
+</tr>
+<tr>
+<td><code>! Error</code></td>
+<td>图片无法读取</td>
+</tr>
+</tbody>
+</table></div>
+<p>变化像素所占的比例为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>p</mi><mo>=</mo><mn>100</mn><mo>·</mo><mfrac><mrow><mi>d</mi></mrow><mrow><mi>n</mi></mrow></mfrac></mrow></math></div>
+<p>其中 <math display="inline"><mrow><mi>d</mi></mrow></math> 是不同像素的数量，<math display="inline"><mrow><mi>n</mi></mrow></math> 是像素总数，即 <math display="inline"><mrow><mi>w</mi><mo>·</mo><mi>h</mi></mrow></math>。对于示例中 16 乘 12 的图片，<math display="inline"><mrow><mi>n</mi><mo>=</mo><mn>192</mn></mrow></math>。当某个通道的差值超过阈值时，该像素即视为不同，因此阈值为 0 时，任何变化都会计入。</p>
+<p><strong>批量评分。</strong> 给图片评分需要在子进程中进行一次比较，因此视图会分批评分。每批最多比较 <strong>4 个</strong>有预期图片的图像集，并在 <strong>1.5 s</strong> 后停止。新图像集无需比较，会立即标记。视图出现后，第一批随即运行。<strong>Score more (N)</strong> 按钮运行下一批，其中 N 是仍在等待评分的图像集数量。评分会一直保留，直到图片或阈值发生变化为止。每个评分都记录预期图片的路径、两张图片的尺寸和修改时间，以及阈值。</p>
+<p><strong>控件。</strong> 复选框 <strong>Only differing</strong> 会隐藏相同的图像集，摘要会显示 <code>Showing N.</code>。<strong>Rescan</strong> 会重新读取设置，再次查找图像集，并评分下一批。摘要会统计图像集的数量（<code>6 sets: 2 differ, 1 same, 1 new, 1 resized, 1 pending</code>），并列出未被使用的规则。</p>
+<p><strong>双击</strong>某一行可打开其比较标签页。</p>
+<p>当所选行不同时，<strong>Accept actual</strong> 会出现在表格下方。见<a href="#接受实际图片" rel="nofollow ugc noopener noreferrer"><strong>Accept actual</strong></a>。</p>
+<h2 id="打开比较">打开比较</h2>
+<p>每个比较标签页都包含若干窗格。示例构建了以下窗格：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>标题</th>
+<th>窗格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视图中的一个图像集</td>
+<td><code>login: expected vs actual</code></td>
+<td><code>expected</code>、<code>actual</code>，以及存在时的 <code>previous</code></td>
+</tr>
+<tr>
+<td>文件（Files）中两个已标记的文件</td>
+<td><code>a.png vs b.png</code></td>
+<td>两个文件，以其名称作为标签</td>
+</tr>
+<tr>
+<td>源代码管理（Source Control）中已更改的图片</td>
+<td><code>logo.png: HEAD vs working tree</code></td>
+<td><code>HEAD</code>（git）和 <code>working tree</code>（文件）</td>
+</tr>
+<tr>
+<td>Git 图中某个提交的文件</td>
+<td><code>logo.png: parent vs 6580ac4</code></td>
+<td><code>parent</code> 和 <code>commit 6580ac4</code></td>
+</tr>
+<tr>
+<td>某个提交的文件，与当前版本比较</td>
+<td><code>logo.png: 6580ac4 vs working tree</code></td>
+<td><code>commit 6580ac4</code> 和 <code>working tree</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>一侧不存在时（新增的文件没有父版本，删除的文件没有提交），该侧为 <code>missing</code> 来源。标签页会将该侧显示为空白。示例会将标签页的阈值设置为其设置项中的值。</p>
+<p>窗口限制如下：每个扩展最多 4 个比较标签页，第五次调用会返回 -32602。无法解码的图片会在标签页本身中显示。</p>
+<h2 id="菜单">菜单</h2>
+<p>菜单项运行一个命令，并接收一个参数：所选内容。SDK 会将其转换为 <code>MenuArg</code>：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>菜单</th>
+<th><code>MenuArg</code></th>
+<th>所选内容的形式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files/context</code></td>
+<td><code>Files { paths }</code></td>
+<td><code>{"kind": "files", "paths": ["snapshots/login.actual.png"]}</code>，1 到 50 个路径</td>
+</tr>
+<tr>
+<td><code>scm/context</code></td>
+<td><code>Scm { files }</code></td>
+<td><code>{"kind": "scm", "files": [{"path", "status", "staged"}]}</code></td>
+</tr>
+<tr>
+<td><code>gitGraph/file</code></td>
+<td><code>CommitFile { commit, parents, path, old_path, status }</code></td>
+<td><code>{"kind": "commitFile", "commit", "parents", "path", "oldPath", "status"}</code></td>
+</tr>
+<tr>
+<td><code>gitGraph/commit</code></td>
+<td><code>Commits { hashes }</code></td>
+<td>一个或两个完整的提交 id</td>
+</tr>
+</tbody>
+</table></div>
+<p>Git 图中文件的 <code>status</code> 是 git 打印的第一个字母：<code>M</code>、<code>A</code>、<code>D</code> 等。示例用它来判断哪一侧缺失。其 <code>command</code> 函数先匹配命令 id，再匹配参数：</p>
+<pre tabindex="0"><code class="language-rust">("compare-parent", Some(MenuArg::CommitFile { commit, parents, path, old_path, status })) =&gt; {
+    self.compare_parent(&amp;commit, parents.first().map(String::as_str), &amp;path, old_path.as_deref(), &amp;status)
+}
+</code></pre>
+<p>如果参数不符合要求（比如为 <strong>Compare with HEAD</strong> 选择了两个文件），示例会显示一条提示，说明如何使用该菜单项。请始终处理这种 <code>None</code> 或形状不对的情况，因为 SimuCraft 也会在没有参数的情况下从命令面板运行命令。</p>
+<h2 id="接受实际图片">接受实际图片</h2>
+<p>Accept actual 使用 <code>copy_file(actual, expected)</code> 将实际图片复制覆盖预期图片。它可以通过两种方式启动：从文件（Files）菜单（对于一个 <code>.png</code>，即某个图像集的实际图片），或从表格下方的按钮（对于所选行，且其不相同时）。</p>
+<ol>
+<li>从文件菜单启动时，示例首先检查该图片是否为某个图像集的实际图片。如果不是，它会说明情况并停止。</li>
+<li><code>copy_file</code> 会立即读取源文件并计算其哈希值。随后 SimuCraft 会询问 <strong>"Replace snapshots/login.expected.png with
+snapshots/login.actual.png?"</strong>，并提供 <strong>Cancel</strong> 和 <strong>Replace</strong> 两个按钮。在你点击 Replace 之前，不会写入任何内容。</li>
+<li>示例会根据你的回答作出反应：</li>
+</ol>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>回答</th>
+<th>代码</th>
+<th>示例的操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>你点击了 Replace</td>
+<td>无</td>
+<td>写入文件，显示 <code>Accepted &lt;actual&gt; as &lt;expected&gt;.</code>，重新扫描并再次为该图像集评分</td>
+</tr>
+<tr>
+<td>路径不在已授权的模式中</td>
+<td>-32001 <code>PERMISSION_DENIED</code></td>
+<td>显示 <code>Image Compare only writes snapshots/*.png, docs/media/*.png ...</code>，且不做任何更改</td>
+</tr>
+<tr>
+<td>该调用不是由点击触发的</td>
+<td>-32007 <code>NO_GESTURE</code></td>
+<td>提示你再次点击 Accept actual</td>
+</tr>
+<tr>
+<td>你点击了 Cancel，或问题已过期</td>
+<td>-32008 <code>CANCELLED</code></td>
+<td>在摘要中记录 <code>Accept of &lt;name&gt; was cancelled.</code></td>
+</tr>
+<tr>
+<td>其他任何情况</td>
+<td>任何</td>
+<td>显示 <code>Cannot accept &lt;actual&gt;: &lt;message&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>询问需要用户手势。在启动时或由计时器运行的命令无法发出询问。被拒绝之后，SimuCraft 只会在一段时间后才允许扩展再次询问（见<a href="../writing-extensions/#git-image-and-copy-methods" rel="nofollow ugc noopener noreferrer">Git、图像和复制方法</a>）。</p>
+<h2 id="测试">测试</h2>
+<p>示例有十一个测试框架测试，每个都是 <code>extension/tests/</code> 中的一个文件。测试文件是 JSON，包含名称和一系列步骤。这些步骤在 SimuCraft 应用中运行扩展的命令、视图和菜单，并检查其结果：</p>
+<pre tabindex="0"><code class="language-json">{
+ "format": "extension-test-1",
+ "name": "Compare Images on two marked files in Files",
+ "project": "tests/project",
+ "steps": [
+  {
+   "do": "menu", "menu": "files/context", "command": "simucraft.image-compare-rs.compare",
+   "context": {"paths": ["snapshots/login.expected.png", "snapshots/login.actual.png"]},
+   "expect": {"editorCount": 1, "editors": [{"title": "login.expected.png vs login.actual.png (Image Compare)",
+     "panes": [{"label": "login.expected.png", "kind": "file", "path": "snapshots/login.expected.png"},
+               {"label": "login.actual.png", "kind": "file", "path": "snapshots/login.actual.png"}]}]}
+  }
+ ]
+}
+</code></pre>
+<p>十一个测试如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>检查内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discover.test.json</code></td>
+<td>默认规则下的六个图像集。点击 <strong>Score more</strong> 之后：3 个不同，1 个相同，1 个新增，1 个尺寸改变，比例分别为 4.17 %、1.56 % 和 8.33 %</td>
+</tr>
+<tr>
+<td><code>settings.test.json</code></td>
+<td>有问题的规则会被报告为 <code>rule 2</code>，阈值为 6 时 <code>ui/button</code> 相同</td>
+</tr>
+<tr>
+<td><code>filter.test.json</code></td>
+<td><strong>Only differing</strong> 显示 5 行，点击会打开一个比较标签页</td>
+</tr>
+<tr>
+<td><code>pair.test.json</code></td>
+<td>在文件（Files）中两个已标记的文件打开一个包含两个窗格的标签页</td>
+</tr>
+<tr>
+<td><code>git-graph.test.json</code></td>
+<td>Git 图：父版本与工作区的比较，针对新增、更改和删除的文件</td>
+</tr>
+<tr>
+<td><code>scm.test.json</code></td>
+<td>源代码管理：与 HEAD 比较，新增的文件在两侧都没有图片</td>
+</tr>
+<tr>
+<td><code>accept.test.json</code></td>
+<td>在用户确认 <code>accept</code> 后，从文件和视图中执行 Accept actual。文件的哈希会改变</td>
+</tr>
+<tr>
+<td><code>accept-refused.test.json</code></td>
+<td>授权范围之外的路径会被拒绝，取消的询问不做任何更改</td>
+</tr>
+<tr>
+<td><code>pick.test.json</code></td>
+<td>Compare Picked Images：模拟用户选择两个文件，打开带两个 <code>picked</code> 窗格的标签页；关闭对话框或选择的文件数不对则什么都不打开</td>
+</tr>
+<tr>
+<td><code>clipboard.test.json</code></td>
+<td>Copy Diff Image：两个标记文件的差异图以图片的尺寸放到剪贴板</td>
+</tr>
+<tr>
+<td><code>reveal.test.json</code></td>
+<td>Open in Git Graph：显示最近修改某文件的提交，并标出该文件</td>
+</tr>
+</tbody>
+</table></div>
+<p>测试项目位于 <code>extension/tests/project/</code>：图片为 16 × 12 像素（192 个像素），由 <code>fixtures.py</code> 生成。测试检查以下数值（像素数来自 <code>fixtures.py</code>）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>图像集</th>
+<th>情况</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>snapshots/login</code></td>
+<td>按钮增加了一行：8 个像素不同</td>
+<td>4.17 %（<code>Differs</code>）</td>
+</tr>
+<tr>
+<td><code>snapshots/home</code></td>
+<td>图片完全相同</td>
+<td>0.00 %（<code>Same</code>）</td>
+</tr>
+<tr>
+<td><code>snapshots/about</code></td>
+<td>没有预期图片</td>
+<td><code>New</code></td>
+</tr>
+<tr>
+<td><code>snapshots/wide</code></td>
+<td>实际图片宽 4 个像素</td>
+<td><code>Resized</code></td>
+</tr>
+<tr>
+<td><code>target/shots/chart</code> 与 <code>docs/media/chart</code> 比较</td>
+<td>3 个像素不同</td>
+<td>1.56 %（<code>Differs</code>）</td>
+</tr>
+<tr>
+<td><code>ui/button</code>（第三条默认规则）</td>
+<td>4 × 4 的块每个通道相差 6</td>
+<td>8.33 %（<code>Differs</code>），阈值为 6 时为 <code>Same</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>在第一次 <strong>Score more</strong> 之前，仍有一个图像集处于等待状态。第一批比较了四个图像集（<code>home</code>、<code>login</code>、<code>wide</code> 和 <code>chart</code>），并在 <code>ui/button</code> 之前停止。<code>snapshots/about</code> 是新增的，无需比较。</p>
+<p>每个步骤都可以在 <code>messages</code>、<code>output</code>、<code>view</code>、<code>editors</code>、<code>editorCount</code>、<code>metrics</code>、<code>files</code>（步骤后文件的哈希）和 <code>confirm</code>（测试对某个询问的回答）中检查结果。完整的步骤和检查列表见<a href="../writing-extensions/#tests" rel="nofollow ugc noopener noreferrer">测试</a>。运行测试的命令为：</p>
+<pre tabindex="0"><code class="language-bash">cd python &amp;&amp; uv run python -m simucraft ext test ../examples/extensions/image-compare-rs/extension
+</code></pre>
+<p><code>ext test</code> 会先严格检查清单，然后在 SimuCraft 应用中运行测试。它需要该应用：请将 <code>SIMUCRAFT_BIN</code> 设置为你要测试的二进制文件，或参阅<a href="../writing-extensions/#tests" rel="nofollow ugc noopener noreferrer">测试</a>了解查找顺序。Python 测试 <code>examples/tests/test_extension_image_compare_rs.py</code> 会检查清单、<code>main.wasm</code> 的标记、夹具和包，并运行同一个测试框架。</p>
+<h2 id="扩展开发宿主">扩展开发宿主</h2>
+<p>在编写扩展时如需试用，请在其文件夹上启动 SimuCraft。此时不会安装任何内容：</p>
+<pre tabindex="0"><code class="language-bash">simucraft --ext-dev examples/extensions/image-compare-rs/extension
+</code></pre>
+<p>第二个窗口会打开，其横幅会注明扩展的名称，且只加载该扩展。权限只询问一次，并保存在内存中。重新构建 <code>main.wasm</code> 后，按 <strong>Mod+Alt+R</strong>（macOS 上为 Cmd+Option+R），或使用横幅上的 <strong>Reload</strong> 按钮。参见<a href="../writing-extensions/#the-extension-development-host" rel="nofollow ugc noopener noreferrer">扩展开发宿主</a>。</p>
+<h2 id="构建与打包">构建与打包</h2>
+<p>示例提交了已构建的文件，因此测试不需要 Rust 工具链。其 <code>extension/main.wasm</code> 为 307,752 字节。构建你自己的版本的方式如下：</p>
+<pre tabindex="0"><code class="language-bash">cargo build --release --target wasm32-wasip2
+cp target/wasm32-wasip2/release/image_compare.wasm extension/main.wasm
+</code></pre>
+<p><code>.wasm</code> 文件名随 crate 名称而定，因此 crate <code>image_compare</code> 生成 <code>image_compare.wasm</code>。示例的 crate 为 <code>image_compare_rs</code>，它改为在 <code>examples/extensions/image-compare-rs/</code> 中运行 <code>python build.py</code> 来构建。它会：</p>
+<ul>
+<li>以 release 模式并使用 <code>--locked</code> 构建，并对你的主目录、cargo 文件夹和示例文件夹使用 <code>--remap-path-prefix</code>，因此文件中不包含你的任何路径；</li>
+<li>将结果复制到 <code>extension/main.wasm</code>；</li>
+<li>写入 <code>build-stamp.json</code>，其中包含构建输入（<code>Cargo.toml</code>、<code>Cargo.lock</code>、WIT 文件和 <code>src/*.rs</code>）的 SHA-256、<code>.wasm</code> 的 SHA-256 以及 <code>rustc</code> 版本。</li>
+</ul>
+<p><code>python build.py --check</code> 会构建并报告，当已提交的文件或标记不一致时退出（退出码 1）。不同的 <code>rustc</code> 可能产生不同的字节，因此 CI 只给出警告而非错误。当源文件变化而文件未重新构建时，测试 <code>test_wasm_matches_its_stamp_and_holds_no_private_paths</code> 会失败。该决定记录在 <code>docs/adr/</code> 中的 ADR 0067 里。</p>
+<p>检查包，然后为你的用户安装它：</p>
+<pre tabindex="0"><code class="language-bash">cd python
+uv run python -m simucraft ext validate ../examples/extensions/image-compare-rs/extension --strict
+mkdir -p ../dist
+uv run python -m simucraft ext package ../examples/extensions/image-compare-rs/extension --out ../dist
+uv run python -m simucraft ext install ../dist/simucraft.image-compare-rs-0.1.0.scext
+</code></pre>
+<p><code>ext package</code> 会将 <code>&lt;id&gt;-&lt;version&gt;.scext</code> 写入 <code>--out</code> 指定的文件夹，相同的输入会得到相同的字节。<code>ext install</code> 接受扩展文件夹或 <code>.scext</code> 文件，会先进行验证，遇到错误则拒绝。它会替换同一 id 的另一个已安装版本。用户可以在<a href="../installing-extensions/#allowing-a-code-extension" rel="nofollow ugc noopener noreferrer">允许代码扩展</a>中所述的对话框里允许代码扩展。</p>
+<h2 id="限制">限制</h2>
+<p>示例在以下限制内工作。API 限制适用于每个扩展，见<a href="../writing-extensions/#limits" rel="nofollow ugc noopener noreferrer">限制</a>。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>限制</th>
+<th>值</th>
+<th>适用范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>view/resolve</code> 和 <code>view/event</code> 的截止时间</td>
+<td>2 s</td>
+<td>整条消息，包括 <code>view_resolved</code></td>
+</tr>
+<tr>
+<td><code>command/execute</code> 的截止时间</td>
+<td>10 s</td>
+<td>命令</td>
+</tr>
+<tr>
+<td><code>lint/run</code> 和 <code>initialize</code> 的截止时间</td>
+<td>各 5 s</td>
+<td>各自</td>
+</tr>
+<tr>
+<td>通知（如 <code>model/didOpen</code>）的截止时间</td>
+<td>1 s</td>
+<td>各自</td>
+</tr>
+<tr>
+<td><code>image/metrics</code> 和 <code>git/*</code> 的等待时间</td>
+<td>15 s</td>
+<td>等待 SimuCraft 的应答</td>
+</tr>
+<tr>
+<td>评分批次</td>
+<td>4 个图像集，1.5 s</td>
+<td>示例自身的预算（见表后的说明）</td>
+</tr>
+<tr>
+<td>对图像集的项目遍历</td>
+<td>20 000 个条目，12 层文件夹，500 个图像集，1 s</td>
+<td>示例的规则</td>
+</tr>
+<tr>
+<td>规则中一个部分内的 <code>*</code></td>
+<td>4</td>
+<td>示例的规则</td>
+</tr>
+<tr>
+<td>比较标签页</td>
+<td>每个扩展 4 个</td>
+<td><code>window/openImageCompare</code></td>
+</tr>
+<tr>
+<td><code>.wasm</code> 文件</td>
+<td>最大 16 MiB。示例为 307,752 字节，其测试允许 512 KiB</td>
+<td>包</td>
+</tr>
+</tbody>
+</table></div>
+<p>一条消息在沙盒中只有一个截止时间，<code>view_resolved</code> 运行于其 <code>view/resolve</code> 的截止时间之内。示例的遍历（最多 1 s）和第一批（最多 1.5 s）各自都能放进 2 s 之内，但在较慢的项目中两者合计可能超出。拥有大量文件的项目应使用更具体的规则。</p>
+<h2 id="文件选择器图片剪贴板和-git-图定位">文件选择器、图片剪贴板和 Git 图定位</h2>
+<p>示例的三个操作使用 API 1.3 的方法（参考见<a href="../writing-extensions/" rel="nofollow ugc noopener noreferrer">编写代码扩展</a>）：</p>
+<ul>
+<li><strong>Compare Picked Images...</strong>（命令面板）。<code>pick_files(title, 2, 2, &amp;["png", ...])</code> 打开 SimuCraft 的文件对话框。示例得到每个文件的句柄和名称，绝不会得到路径，并用 <code>Source::Picked(handle)</code> 窗格打开比较标签页。如果你关闭对话框，调用应答 <code>CANCELLED</code>，不会打开任何内容。</li>
+<li><strong>Copy Diff Image</strong>（文件菜单，两张标记的图片）。<code>copy_diff_image(&amp;a, &amp;b, threshold)</code> 请 SimuCraft 绘制差异图并放到剪贴板。消息中会说明图片的尺寸。</li>
+<li><strong>Open in Git Graph</strong>（文件菜单，一张图片）。示例用 <code>git_log</code> 读取最近修改该文件的提交，并调用 <code>reveal_in_git_graph(&amp;hash, Some(path))</code>。SimuCraft 显示 Git 图，选中该提交并标出该文件。</li>
+</ul>
+<p>它们都需要用户手势：从命令或菜单项运行，绝不来自定时器。没有手势的调用应答 <code>NO_GESTURE</code>，示例会提示再次运行该操作。</p>
+<h2 id="两个提交和已更改的设置">两个提交和已更改的设置</h2>
+<p>API 1.4 的两项内容（参考见<a href="../writing-extensions/#code-extensions" rel="nofollow ugc noopener noreferrer">编写代码扩展</a>）：</p>
+<ul>
+<li><strong>Compare Between These Commits</strong>（Git 图中选中两个提交：先点击一个，再 Ctrl/Cmd 点击或 Shift 点击另一个，然后右键点击）。命令会收到 <code>MenuArg::Commits { hashes }</code>，其中有两个 id。示例调用 <code>git/diffNames</code>（使用 <code>call</code>，因为 SDK 还没有对应的函数），只保留其中的图片，并为第一张打开比较标签页：新增的文件在较旧一侧为 <code>Source::Missing</code>，删除的文件则在较新一侧为 <code>Source::Missing</code>。当有多张图片不同时，一条提示会说明还有哪些。没有 <code>git:read</code> 时，该菜单项根本不显示。</li>
+<li><strong>设置立即生效。</strong> 当你更改示例的某个设置时，SimuCraft 会发送 <code>settings/changed</code>，参数为 <code>{keys, settings}</code>。示例实现了 <code>Extension::notification</code>，当规则和阈值的键在其中时重新读取它们，并更新视图。新的分数要等待 <strong>Score more</strong>，因为通知可能只有 1 s。</li>
+</ul>
+<p>这两项的测试位于 <code>extension/tests/</code>：<code>commits.test.json</code>、<code>settings-changed.test.json</code>，以及四个使用 <code>withoutPermissions</code> 的文件，用来检查示例在没有 <code>git:read</code>、没有写入权限、没有文件对话框和剪贴板权限时的行为。</p>
+<h2 id="尚未提供的功能">尚未提供的功能</h2>
+<ul>
+<li><strong>接受实际图片支持的其他图片格式。</strong> 文件菜单中的菜单项仅对 <code>.png</code> 文件提供。复制本身仅限于已授权的模式。</li>
+</ul>
+</div>
+<nav aria-label="扩展 SimuCraft中的更多指南" class="pager">
+<a class="button button-secondary" href="../installing-extensions/" rel="prev">上一篇：安装和管理扩展</a><a class="button button-secondary" href="../releasing/" rel="next">下一篇：发布 SimuCraft</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/rust-extensions/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/rust-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/rust-extensions/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/rust-extensions/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

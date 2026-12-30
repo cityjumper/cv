@@ -1,0 +1,566 @@
+{
+  "version": 1,
+  "description": "The two-link arm of robot_arm.json, built from a SolidCraft design: the link lengths and sections come from cad/two_link_arm.solidcraft (its parameters L1, W1, H1, L2, W2, H2), the links are Solids with the exported STL meshes, and their masses, centres of mass and inertias are computed from the CAD geometry. Save the design in SolidCraft and the model runs again; optimise L1, L2 here and write them back.",
+  "workspace": "# link dimensions L1, W1, H1, L2, W2, H2 come from the linked SolidCraft design\n# (cad/two_link_arm.solidcraft, in metres here); override one below to try a value\nrho = 2700   # kg/m^3, aluminium links\nm1 = rho * L1 * W1 * H1   # used by the gravity compensation (the Solids compute theirs from the meshes)\nm2 = rho * L2 * W2 * H2\nl1, l2 = L1, L2\ng = 9.81\n# joint PD controllers (gravity is compensated separately)\nKp1, Kd1 = 120, 22\nKp2, Kd2 = 60, 9\ntau_max1, tau_max2 = 120, 50   # N m, motor torque limits\n",
+  "sim": {
+    "stop_time": "10",
+    "step": "1e-3",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Function of Time",
+      "name": "q1 target",
+      "pos": [
+        40,
+        80
+      ],
+      "params": {
+        "expr": "-1.5708 + (0.6 - (-1.5708))*0.5*(1-cos(pi*min(1,max(0,t-1)))) + (1.4 - (0.6))*0.5*(1-cos(pi*min(1,max(0,t-4)))) + (0.2 - (1.4))*0.5*(1-cos(pi*min(1,max(0,t-7))))",
+        "unit": "rad"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Function of Time",
+      "name": "q2 target",
+      "pos": [
+        40,
+        260
+      ],
+      "params": {
+        "expr": "0.0 + (0.9 - (0.0))*0.5*(1-cos(pi*min(1,max(0,t-1)))) + (-0.6 - (0.9))*0.5*(1-cos(pi*min(1,max(0,t-4)))) + (1.2 - (-0.6))*0.5*(1-cos(pi*min(1,max(0,t-7))))",
+        "unit": "rad"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Sum",
+      "name": "e1",
+      "pos": [
+        200,
+        85
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Sum",
+      "name": "e2",
+      "pos": [
+        200,
+        265
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 5,
+      "type": "PID Controller",
+      "name": "Joint 1 PD",
+      "pos": [
+        280,
+        70
+      ],
+      "params": {
+        "controller": "PD",
+        "P": "Kp1",
+        "I": "0",
+        "D": "Kd1",
+        "N": "100",
+        "limit_output": "true",
+        "upper": "tau_max1",
+        "lower": "-tau_max1"
+      }
+    },
+    {
+      "id": 6,
+      "type": "PID Controller",
+      "name": "Joint 2 PD",
+      "pos": [
+        280,
+        250
+      ],
+      "params": {
+        "controller": "PD",
+        "P": "Kp2",
+        "I": "0",
+        "D": "Kd2",
+        "N": "100",
+        "limit_output": "true",
+        "upper": "tau_max2",
+        "lower": "-tau_max2"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Python Fcn",
+      "name": "Gravity 1",
+      "pos": [
+        280,
+        150
+      ],
+      "params": {
+        "expr": "(m1*l1/2 + m2*l1)*g*cos(u[0]) + m2*l2/2*g*cos(u[0] + u[1])",
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Python Fcn",
+      "name": "Gravity 2",
+      "pos": [
+        280,
+        330
+      ],
+      "params": {
+        "expr": "m2*l2/2*g*cos(u[0] + u[1])",
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Sum",
+      "name": "tau1 sum",
+      "pos": [
+        440,
+        105
+      ],
+      "params": {
+        "signs": "|++"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Sum",
+      "name": "tau2 sum",
+      "pos": [
+        440,
+        285
+      ],
+      "params": {
+        "signs": "|++"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Scope",
+      "name": "Joint angles",
+      "pos": [
+        780,
+        190
+      ],
+      "params": {
+        "num_inputs": "4",
+        "layout": "Overlay",
+        "title": "Joint angles and targets (rad)"
+      }
+    },
+    {
+      "id": 14,
+      "type": "Scope",
+      "name": "Torques",
+      "pos": [
+        780,
+        320
+      ],
+      "params": {
+        "num_inputs": "2",
+        "layout": "Overlay",
+        "title": "Joint torques (N m)"
+      }
+    },
+    {
+      "id": 15,
+      "type": "World Frame",
+      "name": "World",
+      "pos": [
+        530,
+        320
+      ],
+      "params": {
+        "gravity": "[0 -g 0]"
+      }
+    },
+    {
+      "id": 16,
+      "type": "Revolute Joint",
+      "name": "Shoulder",
+      "pos": [
+        540,
+        170
+      ],
+      "params": {
+        "axis": "[0 0 1]",
+        "q0": "-1.5708",
+        "damping": "0.1"
+      }
+    },
+    {
+      "id": 17,
+      "type": "Solid",
+      "name": "Link 1",
+      "pos": [
+        660,
+        310
+      ],
+      "params": {
+        "shape": "mesh",
+        "mesh": "cad/link1.stl",
+        "mesh_unit": "mm",
+        "size": "[L1 W1 H1]",
+        "offset": "[0 0 0]",
+        "mass_from": "density",
+        "density": "rho",
+        "color": "#a9b8c8"
+      }
+    },
+    {
+      "id": 18,
+      "type": "Rigid Transform",
+      "name": "Elbow offset",
+      "pos": [
+        660,
+        240
+      ],
+      "params": {
+        "translation": "[l1 0 0]"
+      }
+    },
+    {
+      "id": 19,
+      "type": "Revolute Joint",
+      "name": "Elbow",
+      "pos": [
+        760,
+        230
+      ],
+      "params": {
+        "axis": "[0 0 1]",
+        "q0": "0",
+        "damping": "0.1"
+      }
+    },
+    {
+      "id": 20,
+      "type": "Solid",
+      "name": "Link 2",
+      "pos": [
+        880,
+        310
+      ],
+      "params": {
+        "shape": "mesh",
+        "mesh": "cad/link2.stl",
+        "mesh_unit": "mm",
+        "size": "[L2 W2 H2]",
+        "offset": "[0 0 0]",
+        "mass_from": "density",
+        "density": "rho",
+        "color": "#a9b8c8"
+      }
+    },
+    {
+      "id": 21,
+      "type": "3D Scene",
+      "name": "3D view",
+      "pos": [
+        880,
+        80
+      ],
+      "params": {
+        "title": "Two-link arm from SolidCraft",
+        "view": "3D"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "q1_ref"
+    },
+    {
+      "src": [
+        16,
+        0
+      ],
+      "dst": [
+        3,
+        1
+      ],
+      "name": "q1"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "q2_ref"
+    },
+    {
+      "src": [
+        19,
+        0
+      ],
+      "dst": [
+        4,
+        1
+      ],
+      "name": "q2"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "e1"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ],
+      "name": "e2"
+    },
+    {
+      "src": [
+        16,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        19,
+        0
+      ],
+      "dst": [
+        7,
+        1
+      ]
+    },
+    {
+      "src": [
+        16,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        19,
+        0
+      ],
+      "dst": [
+        8,
+        1
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        9,
+        1
+      ],
+      "name": "tau_g1"
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        10,
+        1
+      ],
+      "name": "tau_g2"
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        16,
+        0
+      ],
+      "name": "tau1"
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        19,
+        0
+      ],
+      "name": "tau2"
+    },
+    {
+      "src": [
+        16,
+        0
+      ],
+      "dst": [
+        13,
+        0
+      ]
+    },
+    {
+      "src": [
+        19,
+        0
+      ],
+      "dst": [
+        13,
+        1
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        13,
+        2
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        13,
+        3
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        14,
+        0
+      ]
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        14,
+        1
+      ]
+    },
+    {
+      "src": [
+        15,
+        1000
+      ],
+      "dst": [
+        16,
+        1000
+      ]
+    },
+    {
+      "src": [
+        16,
+        1001
+      ],
+      "dst": [
+        17,
+        1000
+      ]
+    },
+    {
+      "src": [
+        16,
+        1001
+      ],
+      "dst": [
+        18,
+        1000
+      ]
+    },
+    {
+      "src": [
+        18,
+        1001
+      ],
+      "dst": [
+        19,
+        1000
+      ]
+    },
+    {
+      "src": [
+        19,
+        1001
+      ],
+      "dst": [
+        20,
+        1000
+      ]
+    }
+  ],
+  "cad_parameters": [
+    "cad/two_link_arm.solidcraft"
+  ]
+}

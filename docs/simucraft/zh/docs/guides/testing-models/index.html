@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>测试模型 - SimuCraft 指南</title>
+<meta content="打开一个模型后，Testing 视图会在 Tests for &lt;model&gt; 下列出覆盖该模型的测试，并提供 Run model tests 和 New test…。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/testing-models" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/testing-models" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/testing-models" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/testing-models" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/testing-models" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/testing-models" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/testing-models" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="测试模型 - SimuCraft 指南" property="og:title"/>
+<meta content="打开一个模型后，Testing 视图会在 Tests for &lt;model&gt; 下列出覆盖该模型的测试，并提供 Run model tests 和 New test…。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/testing-models" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-verification">验证</a></li>
+<li aria-current="page" lang="zh">测试模型</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">测试模型</h1>
+<p class="lead" lang="zh">打开一个模型后，Testing 视图会在 Tests for &lt;model&gt; 下列出覆盖该模型的测试，并提供 Run model tests 和 New test…。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/testing-models/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/testing-models/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/testing-models/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/testing-models/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#列出哪些测试">列出哪些测试</a></li>
+<li class="toc-2"><a href="#创建测试">创建测试</a></li>
+<li class="toc-3"><a href="#示例pid_step">示例：pid_step</a></li>
+<li class="toc-3"><a href="#与参考数据比较">与参考数据比较</a></li>
+<li class="toc-3"><a href="#检查需求">检查需求</a></li>
+<li class="toc-3"><a href="#生成的代码一致">生成的代码一致</a></li>
+<li class="toc-3"><a href="#其他文件">其他文件</a></li>
+<li class="toc-2"><a href="#pytest-测试">pytest 测试</a></li>
+<li class="toc-2"><a href="#可视化测试框架">可视化测试框架</a></li>
+<li class="toc-3"><a href="#阅读时序检查的结果">阅读时序检查的结果</a></li>
+<li class="toc-2"><a href="#模型覆盖与测试生成">模型覆盖与测试生成</a></li>
+<li class="toc-3"><a href="#什么是结果">什么是结果</a></li>
+<li class="toc-3"><a href="#在应用中测量">在应用中测量</a></li>
+<li class="toc-3"><a href="#生成测试">生成测试</a></li>
+<li class="toc-3"><a href="#命令行">命令行</a></li>
+<li class="toc-3"><a href="#在-pytest-中">在 pytest 中</a></li>
+<li class="toc-3"><a href="#在-html-报告中">在 HTML 报告中</a></li>
+<li class="toc-3"><a href="#局限">局限</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>打开一个模型后，<strong>Testing</strong> 视图会在 <em>Tests for &lt;model&gt;</em> 下列出覆盖该模型的测试，并提供 <strong>Run model tests</strong> 和 <strong>New test…</strong>。测试位于模型旁边的 <code>tests/</code> 文件夹中（工作区中任何 <code>tests</code> 文件夹都会被发现）。</p>
+<h2 id="列出哪些测试">列出哪些测试</h2>
+<p>Testing 视图显示<strong>工作区</strong>（资源管理器中打开的文件夹）的测试：其下的每个 <code>tests</code> 文件夹，包括 <code>test_*.py</code> 文件和
+<code>*_harness.json</code> 测试框架。SimuCraft 自带的测试和示例的测试不会列出，因此你自己的测试一目了然。没有打开文件夹时（资源管理器停在主目录），
+则使用已打开模型旁边的 <code>tests</code> 文件夹。</p>
+<p>工具栏下方的 <strong>Show</strong> 一行选择范围：<strong>Workspace</strong>（默认）或 <strong>All</strong>；后者会把示例的测试和 SimuCraft 引擎的测试作为单独的分组加入
+（<em>Workspace</em>、<em>Examples</em>、<em>SimuCraft engine</em>）。该选择按工作区分别记住。当工作区就是 SimuCraft 仓库本身时，<strong>Workspace</strong> 列出仓库自己的测试，与以往相同。</p>
+<p>测试在后台由同一时间唯一的一个 <code>pytest --collect-only</code> 进程发现。<strong>Refresh</strong> 或新的请求会结束正在运行的进程并启动下一个，
+<strong>Cancel</strong>（在 Show 一行中）会停止它；关闭该视图、打开另一个文件夹或退出程序同样会结束它，因此不会留下仍在运行的收集进程。
+没有测试的工作区会如实说明；没有测试的模型会提示 <strong>Create a test for &lt;model&gt;…</strong>（见下文）。</p>
+<p>命令行和 MCP 服务器遵循相同的规则：<code>simucraft tests [PATH] [--all] [--json]</code> 以及 <code>list_tests</code> 工具（<code>all=true</code>）。</p>
+<h2 id="创建测试">创建测试</h2>
+<p>没有测试的模型会显示一段简短说明、一个 <strong>Create a test for &lt;model&gt;…</strong> 按钮，以及最多三个根据模型信号生成的建议检查（例如 <code>y</code> 的阶跃响应，或把今天的结果保存为基线）。
+已有测试的模型则有 <strong>New test…</strong>。两者都会打开 New test 对话框。它会运行一次模型，所以各字段从模型当前的表现开始。它提供的模板取决于打开的文件；对于模型，包括以下几种：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模板</th>
+<th>生成内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Keep today's results (regression)</strong></td>
+<td>把记录的信号和 Scope 信号存入 <code>tests/baselines/&lt;test&gt;.csv</code>；之后的运行与它相差超过绝对和相对容差时测试失败</td>
+</tr>
+<tr>
+<td><strong>Check a signal against a limit</strong></td>
+<td>一个信号和一项检查：阶跃响应（超调、上升时间、调节时间）、在范围内、终值、不出现 NaN 或无穷大、单调</td>
+</tr>
+<tr>
+<td><strong>Compare with reference data</strong></td>
+<td>将信号与工作区中一个 CSV 文件的各列进行比较，在绝对容差和相对容差之内</td>
+</tr>
+<tr>
+<td><strong>Check a requirement</strong></td>
+<td>上面的信号检查，关联到工作区中某个 <code>*.req.json</code> 文件的一条需求</td>
+</tr>
+<tr>
+<td><strong>Build a check model (advanced)</strong></td>
+<td>一个 <code>*_harness.json</code>，含 Model Under Test 模块以及 Check Step Response、Check Bounds 或 Check Final Value 模块</td>
+</tr>
+<tr>
+<td><strong>Generated code matches</strong></td>
+<td>仅适用于带有代码生成配置的模型：构建生成的 C 和 Rust 代码，并将其与仿真结果比较</td>
+</tr>
+</tbody>
+</table></div>
+<p>信号列表包含模型的输出口（outport）、已记录的连线和 Scope 输入，子系统内部的也包括在内（用路径表示，如 <code>Controller/u</code>）。<strong>Preview (editable)</strong> 就是将要保存的测试；你可以编辑它，所见即所写。
+<strong>Save and run</strong> 会把测试写入模型旁边的 <code>tests</code> 文件夹（例如 <code>tests/test_pid_step_y_step.py</code>；重名则加 <code>_2</code>、<code>_3</code>，绝不覆盖），在 Testing 树中列出它，运行一次，并显示 <strong>PASS</strong> 或 <strong>FAIL</strong> 以及 <strong>Open</strong> 按钮。
+测试只会写入工作区内，并且只由 SimuCraft 的 Python 端写入，所以模型必须位于资源管理器中打开的文件夹内。生成的测试使用 <code>simucraft.testkit</code>，因此也可用普通 <code>pytest</code> 和 CI 运行。</p>
+<p>命令行和 MCP 服务器会生成相同的测试：<code>simucraft test new pid_step.json --kind requirement --signal y --check step</code>
+（<code>--param 键=值</code>、<code>--dry-run</code>、<code>--force</code>、<code>--json</code>）、<code>simucraft test suggest pid_step.json --run</code> 以及 <code>new_test</code> 工具。</p>
+<h3 id="示例pid_step">示例：pid_step</h3>
+<p>在 <a href="../../../../examples/pid_step/zh/" rel="nofollow ugc noopener noreferrer">pid_step</a> 的副本上，<code>y</code> 的阶跃响应测得超调 10.1 %、上升时间 0.528 s、调节时间 1.786 s（2 % 带宽，1 s 处阶跃）。对话框建议比这些值大约高 10 % 并向上取整的限值：
+超调 12 %、上升时间 0.59 s、调节时间 2 s，并写出：</p>
+<pre tabindex="0"><code class="language-python">def test_pid_step_y_step(run):
+    y = run.signal(SIGNAL)
+    info = step_info(run.t, y, step_time=1.0, settle_band=0.02, final=1.0)
+    assert info["overshoot"] &lt;= 12.0, f"overshoot {info['overshoot']:.1f} % is above 12 %"
+    assert info["rise_time"] &lt;= 0.59, f"rise time {info['rise_time']:.3g} s is above 0.59 s"
+    assert info["settling_time"] &lt;= 2.0, f"settling time {info['settling_time']:.3g} s is above 2 s"
+</code></pre>
+<p>它通过。把 PID Controller 的 <code>P</code> 从 10 加倍到 20，它就会失败，信息为 <code>overshoot 16.6 % is above 12 %</code>。</p>
+<p>生成的测试所用的辅助函数：<code>assert_matches_baseline(run, path, atol, rtol, per_signal)</code>（设置 <code>SIMUCRAFT_UPDATE_BASELINES=1</code> 可接受新结果）、<code>assert_finite(y)</code>、<code>is_monotonic(y, increasing, tol)</code>、
+<code>run.signal("Controller/u")</code> 和 <code>run.signal_key(key)</code>。引擎把 NaN 记录为 0、把无穷大记录为 1e300（JSON 两者都没有），但同时会对它们计数：<code>run.assert_finite("y")</code>（或 <code>run.assert_finite_key(key)</code>）遇到任何 NaN、无穷大或溢出都会失败，<code>run.nonfinite("y")</code> 返回 <code>{"first_t", "count", "nan", "inf"}</code>（没有则返回 <code>None</code>；<code>run.nonfinite_signals()</code> 列出所有受影响的信号）。<em>Never NaN or infinite</em> 检查使用它。基于列表的 <code>assert_finite(y)</code> 仍然只能发现无穷大和溢出，因为记录值中的 NaN 是 0。</p>
+<p><strong>NaN 与无穷大样本。</strong> 当某个信号出现 NaN 或无穷大样本时，结果会带有 <code>nonfinite</code> 字段，“问题”面板为每个信号显示一条警告。
+对于 <code>1 / x</code>，其中 <code>x</code> 是从 -1 开始、在 t = 1 s 穿过 0 的 Ramp，警告为
+<em>signal 'y' (block 'Divide') became infinite at t = 1 s (1 sample NaN or infinite; recorded as 0 / ±1e300)</em>。
+只含有限样本的结果没有 <code>nonfinite</code> 字段，没有该字段的旧结果仍可加载。 计数仅涵盖引擎进程：协同仿真子进程（FMU、Julia、C 或 Rust 组件）内部不计数。</p>
+<h3 id="与参考数据比较">与参考数据比较</h3>
+<p>选择工作区内的一个 CSV 文件：第一行是表头，第一列是时间，之后每列是一个数值（测量值，或另一工具的结果）。对话框读取该文件，按同名（忽略大小写）把每一列与信号配对，你可以更改配对，也可以排除某一列。容差分为绝对容差和相对容差：某个采样可以与参考值相差 <code>atol + rtol * |reference|</code>（默认 0.001 和 0.001，对于测量数据已足够宽松；对于另一求解器的结果请收紧）。运行结果会插值到文件的时间点上，这些时间点必须位于运行范围之内。不读取 Parquet 文件：请将数据保存为 CSV。 仿真结果按线性插值到文件的时间点上，因此保持型或离散信号（零阶保持、计数器）在两个步长之间可能与文件不同。文件中不是有限数的值（<code>nan</code>、<code>inf</code>）会使测试失败。</p>
+<p>在 <a href="../../../../examples/pid_step/zh/" rel="nofollow ugc noopener noreferrer">pid_step</a> 的副本上，<code>data/measured.csv</code> 每 0.5 s 保存一次 <code>y</code>（<code>0.5,0.0</code>、<code>1.5,0.7964</code>，……），对话框会写出：</p>
+<pre tabindex="0"><code class="language-python">COLUMNS = {"y_measured": "y"}   # column of the file: signal of the model
+
+def test_pid_step_measured_reference(run):
+    compare_reference(run, Path(__file__).parent / REFERENCE, COLUMNS, atol=0.001, rtol=0.001)
+</code></pre>
+<p>测试通过。将 <code>P</code> 加倍后，测试失败，信息为 <code>y vs y_measured: 16 of 21 samples differ; worst at t=1.5 (reference 0.7964, simulation 1.07106, tolerance 0.0018)</code>。命令行为 <code>simucraft test new pid_step.json --kind reference --param file=data/measured.csv --param 'columns={"y_measured":"y"}'</code>。</p>
+<h3 id="检查需求">检查需求</h3>
+<p>该模板列出工作区中 <code>*.req.json</code> 文件的需求（先列出那些已经关联本模型某个模块的需求）。测试就是你所选的信号检查，需求写在它的第一行；<strong>Save and run</strong> 还会在需求文件中为该需求添加一条链接 <code>{"kind": "test", "test": ...}</code>，使需求视图将其显示为已验证（测试失败时则显示为失败）。只有需求文件会被修改：模型不会被改动，已有的链接不会重复添加，新链接带有需求当前的指纹，因此不会显示为需要复查。对于 <code>pid_step.req.json</code> 中的需求 <code>PID-2</code>，链接为</p>
+<pre tabindex="0"><code class="language-json">{"kind": "test", "test": "tests/test_pid_step_y_step.py::test_pid_step_y_step", "reviewed": "71ac46476139"}
+</code></pre>
+<p>从命令行：<code>simucraft test new pid_step.json --kind linked --signal y --check step --param requirement_file=pid_step.req.json --param requirement=PID-2</code>。
+如果需求视图打开了该文件且有未保存的更改，请先保存或关闭它：链接是写入磁盘上的文件的。</p>
+<h3 id="生成的代码一致">生成的代码一致</h3>
+<p>当模型含有 <code>codegen</code> 部分时提供（见<a href="../code-generation/" rel="nofollow ugc noopener noreferrer">代码生成</a>）。测试会把模型复制到临时文件夹，按该部分的设置（语言、范围和求解器）生成代码，并开启比较模型，然后构建并与原始模块一同运行。当最大差异超过容差（即该部分的 <code>cosim.tolerance</code>，默认 1e-9）时测试失败。若没有 C 编译器（<code>cc</code>）或 Rust 编译器（<code>rustc</code>），测试会被跳过，跳过信息会说明缺少哪一个；对话框也会给出警告。模型是单独复制的：它所读取的文件（例如数据字典）不会被复制。</p>
+<h3 id="其他文件">其他文件</h3>
+<p>在编辑器中打开的文件不是模型时，Testing 视图会显示 <strong>Create a test for &lt;file&gt;…</strong>：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>生成内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 模块或组件文件（<code>.py</code>）</td>
+<td>在其旁边生成 <code>tests/test_&lt;file&gt;.py</code>：每个公共函数和类一个测试（函数保留其参数，类保留其公共方法），并检查文件能否加载、其 <code>@block</code> 类是否已注册。对于 <code>user_blocks/soft_saturation.py</code>，测试为 <code>test_loads</code>、<code>test_registers_its_blocks</code> 和 <code>test_class_softsaturation</code>。调用部分由你自行添加</td>
+</tr>
+<tr>
+<td>数据字典（<code>.dd.json</code>）</td>
+<td>每个条目都有有效且唯一的名称，其值可以求值（后面的条目可以使用前面的条目），并保持在其 <code>min</code> 和 <code>max</code> 之内；名称列表会被保留，因此删除或重命名某个条目会导致测试失败。对于 <code>data/controllers.dd.json</code>，名称为 <code>Kp, Ki, Kd, N, PLANT_NUM, PLANT_DEN, U_MAX, PLANT</code></td>
+</tr>
+<tr>
+<td>CSV 数据文件</td>
+<td>其列依然存在，至少保留今天一半的行数，每个数值列保持在今天的范围加约 10 % 之内。对于 <code>heater_step_measured.csv</code>，即 <code>temperature_rise_degC</code> 位于 [-0.3, 2.8] 之内</td>
+</tr>
+<tr>
+<td>代码扩展（<code>extension.yaml</code>）</td>
+<td><code>tests/&lt;id&gt;_smoke.test.json</code>（格式 <code>extension-test-1</code>），为清单中声明的每个命令和视图各含一个步骤。请添加每一步必须显示的内容，然后用 <code>simucraft ext test</code> 运行（需要 SimuCraft 应用）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pytest-测试">pytest 测试</h2>
+<p>测试模块用 <code>MODEL</code>（相对于测试文件）指明所测试的模型，并使用 <code>simucraft.testkit</code>：</p>
+<pre tabindex="0"><code class="language-python">from simucraft.testkit import run_model, step_info
+
+MODEL = "../pid_step.json"
+PATH = __import__("pathlib").Path(__file__).parent / MODEL
+
+def test_step_response_spec():
+    run = run_model(PATH)
+    info = step_info(run.t, run.signal("y"), step_time=1.0, final=1.0)
+    assert info["overshoot"] &lt; 15 and info["settling_time"] &lt; 3
+
+def test_more_gain_means_more_overshoot():
+    hot = run_model(PATH, params={"PID Controller": {"P": "30"}})   # or workspace="Kp = 30"
+    ...
+</code></pre>
+<p><code>run.signal(name)</code> 按信号线名称或模块名称查找信号；此外还可以使用 <code>run.at(name, t)</code>、<code>run.final(name)</code>、
+<code>run.scope(block)</code>、<code>run.checks</code>（编译检查）和 <code>run.verification</code>。<code>@pytest.mark.model("x.json")</code> 同样可用。</p>
+<h2 id="可视化测试框架">可视化测试框架</h2>
+<p>测试框架（<code>*_harness.json</code>）是一个可以打开、运行和查看的模型。<strong>Model Under Test</strong> 模块包含整个被测模型，
+并暴露你指定的信号（例如 <code>y, u</code>）；<em>Workspace overrides</em> 仅为本测试修改变量（<code>PLANT = "linear"</code>）。
+把这些信号接入 <strong>Verification</strong> 模块：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check Step Response</td>
+<td>超调量、上升时间和调节时间都在限值内</td>
+</tr>
+<tr>
+<td>Check Bounds</td>
+<td>信号在某个时间窗口内保持在 [lower, upper] 之间</td>
+</tr>
+<tr>
+<td>Check Final Value</td>
+<td>最终值与目标值之差在容差内</td>
+</tr>
+<tr>
+<td>Check Tracking</td>
+<td>两个信号之间的误差保持在限值以下</td>
+</tr>
+<tr>
+<td>Assertion</td>
+<td>输入在每个采样点都为真</td>
+</tr>
+</tbody>
+</table></div>
+<p>Model Under Test 卡片可以显示自己的图片来代替图标：它的 <em>Appearance</em> 组中有 <em>Image</em>、<em>Image fit</em> 和 <em>Hide name</em>，与 Subsystem 相同。图片只改变外观，测试不会受其影响（选择图片的方法见 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Subsystem</a> 模块页面）。</p>
+<p>在编辑器中运行测试框架，每个检查都会显示 <strong>PASS</strong>/<strong>FAIL</strong>（详情见 Properties 和 Problems）。pytest 会自动收集测试框架，
+因此它们也可以在 Testing 视图和 CI 中运行。</p>
+<h3 id="阅读时序检查的结果">阅读时序检查的结果</h3>
+<p>时序检查（<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Check Response Within</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Check Holds For</a>、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Check Not Longer Than</a> 以及验证组中其他关联两个时刻的模块）有三种结果，运行后会在多处显示。</p>
+<h4 id="结果">结果</h4>
+<ul>
+<li><strong>通过</strong>：每次等待都按时结束，每段持续都足够长。</li>
+<li><strong>失败</strong>：精确到采样地知道首次违规：时间、采样步、触发等待的事件（触发），向量信号还有元素。</li>
+<li><strong>不确定</strong>：运行在检查来得及判定之前就结束了（响应尚未到期、脉冲仍在持续）。该检查不会失败，因此 CI 和 pytest 保持绿色，但需求<strong>没有被验证</strong>：需求视图标为 PARTIAL，报告显示 INCONCLUSIVE。可以运行更久，或把 <em>When the run ends first</em>（<code>at_end</code>）设为 <code>fail</code> 使检查更严格。pytest 和测试面板无法显示“不确定”：它们把测试报告为通过。</li>
+</ul>
+<h4 id="你会看到什么">你会看到什么</h4>
+<ul>
+<li><strong>问题面板</strong>：失败的检查是一行错误，给出首次违规和触发的时间；未判定的检查是一行警告（“check not decided”），其时间是等待开始的时间（触发时间）。采样步、其余违规（每个元素一条）以及“inconclusive”一词在该行的提示中。点击该行会选中模块，并把绘图的播放时间移到该时刻。</li>
+<li><strong>失败时停止运行</strong>：启用该选项后，运行在首次违规处结束。状态栏显示 <code>Stopped at t = ... by &lt;block&gt;: &lt;reason&gt;</code>（完整文本在悬停提示中）；这是一次停止，不是仿真失败，该时刻之前的所有结果都会保留。</li>
+<li><strong>着色</strong>：每次违规的时间段以失败色绘在曲线后面（未判定的等待用警告色），出现在检查模块自己的窗口、由同一信号驱动的每个 Scope，以及数据检查器中该已记录的信号上。着色按信号而不是按元素：向量信号所有元素的时间段画在一起。绘图角落的 <em>check results</em> 标签可隐藏和显示着色。</li>
+<li><strong>需求</strong>：运行后，每个关联的检查模块显示 PASS、FAIL 或 <code>? inconclusive</code>；有关联检查失败时需求为 FAIL，有检查未判定且无失败时为 PARTIAL。未判定的检查模块在画布上的徽标为 OPEN。</li>
+</ul>
+<p>示例：<code>examples/tests/</code> —— 每个示例模型都有一个 pytest 文件，并为
+pid_step, thermostat,
+ball tracking, variants, DC motor, discretisation, hydraulic servo, cruise control, house heating, Monte Carlo corners, optimised gains 和
+co-simulation 提供了测试框架。</p>
+<p>示例<a href="../../#example-thermostat_timing_checks" rel="nofollow ugc noopener noreferrer">带时序检查的恒温器</a>在一台加热器上使用五个时序检查（响应、最短与最长开启时间、抖动和稳定），并给出每个检查的失败变体。</p>
+<h2 id="模型覆盖与测试生成">模型覆盖与测试生成</h2>
+<p><strong>模型覆盖</strong>记录一次运行到达了模型的哪些部分。<strong>测试生成</strong>搜索能够到达尚未被任何测试覆盖的部分的输入，将其缩短，并保存为普通的 pytest 测试。两者默认都是关闭的。在 ADR 0092 所测的示例中，启用覆盖率测量的运行多耗时约 1 % 到约 20 %（<a href="../../../../examples/state_chart_thermostat/zh/" rel="nofollow ugc noopener noreferrer">状态图恒温器</a> +1 %，Relay 恒温器 +8 %，小型状态图交通灯 +19 %）。完整示例是<a href="../../#example-button_long_press" rel="nofollow ugc noopener noreferrer">按键长按</a>。</p>
+<h3 id="什么是结果">什么是结果</h3>
+<p>覆盖率统计的是<strong>结果</strong>：模型某一部分能够产生的输出。每个结果都有一个目标 id，由模块键、类型和结果组成，例如 <code>2#state.4</code>（模块 2，状态 4）。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>一个结果是</th>
+<th>在<a href="../../#example-button_long_press" rel="nofollow ugc noopener noreferrer">按键长按</a>中</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>状态</strong></td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">State Chart</a> 的某个状态被进入</td>
+<td><code>LongPressReleased</code> 被进入</td>
+</tr>
+<tr>
+<td><strong>转移</strong></td>
+<td>State Chart 的某条转移被执行</td>
+<td><code>Held → TimedOut</code> 被执行</td>
+</tr>
+<tr>
+<td><strong>判定</strong></td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Switch</a> 的一个分支（传递输入 1 或 3）、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Relational Operator</a> 的一个分支（真或假）、<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Logical Operator</a> 的结果为真或假，或 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Relay</a> 切换为吸合或释放</td>
+<td>Gate 传递其第一个输入</td>
+</tr>
+<tr>
+<td><strong>区域</strong></td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Saturation</a> 或 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Dead Zone</a> 到达其区域：低于、位于其内或高于限值；或 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Rate Limiter</a> 限制上升沿或下降沿，或其输出跟随输入</td>
+<td>软按键高于其上限</td>
+</tr>
+<tr>
+<td><strong>区间</strong></td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">1-D Lookup Table</a> 的两个断点之间的一段被使用，或超出两端的外推</td>
+<td>本模型中没有</td>
+</tr>
+<tr>
+<td><strong>条件</strong></td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Logical Operator</a> 的每个输入都曾为真、也曾为假</td>
+<td>本模型中没有</td>
+</tr>
+</tbody>
+</table></div>
+<p>只有上表中的模块有结果，没有结果的模块不计入。对于数组信号，只要任一元素达到某个结果，该结果即计入。</p>
+<h3 id="在应用中测量">在应用中测量</h3>
+<p>在 Testing 面板的 MODEL COVERAGE 部分按 <strong>Run with model coverage</strong>。它运行一次当前打开的模型，并保留结果直到下一次运行。</p>
+<ul>
+<li>该部分显示已达到的结果占全部结果的比例：80 % 起为绿色，50 % 起为琥珀色，低于此为红色；并按类型各占一行，带有条形图和计数（例如 <code>state 1/5</code>）。无法达到的结果（死状态或死分支）单独计数。</li>
+<li><strong>Show on the diagram and in charts</strong> 把结果画在画布上。所有结果都已达到的模块有实线绿色轮廓和一个勾号；部分达到的为虚线琥珀色轮廓；一个都未达到的为点线红色轮廓。每个模块都有一个带计数的标签，例如 <code>✓ 3/3</code> 或 <code>1/3</code>。悬停在模块上可查看它缺少什么。图例位于图的左下角。即使不看颜色，轮廓也能显示结果。</li>
+<li>在 State Chart 中，已到达的状态显示 <code>✓ ×N</code>，其中 N 为被进入的次数；从未进入的状态显示 <code>× never</code>。每条转移都带有其计数。图例给出结果的比例以及已到达的状态和转移的数量。悬停时会显示该结果首次达到的时间，或它离达到还有多远。</li>
+<li><strong>Export JSON…</strong> 把运行结果写成覆盖率文件（格式 <code>simucraft-model-coverage</code>，版本 1）。测试运行产生的覆盖率文件可以用命令行与之合并（见下文）。</li>
+<li><strong>过期结果。</strong> 结果描述的是运行过的那个模型。编辑之后，该部分会显示 <em>The model changed since this run: run it again to refresh</em>，你编辑过的模块不再有轮廓，图例显示 <em>changed since the run</em>。定义已改变的结果（状态图状态的路径、转移的源与目标、Relational Operator 的运算符）不会被复用：其旧计数会被丢弃。</li>
+</ul>
+<h3 id="生成测试">生成测试</h3>
+<p>在同一部分按 <strong>Generate tests to cover gaps…</strong>。搜索从已保存的文件中读取模型，因此先保存模型（有未保存的更改时，对话框会提示）。对话框分为四个阶段。</p>
+<ol>
+<li><strong>选项。</strong> <em>REACH</em> 列出六类结果，默认全部勾选。<em>BUDGET</em> 设置 <strong>Runs</strong>（默认 400，即模型运行次数）、<strong>Time cap (s)</strong>（60）和 <strong>Seed</strong>（1）。<em>INPUT RANGES</em> 为每个顶层 Inport 提供一行，其 Minimum 和 Maximum 取自 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a> 本身。此表中的更改只是本次搜索的假设：模型不会被修改。布尔型 Inport 不需要范围（其取值为 0 和 1）。没有范围的 Inport 会在对话框中被指出，在你给出范围之前 <strong>Start</strong> 保持禁用。</li>
+<li><strong>运行中。</strong> 对话框显示目前已达到的结果、耗时，以及搜索是在搜索还是在缩短测试。<strong>Stop</strong> 保留已找到的内容（测试正在缩短时不可用）。<strong>Cancel</strong> 则放弃本次搜索。</li>
+<li><strong>审阅。</strong> 此时尚未保存任何内容。每个提议的测试列出它新增的结果及其长度（秒）；勾选你想保留的测试。<strong>NOT REACHED</strong> 列出搜索未达到的结果，每个都附带其最近距离。<strong>NEVER REACHABLE</strong> 列出图的结构排除掉的结果（没有转移通向的状态）。<strong>Save n tests</strong> 写入勾选的测试，<strong>Search again</strong> 回到选项，<strong>Close</strong> 不保存直接离开。</li>
+<li><strong>已保存。</strong> 每个测试运行一次，对话框显示 <strong>PASS</strong>、<strong>FAIL</strong> 或 <strong>NOT RUN</strong>，并带有 <strong>Open</strong> 按钮。</li>
+</ol>
+<p>文件写入模型的 <code>tests</code> 文件夹：<code>tests/test_&lt;model&gt;_gen_&lt;n&gt;.py</code>，一个基线 <code>tests/baselines/test_&lt;model&gt;_gen_&lt;n&gt;.csv</code>（记录当前结果），以及首次生成时的 <code>tests/conftest.py</code>。编号接着已有文件继续，且不覆盖任何文件。因此重新生成会新增一组带编号的文件，而不会删除之前的那一组。</p>
+<p>每个生成的测试都把其输入、停止时间和目标保存为字面量，用 <code>assert_covered</code> 断言目标，并把运行结果与基线比较。<code>test_button_long_press_gen_1.py</code> 的开头如下：</p>
+<pre tabindex="0"><code class="language-python">INPUTS = {
+    "Button": {"dt": 0.1, "segments": [[0, 1], [0.2, 0], [0.3, 0.501, "ramp"], [2.6, 0.34]]},
+}
+STOP = 3.7
+TARGETS = [
+    "2#state.1",  # state Idle entered
+    ...               # 16 targets in all
+]
+
+def test_button_long_press_gen_1():
+    run = run_model(Path(__file__).parent / MODEL, inputs=INPUTS, sim={"stop_time": STOP}, coverage=True)
+    assert_covered(run, targets=TARGETS)
+    # generated: review the expected values (stored from the current model)
+    assert_matches_baseline(run, BASELINE)
+</code></pre>
+<p>基线是模型当前的行为，因此在信任它之前请先阅读。当模型所达到的结果发生改变时，以及其结果数值发生变化时，测试都会失败。</p>
+<p><strong>可复现的搜索。</strong> 运行次数预算是可复现的限制：相同的模型、种子、结果类型、范围和运行预算，会生成逐字节相同的文件。时间上限则不可复现：它按时钟结束搜索，因此较慢的机器可能提前停止。摘要会说明用了多少次运行；<code>--runs N --seed S</code> 可以重复一次因时间上限而停止的搜索（此时测试的缩短会被截断，因此测试可能比实际需要的更长）。</p>
+<h3 id="命令行">命令行</h3>
+<pre tabindex="0"><code>simucraft coverage button_long_press.json                    # run once and report
+simucraft coverage button_long_press.json --tests coverage/  # with the coverage files of test runs
+simucraft coverage merge coverage/                           # one merged file per model, in coverage/merged/
+simucraft test generate button_long_press.json --runs 400 --seed 1 --budget 60s
+</code></pre>
+<p><code>simucraft coverage MODEL</code> 接受 <code>--tests DIR</code>（要合并的覆盖率文件）、<code>--json</code>、<code>--out FILE</code> 和 <code>--min PCT</code>（低于该百分比时退出状态为 1，供 CI 使用）。<code>simucraft coverage merge DIR</code> 接受 <code>--out DIR2</code>（默认 <code>DIR/merged</code>）和 <code>--json</code>。</p>
+<p><code>simucraft test generate MODEL</code> 接受以下选项：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--coverage KINDS</code></td>
+<td>要达到的类型，以逗号分隔：<code>states</code>、<code>transitions</code>、<code>decisions</code>、<code>regions</code>、<code>intervals</code>、<code>conditions</code>，或 <code>all</code></td>
+<td>all</td>
+</tr>
+<tr>
+<td><code>--budget 60s</code></td>
+<td>时间上限</td>
+<td>60 s</td>
+</tr>
+<tr>
+<td><code>--runs N</code></td>
+<td>运行次数预算</td>
+<td>400</td>
+</tr>
+<tr>
+<td><code>--seed N</code></td>
+<td>随机种子</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>--assume NAME=LOW..HIGH</code></td>
+<td>某个 Inport 的范围，仅用于本次搜索（可重复以指定多个 Inport）</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>--out DIR</code></td>
+<td>把测试写入 <code>DIR/tests</code>（须位于工作区内）</td>
+<td>模型所在文件夹</td>
+</tr>
+<tr>
+<td><code>--workspace DIR</code></td>
+<td>工作区（测试必须留在其中）</td>
+<td>当前文件夹</td>
+</tr>
+<tr>
+<td><code>--dry-run</code>、<code>--force</code>、<code>--json</code></td>
+<td>只列出文件而不写入，覆盖已有文件，以 JSON 行打印进度</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>要测量整个测试套件的覆盖率，请在 <code>SIMUCRAFT_MODEL_COVERAGE</code> 指向某个文件夹的情况下运行 pytest。此后每次 <code>run_model</code> 都会在该文件夹中写入一个覆盖率文件，而 <code>simucraft coverage MODEL --tests FOLDER</code> 会把它们与模型自身的运行合并。</p>
+<p>Claude 与 MCP 工具 <code>model_coverage</code>（运行并报告）和 <code>generate_tests</code>（带 <code>dry_run</code>）做的事情相同。MCP 工具将运行次数限制为 5000，时间上限限制为 600 s。</p>
+<h3 id="在-pytest-中">在 pytest 中</h3>
+<p><code>assert_covered</code> 接受目标 id、类型或百分比。目标可以用模块名（<code>"Long press#state.4"</code>）代替其键来指定模块：</p>
+<pre tabindex="0"><code class="language-python">from simucraft.testkit import assert_covered, run_model
+
+def test_long_press_is_reached():
+    run = run_model(PATH, inputs={"Button": {"dt": 0.1, "segments": [[0, 0], [0.2, 1], [2.5, 0]]}},
+                    sim={"stop_time": 8}, coverage=True)
+    assert_covered(run, targets=["2#state.4"])     # LongPressReleased entered
+    assert_covered(run, min_percent=70)            # and at least 70 % of all outcomes
+</code></pre>
+<p>不带参数时，<code>assert_covered</code> 要求每个非静态不可达的结果都被达到。其失败消息会列出每个未达到的结果及其最近距离。</p>
+<h3 id="在-html-报告中">在 HTML 报告中</h3>
+<p>当报告中的结果是在启用覆盖率的情况下测得时，报告会有一个 <strong>Coverage NN%</strong> 标签页。它显示每类结果的总计，以及每个模块的每个结果的命中次数和首次命中时间，还有从未达到的结果。参见 <a href="../html-report/" rel="nofollow ugc noopener noreferrer">HTML 报告</a>指南。</p>
+<h3 id="局限">局限</h3>
+<ul>
+<li>结果只在主要步骤处观察。两个步骤之间的短暂偏离会被漏掉，因此结果取决于求解器和步长。图表对每个事件的进入或转移只计一次。</li>
+<li>只有上面列出的模块有结果。带复位的积分器、二维查找表和其他模块目前不报告任何结果。测量失败的模块在测试面板中被计为 <em>could not be measured</em>，运行则继续。</li>
+<li>条件只对 Logical Operator 的输入计数；它的真假结果计为判定。没有 MC/DC 覆盖，也不覆盖图守卫的各个部分。</li>
+<li>搜索不是证明。<strong>NOT REACHED</strong> 表示搜索没有找到输入，并不代表不存在这样的输入。<strong>NEVER REACHABLE</strong> 只来自图的结构（没有转移通向的状态），并不证明带守卫的结果永远不会发生。</li>
+<li>输入来自顶层 Inport，且需要范围。图的守卫必须是纯的，因为为了测量其距离，它们会被再次求值。</li>
+<li>生成的基线是当前的结果。依赖它们之前，请先审阅其中的期望值。</li>
+</ul>
+</div>
+<nav aria-label="验证中的更多指南" class="pager">
+<a class="button button-secondary" href="../requirements/" rel="next">下一篇：需求与可追溯性</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/testing-models/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/testing-models/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/testing-models/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/testing-models/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

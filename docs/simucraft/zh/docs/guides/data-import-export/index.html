@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>数据导入与导出 - SimuCraft 指南</title>
+<meta content="Data Import &amp; Export 库中的四个模块将模型与电子表格和数据库连接起来。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/data-import-export" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/data-import-export" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/data-import-export" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/data-import-export" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/data-import-export" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/data-import-export" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/data-import-export" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="数据导入与导出 - SimuCraft 指南" property="og:title"/>
+<meta content="Data Import &amp; Export 库中的四个模块将模型与电子表格和数据库连接起来。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/data-import-export" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-domains">应用领域</a></li>
+<li aria-current="page" lang="zh">数据导入与导出</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">数据导入与导出</h1>
+<p class="lead" lang="zh">Data Import &amp; Export 库中的四个模块将模型与电子表格和数据库连接起来。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/data-import-export/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/data-import-export/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/data-import-export/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/data-import-export/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#文件位置">文件位置</a></li>
+<li class="toc-2"><a href="#读取数据">读取数据</a></li>
+<li class="toc-3"><a href="#查询参数">查询参数</a></li>
+<li class="toc-3"><a href="#通过-duckdb-读取文件">通过 DuckDB 读取文件</a></li>
+<li class="toc-2"><a href="#写入结果">写入结果</a></li>
+<li class="toc-2"><a href="#打开数据">打开数据</a></li>
+<li class="toc-2"><a href="#示例">示例</a></li>
+<li class="toc-2"><a href="#依赖">依赖</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>Data Import &amp; Export</strong> 库中的四个模块将模型与电子表格和数据库连接起来：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>读取或写入</th>
+<th>格式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">From Spreadsheet</a></td>
+<td>以随时间变化的信号形式读取表格</td>
+<td>Excel <code>.xlsx</code> / <code>.xlsm</code>、CSV、TSV</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">To Spreadsheet</a></td>
+<td>运行结束时写出结果</td>
+<td>Excel <code>.xlsx</code>、CSV、TSV</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">From Database</a></td>
+<td>以随时间变化的信号形式读取 SQL 查询结果</td>
+<td>SQLite、DuckDB（以及通过 DuckDB 读取 CSV / Parquet / JSON 文件）</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">To Database</a></td>
+<td>运行结束时将结果写入一张表</td>
+<td>SQLite、DuckDB</td>
+</tr>
+</tbody>
+</table></div>
+<p>路径相对于模型所在的项目（参见<a href="#文件位置" rel="nofollow ugc noopener noreferrer">文件位置</a>），因此模型和数据可以一起移动或分享。若想先查看数据库内容，请使用 <a href="../database-explorer/" rel="nofollow ugc noopener noreferrer">Database Explorer</a>。</p>
+<h2 id="文件位置">文件位置</h2>
+<p>数据模块读取或写入的每个文件都必须位于模型的<strong>项目</strong>内：</p>
+<ul>
+<li>项目是模型上方最近的、包含 <code>components.lock</code> 文件的文件夹。搜索会在包含 <code>.git</code> 文件夹的文件夹处停止（该文件夹仍会被检查），也会在你的主文件夹处停止。位于你的主文件夹、临时文件夹或驱动器根目录中的 <code>components.lock</code> 不计入。没有这样的文件时，项目就是模型自身所在的文件夹。子系统中的模块使用顶层模型的项目。</li>
+<li>像 <code>data/in.xlsx</code> 这样的相对路径从模型所在文件夹开始，且必须留在项目内。<code>~/data.csv</code>、<code>/data/in.csv</code> 和 <code>../../in.csv</code> 在离开项目时就是项目外路径。指向外部的链接也属于项目外。</li>
+<li>项目外路径需要你批准，每个模型、每个模块、每组路径批准一次。对话框会列出路径，并缩短较长的路径，同时保留文件名。在此之前，运行会以 <code>C866</code> 停止（<code>1 file path(s) outside the model's project ... are not approved on this machine</code>）。IDE 会询问 <em>Use files outside this model's project?</em>（若模型还会启动程序，则询问 <em>Run programs and use files outside this model's project?</em>）。<code>simucraft run</code> 会询问 <code>Use these files outside the model's project? [y/N]</code>。<code>simucraft launches approve model.json</code> 会列出它们，并在终端中要求你输入一个代码；MCP 客户端会被问 <em>Allow these files?</em>。无法被询问的客户端会收到拒绝。Check Model 只拒绝，从不询问。</li>
+<li>批准覆盖模块及其确切路径和模式（读取或写入）。它不覆盖文件中的内容。改变路径后，模型会再次询问。你可以在<a href="../settings/#security" rel="nofollow ugc noopener noreferrer">设置 &gt; Security</a>中查看和撤销每一个批准，它们在那里列为 <em>File access</em>。</li>
+<li>某些路径无论是否批准都永远不允许（<code>C867</code>）：URL；GDAL 虚拟路径（以 <code>vsi…/</code> 开头的段，例如 <code>/vsicurl/</code>；名为 <code>vsi_log.csv</code> 的文件没有问题）；包含 NUL 字节的名称；以及尚未保存的模型中的项目外路径。请先保存模型，或使用相对路径。如果项目是驱动器根目录或你的主文件夹，则其中没有任何东西算作项目内，因此每个项目外路径都需要批准。</li>
+<li>绝不会在项目外创建文件夹。“To”模块只会在项目内，或你批准该路径后，才创建其文件所在的文件夹。Check Model 不写入任何文件，包括 To Spreadsheet 和 To Database。</li>
+<li>DuckDB 查询在一个单独的、加锁的进程中运行，该进程在模型所在文件夹中启动。它无法访问项目外的文件：不能 <code>COPY ... TO</code> 到外部、不能 <code>ATTACH</code> 或 <code>INSTALL</code>，也不能读取 <code>/etc/hosts</code>。已批准的项目外数据库文件仍然可以打开。SQLite 会拒绝 <code>ATTACH</code>。</li>
+<li>同样的规则适用于媒体、图像、机器人和网格模块：From Audio File 和 To Audio File、Image From File、Video From File、To Video File、URDF Robot、Solid 的 CAD 网格（当其形状为 mesh 时）、Two-Link Arm 的两个连杆网格、读取 URDF 文件的运动学和动力学模块，以及物理实体模块（Mass、Inertia、Thermal Mass、Wheel and Axle、Gear Box、DC Motor、Double-Acting Cylinder、Open Tank、Battery、Fixed-Displacement Pump、Centrifugal Pump）的 CAD 网格，前提是其 <em>Shape</em> 为 <em>mesh</em>，或为 <em>auto</em> 且已指定网格。</li>
+<li>URL 和流媒体地址（<code>http://</code>、<code>rtsp://</code>、<code>concat:</code>、<code>pipe:</code>、<code>data:</code>）会以 <code>C867</code> 被拒绝，因为它们不是本地文件。交给媒体读取器的播放列表（HLS 的 <code>#EXTM3U</code> 文件、ffconcat 列表或 SDP 文件）同样会被拒绝，无论扩展名是什么。</li>
+<li>URDF 文件中的网格只会在项目内、URDF 文件自身所在的文件夹树内，或该文件夹旁边的 <code>meshes</code> 文件夹（<code>../meshes</code>）内绘制。批准项目外的 URDF 即覆盖这些网格。如果 URDF 直接位于宽泛的文件夹（主文件夹、Downloads、Desktop 或 Documents）中，它所指定的每个网格都需要单独批准。其他网格不会绘制，运行会显示一条指明该网格的 <code>C867</code> 警告。这不影响物理计算。</li>
+</ul>
+<h2 id="读取数据">读取数据</h2>
+<p>“From”模块需要一个时间列（秒）以及要输出的列。在 <em>Columns</em>（列）中指定列名（<code>speed_ref, load</code>）：每一列成为一个输出端口，顺序相同。留空则输出一个向量，包含所有数值列。</p>
+<p>两行之间的值通过插值得到（<em>linear</em>、<em>zero-order hold</em> 或 <em>nearest</em>）。第一行之前和最后一行之后则进行外推：<em>hold</em>（保持端点值）、<em>zero</em>（零），或 <em>repeat</em>（重复整张表，例如反复驱动同一个工况循环）。空白单元格和 NULL 会被跳过而不是当作零读取，因此记录速率不同的列可以放在同一张表中。</p>
+<p><em>Sample time</em>（采样时间）为 0 时，模块是连续的，在每个求解器步读取。设置采样时间后，模块变为离散的：表格以该周期采样并在两次采样之间保持，就像回放数据记录器的数据。</p>
+<p>文件变化时会重新读取电子表格。数据库查询在仿真开始时运行一次。</p>
+<h3 id="查询参数">查询参数</h3>
+<p>查询中可以使用工作区变量：SQLite 中写作 <code>:name</code>，DuckDB 中写作 <code>$name</code>。</p>
+<pre tabindex="0"><code class="language-sql">SELECT t, speed FROM bench WHERE run = :bench_run ORDER BY t
+</code></pre>
+<p>在工作区中（或参数扫描中）更改 <code>bench_run</code>，即可回放另一次运行。这些值作为查询参数绑定，而不是粘贴进 SQL 文本。</p>
+<h3 id="通过-duckdb-读取文件">通过 DuckDB 读取文件</h3>
+<p>DuckDB 可以在查询中读取 CSV、Parquet 和 JSON 文件。将数据库设为 <code>:memory:</code>：</p>
+<pre tabindex="0"><code class="language-sql">SELECT time_s AS t, avg(torque) AS torque FROM 'logs/*.parquet' GROUP BY 1 ORDER BY 1
+</code></pre>
+<h2 id="写入结果">写入结果</h2>
+<p>“To”模块在每个主步（或每个 <em>Sample time</em>）记录其输入，并在运行结束时写入，包括运行被停止时。在 <em>Column names</em>（列名）中为输入命名；宽度为 w 的向量输入会生成 <code>name_1</code> ... <code>name_w</code>。</p>
+<ul>
+<li><strong>To Spreadsheet</strong> 写入工作簿的某个工作表（其他工作表会被保留）或 CSV 文件。<em>append</em> 会将行添加到上一次运行的下方。</li>
+<li><strong>To Database</strong> 写入一张表。使用 <em>append</em> 并设置 <em>Run label column</em>（运行标签列，<code>run</code>）后，每次运行都会以其开始时间为标签，汇集到同一张表中：</li>
+</ul>
+<pre tabindex="0"><code class="language-sql">SELECT run, max(speed) AS top_speed, avg(abs(speed - speed_ref)) AS mean_error
+FROM simulation GROUP BY run ORDER BY run;
+</code></pre>
+<p>由多次仿真模型的工具（优化、扫描）运行时每次都会写入；如果只需要最终一次运行，请在这种情况下使用 <em>replace</em>，或使用单独的模型。</p>
+<h2 id="打开数据">打开数据</h2>
+<p>每个数据模块的按钮都位于 Properties 面板及其右键菜单中。运行结束时会出现一条通知，列出写出的内容，并为前两项提供按钮。按钮始终显示，因此运行结束时面板不会变化。</p>
+<p><strong>文件模块</strong>（From 与 To Spreadsheet、Read Table，以及写入文件的 Write Table）：</p>
+<ul>
+<li><strong>Open data</strong>（打开数据）在数据标签页中显示文件：CSV、TSV、Excel、Parquet 或 JSON。Excel 文件会打开到本模块的 <em>Sheet</em>（工作表）。</li>
+<li><strong>Reveal in Finder</strong>（在 Finder 中显示；Windows 上为 File Explorer，Linux 上为 Open Containing Folder）会在文件管理器中选中该文件。</li>
+</ul>
+<p><strong>数据库模块</strong>（From 与 To Database、Query Table、Stream To Database，以及文件为 <code>.db</code>、<code>.sqlite</code>、<code>.duckdb</code> 等数据库时的 Write Table）：</p>
+<ul>
+<li><strong>Open table</strong>（打开表）在数据标签页中显示该表的前 1,000 行。设置了 <em>Run label column</em> 时，最新的运行排在最前。From Database 和 Query Table 则显示本模块查询的结果。</li>
+<li><strong>Open in Database Explorer</strong>（在 Database Explorer 中打开）将数据库添加为浏览器中的连接，并选中该表。连接在按下 <strong>Keep</strong>（保留）之前标记为 <em>unsaved</em>（未保存）。再次按下按钮会使用同一个连接，因此多次运行不会产生重复项。参见 <a href="../database-explorer/" rel="nofollow ugc noopener noreferrer">Database Explorer</a> 指南。</li>
+<li><strong>Open query</strong>（打开查询）在数据库上打开一个 SQL 标签页，内容为该表的 <code>SELECT</code> 语句，或本模块的查询。它不会运行该语句。</li>
+</ul>
+<p><strong>子系统与模型引用内的模块：</strong> 运行通知同样会列出它们，并带有路径（例如 <code>2/5</code>），也有相同的 <strong>Open</strong> 按钮。SimuCraft 会沿路径穿过子系统，以及嵌入在模型中的 Model Reference（使用该引用所指的文件）。</p>
+<p><strong>禁用的按钮</strong>会以悬停提示说明原因：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>悬停提示</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run the model to write out/results.xlsx</td>
+<td>文件模块的输出尚不存在</td>
+</tr>
+<tr>
+<td>Run the model to create table simulation in results.db</td>
+<td>数据库模块的表尚不存在</td>
+</tr>
+<tr>
+<td>File not found: data/in.xlsx</td>
+<td>输入文件缺失</td>
+</tr>
+<tr>
+<td>Set the file first</td>
+<td>文件参数为空</td>
+</tr>
+<tr>
+<td>项目外的路径：/data/in.csv</td>
+<td>文件位于项目文件夹之外（参见<a href="#文件位置" rel="nofollow ugc noopener noreferrer">文件位置</a>）；按钮不会打开它</td>
+</tr>
+<tr>
+<td>A :memory: database has no file to open</td>
+<td>数据库为 <code>:memory:</code>，没有可显示的文件</td>
+</tr>
+<tr>
+<td>The query uses workspace parameters (:name); open it with Open query and fill them in</td>
+<td>仅限 Open table：本模块的查询含有 <code>:name</code> 或 <code>$name</code> 参数，数据标签页无法填入这些参数</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="示例">示例</h2>
+<p><code>data_import_export.json</code> 从 <code>data/drive_cycle.xlsx</code> 读取工况循环，用它驱动转速回路，将模型与从 <code>data/test_bench.db</code> 查询得到的台架测量数据进行比较，并将参考值、模型值和台架转速记录到 <code>out/results.db</code> 和 <code>out/results.xlsx</code>。运行后，其 <em>Log to SQLite</em> 和 <em>Log to Excel</em> 模块带有上述按钮。示例页面会逐步展示这些按钮。</p>
+<h2 id="依赖">依赖</h2>
+<p>SQLite 内置于 Python 中。Excel 文件使用 <code>openpyxl</code>，DuckDB 使用 <code>duckdb</code>；两者都在项目依赖中（<code>uv sync</code> 会安装它们）。</p>
+</div>
+<nav aria-label="应用领域中的更多指南" class="pager">
+<a class="button button-secondary" href="../etl/" rel="prev">上一篇：ETL：表格、转换与加载</a><a class="button button-secondary" href="../maps-and-gis/" rel="next">下一篇：地图与 GIS：Map 模块、图层、服务与路线</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/data-import-export/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/data-import-export/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/data-import-export/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/data-import-export/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

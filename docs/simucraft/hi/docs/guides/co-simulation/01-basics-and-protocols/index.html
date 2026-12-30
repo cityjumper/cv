@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>मूल बातें और प्रोटोकॉल - को-सिमुलेशन - SimuCraft गाइड</title>
+<meta content="सिमुलेशन शुरू होने पर ब्लॉक ज़रूरत हो तो कंपोनेंट बनाता है (C और Rust), उसे मॉडल के फ़ोल्डर में चलाता है, और उसे init भेजता है।" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/co-simulation/01-basics-and-protocols" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/01-basics-and-protocols" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation/01-basics-and-protocols" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/co-simulation/01-basics-and-protocols" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/co-simulation/01-basics-and-protocols" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/co-simulation/01-basics-and-protocols" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/01-basics-and-protocols" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="मूल बातें और प्रोटोकॉल - को-सिमुलेशन - SimuCraft गाइड" property="og:title"/>
+<meta content="सिमुलेशन शुरू होने पर ब्लॉक ज़रूरत हो तो कंपोनेंट बनाता है (C और Rust), उसे मॉडल के फ़ोल्डर में चलाता है, और उसे init भेजता है।" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/co-simulation/01-basics-and-protocols" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">उदाहरण</a>
+
+<a href="../../../../languages/">भाषाएँ</a>
+<a aria-current="true" href="../../../">दस्तावेज़</a>
+<a href="../../../../about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रम्ब" class="breadcrumb">
+<ol>
+<li><a href="../../../">दस्तावेज़</a></li>
+<li><a href="../../../#group-integration">इंटीग्रेशन</a></li>
+<li><a href="../">को-सिमुलेशन</a></li>
+<li aria-current="page" lang="hi">मूल बातें और प्रोटोकॉल</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">मूल बातें और प्रोटोकॉल</h1>
+<p class="lead" lang="hi">सिमुलेशन शुरू होने पर ब्लॉक ज़रूरत हो तो कंपोनेंट बनाता है (C और Rust), उसे मॉडल के फ़ोल्डर में चलाता है, और उसे init भेजता है।</p></header>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/co-simulation/01-basics-and-protocols/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../../zh/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../../../../../es/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../../fr/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="अध्याय" class="guide-chapters">
+<h2 class="guide-side-h">अध्याय</h2>
+<ol>
+<li><a href="../">को-सिमुलेशन</a></li>
+<li><span aria-current="page" lang="hi">मूल बातें और प्रोटोकॉल</span></li>
+<li><a href="../02-writing-components/">कंपोनेंट लिखना और उनके एनवायरनमेंट</a></li>
+<li><a href="../03-approving-and-testing/">मंज़ूरी और परीक्षण</a></li>
+<li><a href="../04-fmu-and-ssp/">FMU और SSP</a></li>
+</ol>
+</nav>
+<details class="guide-toc" open="">
+<summary>इस पेज पर</summary>
+<ul lang="hi">
+<li class="toc-2"><a href="#यह-कैसे-काम-करता-है">यह कैसे काम करता है</a></li>
+<li class="toc-2"><a href="#मॉडल-में-कंपोनेंट-जोड़ना">मॉडल में कंपोनेंट जोड़ना</a></li>
+<li class="toc-2"><a href="#vector-और-matrix-ports">Vector और matrix ports</a></li>
+<li class="toc-2"><a href="#समय-communication-step-और-one-step-lag">समय: communication step और one-step lag</a></li>
+<li class="toc-2"><a href="#प्रोटोकॉल">प्रोटोकॉल</a></li>
+<li class="toc-2"><a href="#प्रोटोकॉल-text-binary-fmi-20-fmi-30-और-dcp">प्रोटोकॉल: Text, Binary, FMI 2.0, FMI 3.0 और DCP</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="hi">
+<h2 id="यह-कैसे-काम-करता-है">यह कैसे काम करता है</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Master</th>
+<th>कंपोनेंट</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>क्या है</td>
+<td>SimuCraft simulation engine</td>
+<td>आपका प्रोग्राम, हर Co-Simulation ब्लॉक के लिए एक process</td>
+</tr>
+<tr>
+<td>मालिक है</td>
+<td>time, solver, बाकी हर ब्लॉक</td>
+<td>अपना state</td>
+</tr>
+<tr>
+<td>संवाद करता है</td>
+<td>कंपोनेंट का standard input</td>
+<td>उसका standard output</td>
+</tr>
+</tbody>
+</table></div>
+<p>सिमुलेशन शुरू होने पर ब्लॉक ज़रूरत हो तो कंपोनेंट बनाता है (C और Rust), उसे मॉडल के फ़ोल्डर में चलाता है, और उसे <code>init</code> भेजता है। फिर हर <strong>communication point</strong> <code>t0, t0 + h, t0 + 2h, …</code> पर वह ब्लॉक के inputs <code>step</code> के साथ भेजता है और outputs वापस पढ़ता है। अंत में वह <code>quit</code> भेजता है। हर message text की एक line होता है, इसलिए कंपोनेंट को बस lines पढ़ना और लिखना आना चाहिए।</p>
+<p>कई Co-Simulation ब्लॉक कई processes चलाते हैं। वे एक-दूसरे से सीधे बात नहीं करते: उनके signals मॉडल की lines से होकर जाते हैं, जैसे किसी और ब्लॉक के signals जाते हैं।</p>
+<h2 id="मॉडल-में-कंपोनेंट-जोड़ना">मॉडल में कंपोनेंट जोड़ना</h2>
+<ol>
+<li>एक <strong>Co-Simulation</strong> ब्लॉक (Ports &amp; Subsystems) को मॉडल में drag करें।</li>
+<li>उसकी <strong>Language</strong> (Python, Julia, C, Rust, या किसी और प्रोग्राम के लिए Executable) और उसकी <strong>Source file</strong> चुनें, जो मॉडल फ़ाइल के सापेक्ष हो, जैसे <code>cosim/plant.c</code>। अगर फ़ाइल अभी मौजूद नहीं है, तो Properties में <strong>Create from template</strong> एक काम करने वाला कंपोनेंट लिख देता है (एक gain और एक first-order lag), जिससे शुरू किया जा सके।</li>
+<li><strong>Inputs</strong> और <strong>Outputs</strong> को कंपोनेंट के input और output values की संख्या पर सेट करें। (जो port vector या matrix ले जाता है, वह यहाँ एक port गिना जाता है: देखें <a href="#vector-और-matrix-ports" rel="nofollow ugc noopener noreferrer">Vector और matrix ports</a>।)</li>
+<li>उसके <strong>Parameters</strong> लिखें, हर line में एक <code>name = value</code>। मान workspace variables का उपयोग कर सकते हैं (<code>gain = Kp * 2</code>); सिमुलेशन शुरू होने पर उन्हें कंपोनेंट को भेजा जाता है।</li>
+<li><strong>Communication step</strong> चुनें: values कितनी बार बदली जाएँ (नीचे Timing देखें)।</li>
+<li>चलाएँ। C या Rust कंपोनेंट का पहला run उसे compile करता है; बाद के runs तब तक प्रोग्राम दोबारा इस्तेमाल करते हैं जब तक source नहीं बदलता। हर प्रोग्राम का पहला run आपसे उसे मंज़ूर करने को कहता है (देखें <a href="../03-approving-and-testing/#मॉडल-के-शुरू-किए-प्रोग्राम-मंज़ूर-करना" rel="nofollow ugc noopener noreferrer">मॉडल के शुरू किए प्रोग्राम मंज़ूर करना</a>)।</li>
+</ol>
+<p>Properties में <strong>Runs with</strong> के नीचे दिखता है कि इस मशीन पर ब्लॉक को क्या चलाएगा: compiler या runtime, उसका path और ठीक version, या वह क्यों नहीं चल सकता।</p>
+<p>Julia, Rust या C component SDK से लिखा गया कंपोनेंट उसी तरह चलता है, एक <strong>Model Reference</strong> ब्लॉक के ज़रिए, जिसमें <em>Execution</em> = Co-simulation हो और model उस कंपोनेंट का फ़ोल्डर हो। देखें <a href="../../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">Julia में कंपोनेंट लिखना</a>, <a href="../../rust-component-sdk/" rel="nofollow ugc noopener noreferrer">Rust में कंपोनेंट लिखना</a> और <a href="../../c-component-sdk/" rel="nofollow ugc noopener noreferrer">C में कंपोनेंट लिखना</a>।</p>
+<h2 id="vector-और-matrix-ports">Vector और matrix ports</h2>
+<p>डिफ़ॉल्ट रूप से हर port एक scalar है। किसी एक port से vector या matrix भेजने के लिए, Properties में <strong>Input shapes</strong> (<code>in_dims</code>) और <strong>Output shapes</strong> (<code>out_dims</code>) में shape दें, हर port के लिए एक entry, <code>;</code> से अलग करके: <code>1</code> या कुछ नहीं scalar है, <code>3</code> या <code>[3]</code> 3 की vector, <code>[2 3]</code> (या <code>2x3</code>) 2 rows और 3 columns का matrix। जिस port की entry नहीं है वह scalar ही रहता है, इसलिए इन entries के बिना model नहीं बदलता। हर direction में अधिकतम 4096 elements हो सकते हैं।</p>
+<ul>
+<li>ब्लॉक सभी inputs के सभी elements को <strong>एक flat list में, row by row</strong> भेजता है (shape <code>[2 3]</code> का input 6 numbers है: row 1, फिर row 2), और कंपोनेंट से मिली flat list को outputs के shapes में reshape करता है।</li>
+<li>कंपोनेंट <strong>elements</strong> गिनता है, ports नहीं। <code>in_dims</code> = <code>[3]; [2 2]</code> और <code>out_dims</code> = <code>[2 2]; 1</code> के साथ उसका <code>ready</code> reply <code>ready 7 5</code> है। ब्लॉक के Inputs और Outputs ports की संख्या ही रहते हैं (यहाँ 2 और 2)।</li>
+<li>ब्लॉक shapes की जाँच करता है। जिस signal का shape <code>in_dims</code> वाला नहीं है, वह एक त्रुटि है जो ब्लॉक का नाम बताती है; और वैसे ही वह कंपोनेंट भी, जिसकी element संख्या shapes से अलग है (उस कंपोनेंट <code>comp.py</code> के लिए जो 7 inputs और 6 outputs रिपोर्ट करता है: <em>Component: in_dims / out_dims give 7 input and 5 output element(s) (every element of every array counts) but comp.py has 7 / 6: set the shapes (or Inputs and Outputs) to match</em>)। अगर reply में घोषित से अलग संख्या में values हों, तो run रुक जाता है।</li>
+<li>FMU या FMI 3.0 bridge से चलने वाला कंपोनेंट हर element को एक scalar variable के रूप में दिखाता है: port <code>k</code> का element <code>i</code> (1 से गिनकर, row by row) input के लिए <code>uk[i]</code> और output के लिए <code>yk[i]</code> है, जैसे port 2 पर 2 x 2 matrix input के लिए <code>u2[1]</code> से <code>u2[4]</code>। scalar port <code>uk</code> या <code>yk</code> ही रहता है। आप जो FMU लोड करते हैं वह अपने variable names रखता है: model description के क्रम में उसके variables ही elements हैं, और shapes केवल उन्हें समूहित करते हैं।</li>
+<li>Protocol नहीं बदलता: <code>PROTOCOL.md</code> के section 12 में कंपोनेंट के नियम हैं।</li>
+</ul>
+<h2 id="समय-communication-step-और-one-step-lag">समय: communication step और one-step lag</h2>
+<p>ब्लॉक values का आदान-प्रदान सिर्फ़ communication points पर करता है। उनके बीच सब कुछ रोके रखा जाता है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Exchange पर</th>
+<th>भेजे गए inputs</th>
+<th>मिले outputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t0</code></td>
+<td>शून्य (अभी कुछ भी compute नहीं हुआ), या FMU के लिए <code>t0</code> inputs (नीचे देखें)</td>
+<td>कंपोनेंट के initial outputs (वह आगे नहीं बढ़ता)</td>
+</tr>
+<tr>
+<td><code>t0 + h</code></td>
+<td><code>t0</code> के inputs, <code>[t0, t0 + h]</code> पर रोके गए</td>
+<td><code>t0 + h</code> पर outputs</td>
+</tr>
+<tr>
+<td><code>t0 + 2h</code></td>
+<td><code>t0 + h</code> के inputs, <code>[t0 + h, t0 + 2h]</code> पर रोके गए</td>
+<td><code>t0 + 2h</code> पर outputs</td>
+</tr>
+</tbody>
+</table></div>
+<p>तो <strong>कंपोनेंट के outputs अपने inputs से एक communication step पीछे रहते हैं</strong>, सिवाय <code>t0</code> पर एक FMU के।</p>
+<p><strong><code>t0</code> पर FMU।</strong> FMU अपने inputs से अपने initial outputs निकाल सकता है। जब उसका <code>ModelStructure</code> (FMI 3.0) या <code>InitialUnknowns</code> (FMI 2.0) बताता है कि कोई output किसी input पर निर्भर है, तो SimuCraft FMU की initialization खत्म होने से पहले ब्लॉक के <code>t0</code> inputs सेट कर देता है, ताकि उसके <code>t0</code> outputs <code>t0</code> inputs इस्तेमाल करें, जैसे fmpy में होता है। जो FMU अपनी dependencies की सूची नहीं देता, उसे सभी inputs पर निर्भर माना जाता है। इसके बाद का हर exchange तालिका का पालन करता है। अगर ब्लॉक किसी feedback loop में है, तो <code>t0</code> inputs एक algebraic loop बना देंगे, इसलिए FMU उस ब्लॉक के लिए पुरानी timing रखता है: उसके <code>t0</code> outputs उसके input start values से आते हैं, उसके inputs पहले step से पहुँचते हैं, और model check यह बता देता है।</p>
+<p>lag के तीन परिणाम हैं:</p>
+<ul>
+<li><code>t0</code> के बाद एक Co-Simulation ब्लॉक का कोई direct feedthrough नहीं होता: वह बिना algebraic loop के feedback loop बंद कर सकता है।</li>
+<li><math display="inline"><mrow><mi>n</mi></mrow></math> co-simulation ब्लॉकों से गुज़रने वाला loop <math display="inline"><mrow><mi>n</mi><mspace></mspace><mi>h</mi></mrow></math> की delay जोड़ता है। loop की crossover frequency <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> पर इसकी कीमत लगभग <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mspace></mspace><mi>n</mi><mspace></mspace><mi>h</mi></mrow></math> radians phase margin है। <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow></math> ms, चार ब्लॉक और <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>=</mo><mn>10</mn></mrow></math> rad/s पर यह 0.04 rad (2°) है; <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>50</mn></mrow></math> ms पर यह 100° से ज़्यादा होगा और loop oscillate करेगा।</li>
+<li><math display="inline"><mrow><mi>h</mi></mrow></math> को उस सबसे तेज़ time constant से कम से कम 10 से 20 गुना छोटा चुनें जिसे exchange को फॉलो करना है। जो कंपोनेंट अपनी dynamics <math display="inline"><mrow><mi>h</mi></mrow></math> से तेज़ हों, वह उन्हें अंदर छोटे sub-steps में integrate करता है (उदाहरण की motor हर exchange पर दस RK4 sub-steps करती है)।</li>
+</ul>
+<h2 id="प्रोटोकॉल">प्रोटोकॉल</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Master भेजता है</th>
+<th>कंपोनेंट जवाब देता है</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init &lt;t0&gt; &lt;h&gt; &lt;n&gt; &lt;name_1&gt; &lt;value_1&gt; … &lt;name_n&gt; &lt;value_n&gt;</code></td>
+<td><code>ready &lt;n_in&gt; &lt;n_out&gt; [description]</code></td>
+</tr>
+<tr>
+<td><code>step &lt;t&gt; &lt;u_1&gt; … &lt;u_n_in&gt;</code></td>
+<td><code>y &lt;y_1&gt; … &lt;y_n_out&gt;</code></td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td>(status 0 के साथ बाहर निकलता है, कोई जवाब नहीं)</td>
+</tr>
+<tr>
+<td>कोई भी request</td>
+<td><code>error &lt;message&gt;</code>: सिमुलेशन रुक जाता है और message दिखाया जाता है</td>
+</tr>
+</tbody>
+</table></div>
+<p>संख्याएँ <code>1</code>, <code>-0.25</code>, <code>1.5e-3</code>, <code>inf</code> या <code>nan</code> जैसी लिखी जाती हैं। Parameter names एक शब्द के होते हैं। description (<code>ready</code> line का बचा हुआ हिस्सा) उपयोगकर्ता को दिखाया जाता है, जैसे <code>Rust, rustc 1.84.0</code>।</p>
+<p>कंपोनेंट को जिन नियमों का पालन करना है:</p>
+<ol>
+<li>हर request के लिए ठीक एक जवाब-line, क्रम से, और तुरंत flush की गई।</li>
+<li>standard output पर और कुछ नहीं: logs और debug output standard error पर जाते हैं।</li>
+<li><code>ready</code> असली inputs और outputs की संख्या देता है (port vector या matrix हो तो elements की संख्या); वे ब्लॉक से मेल खाने चाहिए।</li>
+<li>हर input और output value एक number है; ब्लॉक का port 1 पहला value है, और vector या matrix port के elements row by row आते हैं।</li>
+<li><code>init</code> state सेट करता है, और हर parameter के लिए एक default होता है।</li>
+<li><code>step t</code> पिछले step के समय से <code>t</code> तक आगे बढ़ता है, inputs को रोके हुए, फिर <code>t</code> पर outputs देता है। पहला step <code>t0</code> पर होता है, <code>dt = 0</code> के साथ: बिना आगे बढ़े initial outputs दें।</li>
+<li><code>quit</code> पर या standard input खत्म होने पर status 0 के साथ बाहर निकलें; crash करने के बजाय <code>error &lt;message&gt;</code> का जवाब दें।</li>
+<li>wall clock या real-time pacing पर निर्भर न रहें।</li>
+</ol>
+<h2 id="प्रोटोकॉल-text-binary-fmi-20-fmi-30-और-dcp">प्रोटोकॉल: Text, Binary, FMI 2.0, FMI 3.0 और DCP</h2>
+<p>ब्लॉक का <strong>Protocol</strong> चुनता है कि values कंपोनेंट तक कैसे पहुँचें। चारों एक ही नतीजा देते हैं, आखिरी bit तक:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>कंपोनेंट है</th>
+<th>Values इस रूप में जाते हैं</th>
+<th>इसे चुनें</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Text</strong></td>
+<td>SimuCraft helper से बना प्रोग्राम, किसी भी भाषा में</td>
+<td>text lines (ऊपर)</td>
+<td>सबसे सरल कंपोनेंट, हाथ से टेस्ट करने में आसान</td>
+</tr>
+<tr>
+<td><strong>Binary</strong></td>
+<td>वही प्रोग्राम, बिना बदलाव के</td>
+<td>64-bit IEEE 754 floats</td>
+<td>हर exchange पर थोड़ा कम काम; NaN payloads</td>
+</tr>
+<tr>
+<td><strong>FMI 2.0</strong></td>
+<td>FMI 2.0 की co-simulation FMU</td>
+<td>सिमुलेशन process के अंदर function calls</td>
+<td>कई FMUs और SSPs जो अभी भी FMI 2.0 हैं, Real, Integer और Boolean variables के साथ</td>
+</tr>
+<tr>
+<td><strong>FMI 3.0</strong></td>
+<td>FMI 3.0 की co-simulation FMU (Functional Mock-up Unit)</td>
+<td>सिमुलेशन process के अंदर function calls</td>
+<td>दूसरे tools (Modelica, block-diagram tools, …) से export किए गए मॉडल, Float64, Int32 और Boolean variables के साथ</td>
+</tr>
+<tr>
+<td><strong>DCP</strong></td>
+<td>DCP 1.0 slave, इसी मशीन पर या किसी और पर</td>
+<td>UDP datagrams</td>
+<td>अलग device या computer, कोई मौजूदा DCP slave</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Text के साथ कोई precision नहीं खोती।</strong> हर संख्या उस सबसे छोटे decimal के रूप में लिखी जाती है जो वापस पढ़ने पर वही 64-bit value दे (Rust <code>{:?}</code>, Julia <code>string</code>, Python <code>repr</code>, C <code>%.17g</code>), इसलिए text doubles को ठीक-ठीक ले जाता है; tests हज़ारों random values, subnormals, ±0, ±inf और extremes को हर भाषा से भेजते हैं और bit-by-bit जाँचते हैं। आपका अपना कंपोनेंट भी ऐसा ही MUST करे (कभी <code>%g</code> या <code>%f</code> नहीं)।</p>
+<p><strong>Binary।</strong> <em>Binary</em> के साथ SimuCraft <code>ready</code> के बाद <code>binary</code> भेजता है; helper <code>ok binary</code> का जवाब देता है और दोनों पक्ष little-endian doubles के frames पर चले जाते हैं: <code>S</code>, <code>t</code> और inputs; फिर <code>Y</code> और outputs (बाहर निकलने के लिए <code>Q</code>, error के लिए <code>E</code> और एक message)। हर helper इसे support करता है, इसलिए वही source दोनों तरह से चलता है; जो प्रोग्राम <code>ok binary</code> का जवाब नहीं देता, वह एक साफ message के साथ सिमुलेशन रोक देता है। frame format <code>PROTOCOL.md</code> के section 5 में है।</p>
+<p><strong>FMI 3.0।</strong> <em>Source file</em> को <code>.fmu</code> फ़ाइल पर सेट करें, या किसी unzipped FMU फ़ोल्डर पर (जिसमें <code>modelDescription.xml</code> हो)। FMU को co-simulation support करना चाहिए। उसके scalar inputs, outputs और parameters <code>Float64</code>, <code>Int32</code> या <code>Boolean</code> हो सकते हैं: <code>Int32</code> या <code>Boolean</code> port वही नियम मानता है जो नीचे FMI 2.0 के Integer और Boolean ports पर लागू होते हैं। बाकी types (Float32, Int8 से UInt64, Enumeration, String, Binary, Clock) और array variables inputs और outputs के रूप में refuse किए जाते हैं; उन types के parameters skip हो जाते हैं। ब्लॉक के <em>Parameters</em> नाम से FMU के parameters सेट करते हैं (<code>Int32</code> parameter int32 range में पूरी संख्या होना चाहिए)। जो FMU इस मशीन के लिए binary साथ लाती है (<code>binaries/x86_64-darwin/</code>, <code>aarch64-darwin</code>, <code>x86_64-linux</code>, <code>x86_64-windows</code>, …), वह जैसी है वैसी load होती है; जो सिर्फ़ <code>sources/</code> लाती है, उसे आधिकारिक FMI 3.0 headers के साथ C compiler से <code>.simucraft/build/fmu/</code> में compile किया जाता है। FMU सिमुलेशन process के अंदर चलती है। उसके <code>t0</code> inputs उसकी initialization खत्म होने से पहले सेट होते हैं, जब उसके outputs उन पर निर्भर हों (देखें <a href="#समय-communication-step-और-one-step-lag" rel="nofollow ugc noopener noreferrer">Timing</a>)। bridge द्वारा लिपटे component source में तालिका की timing रहती है, पहला exchange सिर्फ़ outputs पढ़ता है। <strong>किसी भी भाषा का कंपोनेंट FMU के रूप में भी काम करता है</strong>: उसका source file (<code>.py</code>, <code>.jl</code>, <code>.c</code>, <code>.rs</code>) Protocol = FMI 3.0 के साथ दें, और SimuCraft का FMI 3.0 bridge (C में लिखी एक छोटी FMU) उसे locally या container में शुरू करता है और binary mode में उससे बात करता है, हर <code>fmi3DoStep(t_last, t − t_last)</code> पर एक frame।</p>
+<p><strong>FMI 2.0।</strong> <em>Source file</em> को <code>.fmu</code> फ़ाइल या unzipped FMU फ़ोल्डर पर सेट करें, और <em>Protocol</em> को FMI 2.0 पर (FMU किसी भी FMI label के तहत चलती है: SimuCraft <code>fmiVersion</code> पढ़ता है और matching interface इस्तेमाल करता है)। FMU co-simulation होनी चाहिए; सिर्फ़ model-exchange वाली FMU refuse होती है। Real variables Float64 ports हैं। <strong>Integer</strong> और <strong>Enumeration</strong> variables <code>int32</code> ports हैं और <strong>Boolean</strong> variables <code>boolean</code> ports हैं, और ब्लॉक अपने outputs पर वे types रखता है। <code>int32</code> port पर input को minus infinity की ओर round (floor) किया जाता है और int32 limits पर saturate किया जाता है; <code>boolean</code> input तब true होता है जब वह non-zero हो; किसी भी एक में NaN input एक error है। String variables refuse होते हैं। binary <code>binaries/darwin64/</code> (macOS), <code>linux64/</code> या <code>win64/</code> (32-bit मशीन पर <code>*32</code>) में ढूँढी जाती है, फिर FMI 3.0 folder name में (<code>aarch64-darwin/</code>); जिस FMU में सिर्फ़ <code>sources/</code> हो, उसे C compiler से, C99 में और आधिकारिक FMI 2.0 headers के साथ compile किया जाता है। किसी दूसरे architecture की binary load नहीं होती, और error उसका नाम बताता है। component source (<code>.py</code>, <code>.jl</code>, <code>.c</code>, <code>.rs</code>) हमेशा FMI 3.0 bridge से चलता है, इसलिए component source के साथ FMI 2.0 एक error है। FMI 3.0 की तरह, जब <code>InitialUnknowns</code> बताए कि कोई output किसी input पर निर्भर है, तो <code>t0</code> inputs initialization खत्म होने से पहले सेट होते हैं (देखें <a href="#समय-communication-step-और-one-step-lag" rel="nofollow ugc noopener noreferrer">Timing</a>)। FMU load करने पर उसका native code सिमुलेशन process में आपकी अनुमतियों के साथ चलता है, इसलिए सिर्फ़ उन FMUs को load करें जिन पर आप भरोसा करते हैं। SimuCraft हर FMU के पहले load से पहले आपसे पूछता है, और जब तक आप उसके ठीक bytes मंज़ूर नहीं करते, तब तक FMU का कुछ भी unpack, compile या load नहीं होता (देखें <a href="../03-approving-and-testing/#मॉडल-के-शुरू-किए-प्रोग्राम-मंज़ूर-करना" rel="nofollow ugc noopener noreferrer">मॉडल के शुरू किए प्रोग्राम मंज़ूर करना</a> और ADR 0042)।</p>
+<p><strong>DCP।</strong> DCP (Distributed Co-simulation Protocol, Modelica Association) गैर-real-time mode में UDP पर एक slave चलाता है। <strong>हर SimuCraft helper एक DCP slave भी है</strong>: वही Python, Julia, C या Rust कंपोनेंट Protocol = DCP के साथ बिना बदलाव काम करता है। दो तरीके हैं:</p>
+<ul>
+<li><em>Source से</em>: <em>DCP address</em> खाली छोड़ें। SimuCraft कंपोनेंट बनाता है, उससे उसका slave description माँगता है, उसे एक खाली port पर शुरू करता है (locally, या container में, जिसका port 127.0.0.1 पर publish हो) और उसे चलाता है: register, configure, initialize, run, फिर हर communication step पर <code>DAT_input_output</code> और <code>STC_do_step</code>, और फिर stop। C में, <code>simucraft_dcp.h</code> एक slave को अपने variables के नाम देने और अपने parameters को defaults देने की भी अनुमति देता है।</li>
+<li><em>पहले से चल रहा</em>: <em>DCP address</em> को <code>host:port</code> पर और <em>DCP description</em> को slave की description फ़ाइल (<code>.xml</code>) पर सेट करें। SimuCraft सिर्फ़ उससे बात करता है; वह किसी और मशीन या container में चल सकता है, किसी भी DCP library के साथ लिखा हुआ। SimuCraft helper से बना slave <code>SIMUCRAFT_DCP_PORT</code> पर सुनता है और <code>SIMUCRAFT_DCP_DESCRIBE=1</code> होने पर अपना description print करता है।</li>
+</ul>
+<p>सिर्फ़ Float64 variables और IPv4 पर UDP support होते हैं। time resolution इस तरह चुना जाता है कि एक step ठीक communication step के बराबर हो। DCP slave के environment variables <code>PROTOCOL.md</code> के section 6 में हैं।</p>
+<p>चार <a href="../../../../../examples/cosim_protocols/hi/" rel="nofollow ugc noopener noreferrer">cosim_protocols</a> examples एक ही motor speed loop हैं, हर protocol के लिए एक, उन्हीं motor equations (<code>motor_model.h</code>) के साथ, जो एक stdio helper, एक FMU और एक DCP slave के पीछे हैं।</p>
+<hr/>
+<p><a href="../" rel="nofollow ugc noopener noreferrer">अवलोकन</a> · <a href="../02-writing-components/" rel="nofollow ugc noopener noreferrer">अगला: कंपोनेंट लिखना और उनके एनवायरनमेंट -&gt;</a></p>
+</div>
+<nav aria-label="अध्याय" class="pager">
+<a class="button button-secondary" href="../" rel="prev">पिछला: को-सिमुलेशन</a><a class="button button-secondary" href="../02-writing-components/" rel="next">अगला: कंपोनेंट लिखना और उनके एनवायरनमेंट</a></nav>
+<p class="hint">यह गाइड SimuCraft के कमिट 6462bda के दस्तावेज़ीकरण का हिस्सा है। ऐप में यही गाइड सहायता, फिर दस्तावेज़ीकरण में मिलते हैं।</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/co-simulation/01-basics-and-protocols/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../../zh/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../../../../../es/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../../fr/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

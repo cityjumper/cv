@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>代数环：查找与打破 - SimuCraft 指南</title>
+<meta content="代数环是没有延迟的反馈回路。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/algebraic-loops" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/algebraic-loops" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/algebraic-loops" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/algebraic-loops" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/algebraic-loops" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/algebraic-loops" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/algebraic-loops" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="代数环：查找与打破 - SimuCraft 指南" property="og:title"/>
+<meta content="代数环是没有延迟的反馈回路。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/algebraic-loops" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-verification">验证</a></li>
+<li aria-current="page" lang="zh">代数环：查找与打破</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">代数环：查找与打破</h1>
+<p class="lead" lang="zh">代数环是没有延迟的反馈回路。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/algebraic-loops/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/algebraic-loops/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/algebraic-loops/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/algebraic-loops/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#直通">直通</a></li>
+<li class="toc-2"><a href="#simucraft-如何查找环">SimuCraft 如何查找环</a></li>
+<li class="toc-3"><a href="#原子子系统">原子子系统</a></li>
+<li class="toc-3"><a href="#启动时的-fmu-环">启动时的 FMU 环</a></li>
+<li class="toc-2"><a href="#使用环路查找器">使用环路查找器</a></li>
+<li class="toc-3"><a href="#在-ide-中">在 IDE 中</a></li>
+<li class="toc-3"><a href="#从命令行">从命令行</a></li>
+<li class="toc-3"><a href="#从-claude">从 Claude</a></li>
+<li class="toc-2"><a href="#环路记录">环路记录</a></li>
+<li class="toc-2"><a href="#以数值方式求解环">以数值方式求解环</a></li>
+<li class="toc-2"><a href="#修复环">修复环</a></li>
+<li class="toc-3"><a href="#原子子系统的陷阱">原子子系统的陷阱</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+<li class="toc-2"><a href="#参考文献">参考文献</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>代数环是没有延迟的反馈回路。环上的每个模块都会在同一时刻把输入直接传到输出，因此仿真器无法按顺序计算各个信号。
+它需要一个在同一个时间步内依赖于自身的值。</p>
+<p>下面这个回路中没有延迟：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>u</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>r</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>k</mi><mspace></mspace><mi>u</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></div>
+<p>求解可得在每一时刻 <math display="inline"><mrow><mi>u</mi><mo>=</mo><mi>r</mi><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math>。默认情况下 SimuCraft 会停止并报错（也可以让它<a href="#以数值方式求解环" rel="nofollow ugc noopener noreferrer">以数值方式求解环</a>）。在回路中加入延迟，问题即可消失：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>u</mi><mi>k</mi></msub><mo>=</mo><msub><mi>r</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace></mspace><msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mi>k</mi><mspace></mspace><msub><mi>u</mi><mi>k</mi></msub></mrow></math></div>
+<p>现在 <math display="inline"><mrow><msub><mi>y</mi><mi>k</mi></msub></mrow></math> 只依赖于过去的值，各模块就可以按顺序运行。下面的修复方法都只做两件事之一：加入延迟，或选择一个使模块输出不再在同一时刻依赖于其输入的设置。</p>
+<h2 id="直通">直通</h2>
+<p>模块是否把输入直接传到输出，称为<strong>直通</strong>（<strong>direct feedthrough</strong>）。Gain、Sum，以及 <math display="inline"><mrow><mi>D</mi></mrow></math> 项不为零的传递函数都具有直通。
+<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Unit Delay</a> 和积分器则没有：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>时刻 <math display="inline"><mrow><mi>t</mi></mrow></math> 的输出是否取决于 <math display="inline"><mrow><mi>t</mi></mrow></math> 时刻的输入？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gain, Sum</td>
+<td>是</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Unit Delay</a>, Integrator, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transport Delay</a></td>
+<td>否</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a> 当 <math display="inline"><mrow><mi>m</mi><mo>=</mo><mi>n</mi></mrow></math></td>
+<td>是：<math display="inline"><mrow><mi>D</mi><mo>=</mo><msub><mo>lim</mo><mrow><mi>s</mi><mo>→</mo><mo>∞</mo></mrow></msub><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>≠</mo><mn>0</mn></mrow></math></td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a> 当 <math display="inline"><mrow><mi>m</mi><mo>&lt;</mo><mi>n</mi></mrow></math>（严格真）</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<p>对于传递函数 <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><msub><mi>b</mi><mn>0</mn></msub><msup><mi>s</mi><mi>m</mi></msup><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>b</mi><mi>m</mi></msub></mrow><mrow><msub><mi>a</mi><mn>0</mn></msub><msup><mi>s</mi><mi>n</mi></msup><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>a</mi><mi>n</mi></msub></mrow></mfrac></mstyle></mrow></math>，当 <math display="inline"><mrow><mi>m</mi><mo>=</mo><mi>n</mi></mrow></math> 时模块具有直通，因为 <math display="inline"><mrow><mi>D</mi><mo>=</mo><msub><mi>b</mi><mn>0</mn></msub><mo>/</mo><msub><mi>a</mi><mn>0</mn></msub></mrow></math>。
+模块的每个输入都是单独计算的。例如 Sum 对每个输入都有直通，而设为 <em>Predicted</em> 的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Kalman Filter</a> 不会立即读取它的测量值。</p>
+<h2 id="simucraft-如何查找环">SimuCraft 如何查找环</h2>
+<p>SimuCraft 在运行任何内容之前，会先构建一个图：</p>
+<ol>
+<li>每个模块是一个节点。从输出到输入的每条连线是一条边，但只有当模块直接读取该输入时才算。不会立即传递其值的输入不产生边，因此经过延迟的回路没有边来闭合它。</li>
+<li>它使用 Tarjan 算法 [1] 求出该图的强连通分量。在同一个分量中，每个模块都能沿着连线到达其他任一模块，因此每个分量都是由代数环连在一起的一组模块。</li>
+<li>对每个分量，它显示一个环（最短的一圈）以及该分量中的模块数。大的分量可能包含许多环，因此模块数是有用的摘要。</li>
+<li>直接反馈给自身的模块，例如输入连回自身的 Sum，会被报告为只含一个模块的环。</li>
+</ol>
+<p>引擎本来就用同一个图为每一步的模块排序，环路查找器复用了它。没有环的模型在查找时不会产生额外开销。</p>
+<p>查找器会在一次扫描中列出<strong>所有</strong>环。过去引擎遇到第一个环就会停止。现在一个含三个环的模型会给出三条记录，你可以一次全部修复，然后再重新检查。</p>
+<h3 id="原子子系统">原子子系统</h3>
+<p><a href="../subsystems/#virtual-and-atomic-subsystems" rel="nofollow ugc noopener noreferrer">虚拟子系统</a> 会被展平到父级中，因此其中的模块是逐个排序的。
+<a href="../subsystems/#virtual-and-atomic-subsystems" rel="nofollow ugc noopener noreferrer">原子子系统</a> 则作为一个单元运行。如果其中任何模块直接读取输入，整个单元就会在从其输入到输出之间具有直通。</p>
+<p>这会产生一种相同的模块作为虚拟子系统时不会产生的环。环路查找器会用 <code>atomic_only: true</code> 标记这种环，并建议把子系统改为虚拟。
+参见下文的<a href="#原子子系统的陷阱" rel="nofollow ugc noopener noreferrer">原子子系统的陷阱</a>。</p>
+<h3 id="启动时的-fmu-环">启动时的 FMU 环</h3>
+<p>有些 FMU 声明其在起始时刻的输出不依赖于其输入。当 SimuCraft 必须去掉这一声明才能为启动过程排序时，仅在起始时刻存在的环会被列为 <code>kind: info</code>。它不会停止运行。
+在每一步都存在的环则是错误。针对 FMU 的起始时刻情形在 #337 中跟踪。</p>
+<h2 id="使用环路查找器">使用环路查找器</h2>
+<h3 id="在-ide-中">在 IDE 中</h3>
+<ul>
+<li>单击 <strong>Run &amp; Debug</strong> 面板中的 <strong>Find Algebraic Loops</strong>，它单独占一行，位于 <strong>Update Diagram</strong> 和 <strong>Workspace</strong> 下方。它会构建模型，因此会运行工作区和模块的初始化代码，但不会对模型进行仿真。</li>
+<li>每个环在 <strong>Problems</strong> 面板中占一行。该行显示消息，例如
+<code>algebraic loop detected: Ctrl/Sum -&gt; Ctrl/Gain -&gt; Ctrl/Sum</code>，其下方是一条简短提示，例如 <code>Break the loop at Ctrl/Gain -&gt; Ctrl/Sum: insert a delay</code>。将鼠标悬停在该行上，可查看所有建议及其详细说明。</li>
+<li>单击环所在的那一行，其中的模块和连线会在画布上高亮，图中其余部分变暗。如果环位于子系统内部，SimuCraft 会先打开该子系统。</li>
+<li>按 <strong>Esc</strong>，或单击画布的空白处，即可清除高亮。</li>
+<li>当模型因环而失败时，<strong>Update Diagram</strong>（Ctrl+D）会列出所有环，因此你无需先按 <strong>Find Algebraic Loops</strong>。失败的 <strong>Run</strong> 不会列出这些环：请按这两个按钮之一。</li>
+</ul>
+<h3 id="从命令行">从命令行</h3>
+<pre tabindex="0"><code class="language-bash">simucraft loops model.json
+simucraft loops - &lt; model.json
+</code></pre>
+<p>该命令输出 <code>{"loops": [...]}</code> 并以退出状态 0 结束，即使模型含有环也是如此。每个环是一条记录（参见下文的<a href="#环路记录" rel="nofollow ugc noopener noreferrer">环路记录</a>）。</p>
+<p>若要把环也加入 linter 的输出（作为规则 <code>SC105</code>），请运行 <code>simucraft lint model.json --loops</code>。参见
+<a href="../model-linter/#algebraic-loops-sc105" rel="nofollow ugc noopener noreferrer">模型 linter</a>。</p>
+<h3 id="从-claude">从 Claude</h3>
+<ul>
+<li>当模型含有环时，<code>check_model</code> 返回 <code>ok: false</code> 以及一个 <code>loops</code> 列表。成功时它返回空的 <code>loops</code> 列表。该列表包含所有环，而不仅仅是第一个。</li>
+<li><code>lint_model</code> 带 <code>loops: true</code> 时，会把每个环作为一条 <code>SC105</code> 发现加入结果。它需要构建引擎，这会运行模型的工作区代码，因此只在你信任的模型上使用。参见
+<a href="../claude-mcp-server/#linting-a-model" rel="nofollow ugc noopener noreferrer">MCP 服务器指南</a>。</li>
+</ul>
+<h2 id="环路记录">环路记录</h2>
+<p>在 CLI、MCP 服务器和 IDE 中，每个环都具有相同的字段：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>error</code> 表示代数环，<code>info</code> 表示仅在启动时存在的 FMU 环，<code>solved</code> 表示由求解器运行的环（见<a href="#以数值方式求解环" rel="nofollow ugc noopener noreferrer">下文</a>）</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>一行描述，按环的顺序列出模块路径</td>
+</tr>
+<tr>
+<td><code>blocks</code></td>
+<td>所示环中的每个模块：<code>id</code>（路径键）、<code>path</code>、<code>type</code>、<code>feedthrough</code>，以及原子子系统的 <code>atomic</code></td>
+</tr>
+<tr>
+<td><code>lines</code></td>
+<td>闭合该环的连线，每条带有 <code>label</code>，例如 <code>Ctrl/Sum:1 -&gt; Ctrl/Gain:1</code></td>
+</tr>
+<tr>
+<td><code>break_line</code></td>
+<td>第一条建议所打断的连线在 <code>lines</code> 中的位置（从 1 开始计数）</td>
+</tr>
+<tr>
+<td><code>tear</code></td>
+<td>仅用于 <code>kind: "solved"</code>：求解器断开（对其信号迭代）的连线在 <code>lines</code> 中的位置（从 1 开始计数）</td>
+</tr>
+<tr>
+<td><code>through_atomic</code></td>
+<td>若环经过原子子系统则为 <code>true</code></td>
+</tr>
+<tr>
+<td><code>atomic_only</code></td>
+<td>若环仅因子系统为原子而存在则为 <code>true</code></td>
+</tr>
+<tr>
+<td><code>sample_times</code></td>
+<td>环中模块的显式采样时间；对于连续环则为空</td>
+</tr>
+<tr>
+<td><code>scc_size</code></td>
+<td>该分量中的单元数。一个单元是一个模块，或一个整体的原子子系统（只算一个单元）。它可能大于所示环的模块数，因为还可能有更多经过同一批单元的环</td>
+</tr>
+<tr>
+<td><code>suggestions</code></td>
+<td>文字建议，每种打破方式一条：<code>text</code> 是简短提示，<code>detail</code>（如有）是较长的说明。不会自动做任何更改</td>
+</tr>
+</tbody>
+</table></div>
+<p>端口编号与画布上一样从 1 开始。</p>
+<h2 id="以数值方式求解环">以数值方式求解环</h2>
+<p>除了打破环，也可以让 SimuCraft 来求解它。此时环会在每次模块求值时求解，包括龙格-库塔步的每一级。在 <strong>Run &amp; Debug</strong> 面板的 <strong>Solver</strong> 部分设置：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>设置</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Algebraic loops</strong></td>
+<td>*Report as error (default)*遇到环即停止，如上所述。<em>Solve and warn</em> 求解每个环，并在 <strong>Problems</strong> 中以警告列出。<em>Solve, no warning</em> 求解但不警告。保存为 <code>sim.algebraic_loop</code>：<code>error</code>、<code>warning</code> 或 <code>none</code></td>
+</tr>
+<tr>
+<td><strong>Loop method</strong></td>
+<td><em>Newton</em>（默认）或 <em>Fixed point</em>。仅在求解环时使用，因此选择 <em>Report as error (default)</em> 时为灰色。保存为 <code>sim.loop_solver.method</code>：<code>newton</code> 或 <code>fixed_point</code></td>
+</tr>
+<tr>
+<td><strong>Loop tolerance</strong></td>
+<td>环何时算作收敛，相对于环的信号；一个表达式，如 <code>1e-10</code>（默认）。应远小于变步长求解器的相对容差。<code>sim.loop_solver.tol</code></td>
+</tr>
+<tr>
+<td><strong>Max loop iterations</strong></td>
+<td>一次求解的迭代上限（默认 50）。<code>sim.loop_solver.max_iter</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>不改动这些设置的模型，保存结果与以前完全相同。</p>
+<ul>
+<li><strong>在 Problems 中</strong>，已求解的环是一条警告行，例如 <code>Algebraic loop solved by Newton: Sum → Gain (iterated at Gain.out1); results are accurate to the loop tolerance</code>。它指出求解器迭代所用的输出端口；环路记录把被断开的连线称为 <code>tear</code>。选择 <em>Solve, no warning</em> 时没有这一行。点击该行可在画布上显示该环：它以自己的颜色绘制，被断开的连线为虚线。悬停在该行上可阅读各条建议。运行之后，提示还会显示该环用了多少次求解和迭代。</li>
+<li><strong>环不收敛时</strong>运行会停止。错误信息指出该环、时刻和残差，并在画布上高亮该环。</li>
+<li><strong>出现环错误时</strong>，建议中包括打开求解器。</li>
+<li><strong>生成的代码</strong>不能求解环：代码生成会拒绝含有已求解环的模型（<code>G315</code>）。请先用 Unit Delay 打破该环。</li>
+<li><strong>从 Claude</strong> 使用时，<code>check_model</code> 以 <code>kind: "solved"</code> 和 <code>tear</code> 列出该环，<code>simulate</code> 增加 <code>loop_stats</code>（求解次数、迭代次数、最大残差）。</li>
+</ul>
+<p><strong>试一试：</strong> 示例 <a href="../../#example-algebraic_loop_solver" rel="nofollow ugc noopener noreferrer">用数值方法求解代数环</a> 求解一个线性环、一个三次方环和一个动态环，并把每个结果与闭式解比较。</p>
+<p>环的信号必须是浮点数，环内的模块对相同的输入必须给出相同的输出，这与龙格-库塔的每一级所要求的相同。</p>
+<h2 id="修复环">修复环</h2>
+<p>每条建议都会指明它所针对的模块和连线。请使用以下修复之一。</p>
+<p><strong>1. 在指定的连线上加入 Unit Delay。</strong> 这是最常用的修复。在建议所指定连线的两个模块之间放入一个 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Unit Delay</a>。
+其采样时间必须远小于环的时间常数。在连续环中，<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transport Delay</a> 或一阶滞后（取 <math display="inline"><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> 的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a>）同样可以打破环。两者都会改变信号的动态特性，因此请检查结果。</p>
+<p><strong>2. 选择不含直通的设置。</strong> 有些模块提供了可以去掉直接通路的设置：</p>
+<ul>
+<li><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Kalman Filter</a>：把 <em>Estimate</em> 设为 <em>Predicted x[k|k-1]</em>，并清除 <em>Output innovation e</em>。这样滤波器就只使用过去的测量值。</li>
+<li><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a>：使传递函数严格真，即分子的阶数低于分母的阶数。<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete Transfer Fcn</a>：把分子的首项系数 <math display="inline"><mrow><msub><mi>b</mi><mn>0</mn></msub></mrow></math> 设为 0。</li>
+<li><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">State-Space</a> 和 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete State-Space</a>：设 <math display="inline"><mrow><mi>D</mi><mo>=</mo><mn>0</mn></mrow></math>。</li>
+<li><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Discrete-Time Integrator</a>：把 <em>Integration method</em> 设为 <em>Forward Euler</em>。</li>
+</ul>
+<p><strong>3. 把原子子系统改为虚拟。</strong> 在子系统的 <strong>Properties</strong> 中清除 <em>Treat as atomic unit</em>。随后环路查找器会逐个检查其中的模块。如果环消失了，说明它原本是原子子系统造成的环。</p>
+<p><strong>4. FMU 环。</strong> 对于启动时被报告为 <code>info</code> 的环，参见 #337。运行无需任何更改即可继续。</p>
+<h3 id="原子子系统的陷阱">原子子系统的陷阱</h3>
+<p>假设一个 Sum 驱动一个原子子系统，而该子系统的输出又反馈回这个 Sum。在子系统内部，反馈路径经过积分器，因此那里的环已被打破。
+但原子子系统被视为一个单元，其内部有模块直接读取其输入，因此整个单元都具有直通。SimuCraft 会报告一个环。</p>
+<p>环路查找器会用 <code>atomic_only: true</code> 显示这种情况。对于这类环，它会报告：</p>
+<pre tabindex="0"><code class="language-text">Break the loop at Unit/Out1 -&gt; Mix: insert a delay
+Unit: clear 'Treat as atomic unit' (as a virtual subsystem it does not close this loop)
+</code></pre>
+<p>第一条建议在子系统外部加入一个延迟。第二条建议取消原子分组。通常虚拟子系统是更好的选择：排序时能看到每个模块，因此子系统内部的延迟就能打破环。只有当你需要它的整个模块作为一个单元运行时（例如它有自己的采样时间），才应让子系统保持原子。</p>
+<h2 id="限制">限制</h2>
+<ul>
+<li>如果不打开求解器，SimuCraft 只查找环而不求解；求解器在<a href="#以数值方式求解环" rel="nofollow ugc noopener noreferrer">上文</a>中有简要说明。</li>
+<li>查找器对每个分量只显示一个环。<code>scc_size</code> 给出该分量中的单元数（一个原子子系统算作一个单元），它可能多于所示环中的模块。</li>
+</ul>
+<h2 id="参考文献">参考文献</h2>
+<ol>
+<li>R. E. Tarjan, "Depth-first search and linear graph algorithms", <em>SIAM Journal on Computing</em> 1(2), 1972.</li>
+</ol>
+</div>
+<nav aria-label="验证中的更多指南" class="pager">
+<a class="button button-secondary" href="../model-checks-reference/" rel="prev">上一篇：模型检查参考</a><a class="button button-secondary" href="../lifecycle/" rel="next">下一篇：产品生命周期：发布、基线和发布包</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/algebraic-loops/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/algebraic-loops/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/algebraic-loops/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/algebraic-loops/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>用 Julia 编写组件 - SimuCraft 指南</title>
+<meta content="Julia 组件使用包 SimuCraftComponents.jl 编写，用 Pkg.test 测试，并通过与 Python 组件相同的 simucraft component 命令进行检查、运行和发布。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/julia-component-sdk" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/julia-component-sdk" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/julia-component-sdk" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/julia-component-sdk" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/julia-component-sdk" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/julia-component-sdk" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/julia-component-sdk" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="用 Julia 编写组件 - SimuCraft 指南" property="og:title"/>
+<meta content="Julia 组件使用包 SimuCraftComponents.jl 编写，用 Pkg.test 测试，并通过与 Python 组件相同的 simucraft component 命令进行检查、运行和发布。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/julia-component-sdk" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">用 Julia 编写组件</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">用 Julia 编写组件</h1>
+<p class="lead" lang="zh">Julia 组件使用包 SimuCraftComponents.jl 编写，用 Pkg.test 测试，并通过与 Python 组件相同的 simucraft component 命令进行检查、运行和发布。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/julia-component-sdk/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/julia-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/julia-component-sdk/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/julia-component-sdk/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#创建组件">创建组件</a></li>
+<li class="toc-2"><a href="#函数">函数</a></li>
+<li class="toc-2"><a href="#结构体">结构体</a></li>
+<li class="toc-3"><a href="#component-的选项">@component 的选项</a></li>
+<li class="toc-2"><a href="#参数端口和单位">参数、端口和单位</a></li>
+<li class="toc-3"><a href="#向量矩阵以及随信号变化的尺寸">向量、矩阵以及随信号变化的尺寸</a></li>
+<li class="toc-2"><a href="#组件如何测试">组件如何测试</a></li>
+<li class="toc-2"><a href="#依赖与-pkg">依赖与 Pkg</a></li>
+<li class="toc-2"><a href="#在模型中使用组件">在模型中使用组件</a></li>
+<li class="toc-2"><a href="#向导和编辑器">向导和编辑器</a></li>
+<li class="toc-2"><a href="#命令">命令</a></li>
+<li class="toc-2"><a href="#安全">安全</a></li>
+<li class="toc-2"><a href="#问题排查">问题排查</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>Julia 组件使用包 <code>SimuCraftComponents.jl</code> 编写，用 <code>Pkg.test</code> 测试，并通过与 Python 组件相同的 <code>simucraft component</code> 命令进行检查、运行和发布。Julia 是 <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python 组件 SDK</a> 的第二种语言：清单、验证器、参考数据集和注册表都相同。验证器只有一个（Python 版），因此 Julia 组件得到的结论与 <a href="../component-validation/" rel="nofollow ugc noopener noreferrer">验证组件</a> 中描述的完全一致。</p>
+<p>需要 Julia 1.11 或更高版本。新组件固定使用 Julia 1.13（最新稳定版）。在不使用 <a href="https://github.com/JuliaLang/juliaup" rel="nofollow ugc noopener noreferrer">juliaup</a> 的情况下，SimuCraft 会使用它找到的 <code>julia</code>（或 <code>SIMUCRAFT_JULIA</code>），只要其版本与固定版本一致即可接受。缺少 Julia 时的安装命令，以及 Julia 程序的 Settings 行，见 <a href="../environments/" rel="nofollow ugc noopener noreferrer">Julia、Rust 和 C 的 Environments</a>。</p>
+<p>编写和测试组件只需要 Julia（<code>Pkg.test</code>）。创建文件夹、验证、锁定和发布则通过 <code>simucraft component</code> 命令或 IDE 完成。</p>
+<p>与 Python 一样，组件有两种形式：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>形式</th>
+<th>用于</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>函数</td>
+<td>没有记忆的公式：输出仅取决于当前输入</td>
+<td><code>examples/components/wind-chill-jl</code></td>
+</tr>
+<tr>
+<td>结构体</td>
+<td>带状态的离散时间滤波器、控制器或估计器</td>
+<td><code>examples/components/low-pass-jl</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="创建组件">创建组件</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component init my-gain --language julia
+uv run python -m simucraft component validate my-gain
+uv run python -m simucraft component test my-gain
+</code></pre>
+<p><code>init</code> 会创建一个文件夹，它能立即通过这两项检查：</p>
+<pre tabindex="0"><code class="language-text">my-gain/
+  manifest.yaml
+  julia/Project.toml         # the Julia package MyGain, its dependencies and the path of SimuCraftComponents
+  julia/Manifest.toml        # the dependencies, pinned by Pkg
+  julia/src/MyGain.jl        # the code
+  julia/test/runtests.jl     # the component's own tests (Pkg.test)
+  references/cases.csv       # the expected outputs, written by running the code
+  docs/README.md             # generated from the manifest
+  .gitignore
+</code></pre>
+<p><code>component test</code> 会运行参考数据集，然后运行 Julia 项目的 <code>Pkg.test()</code>：</p>
+<pre tabindex="0"><code class="language-text">  PASS cases (4 rows, version 1)
+  PASS julia/test/Pkg.test
+local/my-gain 0.1.0: tests passed (1 reference dataset, 1 test)
+</code></pre>
+<p>使用 <code>--kind class</code> 创建有状态的结构体，使用 <code>--id org/name</code> 选择组件 id。你也可以在 IDE 中使用 <strong>New Component</strong> 向导，并将 <em>Language</em> 设为 Julia（见 "向导和编辑器"）。</p>
+<p>第一次运行会安装并预编译包，可能需要一分钟。之后的运行会复用结果。</p>
+<h2 id="函数">函数</h2>
+<pre tabindex="0"><code class="language-julia">module WindChill
+
+using SimuCraftComponents
+
+@component category="Weather" type_name="Wind Chill (Julia)" function wind_chill(
+        T::Input(u"°C", "Air temperature"), v::Input(u"km/hr", "Wind speed");
+        k::Param(help="Model coefficient of the T*v^0.16 term", min=0) = 0.3965)::Output(u"°C", "Perceived temperature")
+    "Perceived temperature of cold air that moves (Environment Canada formula, valid for T &lt;= 10 degC and v &gt;= 5 km/h): 13.12 + 0.6215*T - 11.37*v^0.16 + k*T*v^0.16."
+    13.12 + 0.6215T - 11.37v^0.16 + k*T*v^0.16
+end
+
+end
+</code></pre>
+<ul>
+<li>每个位置参数都是一个输入端口，以该参数命名：<code>T::Input(unit, description)</code>。</li>
+<li><code>;</code> 之后的参数是参数：<code>k::Param(help=..., min=...) = default</code>。每个都需要默认值和 <code>help</code>。</li>
+<li>返回注解 <code>::Output(unit, description)</code> 即输出端口，名为 <code>y</code>。若需要多个输出，请向 <code>@component</code> 传入 <code>outputs=(lo=Output(...), hi=Output(...))</code>，并返回一个元组。</li>
+<li>函数体中的第一个字符串是描述（它会成为清单中的摘要）。</li>
+<li>该宏生成的是普通的 Julia 函数。你可以在自己的测试中调用它：<code>wind_chill(-10.0, 20.0; k=0.3965)</code>。</li>
+</ul>
+<h2 id="结构体">结构体</h2>
+<pre tabindex="0"><code class="language-julia">module LowPass
+
+using SimuCraftComponents
+
+@component category="Filters" type_name="Low Pass (Julia)" sample_time=0.1 feedthrough=false states=1 description="First-order discrete low-pass filter: y[k+1] = y[k] + alpha*(u[k] - y[k])." inputs=(u=Input(u"m", "Signal to smooth"),) outputs=(y=Output(u"m", "Smoothed signal"),) struct LowPassFilter
+    alpha::Param(help="Smoothing factor: 1 passes the input on, 0 holds the output", min=0, max=1) = 0.2
+    x0::Param(help="Initial output", unit=u"m") = 0.0
+end
+
+SimuCraftComponents.init(p::LowPassFilter) = [p.x0]
+SimuCraftComponents.output(p::LowPassFilter, x, u, t) = x[1]
+SimuCraftComponents.step(p::LowPassFilter, x, u, t) = [x[1] + p.alpha*(u.u - x[1])]
+
+end
+</code></pre>
+<ul>
+<li>字段即参数。该结构体是关键字结构体：<code>LowPassFilter()</code> 使用默认值，<code>LowPassFilter(alpha=0.5)</code> 只修改其中一个。</li>
+<li><code>init(p)</code> 返回状态 <code>x</code>。<code>output(p, x, u, t)</code> 返回输出。<code>step(p, x, u, t)</code> 返回下一个状态（离散时间，需要在 <code>@component</code> 中给出 <code>sample_time=</code>）。<code>derivative(p, x, u, t)</code> 用于连续时间（不写 <code>sample_time</code>）。只定义 <code>step</code> 或 <code>derivative</code> 其中之一，不要两者都定义。</li>
+<li><code>u</code> 是输入的 <code>NamedTuple</code>：<code>u.u</code> 和 <code>u[1]</code> 都可以使用。</li>
+<li><code>sample_time=0.1</code> 会添加参数 <code>sample_time</code>（默认 0.1 s）。<code>p.sample_time</code> 是结构体的一个字段。</li>
+<li><code>feedthrough=false</code> 表示输出不读取输入。当 <code>init</code> 无法在默认值下运行时，用 <code>states=n</code> 给出状态的大小。</li>
+</ul>
+<p>这些函数通过模块 <code>SimuCraftComponents</code> 调用（<code>SimuCraftComponents.step</code>），因为 Julia 已经有一个 <code>step</code> 函数，而你是在为该包自己的函数添加方法。</p>
+<h3 id="component-的选项"><code>@component</code> 的选项</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>category</code></td>
+<td>库中的类别（默认 <code>Component</code>）</td>
+</tr>
+<tr>
+<td><code>type_name</code></td>
+<td>模块类型名（默认：函数名转为单词形式，<code>wind_chill</code> 为 "Wind Chill"）</td>
+</tr>
+<tr>
+<td><code>sample_time</code></td>
+<td>秒，须大于 0：离散组件（结构体使用 <code>step</code> 时必须提供）</td>
+</tr>
+<tr>
+<td><code>feedthrough</code></td>
+<td>输出不读取输入时设为 <code>false</code>（默认 <code>true</code>）</td>
+</tr>
+<tr>
+<td><code>inputs</code>, <code>outputs</code></td>
+<td><code>Input</code> / <code>Output</code> 的 <code>NamedTuple</code>。对结构体而言它们就是端口；对函数而言，<code>outputs</code> 用于给出多个输出</td>
+</tr>
+<tr>
+<td><code>description</code>, <code>icon</code>, <code>label</code>, <code>size</code>, <code>states</code></td>
+<td>摘要、卡片图标和标签、尺寸、状态大小</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="参数端口和单位">参数、端口和单位</h2>
+<p>参数的默认值决定其类型：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>默认值</th>
+<th>清单类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.4</code>（<code>Float64</code>）</td>
+<td><code>real</code></td>
+</tr>
+<tr>
+<td><code>3</code>（<code>Int</code>）</td>
+<td><code>integer</code></td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td><code>boolean</code></td>
+</tr>
+<tr>
+<td><code>:fast</code> 或 <code>"fast"</code>，并给出 <code>options=["fast", "slow"]</code></td>
+<td><code>enum</code></td>
+</tr>
+<tr>
+<td><code>"text"</code></td>
+<td><code>string</code></td>
+</tr>
+<tr>
+<td><code>[1.0, 2.0]</code></td>
+<td><code>array</code>（向量）</td>
+</tr>
+<tr>
+<td><code>[1.0 0.0; 0.0 1.0]</code></td>
+<td><code>array</code>（矩阵，写成行的列表）</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Param</code> 还接受 <code>unit</code>、<code>min</code>、<code>max</code>、<code>step</code>、<code>label</code>、<code>group</code>、<code>enabled_if</code> 和 <code>widget</code>。端口可以带 <code>shape=(3,)</code>（长度为 3 的向量）、<code>shape=(:m, :k)</code>（矩阵，见下文）以及 <code>dtype</code>。</p>
+<h3 id="向量矩阵以及随信号变化的尺寸">向量、矩阵以及随信号变化的尺寸</h3>
+<p><strong>矩阵参数。</strong> 以 Julia 矩阵形式给出的默认值即为矩阵参数。在清单中它是一个 <code>array</code>，其默认值为嵌套的行列表，与 Python 组件的写法相同（<code>[[0.9, 0.1], [-0.4, 0.8]]</code>），代码接收到的是 <code>Matrix{Float64}</code>：</p>
+<pre tabindex="0"><code class="language-julia">A::Param(help="State matrix, n x n") = [0.9 0.1; -0.4 0.8]     # 2 x 2
+B::Param(help="Input matrix, n x m") = [0.0; 0.1;;]            # a column, 2 x 1 (note the closing ;;)
+C::Param(help="Output matrix, p x n") = [1.0 0.0]              # a row, 1 x 2
+D::Param(help="Feedthrough, p x m") = [0.0;;]                  # 1 x 1
+x0::Param(help="Initial state") = [0.0, 0.0]                   # a plain vector stays a Vector{Float64}
+</code></pre>
+<p>在模型、参考数据集或 Properties 面板中设置的矩阵参数，可以是嵌套列表（行）、扁平列表（一行）或一个数字（1 x 1）；行长不一致会报错，且错误信息会指出是哪个参数。行按行主序排列，与 CSV 列 <code>u:A[0,1]</code> 一致。像 <code>[0.0; 0.1]</code> 这样的字面量在 Julia 中是向量，因此列矩阵要写成 <code>[0.0; 0.1;;]</code>。向量参数会展平嵌套列表，与 Python 组件中 numpy 的 <code>reshape(-1)</code> 相同：<code>[[0], [0]]</code> 即 <code>[0, 0]</code>。</p>
+<p><strong>矩阵端口与符号尺寸。</strong> <code>shape=(:m, :k)</code> 会把端口设为矩阵。符号即接口的一个维度，会被写入 <code>interface.dimensions</code>，最小值为 1；同一个符号出现在两个端口上，表示它们的尺寸相同：</p>
+<pre tabindex="0"><code class="language-julia">@component category="Numerical Methods" type_name="Matrix Multiply (Julia)" outputs=(C=Output(nothing, "A B"; shape=(:m, :n)),) function matmul(
+        A::Input(nothing, "Left matrix"; shape=(:m, :k)), B::Input(nothing, "Right matrix"; shape=(:k, :n)))
+    (A * B,)
+end
+</code></pre>
+<p>端口最多有两个维度（三阶形状会报错）。具有两个维度的端口会交付一个 <code>Matrix{Float64}</code>（JSON 协议以行列表的形式传递它），而类型为 <code>Matrix</code> 的输出会以行列表的形式返回。其他端口保持不变：向量端口给出 <code>Vector{Float64}</code>，标量端口给出 <code>Float64</code>。SDK 不检查尺寸是否一致：这由代码负责，而同时给出两个尺寸的错误信息会有所帮助（<code>A is 2 x 3 but B is 2 x 3</code>）。</p>
+<p><strong>由端口决定大小的状态。</strong> 当状态大小取决于模型而非默认值时，<code>states</code> 可以接受一个关于维度的表达式 <code>states="n + n*n"</code>（整数和已声明的符号，可使用 <code>+ - * ( )</code>）。此时结构体的 <code>init(p)</code> 会返回实际大小的向量。</p>
+<p>类型为 <code>Matrix</code> 的状态可以往返传递：进程将其以 <code>{"__matrix__": rows}</code> 的形式发送给调用方（调用方把状态当作不透明的值保存，并原样发回），并重建 <code>Matrix</code>。由向量嵌套列表构成的状态保持不变。</p>
+<p>以上内容都不改变清单格式：矩阵参数、二阶端口和符号维度已经包含在组件规范中。此前编写的组件仍可继续工作：向量默认值仍为向量，不具有二阶形状的端口仍按原先的方式缩窄，嵌套列表形式的状态仍为 <code>Vector{Any}</code>。<a href="../component-collection/" rel="nofollow ugc noopener noreferrer">组件集</a> 中官方的 Julia 孪生组件（state-space、Kalman 滤波器、FFT、矩阵乘法）使用了以上全部功能。</p>
+<p>单位可以是 Unitful 单位（<code>u"km/hr"</code>），也可以是 SimuCraft 词汇表中的字符串（<code>"km/h"</code>、<code>"dB"</code>）。Unitful 单位要按 SimuCraft 的形式书写：<code>km/hr</code> 写作 <code>km/h</code>，<code>°C</code> 写作 <code>degC</code>，<code>μm</code> 写作 <code>um</code>，<code>Ω</code> 写作 <code>ohm</code>。没有 SimuCraft 名称的单位会使声明停止，并给出应当如何书写的提示；请将其写成字符串（<code>unit="kg*m/s^2"</code>）。<code>dB</code> 这类标签单位须写成字符串。</p>
+<p>清单决定组件的身份（id、版本、许可证），代码决定接口、参数和执行方式。<code>component manifest --write</code> 会根据代码刷新它们，<code>component test</code> 会把两者之间的差异报告为漂移。这与 <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python SDK</a> 的规则相同。</p>
+<h2 id="组件如何测试">组件如何测试</h2>
+<p><code>component test</code> 会验证文件夹，启动一个 Julia 进程，检查清单是否与代码描述一致，运行每个参考数据集，然后运行 <code>Pkg.test()</code>。</p>
+<p>参考数据集直接调用数学部分：<code>output</code>，以及在每个采样点调用的 <code>step</code>，不含联合仿真延迟。因此，一个数据集在 Julia 组件和 Python 组件中的含义相同，<code>component test --update</code> 也会以同样的方式根据代码重写 <code>y:</code> 列。规则与规范相同（<code>docs/marketplace/COMPONENT_SPEC.md</code> 第 8 节）。</p>
+<p>两个 Julia 组件可以相互比较，也可以与一个 Python 组件比较：使用 <code>simucraft.component.testing</code> 中的 <code>twin_failures</code>。它会在每个参考数据集上运行两者并比较输出（组件集的 Julia 孪生组件使用了它，见 <a href="../component-collection/" rel="nofollow ugc noopener noreferrer">官方组件集</a>）。</p>
+<p><code>julia/test/runtests.jl</code> 中的示例测试使用明确的输入调用组件。其中的期望数值是文件写入时代码的计算结果。修改代码时请同步修改它们。</p>
+<h2 id="依赖与-pkg">依赖与 Pkg</h2>
+<p>Julia 组件就是一个 Julia 包。它的依赖写在 <code>julia/Project.toml</code>（<code>[deps]</code> 和 <code>[compat]</code>）中，并在 <code>julia/Manifest.toml</code> 中固定版本。清单中的 <code>requires</code> 以 <code>Name</code> 或 <code>Name@compat</code> 的形式镜像这些依赖，不包括 <code>SimuCraftComponents</code>（不一致时为 <code>C807</code>；有 requires 列表却没有 <code>Project.toml</code> 时为 <code>C808</code>）。</p>
+<p>可以通过编辑器、<code>component set-deps</code>，或使用 <code>Pkg.add</code> 后再复制到 <code>requires</code> 来添加包。<code>component lock</code> 会运行 <code>Pkg.resolve()</code> 和 <code>Pkg.instantiate()</code>。</p>
+<p><code>SimuCraftComponents</code> 随 SimuCraft 一起提供。<code>Project.toml</code> 通过 <code>[sources]</code> 路径找到它：</p>
+<pre tabindex="0"><code class="language-toml">[sources]
+SimuCraftComponents = {path = "../../../../python/src/simucraft/component/julia/SimuCraftComponents"}
+</code></pre>
+<p>该路径与机器以及创建该文件夹的 SimuCraft 相关。如果你移动了文件夹，或用另一个 SimuCraft 打开它，请运行 <code>simucraft component lock</code>：它会把路径指向你正在运行的 SimuCraft，并重新解析依赖。该包目前尚未进入 General 注册表。</p>
+<h2 id="在模型中使用组件">在模型中使用组件</h2>
+<p>Julia 组件在模型中作为 <em>Execution</em> = <strong>Co-simulation</strong> 的 <strong>Model Reference</strong> 模块运行。其 <em>Model file</em> 即组件文件夹。</p>
+<ul>
+<li>从 Library 中拖出组件。SimuCraft 会放置一个 Model Reference，其文件夹、端口数量和通信步长（即组件的采样时间）均已设置好。对组件使用的 Model Reference 还会在 <em>Properties</em> 中显示组件的语言、版本和参数，而 <em>Refresh ports</em> 会读取清单。</li>
+<li><em>Component parameters</em> 是 <code>name = value</code> 形式的行，用于替换默认值，并允许使用工作区变量：<code>alpha = alpha_f</code>。</li>
+<li>组件通过 SimuCraft 的 Julia 联合仿真桥接器在其自己的 Julia 进程中运行。模型仍由 SimuCraft 运行：没有新的模块，也没有新的运行时。</li>
+<li>与所有联合仿真模块一样，其输出比输入滞后一个通信步长。当通信步长等于采样时间、且离散组件没有直通时，它给出的数值与其参考数据集完全一致。没有状态的组件（例如 wind chill）输出 <code>f(u(t - h))</code>。见 <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">联合仿真</a>。</li>
+</ul>
+<p>示例模型是 <a href="../../../../examples/julia_components/zh/" rel="nofollow ugc noopener noreferrer">julia_components.json</a>。</p>
+<p>Model Reference 对组件目前尚不支持的内容包括：内联执行（组件不是模型文件）、非标量的端口和参数（向量、矩阵、字符串、选项）、复数值，以及连续时间组件。具有向量或矩阵端口的组件仍然可以通过验证和测试，只是暂时还不能放入模型中。</p>
+<h2 id="向导和编辑器">向导和编辑器</h2>
+<p><strong>New Component</strong> 向导的 Kind 部分有一个 <em>Language</em> 选项。选择 Julia 时，它会写入 Julia 代码、<code>Project.toml</code> 和 <code>runtests.jl</code>，并在预览中显示它们。测试的预览数值是在创建文件夹时计算的，因为预览不会启动 Julia。</p>
+<p>组件编辑器会显示 Julia 组件的状态：<em>Dependencies (Pkg)</em>、锁定信息行（<code>in Project.toml / resolved in Manifest.toml</code>）、<em>Edit in code</em>（打开 <code>.jl</code> 文件）、新测试文件（<code>julia/test/&lt;name&gt;.jl</code>，由 <code>runtests.jl</code> 引入），以及与 Python 相同的参考数据行。</p>
+<h2 id="命令">命令</h2>
+<p>命令与 <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">用 Python 编写组件</a> 中的相同。区别如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>对 Julia 的作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component init DIR --language julia</code></td>
+<td>创建 Julia 组件（需要 Julia）</td>
+</tr>
+<tr>
+<td><code>component lock [PATH]</code></td>
+<td>在 <code>julia/</code> 中运行 <code>Pkg.resolve</code> 和 <code>Pkg.instantiate</code></td>
+</tr>
+<tr>
+<td><code>component set-deps PATH --spec FILE|-</code></td>
+<td><code>Pkg.add</code>、<code>Pkg.rm</code> 和 <code>[compat]</code>，然后更新 <code>requires</code></td>
+</tr>
+<tr>
+<td><code>component add-test PATH [--name N]</code></td>
+<td><code>julia/test/&lt;name&gt;.jl</code>，由 <code>runtests.jl</code> 引入</td>
+</tr>
+<tr>
+<td><code>component test PATH</code></td>
+<td>参考数据集，然后运行 <code>Pkg.test()</code></td>
+</tr>
+<tr>
+<td><code>component publish PATH --registry DIR</code></td>
+<td>将文件夹（包括 <code>Project.toml</code> 和 <code>Manifest.toml</code>）打包为 <code>component.tar.gz</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>component manifest TARGET</code>（从 <code>module:object</code> 或内置模块生成清单）仅适用于 Python 代码；<code>component manifest --write</code> 对两种语言都有效。</p>
+<h2 id="安全">安全</h2>
+<p>Julia 组件就是代码。<code>validate</code>、<code>inspect</code> 和 <code>docs</code> 从不运行它。<code>test</code>、<code>publish</code> 以及使用该组件的模型会启动一个运行它的 Julia 进程。该进程是一个独立程序，这是迈向组件隔离（ADR 0016）的一步，但它不是沙箱：它可以读写你的文件。请只运行你信任的组件。</p>
+<h2 id="问题排查">问题排查</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>消息</th>
+<th>原因及处理方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>the Julia project could not be set up</code></td>
+<td><code>Pkg</code> 无法解析或安装。查看最后一行：可能是注册表中不存在的包名，或新包所需的网络不可用</td>
+</tr>
+<tr>
+<td><code>needs julia, which was not found</code></td>
+<td>安装 Julia（<a href="https://julialang.org/downloads" rel="nofollow ugc noopener noreferrer">https://julialang.org/downloads</a>）或设置 <code>SIMUCRAFT_JULIA</code></td>
+</tr>
+<tr>
+<td><code>asks for Julia 1.13 but ... is not juliaup</code></td>
+<td>清单固定的版本与已安装的版本不一致。安装 juliaup，或修改 <code>language_version</code></td>
+</tr>
+<tr>
+<td><code>has no SimuCraft name</code></td>
+<td>Unitful 单位不在词汇表中。请将其写成字符串</td>
+</tr>
+<tr>
+<td><code>C807 requires disagrees with the project file's dependencies</code></td>
+<td><code>requires</code> 与 <code>Project.toml</code> 不一致。使两者列表相同</td>
+</tr>
+<tr>
+<td><code>needs SimuCraftComponents.step ... sample_time</code></td>
+<td>带 <code>step</code> 的结构体需要在 <code>@component</code> 中提供 <code>sample_time=</code></td>
+</tr>
+<tr>
+<td><code>a Model Reference passes scalar signals</code></td>
+<td>某个端口是向量。请使用标量端口将组件放入模型中</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<nav aria-label="扩展 SimuCraft中的更多指南" class="pager">
+<a class="button button-secondary" href="../component-sdk/" rel="prev">上一篇：用 Python 编写组件</a><a class="button button-secondary" href="../rust-component-sdk/" rel="next">下一篇：用 Rust 编写组件</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/julia-component-sdk/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/julia-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/julia-component-sdk/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/julia-component-sdk/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

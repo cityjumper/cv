@@ -1,0 +1,264 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "3",
+  "step": "1e-3",
+  "solver": "ode4"
+ },
+ "workspace": "# DC motor speed loop, every part in a different language\nw_ref = 4.0    # rad/s\nT_load = 0.05  # N m, applied at t = 1.5 s\nv_max = 12.0   # V, amplifier limit\nKp = 5.0\nKi = 50.0\nh = 1e-3       # communication step (s)\n",
+ "description": "Co-simulation across languages: a Rust PI controller, a Python power amplifier, a DC motor in C and a Julia tachometer, exchanging signals every millisecond.",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Step",
+   "name": "Speed reference",
+   "pos": [
+    40,
+    110
+   ],
+   "params": {
+    "step_time": "0.2",
+    "initial_value": "0",
+    "final_value": "w_ref"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Co-Simulation",
+   "name": "PI controller (Rust)",
+   "pos": [
+    170,
+    100
+   ],
+   "params": {
+    "language": "Rust",
+    "source": "cosim/controller.rs",
+    "parameters": "Kp = Kp\nKi = Ki\numax = v_max",
+    "comm_step": "h",
+    "num_inputs": "2",
+    "num_outputs": "1"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Co-Simulation",
+   "name": "Amplifier (Python)",
+   "pos": [
+    350,
+    100
+   ],
+   "params": {
+    "language": "Python",
+    "source": "cosim/amplifier.py",
+    "parameters": "vmax = v_max\ntau = 0.002",
+    "comm_step": "h",
+    "num_inputs": "1",
+    "num_outputs": "1"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Step",
+   "name": "Load torque",
+   "pos": [
+    400,
+    190
+   ],
+   "params": {
+    "step_time": "1.5",
+    "initial_value": "0",
+    "final_value": "T_load"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Co-Simulation",
+   "name": "DC motor (C)",
+   "pos": [
+    540,
+    110
+   ],
+   "params": {
+    "language": "C",
+    "source": "cosim/motor.c",
+    "parameters": "R = 1.0\nL = 0.05\nK = 0.05\nJ = 0.01\nb = 0.1\nsubsteps = 10",
+    "comm_step": "h",
+    "num_inputs": "2",
+    "num_outputs": "2"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Co-Simulation",
+   "name": "Tachometer (Julia)",
+   "pos": [
+    560,
+    260
+   ],
+   "params": {
+    "language": "Julia",
+    "source": "cosim/tachometer.jl",
+    "parameters": "tau = 0.005\nresolution = 0.01",
+    "comm_step": "h",
+    "num_inputs": "1",
+    "num_outputs": "1"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Scope",
+   "name": "Speed",
+   "pos": [
+    790,
+    60
+   ],
+   "params": {
+    "num_inputs": "3",
+    "title": "Speed (rad/s): reference, motor, measured"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Terminator",
+   "name": "Current (logged)",
+   "pos": [
+    800,
+    170
+   ],
+   "params": {}
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "w_ref"
+  },
+  {
+   "src": [
+    2,
+    0
+   ],
+   "dst": [
+    3,
+    0
+   ],
+   "name": "v_cmd"
+  },
+  {
+   "src": [
+    3,
+    0
+   ],
+   "dst": [
+    5,
+    0
+   ],
+   "name": "voltage",
+   "log": true
+  },
+  {
+   "src": [
+    4,
+    0
+   ],
+   "dst": [
+    5,
+    1
+   ],
+   "name": "load"
+  },
+  {
+   "src": [
+    5,
+    0
+   ],
+   "dst": [
+    6,
+    0
+   ],
+   "name": "speed",
+   "log": true,
+   "points": [
+    [
+     700,
+     235
+    ],
+    [
+     520,
+     235
+    ]
+   ]
+  },
+  {
+   "src": [
+    6,
+    0
+   ],
+   "dst": [
+    2,
+    1
+   ],
+   "name": "measured",
+   "log": true,
+   "points": [
+    [
+     720,
+     330
+    ],
+    [
+     140,
+     330
+    ]
+   ]
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    7,
+    0
+   ]
+  },
+  {
+   "src": [
+    5,
+    0
+   ],
+   "dst": [
+    7,
+    1
+   ]
+  },
+  {
+   "src": [
+    6,
+    0
+   ],
+   "dst": [
+    7,
+    2
+   ]
+  },
+  {
+   "src": [
+    5,
+    1
+   ],
+   "dst": [
+    8,
+    0
+   ],
+   "name": "current",
+   "log": true
+  }
+ ]
+}

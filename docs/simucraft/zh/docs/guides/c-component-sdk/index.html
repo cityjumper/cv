@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>用 C 编写组件 - SimuCraft 指南</title>
+<meta content="C 组件是一个 C 源文件，它通过头文件 simucraftcomponent.h 声明端口和参数，通过普通的 C 程序进行测试，并且与 Python、Julia 或 Rust 组件一样，由同一组 simucraft component 命令进行检查、运行和发布。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/c-component-sdk" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/c-component-sdk" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/c-component-sdk" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/c-component-sdk" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/c-component-sdk" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/c-component-sdk" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/c-component-sdk" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="用 C 编写组件 - SimuCraft 指南" property="og:title"/>
+<meta content="C 组件是一个 C 源文件，它通过头文件 simucraftcomponent.h 声明端口和参数，通过普通的 C 程序进行测试，并且与 Python、Julia 或 Rust 组件一样，由同一组 simucraft component 命令进行检查、运行和发布。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/c-component-sdk" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">用 C 编写组件</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">用 C 编写组件</h1>
+<p class="lead" lang="zh">C 组件是一个 C 源文件，它通过头文件 simucraftcomponent.h 声明端口和参数，通过普通的 C 程序进行测试，并且与 Python、Julia 或 Rust 组件一样，由同一组 simucraft component 命令进行检查、运行和发布。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/c-component-sdk/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/c-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/c-component-sdk/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/c-component-sdk/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#创建组件">创建组件</a></li>
+<li class="toc-2"><a href="#无状态组件">无状态组件</a></li>
+<li class="toc-2"><a href="#离散组件">离散组件</a></li>
+<li class="toc-2"><a href="#选项分组和钩子">选项、分组和钩子</a></li>
+<li class="toc-3"><a href="#选项枚举">选项（枚举）</a></li>
+<li class="toc-3"><a href="#分组enabled_if-和-widget">分组、enabled_if 和 widget</a></li>
+<li class="toc-3"><a href="#check-钩子">check 钩子</a></li>
+<li class="toc-3"><a href="#states-钩子">states 钩子</a></li>
+<li class="toc-3"><a href="#作为模板的官方-c-孪生组件">作为模板的官方 C 孪生组件</a></li>
+<li class="toc-2"><a href="#输出信息">输出信息</a></li>
+<li class="toc-2"><a href="#组件如何测试">组件如何测试</a></li>
+<li class="toc-2"><a href="#依赖工具链与锁定">依赖、工具链与锁定</a></li>
+<li class="toc-2"><a href="#在模型中使用组件">在模型中使用组件</a></li>
+<li class="toc-2"><a href="#向导和编辑器">向导和编辑器</a></li>
+<li class="toc-2"><a href="#命令">命令</a></li>
+<li class="toc-2"><a href="#安全">安全</a></li>
+<li class="toc-2"><a href="#问题排查">问题排查</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>C 组件是一个 C 源文件，它通过头文件 <code>simucraft_component.h</code> 声明端口和参数，通过普通的 C 程序进行测试，并且与 Python、Julia 或 Rust 组件一样，由同一组 <code>simucraft component</code> 命令进行检查、运行和发布。C 是 <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python 组件 SDK</a> 的第四种语言：清单、验证器、参考数据集和注册表都相同。验证器只有一个（Python 版），因此 C 组件得到的结论与 <a href="../component-validation/" rel="nofollow ugc noopener noreferrer">验证组件</a> 中描述的完全一致。</p>
+<p>你需要一个 C 编译器：gcc 或 clang（macOS 上运行 <code>xcode-select --install</code>，Linux 上使用发行版的 gcc，Windows 上使用 MinGW-w64 gcc 或 LLVM clang）。SimuCraft 使用它找到的那一个：先看 <code>CC</code> 环境变量，然后是 <code>cc</code>、<code>gcc</code> 或 <code>clang</code>（或 <code>SIMUCRAFT_CC</code>）。<strong>目前尚不支持 MSVC 的 <code>cl.exe</code></strong>；如果只有它可用，SimuCraft 会明确告知。编译器也可以在 Settings（<em>C compiler</em>）中选择，Environments 标签页会显示找到的是哪一个，见 <a href="../environments/" rel="nofollow ugc noopener noreferrer">Julia、Rust 和 C 的 Environments</a>。<code>CC</code> 可以带参数（<code>ccache gcc</code>、<code>gcc -m32</code>）。头文件是标准的 C11，只需要 C 标准库。它假定使用 "C" 数值区域设置：不要在组件中调用 <code>setlocale(LC_ALL, "")</code>，否则小数点中的逗号会破坏协议。</p>
+<p>与其他语言一样，有两种形式：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>形式</th>
+<th>用于</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无状态</td>
+<td>没有记忆的公式：输出仅取决于当前输入</td>
+<td><code>examples/components/wind-chill-c</code></td>
+</tr>
+<tr>
+<td>离散</td>
+<td>带状态的滤波器、控制器或估计器，每个采样时间推进一次</td>
+<td><code>examples/components/low-pass-c</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="创建组件">创建组件</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component init my-gain --language c
+uv run python -m simucraft component validate my-gain
+uv run python -m simucraft component test my-gain
+</code></pre>
+<p><code>init</code> 会创建一个立即通过这两项检查的文件夹：</p>
+<pre tabindex="0"><code class="language-text">my-gain/
+  manifest.yaml
+  c/build.json               # compiler flags and system libraries: the project file
+  c/toolchain.lock           # the compiler, its version, the target and the flags: the lock file
+  c/src/my_gain.c            # the component (no main)
+  c/tests/test_component.c   # the component's own tests: C programs
+  references/cases.csv       # the expected outputs, written by running the code
+  docs/README.md             # generated from the manifest
+  .gitignore
+</code></pre>
+<p><code>component test</code> 会运行参考数据集，然后运行 <code>c/tests</code> 中的每个程序：</p>
+<pre tabindex="0"><code class="language-text">  PASS cases (4 rows, version 1)
+  PASS c/tests/example_call
+local/my-gain 0.1.0: tests passed (1 reference dataset, 1 test)
+</code></pre>
+<p>使用 <code>--kind class</code> 创建有状态的离散组件，使用 <code>--id org/name</code> 选择组件 id。你也可以在 IDE 中使用 <strong>New Component</strong> 向导，并将 <em>Language</em> 设为 C。</p>
+<p>所有内容都会编译到缓存文件夹中（<code>~/.cache/simucraft/components/...</code>，对于模型则是模型的 <code>.simucraft/build</code> 文件夹），而不会写入组件本身，因此组件文件夹保持干净，并且可以是只读的。对于给定的一组源文件、编译选项和编译器，只构建一次；每个项目保留最新的三次构建。</p>
+<h2 id="无状态组件">无状态组件</h2>
+<pre tabindex="0"><code class="language-c">#include &lt;math.h&gt;
+
+#include "simucraft_component.h"
+
+enum { P_k };   /* the index of each parameter in p[], in table order */
+
+static const sc_port INPUTS[] = { {"T", "degC", "Air temperature"}, {"v", "km/h", "Wind speed"} };
+static const sc_port OUTPUTS[] = { {"y", "degC", "Perceived temperature"} };
+static const sc_parameter PARAMS[] = {
+    SC_REAL_LIM("k", 0.3965, "", "Model coefficient of the T*v^0.16 term", SC_MIN(0.0)),
+};
+
+static void wind_chill_c_output(const double *p, const double *x, const double *u, double t, double *y) {
+    const double w = pow(u[1], 0.16);
+    (void)x; (void)t;
+    y[0] = 13.12 + 0.6215 * u[0] - 11.37 * w + p[P_k] * u[0] * w;
+}
+
+SC_COMPONENT(wind_chill_c) = {
+    .type_name = "Wind Chill (C)",
+    .category = "Weather",
+    .description = "Perceived temperature of cold air that moves (Environment Canada formula, ...)",
+    SC_PORTS(INPUTS, OUTPUTS), SC_PARAMS(PARAMS),
+    .output = wind_chill_c_output,
+};
+</code></pre>
+<ul>
+<li>组件是一个全局的 <code>sc_component</code>，用 <code>SC_COMPONENT(name)</code> 创建。它是一张可以直接阅读的表：没有生成代码的宏，也没有注册过程。名称即描述符；清单中的 <code>entry</code> 为 <code>&lt;source file&gt;:&lt;descriptor&gt;</code>（<code>wind_chill_c:wind_chill_c</code>）。</li>
+<li><code>sc_port</code> 为 <code>{name, unit, description}</code>。单位是纯文本（<code>"degC"</code>、<code>"km/h"</code>，无单位则为 <code>""</code>）；验证器会将其与 SimuCraft 的单位词汇表进行核对（<code>C401</code>、<code>C402</code>）。</li>
+<li>参数是数值、整数或布尔值：<code>SC_REAL(name, default, unit, help)</code>、<code>SC_INTEGER(...)</code> 和 <code>SC_BOOLEAN(name, default, help)</code>。<code>SC_REAL_LIM</code> 和 <code>SC_INTEGER_LIM</code> 在帮助文本之后接受限制项：<code>SC_MIN(x)</code>、<code>SC_MAX(x)</code>、<code>SC_STEP(x)</code> 和 <code>SC_LABEL(text)</code>。每个参数都需要帮助文本。</li>
+<li>参数以 <code>p[]</code> 的形式传入，每个表项对应一个 <code>double</code>，顺序与表一致（整数是整数值，布尔值为 0 或 1）。像上面那样用 <code>enum</code> 为索引命名；向导会自动写出它。</li>
+<li><code>output(p, x, u, t, y)</code> 将每个输出端口的一个数值写入 <code>y</code>。<code>u</code> 按照 <code>inputs</code> 的顺序保存输入。<code>x</code> 是状态（此处未使用），<code>t</code> 是时间。函数只写入传给它的数组，绝不写入 <code>x</code> 或 <code>u</code>。</li>
+<li>省略 <code>.kind</code> 即为直接直通的无状态组件。<code>SC_PORTS(in, out)</code> 同时设置两个端口列表；<code>SC_INPUTS</code> 和 <code>SC_OUTPUTS</code> 分别设置其中一个（没有输入的组件只使用 <code>SC_OUTPUTS</code>）。</li>
+<li>通过在 <code>build.json</code> 中列出数学库来链接它（见 "依赖"）。</li>
+</ul>
+<h2 id="离散组件">离散组件</h2>
+<pre tabindex="0"><code class="language-c">enum { P_alpha, P_x0, P_sample_time };   /* sample_time is added last */
+
+static const sc_parameter PARAMS[] = {
+    SC_REAL_LIM("alpha", 0.2, "", "Smoothing factor: 1 passes the input on, 0 holds the output", SC_MIN(0.0), SC_MAX(1.0)),
+    SC_REAL("x0", 0.0, "m", "Initial output"),
+};
+
+static void init(const double *p, double *x) { x[0] = p[P_x0]; }
+static void output(const double *p, const double *x, const double *u, double t, double *y) { (void)p; (void)u; (void)t; y[0] = x[0]; }
+static void step(const double *p, const double *x, const double *u, double t, double *xn) {
+    (void)t;
+    xn[0] = x[0] + p[P_alpha] * (u[0] - x[0]);
+}
+
+SC_COMPONENT(low_pass_c) = {
+    .type_name = "Low Pass (C)", .category = "Filters", .description = "First-order discrete low-pass filter",
+    SC_PORTS(INPUTS, OUTPUTS), SC_PARAMS(PARAMS),
+    .kind = SC_STATEFUL, .time = SC_DISCRETE, .sample_time = 0.1, .n_states = 1, .feedthrough = 0,
+    .init = init, .output = output, .step = step,
+};
+</code></pre>
+<ul>
+<li>状态是 <code>n_states</code> 个 double。<code>init(p, x)</code> 设置第一个状态（省略时状态从零开始），<code>step(p, x, u, t, xn)</code> 将时刻 <code>t</code> 的采样之后的状态写入 <code>xn</code>（每个采样时间调用一次），<code>output(p, x, u, t, y)</code> 写出输出。</li>
+<li><code>.time = SC_DISCRETE</code> 会把参数 <code>sample_time</code> 作为 <code>p[]</code> 的<strong>最后一项</strong>添加（不要自己声明它）。<code>.feedthrough = 0</code> 表示 <code>output</code> 不读取 <code>u</code>。</li>
+<li><code>.time = SC_CONTINUOUS</code> 配合 <code>.derivative = f</code>（<code>f(p, x, u, t, dx)</code>）已有描述和测试，但目前还不能在模型中运行（与其他语言相同）。</li>
+<li>SDK 在描述组件时会检查声明：端口和参数名称重复、采样时间不大于 0、缺少函数、状态大小为零。它还会保护交给你函数的数组：写入超出声明的 <code>n_states</code> 或输出数量的情况会被报告（<code>step wrote past the 1 declared state</code>），而不会任其破坏内存。</li>
+</ul>
+<p>目前只支持标量端口（这也正是 Model Reference 无论如何能传递的类型）。参数是数值、整数、布尔值和选项（见下文）。文本参数、数组参数和向量端口目前尚不支持，将在之后提供。</p>
+<h2 id="选项分组和钩子">选项、分组和钩子</h2>
+<h3 id="选项枚举">选项（枚举）</h3>
+<p>选项是一种从一组具名选项中取值的参数。将该列表声明为 <code>static const char *const</code> 数组，并使用 <code>SC_ENUM</code>（或 <code>SC_ENUM_X</code>，它还接受分组、<code>enabled_if</code> 和 widget）：</p>
+<pre tabindex="0"><code class="language-c">static const char *const ANTI_WINDUP[] = {"conditional", "clamp"};
+
+SC_ENUM_X("anti_windup", 0, "What the integrator does while the output is saturated", ANTI_WINDUP,
+          SC_GROUP("Output saturation"), SC_ENABLED_IF("limit_output")),
+</code></pre>
+<ul>
+<li><code>SC_ENUM(name, default_index, help, OPTIONS)</code>。默认值是列表中的一个<strong>索引</strong>（<code>0</code> 即 <code>"conditional"</code>）。清单会显示名称和列表。选项数量即数组的大小。</li>
+<li>在代码中，<code>p[P_anti_windup]</code> 是一个 <code>double</code> 类型的<strong>从 0 开始的索引</strong>，始终为整数值。将它与索引比较：<code>if (p[P_anti_windup] == 1.0) { /* clamp */ }</code>。名称永远不会进入数学计算。</li>
+<li>该值来自两个地方，含义相同：
+<ul>
+<li>JSON 行式 RPC（<code>component test</code> 测试框架和编辑器的预览）接受选项的<strong>名称</strong>（<code>"clamp"</code>）或范围内的整数<strong>索引</strong>（<code>1</code>）。其他任何值都会返回一条错误回复，并列出选项：
+<code>parameter anti_windup must be one of conditional, clamp, got "x"</code>；</li>
+<li>Model Reference（联合仿真）发送的是<strong>索引</strong>。文本协议只携带数字，因此 SimuCraft 会在程序启动前，将 <em>Component parameters</em> 中的名称（<code>anti_windup = "clamp"</code>）转换为其索引。列表之外的数字会使运行因错误而停止。</li>
+</ul>
+</li>
+<li>SDK 会拒绝没有选项的选择项、为空或重复出现的选项名，以及超出列表范围的默认值。</li>
+</ul>
+<h3 id="分组enabled_if-和-widget">分组、enabled_if 和 widget</h3>
+<p>三个可选提示说明参数在 Properties 面板中的显示位置。它们位于帮助文本之后，写在 <code>*_LIM</code>、<code>*_X</code> 和 <code>SC_ENUM_X</code> 宏中，除非你给出它们，否则为空：</p>
+<pre tabindex="0"><code class="language-c">SC_REAL_LIM("P", 2.0, "", "Proportional gain", SC_MIN(0), SC_MAX(50), SC_STEP(0.1), SC_WIDGET("slider"), SC_GROUP("Gains")),
+SC_REAL_LIM("upper", 10.0, "", "Upper output limit", SC_GROUP("Output saturation"), SC_ENABLED_IF("limit_output")),
+</code></pre>
+<ul>
+<li><code>SC_GROUP("Gains")</code>：参数所在的分组。</li>
+<li><code>SC_ENABLED_IF("limit_output")</code>：组件中一个布尔参数的名称。只有当它为开启时，该字段才可编辑。</li>
+<li><code>SC_WIDGET("slider")</code>：编辑控件。省略时使用默认控件。</li>
+</ul>
+<p>它们会写入清单的参数条目（<code>group</code>、<code>enabled_if</code>、<code>widget</code>），漂移检查会像比较描述的其他部分一样比较它们。</p>
+<h3 id="check-钩子">check 钩子</h3>
+<p><code>.check</code> 拒绝数学计算无法使用的参数值。省略它即接受一切。它返回非零值，并将原因写入 <code>msg</code>：</p>
+<pre tabindex="0"><code class="language-c">static int pid_c_check(const double *p, char *msg, size_t n) {
+    if (p[P_N] &lt; 1.0) {                       /* P_N: the index of N in p[] */
+        snprintf(msg, n, "N must be at least 1");
+        return 1;
+    }
+    return 0;
+}
+
+/* in the descriptor: .check = pid_c_check, */
+</code></pre>
+<p>它在 <code>init</code>、<code>output</code>、<code>step</code> 和 <code>derivative</code> <strong>之前</strong>使用参数调用。在 RPC 回复中，该消息即为错误；在模型中，程序不会启动，并显示该消息。用它来表达 <code>SC_MIN</code> 或 <code>SC_MAX</code> 无法描述的规则，例如 <code>lower</code> 不得超过 <code>upper</code>，或截止频率低于奈奎斯特频率。</p>
+<h3 id="states-钩子">states 钩子</h3>
+<p>当状态数量取决于某个参数时，设置 <code>.states</code>。省略它则使用声明的 <code>.n_states</code>。</p>
+<pre tabindex="0"><code class="language-c">static int bw_states(const double *p) {
+    int order = (int)p[P_order];              /* check refuses a bad order: the function must still return a size */
+    return order &lt; 1 ? 4 : 2 * ((order + 1) / 2);   /* two delays per second-order section */
+}
+
+/* in the descriptor: .states = bw_states, */
+</code></pre>
+<p>SDK 会拒绝超出 1 到 <code>SC_MAX_STATES</code> 范围的大小。对于给定的参数，<code>init</code>、<code>step</code> 和 <code>derivative</code> 会获得相应数量的数值。清单仍然声明 <code>.n_states</code>，即默认参数下的大小。</p>
+<h3 id="作为模板的官方-c-孪生组件">作为模板的官方 C 孪生组件</h3>
+<p><a href="../component-collection/" rel="nofollow ugc noopener noreferrer">组件集</a> 中有两个组件是用 C 编写的，并使用了本节介绍的功能：</p>
+<ul>
+<li><code>components/pid-c</code>：一个离散 PID 控制器，具有 <code>anti_windup</code> 选项、分组、<code>enabled_if</code>、滑块，以及一个 <code>.check</code>，它会拒绝非有限的增益、小于 1 的 <code>N</code>，以及大于 <code>upper</code> 的 <code>lower</code>。</li>
+<li><code>components/butterworth-c</code>：一个离散 Butterworth 低通滤波器，其 <code>.states</code> 随 <code>order</code> 变化，并带有一个 <code>.check</code>，用于检查阶数（1 到 10 的整数）以及低于奈奎斯特频率的截止频率。</li>
+</ul>
+<p>两者都没有全局状态。可以将它们复制为控制器或有状态滤波器的起点。</p>
+<h2 id="输出信息">输出信息</h2>
+<p>你可以使用 <code>printf</code>。在模型中，程序的标准输出<strong>就是</strong>联合仿真协议，因此程序会先将其移开：它为回复保留一份真正标准输出的私有副本，并在两种模式下都将标准输出指向标准错误。因此，组件中的 <code>printf</code> 会出现在标准错误中，SimuCraft 会显示它，并且绝不会破坏回复。（不要自己关闭或重新打开标准输出，也不要让测试程序打印以 <code>ok </code> 或 <code>FAIL </code> 开头的行：它们会被当作测试用例读取。）</p>
+<h2 id="组件如何测试">组件如何测试</h2>
+<p><code>component test</code> 会验证文件夹，编译程序一次，以其 <code>--rpc</code> 模式启动它，检查清单是否与代码描述一致，运行每个参考数据集，然后运行 <code>c/tests</code> 中的程序。</p>
+<p>参考数据集直接调用数学部分：<code>output</code>，以及在每个采样点调用的 <code>step</code>，不含联合仿真延迟。因此，同一个数据集在 C、Rust、Julia 和 Python 组件中的含义相同，<code>component test --update</code> 也会以同样的方式根据代码重写 <code>y:</code> 列。规则与规范相同（<code>docs/marketplace/COMPONENT_SPEC.md</code>，第 8 节）。</p>
+<p>测试程序是一个带有 <code>main()</code> 的 <code>c/tests/test_*.c</code> 文件。它会与你的 <code>src/*.c</code>（以便调用组件）以及 <code>build.json</code> 中的编译选项一起编译，并在组件文件夹中运行。<strong>退出码 0 即通过。</strong> 使用 <code>simucraft_component_test.h</code> 时，每个测试函数会打印 <code>ok &lt;name&gt;</code> 或 <code>FAIL &lt;name&gt;: &lt;message&gt;</code>，SimuCraft 会把这些行转换为用例：</p>
+<pre tabindex="0"><code class="language-c">#include "simucraft_component_test.h"
+
+extern const sc_component low_pass_c;
+
+static void example_call(void) {
+    double p[3], x[1], xn[1];
+    const double u[1] = {1.0};
+    sc_defaults(&amp;low_pass_c, p);                    /* the defaults, sample_time last */
+    sc_test_set(&amp;low_pass_c, p, "alpha", 0.5);      /* by name: a typo fails the test */
+    low_pass_c.init(p, x);
+    low_pass_c.step(p, x, u, 0.0, xn);
+    SC_CHECK_CLOSE(xn[0], 0.5, 1e-9);               /* numbers; SC_CHECK_CLOSE_ARRAY(a, b, n, tol) for arrays */
+}
+
+int main(void) {
+    SC_RUN(example_call);
+    return sc_test_finish();
+}
+</code></pre>
+<p>生成的测试中的期望数值，是文件写入时代码计算出的结果：当你修改代码时，请编辑它们。失败的检查只会停止该测试函数。无法编译、崩溃或在没有 <code>FAIL</code> 行的情况下以非零码退出的程序，是一个失败的用例，并附带编译器输出或信号信息，其他程序仍会继续运行。无法在规定时间内结束的程序，会与它启动的所有进程一起被停止。</p>
+<p>SDK 有自己的测试：<code>component/c/tests/test_sdk.c</code>（带模糊测试的 JSON 读取器、描述、回复、联合仿真步进）。使用以下命令编译并运行：
+<code>cc -std=c11 -Wall -Wextra -Werror -pedantic -I component/c -I cosim/lib component/c/tests/test_sdk.c -lm</code>。</p>
+<h2 id="依赖工具链与锁定">依赖、工具链与锁定</h2>
+<p>C 没有包管理器。C 组件的项目文件是 <code>c/build.json</code>：</p>
+<pre tabindex="0"><code class="language-json">{
+  "cflags": ["-O2"],
+  "libs": ["m"]
+}
+</code></pre>
+<ul>
+<li><code>cflags</code> 会传给编译器。SimuCraft 使用 <code>-std=gnu11 -ffp-contract=off</code> 编译（而不是严格的 <code>-std=c11</code>，后者会在 glibc 上隐藏 <code>M_PI</code>、<code>strdup</code> 和 <code>clock_gettime</code>，导致在 macOS 上能构建的组件在 Linux 上无法构建）；<code>cflags</code> 中位于其后的 <code>-std=...</code> 会生效。<code>-o</code>、<code>--output</code>、<code>-c</code>、<code>-E</code>、<code>-S</code>、<code>-M*</code>（依赖输出）、<code>-save-temps</code> 和 <code>@file</code> 会被拒绝，因为输出由 SimuCraft 选择。编译选项不受沙箱限制：编译即运行作者的代码。</li>
+<li><code>libs</code> <strong>仅为系统库</strong>，以 <code>-l&lt;name&gt;</code> 的形式链接（<code>m</code>、<code>pthread</code>）：不带版本，也不带路径。数学库 <code>-lm</code> 在 Linux 和 macOS 上始终会被链接（无害）；请列出你使用的其他所有库。像 <code>undefined reference</code> 这样的链接错误会说明这一点，并指向这里。清单的 <code>requires</code> 会镜像 <code>libs</code>（不一致为 <code>C807</code>，没有 <code>build.json</code> 的列表为 <code>C808</code>）。你自己的头文件放在 <code>c/include</code> 中；<code>c/src/*.c</code> 全部都会被编译。</li>
+<li><code>c/toolchain.lock</code> 是锁文件。它记录编译器、其版本信息、目标平台、编译选项和库，以及 SDK 头文件的哈希值，因为二进制文件无法跨编译器复现。<code>component lock</code> 会写入它，且不会改动其他内容。如果运行 <code>component test</code> 的机器上的编译器或其版本与记录的不同，或者 <code>build.json</code> 已更改，或者之后 SDK 头文件已更改，结果会显示一行 <code>WARN</code>，<strong>而不是失败</strong>（仅目标平台不同不会发出警告）。编辑器会将其显示为 "out of date"（已过期）。</li>
+<li>清单中的 <code>language_version</code> 是编译器的选择：<code>cc</code>（机器自带的）或某个编译器的名称。</li>
+</ul>
+<p>可以通过编辑器添加库、使用 <code>component set-deps</code>，或编辑 <code>build.json</code> 和 <code>requires</code> 来添加。</p>
+<h2 id="在模型中使用组件">在模型中使用组件</h2>
+<p>C 组件在模型中以 <em>Execution</em> = <strong>Co-simulation</strong> 的 <strong>Model Reference</strong> 模块运行。其 <em>Model file</em> 即组件文件夹。</p>
+<ul>
+<li>从 Library 中拖出组件。SimuCraft 会放置一个 Model Reference，并已设置好文件夹、端口数量和通信步长（即组件的采样时间）。<em>Component parameters</em> 是 <code>name = value</code> 行，用于替换默认值，并允许使用工作区变量：<code>alpha = alpha_f</code>。</li>
+<li>组件作为自己的程序运行，编译到模型的 <code>.simucraft/build</code> 文件夹中，通过 SimuCraft 的 C 联合仿真桥接器（<code>simucraft_cosim.h</code>）连接。模型仍由 SimuCraft 运行：没有新的模块，也没有新的运行时。它只在本机运行（不能在 Docker 或远程主机上运行），因为它是用本 SimuCraft 的头文件在此编译的。</li>
+<li>程序有两种模式：使用 <code>--rpc</code> 时，它提供 SimuCraft 工具所用的 JSON 行协议；不带参数时，它使用联合仿真文本协议（若设置了 <code>SIMUCRAFT_DCP_PORT</code>，则还使用 DCP）。</li>
+<li>与所有联合仿真模块一样，其输出相对输入滞后一个通信步长。离散组件会处理上一个通信步长内落下的采样步，然后返回其输出；无状态组件则立即根据输入计算，因此输出 <code>f(u(t - h))</code>。当离散组件没有直通且通信步长等于其采样时间时，它给出的数值与其参考数据集完全一致。见 <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">联合仿真</a>。</li>
+<li>错误的采样时间或错误的状态大小会在标准错误中输出一行（<code>error: the sample time must be a number above 0, got 0</code>），并由模型显示。</li>
+</ul>
+<p>示例模型是 <a href="../../../../examples/c_components/zh/" rel="nofollow ugc noopener noreferrer">c_components.json</a>。</p>
+<p>Model Reference 以选项索引的形式发送选项参数（见上文 "选项"）。目前尚未支持的内容包括：内联执行（组件不是模型文件）、非标量端口、文本和数组参数、复数值，以及连续时间组件。</p>
+<h2 id="向导和编辑器">向导和编辑器</h2>
+<p><strong>New Component</strong> 向导在 Kind 部分有一个 <em>Language</em> 选项。选择 C 时，它会写入 <code>c/src/&lt;name&gt;.c</code>、<code>c/build.json</code> 和 <code>c/tests/test_component.c</code>，并在预览中显示它们。测试预览中的数字是在创建文件夹时计算的，因为预览不会启动编译器。描述符以组件命名（<code>Gain Lag</code> 变为 <code>gain_lag</code>；如果名称是 C 关键字或 C 库函数，则会加上 <code>_component</code>）。向量端口或文本参数会被拒绝，并附带说明原因的消息。</p>
+<p>对于 C 组件，组件编辑器会显示状态所对应的信息：<em>Dependencies (cc)</em>（<code>build.json</code> 中的库）、锁定行（记录的编译器）、<em>Edit in code</em>（在 <code>SC_COMPONENT</code> 处打开 C 文件）、新的测试文件（<code>c/tests/test_&lt;name&gt;.c</code>），以及与 Python 相同的参考行。</p>
+<h2 id="命令">命令</h2>
+<p>命令与 <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">用 Python 编写组件</a> 中的相同。区别如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>对于 C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component init DIR --language c</code></td>
+<td>一个 C 组件（需要编译器）。它始终会被锁定，因此忽略 <code>--no-lock</code></td>
+</tr>
+<tr>
+<td><code>component lock [PATH]</code></td>
+<td>写入 <code>c/toolchain.lock</code>（若不存在则写入默认的 <code>c/build.json</code>）</td>
+</tr>
+<tr>
+<td><code>component set-deps PATH --spec FILE|-</code></td>
+<td>同时重写 <code>build.json</code> 的库、<code>requires</code> 和 <code>toolchain.lock</code></td>
+</tr>
+<tr>
+<td><code>component add-test PATH [--name N]</code></td>
+<td><code>c/tests/test_&lt;name&gt;.c</code>，带测试骨架</td>
+</tr>
+<tr>
+<td><code>component test PATH</code></td>
+<td>参考数据集，然后运行 <code>c/tests</code> 中的程序</td>
+</tr>
+<tr>
+<td><code>component publish PATH --registry DIR</code></td>
+<td>打包文件夹，包括 <code>build.json</code> 和 <code>toolchain.lock</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="安全">安全</h2>
+<p>C 组件就是代码。<code>validate</code>、<code>inspect</code> 和 <code>docs</code> 从不编译或运行它。<code>test</code>、<code>publish</code>、编辑器的状态显示以及使用该组件的模型会编译它并运行程序；程序是一个独立进程，是迈向组件隔离（ADR 0016）的一步，但不是沙箱：它可以读写你的文件，而且 <code>build.json</code> 中的编译选项可以指定编译器所运行的工具。只运行你信任的组件。</p>
+<h2 id="问题排查">问题排查</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>消息</th>
+<th>原因及处理方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C components need a C compiler, which was not found</code></td>
+<td>安装 gcc 或 clang，或将 <code>CC</code> 设置为编译器</td>
+</tr>
+<tr>
+<td><code>CC is set to ..., but ... was not found</code></td>
+<td><code>CC</code> 指向了一个不存在的程序：修正它或取消设置</td>
+</tr>
+<tr>
+<td><code>MSVC's cl.exe cannot build C components yet</code></td>
+<td>安装 MinGW-w64 gcc 或 LLVM clang，并将 <code>CC</code> 设置为它</td>
+</tr>
+<tr>
+<td><code>build.json does not exist</code></td>
+<td>运行 <code>simucraft component lock</code>，或创建 <code>c/build.json</code></td>
+</tr>
+<tr>
+<td><code>compiling the C component ... failed</code></td>
+<td>随后是编译器的消息：修正 C 代码或编译选项</td>
+</tr>
+<tr>
+<td><code>the component has no output function</code> / <code>... declared twice</code></td>
+<td>描述符有误：见 "离散组件"</td>
+</tr>
+<tr>
+<td><code>step wrote past the 1 declared state</code></td>
+<td>某个函数写入的数值多于 <code>n_states</code>（或输出数量）：修正索引或声明的大小</td>
+</tr>
+<tr>
+<td><code>the sample time must be a number above 0</code></td>
+<td><code>sample_time</code> 参数为 0、负数或 NaN</td>
+</tr>
+<tr>
+<td><code>parameter anti_windup must be one of conditional, clamp, got "x"</code></td>
+<td>选项被赋予了不在列表中的名称（或超出范围的索引）。请使用其中一个选项</td>
+</tr>
+<tr>
+<td><code>the choice "mode" lists "a" twice</code> / <code>the default of the choice "mode" is 2 but there are 2 option(s)</code></td>
+<td>修正选项数组或 <code>SC_ENUM</code> 的默认索引</td>
+</tr>
+<tr>
+<td><code>the number of states is 0 for these parameters: it must be 1 to ...</code></td>
+<td><code>.states</code> 函数对这些参数返回了超出 1 到 <code>SC_MAX_STATES</code> 范围的大小</td>
+</tr>
+<tr>
+<td><code>WARN this machine's toolchain differs from the one in toolchain.lock</code></td>
+<td>仅为警告。运行 <code>simucraft component lock</code> 以记录此编译器</td>
+</tr>
+<tr>
+<td><code>C807 requires disagrees with the project file's dependencies</code></td>
+<td><code>requires</code> 与 <code>build.json</code> 的库不一致。使两者列表相同</td>
+</tr>
+<tr>
+<td><code>a Model Reference passes scalar signals</code></td>
+<td>某个端口是向量。请使用标量端口将组件放入模型中</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<nav aria-label="扩展 SimuCraft中的更多指南" class="pager">
+<a class="button button-secondary" href="../rust-component-sdk/" rel="prev">上一篇：用 Rust 编写组件</a><a class="button button-secondary" href="../component-validation/" rel="next">下一篇：验证组件</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/c-component-sdk/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/c-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/c-component-sdk/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/c-component-sdk/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

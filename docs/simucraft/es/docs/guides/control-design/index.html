@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Flujos de trabajo de diseño de control - guías de SimuCraft</title>
+<meta content="La actividad Control Design (el icono del lazo de realimentación en la barra de actividades) reúne las herramientas que un ingeniero de control usa a diario, como el ajuste PID y la optimización de respuesta." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/control-design" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/control-design" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/control-design" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/control-design" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/control-design" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/control-design" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/control-design" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Flujos de trabajo de diseño de control - guías de SimuCraft" property="og:title"/>
+<meta content="La actividad Control Design (el icono del lazo de realimentación en la barra de actividades) reúne las herramientas que un ingeniero de control usa a diario, como el ajuste PID y la optimización de respuesta." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/control-design" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-domains">Dominios</a></li>
+<li aria-current="page" lang="es">Flujos de trabajo de diseño de control</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Flujos de trabajo de diseño de control</h1>
+<p class="lead" lang="es">La actividad Control Design (el icono del lazo de realimentación en la barra de actividades) reúne las herramientas que un ingeniero de control usa a diario, como el ajuste PID y la optimización de respuesta.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/control-design/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/control-design/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/control-design/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/control-design/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#fundamentos-de-la-realimentación">Fundamentos de la realimentación</a></li>
+<li class="toc-2"><a href="#sintonía-de-pid">Sintonía de PID</a></li>
+<li class="toc-3"><a href="#las-matemáticas">Las matemáticas</a></li>
+<li class="toc-2"><a href="#análisis-lineal">Análisis lineal</a></li>
+<li class="toc-3"><a href="#las-matemáticas-1">Las matemáticas</a></li>
+<li class="toc-2"><a href="#model-discretizer">Model Discretizer</a></li>
+<li class="toc-3"><a href="#las-matemáticas-2">Las matemáticas</a></li>
+<li class="toc-2"><a href="#optimización-de-la-respuesta">Optimización de la respuesta</a></li>
+<li class="toc-3"><a href="#las-matemáticas-3">Las matemáticas</a></li>
+<li class="toc-2"><a href="#estimación-de-parámetros">Estimación de parámetros</a></li>
+<li class="toc-3"><a href="#las-matemáticas-4">Las matemáticas</a></li>
+<li class="toc-2"><a href="#análisis-de-sensibilidad">Análisis de sensibilidad</a></li>
+<li class="toc-3"><a href="#las-matemáticas-5">Las matemáticas</a></li>
+<li class="toc-2"><a href="#barrido-de-parámetros">Barrido de parámetros</a></li>
+<li class="toc-2"><a href="#procesamiento-de-señales">Procesamiento de señales</a></li>
+<li class="toc-2"><a href="#requisitos-como-pruebas">Requisitos como pruebas</a></li>
+<li class="toc-2"><a href="#referencias">Referencias</a></li>
+<li class="toc-2"><a href="#vídeos">Vídeos</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>La actividad <strong>Control Design</strong> (el icono del lazo de realimentación en la barra de actividades) reúne
+las herramientas que un ingeniero de control usa a diario, como el ajuste PID y la optimización de respuesta. Todas trabajan sobre el diagrama abierto (y siguen haciéndolo mientras sus
+pestañas de resultados están delante).</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Responde a</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PID Tuning</td>
+<td>¿Qué P, I, D dan la respuesta y la robustez que quiero?</td>
+<td>pestaña PID Tuner</td>
+</tr>
+<tr>
+<td>Linear Analysis</td>
+<td>Bode, Nyquist, escalón, impulso, polos y ceros, lugar de las raíces de cualquier camino</td>
+<td>pestaña Linear Analysis</td>
+</tr>
+<tr>
+<td>Model Discretizer</td>
+<td>¿En qué se convierte mi controlador continuo con periodo de muestreo Ts?</td>
+<td>pestaña Discretize, luego sustituir los bloques</td>
+</tr>
+<tr>
+<td>Response Optimization</td>
+<td>¿Qué valores de parámetros cumplen mis requisitos de respuesta al escalón?</td>
+<td>pestaña Optimization, aplicar al espacio de trabajo</td>
+</tr>
+<tr>
+<td>Parameter Estimation</td>
+<td>¿Qué valores de parámetros hacen que el modelo coincida con los datos medidos?</td>
+<td>pestaña Parameter Estimation, aplicar al espacio de trabajo</td>
+</tr>
+<tr>
+<td>Sensitivity Analysis</td>
+<td>¿Cuánto cambian la respuesta los parámetros inciertos, y cuál importa más?</td>
+<td>pestaña Sensitivity</td>
+</tr>
+<tr>
+<td>Parameter Sweep</td>
+<td>¿Cómo cambia la respuesta para una lista de valores?</td>
+<td>simulaciones superpuestas en el Data Inspector</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cada herramienta tiene un ejemplo: vea los <a href="../../../../examples/" rel="nofollow ugc noopener noreferrer">ejemplos de diseño de control</a>. Cada
+sección explica cómo usar la herramienta y después da <strong>las matemáticas</strong> que utiliza, para que pueda
+comprobar sus resultados a mano. Las referencias y los vídeos están al final de la página.</p>
+<p>Herramientas relacionadas en otros sitios: Data Inspector &gt; Compare (simulaciones dentro de
+tolerancias), Run and Debug &gt; View Code (las ecuaciones que se ejecutan) y Run and Debug &gt; Profile Run
+(dónde se va el tiempo, con el mapa de calor).</p>
+<h2 id="fundamentos-de-la-realimentación">Fundamentos de la realimentación</h2>
+<p>La mayoría de las herramientas razonan sobre el lazo estándar: una planta <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math>, un controlador <math display="inline"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math>
+y realimentación unitaria. La <strong>función de transferencia del lazo</strong> es <math display="inline"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math>, y el lazo
+cerrado se describe con dos funciones que siempre suman uno:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>+</mo><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace></mspace><mi>S</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>+</mo><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace></mspace><mi>S</mi><mo>+</mo><mi>T</mi><mo>=</mo><mn>1</mn></mrow></math></div>
+<p><math display="inline"><mrow><mi>T</mi></mrow></math> (sensibilidad complementaria) lleva la referencia a la salida; <math display="inline"><mrow><mi>S</mi></mrow></math> (sensibilidad) lleva la
+referencia al error y una perturbación de salida a la salida. Donde <math display="inline"><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">|</mo><mo>≫</mo><mn>1</mn></mrow></math> la salida sigue a la
+referencia y rechaza perturbaciones; donde <math display="inline"><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">|</mo><mo>≪</mo><mn>1</mn></mrow></math> la realimentación no hace nada.</p>
+<p><strong>Cruce y márgenes.</strong> La frecuencia de cruce de ganancia <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> es aquella en la que
+<math display="inline"><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>=</mo><mn>1</mn></mrow></math>. Fija la rapidez del lazo: el ancho de banda en lazo cerrado es cercano a
+<math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> y, como regla práctica, el tiempo de subida es de unos <math display="inline"><mrow><mn>2</mn><mo>/</mo><msub><mi>ω</mi><mi>c</mi></msub></mrow></math>. La robustez se lee en
+lo lejos que <math display="inline"><mrow><mi>L</mi></mrow></math> se mantiene del punto crítico <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math>:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>PM</mtext><mo>=</mo><mn>180</mn><mi>°</mi><mo>+</mo><mi>\arg</mi><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><mtext>GM</mtext><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mrow><mn>180</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mfrac><mtext> where </mtext><mi>\arg</mi><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mrow><mn>180</mn></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>180</mn><mi>°</mi></mrow></math></div>
+<p>Para un lazo que se comporta como un sistema de segundo orden estándar, el amortiguamiento es
+aproximadamente <math display="inline"><mrow><mi>ζ</mi><mo>≈</mo><mtext>PM</mtext><mo>/</mo><mn>100</mn></mrow></math> (PM en grados, hasta unos 60°), y la sobreoscilación de la
+respuesta al escalón es</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>M</mi><mi>p</mi></msub><mo>=</mo><mn>100</mn><mi>exp</mi><mrow><mo fence="true" stretchy="true">(</mo><mfrac><mrow><mo>−</mo><mi>π</mi><mi>ζ</mi></mrow><mrow><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>ζ</mi><mn>2</mn></msup></mrow></msqrt></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow><mi>%</mi></mrow></math></div>
+<p>así que 45° de margen de fase dan cerca de un 20 % de sobreoscilación y 65° cerca de un 5 %. Un único
+número que recoge ambos márgenes es el <strong>pico de sensibilidad</strong> <math display="inline"><mrow><msub><mi>M</mi><mi>s</mi></msub><mo>=</mo><msub><mo>max</mo><mi>ω</mi></msub><mo stretchy="false">|</mo><mi>S</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math>, el
+inverso de la menor distancia de <math display="inline"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math> a <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math>. Garantiza</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>GM</mtext><mo>≥</mo><mfrac><mrow><msub><mi>M</mi><mi>s</mi></msub></mrow><mrow><msub><mi>M</mi><mi>s</mi></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace></mspace><mtext>PM</mtext><mo>≥</mo><mn>2</mn><msup><mi>sin</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mrow><mo fence="true" stretchy="true">(</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn><msub><mi>M</mi><mi>s</mi></msub></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>y <math display="inline"><mrow><msub><mi>M</mi><mi>s</mi></msub><mo>≤</mo><mn>2</mn></mrow></math> (GM de al menos 2, PM de al menos 29°) es el objetivo habitual.</p>
+<p><strong>Métricas de la respuesta al escalón.</strong> En todo SimuCraft (el sintonizador, el optimizador, Check Step
+Response, <code>step_info</code> en las pruebas), para un escalón en <math display="inline"><mrow><msub><mi>t</mi><mi>s</mi></msub></mrow></math> desde <math display="inline"><mrow><msub><mi>y</mi><mn>0</mn></msub></mrow></math> hasta el valor final <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Definición</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sobreoscilación</td>
+<td><math display="inline"><mrow><mn>100</mn><mspace></mspace><mo stretchy="false">(</mo><msub><mi>y</mi><mrow><mi>p</mi><mi>e</mi><mi>a</mi><mi>k</mi></mrow></msub><mo>−</mo><msub><mi>y</mi><mi>f</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mi>f</mi></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math> %, cero si la respuesta nunca pasa de <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math></td>
+</tr>
+<tr>
+<td>tiempo de subida</td>
+<td>tiempo para ir del 10 % al 90 % del camino de <math display="inline"><mrow><msub><mi>y</mi><mn>0</mn></msub></mrow></math> a <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math></td>
+</tr>
+<tr>
+<td>tiempo de establecimiento</td>
+<td>tiempo tras <math display="inline"><mrow><msub><mi>t</mi><mi>s</mi></msub></mrow></math> de la última muestra más alejada de <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math> que el 2 % del tamaño del escalón <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub></mrow></math></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sintonía-de-pid">Sintonía de PID</h2>
+<p>La herramienta lista los bloques PID Controller y Auto-Tuned PID Controller del nivel abierto, cada uno
+con un botón <strong>Tune</strong>. También puede seleccionar el bloque y pulsar <strong>Tune…</strong> en Properties. SimuCraft
+simula hasta el punto de operación (<em>Linearise at time</em>) y mide la planta que ve el controlador. La
+pestaña <strong>PID Tuner</strong> tiene dos deslizadores:</p>
+<ul>
+<li><strong>Response time</strong> (más lento ↔ más rápido) fija la frecuencia de cruce <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> del lazo <math display="inline"><mrow><mi>L</mi><mo>=</mo><mi>C</mi><mi>G</mi></mrow></math>.</li>
+<li><strong>Transient behaviour</strong> (agresivo ↔ robusto) fija el margen de fase, de 35 a 85 grados.</li>
+</ul>
+<p>Compara las respuestas al escalón y los diagramas de Bode de las ganancias del bloque y las sintonizadas
+(tiempos de subida y de establecimiento, sobreoscilación, márgenes de ganancia y de fase, estabilidad).
+<strong>Update Block</strong> escribe las ganancias. El sintonizador coloca el cero integral del PID en
+<math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>/</mo><mn>4</mn></mrow></math> y limita el adelanto de fase de la derivada a 60 grados. Cuando la planta no permite el
+cruce pedido, lo indica y usa el más cercano que funciona. Sintonice en el punto de operación donde
+trabaja normalmente el lazo: las plantas no lineales (bombas, válvulas, depósitos) se comportan de otra
+forma en otros puntos. Empiece con el <a href="../../../../examples/auto_tuned_pid/es/" rel="nofollow ugc noopener noreferrer">ejemplo Auto-Tuned PID</a>.</p>
+<h3 id="las-matemáticas">Las matemáticas</h3>
+<p>El controlador es el PID paralelo con derivada filtrada (<math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>100</mn></mrow></math> rad/s por defecto):</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mo>+</mo><mfrac><mrow><msub><mi>K</mi><mi>i</mi></msub></mrow><mrow><mi>s</mi></mrow></mfrac><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mfrac><mrow><mi>N</mi><mi>s</mi></mrow><mrow><mi>s</mi><mo>+</mo><mi>N</mi></mrow></mfrac></mrow></math></div>
+<p>Ignorando el filtro, con <math display="inline"><mrow><msub><mi>T</mi><mi>i</mi></msub><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mo>/</mo><msub><mi>K</mi><mi>i</mi></msub></mrow></math> y <math display="inline"><mrow><msub><mi>T</mi><mi>d</mi></msub><mo>=</mo><msub><mi>K</mi><mi>d</mi></msub><mo>/</mo><msub><mi>K</mi><mi>p</mi></msub></mrow></math>, su respuesta en frecuencia es</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mrow><mo fence="true" stretchy="true">[</mo><mn>1</mn><mo>+</mo><mi>j</mi><mrow><mo fence="true" stretchy="true">(</mo><mi>ω</mi><msub><mi>T</mi><mi>d</mi></msub><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>ω</mi><msub><mi>T</mi><mi>i</mi></msub></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow><mo fence="true" stretchy="true">]</mo></mrow></mrow></math></div>
+<p>de modo que el controlador puede añadir una fase <math display="inline"><mrow><mi>θ</mi><mo>=</mo><msup><mi>tan</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mi>d</mi></msub><mo>−</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>:
+negativa (retraso, por la integral) o positiva (adelanto, por la derivada). El sintonizador es un diseño
+por <strong>conformación del lazo</strong>: pide el cruce en <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> con margen de fase PM, lo que da dos
+ecuaciones,</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mo stretchy="false">|</mo><mi>C</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mspace></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>=</mo><mn>1</mn><mo>,</mo><mspace></mspace><mi>\arg</mi><mi>C</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>180</mn><mi>°</mi><mo>+</mo><mtext>PM</mtext></mrow></math></div>
+<p>La segunda fija la fase que debe aportar el controlador, <math display="inline"><mrow><mi>θ</mi><mo>=</mo><mo>−</mo><mn>180</mn><mi>°</mi><mo>+</mo><mtext>PM</mtext><mo>−</mo><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo></mrow></math>.
+Fijar el cero integral en un cuarto del cruce (<math display="inline"><mrow><msub><mi>T</mi><mi>i</mi></msub><mo>=</mo><mn>4</mn><mo>/</mo><msub><mi>ω</mi><mi>c</mi></msub></mrow></math>, así la integral cuesta
+<math display="inline"><mrow><msup><mi>tan</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>14</mn><mi>°</mi></mrow></math> de fase en <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math>) deja una incógnita por ecuación:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mfrac><mrow><mi>cos</mi><mi>θ</mi></mrow><mrow><mo stretchy="false">|</mo><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>K</mi><mi>p</mi></msub><mspace></mspace><msub><mi>ω</mi><mi>c</mi></msub></mrow><mrow><mn>4</mn></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>K</mi><mi>d</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>K</mi><mi>p</mi></msub><mrow><mo fence="true" stretchy="true">(</mo><mi>tan</mi><mi>θ</mi><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>4</mn></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></mfrac></mrow></math></div>
+<p>Un PI usa <math display="inline"><mrow><msub><mi>T</mi><mi>d</mi></msub><mo>=</mo><mn>0</mn></mrow></math> (por tanto <math display="inline"><mrow><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mo>−</mo><msub><mi>K</mi><mi>p</mi></msub><mspace></mspace><msub><mi>ω</mi><mi>c</mi></msub><mi>tan</mi><mi>θ</mi></mrow></math>, que requiere <math display="inline"><mrow><mi>θ</mi><mo>&lt;</mo><mn>0</mn></mrow></math>) y un P
+simplemente <math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">|</mo><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math>. La fase que un controlador puede aportar razonablemente está
+limitada: PID de −80° a +60°, PI de −85° a 0°, PD de 0° a +60° (más allá de unos 60° de adelanto el
+término derivativo domina y amplifica el ruido). Cuando la <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> pedida necesita más, el
+sintonizador busca en la rejilla de frecuencias el cruce factible más cercano y lo indica.</p>
+<p>Los deslizadores se traducen en objetivos así:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>=</mo><mn>4</mn><mspace></mspace><msub><mi>ω</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mspace></mspace><msup><mn>10</mn><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>r</mi><mo>−</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow></msup><mo>,</mo><mspace></mspace><mtext>PM</mtext><mo>=</mo><mn>35</mn><mi>°</mi><mo>+</mo><mn>50</mn><mi>°</mi><mi>ρ</mi></mrow></math></div>
+<p>donde <math display="inline"><mrow><mi>r</mi><mo>,</mo><mi>ρ</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math> son las posiciones de los deslizadores y <math display="inline"><mrow><msub><mi>ω</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> es el ancho de banda
+propio de la planta: el centro del deslizador de respuesta diseña un lazo cuatro veces más rápido que
+la planta, los extremos 0,4 y 40 veces. Compruebe el resultado con los márgenes de la pestaña: se
+calculan sobre el <math display="inline"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math> sintonizado, filtro incluido.</p>
+<h2 id="análisis-lineal">Análisis lineal</h2>
+<p>Clic derecho en una línea de señal &gt; <strong>Linear Analysis Point</strong> &gt; <strong>Input perturbation</strong>, y en otra
+línea &gt; <strong>Output measurement</strong> (las líneas muestran <em>LA in</em> / <em>LA out</em>). Después pulse <strong>Linearize</strong>. La
+pestaña de resultados tiene seis vistas:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Vista</th>
+<th>Muestra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bode</td>
+<td>magnitud y fase frente a la frecuencia</td>
+</tr>
+<tr>
+<td>Nyquist</td>
+<td>$G(j\omega)$ en el plano complejo con el punto crítico -1</td>
+</tr>
+<tr>
+<td>Step / Impulse</td>
+<td>respuestas temporales del modelo lineal, con subida, establecimiento y sobreoscilación</td>
+</tr>
+<tr>
+<td>Pole-Zero Map</td>
+<td>polos (x) y ceros (o), y si el modelo es estable</td>
+</tr>
+<tr>
+<td>Root Locus</td>
+<td>adónde van los polos en lazo cerrado si la salida se realimenta a la entrada con una ganancia k</td>
+</tr>
+</tbody>
+</table></div>
+<p>Elecciones típicas: la planta (salida del controlador -&gt; medida), el lazo cerrado (referencia -&gt;
+medida), el rechazo de perturbaciones (perturbación -&gt; medida). La linealización es numérica sobre el
+motor real (redes físicas incluidas). Los bloques discretos se mantienen y los retardos de transporte se
+ignoran; la pestaña lo indica.</p>
+<h3 id="las-matemáticas-1">Las matemáticas</h3>
+<p>El modelo es <math display="inline"><mrow><mover><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math>, <math display="inline"><mrow><mi>y</mi><mo>=</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math>, donde <math display="inline"><mrow><mi>x</mi></mrow></math> reúne todos los estados continuos del
+diagrama. SimuCraft simula hasta el punto de operación <math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math> en el instante de linealización y
+perturba por turnos cada estado y la entrada, con <strong>diferencias centradas</strong>:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>A</mi><mrow><mi>:</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><msub><mi>h</mi><mi>i</mi></msub><msub><mi>e</mi><mi>i</mi></msub><mo>,</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub><msub><mi>e</mi><mi>i</mi></msub><mo>,</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn><msub><mi>h</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mo>max</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mo stretchy="false">|</mo><msub><mi>x</mi><mrow><mn>0</mn><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">|</mo><mo stretchy="false">)</mo></mrow></math></div>
+<p>y lo mismo para <math display="inline"><mrow><mi>B</mi></mrow></math> (perturbando <math display="inline"><mrow><mi>u</mi></mrow></math>), <math display="inline"><mrow><mi>C</mi></mrow></math> y <math display="inline"><mrow><mi>D</mi></mrow></math> (a partir de <math display="inline"><mrow><mi>g</mi></mrow></math>). El error de una diferencia centrada
+cae con <math display="inline"><mrow><msup><mi>h</mi><mn>2</mn></msup></mrow></math>, así que las jacobianas son exactas en muchas cifras para modelos suaves; en un quiebre
+(borde de saturación, zona muerta, conmutador) el resultado depende del lado en que esté el punto de
+operación. Las pequeñas desviaciones obedecen entonces a</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>δ</mi><mover><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>A</mi><mspace></mspace><mi>δ</mi><mi>x</mi><mo>+</mo><mi>B</mi><mspace></mspace><mi>δ</mi><mi>u</mi><mo>,</mo><mspace></mspace><mi>δ</mi><mi>y</mi><mo>=</mo><mi>C</mi><mspace></mspace><mi>δ</mi><mi>x</mi><mo>+</mo><mi>D</mi><mspace></mspace><mi>δ</mi><mi>u</mi><mo>,</mo><mspace></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mi>I</mi><mo>−</mo><mi>A</mi><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>B</mi><mo>+</mo><mi>D</mi></mrow></math></div>
+<p>Los estados que la entrada no alcanza o que la salida no ve se eliminan antes de dibujar.</p>
+<ul>
+<li>Los <strong>polos</strong> son los valores propios <math display="inline"><mrow><msub><mi>λ</mi><mi>k</mi></msub></mrow></math> de <math display="inline"><mrow><mi>A</mi></mrow></math>; el modelo es estable cuando todos los
+<math display="inline"><mrow><mtext>Re</mtext><mspace></mspace><msub><mi>λ</mi><mi>k</mi></msub><mo>&lt;</mo><mn>0</mn></mrow></math>. Un par complejo <math display="inline"><mrow><mo>−</mo><mi>ζ</mi><msub><mi>ω</mi><mi>n</mi></msub><mi>±</mi><mi>j</mi><msub><mi>ω</mi><mi>n</mi></msub><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>ζ</mi><mn>2</mn></msup></mrow></msqrt></mrow></math> tiene
+frecuencia natural <math display="inline"><mrow><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><mo stretchy="false">|</mo><mi>λ</mi><mo stretchy="false">|</mo></mrow></math> y amortiguamiento <math display="inline"><mrow><mi>ζ</mi><mo>=</mo><mo>−</mo><mtext>Re</mtext><mspace></mspace><mi>λ</mi><mo>/</mo><mo stretchy="false">|</mo><mi>λ</mi><mo stretchy="false">|</mo></mrow></math>.</li>
+<li><strong>Bode</strong> dibuja <math display="inline"><mrow><mn>20</mn><msub><mi>log</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">|</mo><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math> en dB y <math display="inline"><mrow><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math> (desenrollada) frente a
+<math display="inline"><mrow><msub><mi>log</mi><mrow><mn>10</mn></mrow></msub><mi>ω</mi></mrow></math>.</li>
+<li><strong>Nyquist</strong> dibuja <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math> para <math display="inline"><mrow><mi>ω</mi></mrow></math> de <math display="inline"><mrow><mo>−</mo><mo>∞</mo></mrow></math> a <math display="inline"><mrow><mo>∞</mo></mrow></math>. El <strong>criterio de Nyquist</strong> dice
+que cerrar el lazo alrededor de <math display="inline"><mrow><mi>G</mi></mrow></math> da <math display="inline"><mrow><mi>Z</mi><mo>=</mo><mi>N</mi><mo>+</mo><mi>P</mi></mrow></math> polos inestables en lazo cerrado, donde <math display="inline"><mrow><mi>P</mi></mrow></math> es el
+número de polos inestables en lazo abierto y <math display="inline"><mrow><mi>N</mi></mrow></math> el número de rodeos de <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> en sentido horario. Para
+una planta estable, el lazo es estable si la curva no rodea <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math>, y los márgenes indican lo cerca que
+pasa.</li>
+<li>El <strong>lugar de las raíces</strong> dibuja las raíces de la ecuación característica en lazo cerrado cuando
+<math display="inline"><mrow><mi>k</mi></mrow></math> va de 0 a valores grandes:</li>
+</ul>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mn>1</mn><mo>+</mo><mi>k</mi><mspace></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mspace></mspace><mo>⇔</mo><mspace></mspace><mtext>den</mtext><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>+</mo><mi>k</mi><mspace></mspace><mtext>num</mtext><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math></div>
+<p>Las ramas empiezan en los polos en lazo abierto (<math display="inline"><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow></math>) y terminan en los ceros o a lo largo de
+asíntotas (<math display="inline"><mrow><mi>k</mi><mo>→</mo><mo>∞</mo></mrow></math>); un punto <math display="inline"><mrow><mi>s</mi></mrow></math> está en el lugar cuando <math display="inline"><mrow><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mn>180</mn><mi>°</mi><mo stretchy="false">(</mo><mn>2</mn><mi>l</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>.</p>
+<h2 id="model-discretizer">Model Discretizer</h2>
+<p>Marque los bloques continuos que quiere convertir, elija un <strong>periodo de muestreo</strong> y un <strong>método</strong>, y
+pulse <strong>Preview and discretize</strong>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Úselo para</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-order hold</td>
+<td>plantas accionadas mediante un DAC (exacto para entradas mantenidas)</td>
+</tr>
+<tr>
+<td>Tustin (bilineal)</td>
+<td>controladores: se conserva la estabilidad, las frecuencias se deforman cerca de <math display="inline"><mrow><mi>π</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math></td>
+</tr>
+<tr>
+<td>Tustin con predeformación</td>
+<td>controladores con una frecuencia importante (notch, cruce): exacto en ella</td>
+</tr>
+<tr>
+<td>First-order hold</td>
+<td>entradas que varían en rampa entre muestras</td>
+</tr>
+<tr>
+<td>Matched pole-zero</td>
+<td>transforma polos y ceros con <math display="inline"><mrow><mi>z</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>s</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>, conserva la ganancia estática</td>
+</tr>
+<tr>
+<td>Impulse invariant</td>
+<td>la respuesta al impulso discreta muestrea la continua</td>
+</tr>
+<tr>
+<td>Euler hacia delante / hacia atrás</td>
+<td>ecuaciones en diferencias sencillas (Euler hacia delante puede volverse inestable)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bloques admitidos: Transfer Fcn, Zero-Pole, Lead-Lag, Second-Order System y Derivative (a Discrete
+Transfer Fcn), State-Space (a Discrete State-Space), Integrator (a Discrete-Time Integrator) y PID
+Controllers (a Discrete PID Controller, con los métodos de integración y de filtro correspondientes). La
+vista previa compara la respuesta al escalón y la magnitud y fase de Bode hasta la frecuencia de Nyquist
+<math display="inline"><mrow><mi>π</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math>, y lista los polos discretos. <strong>Replace blocks in the diagram</strong> los sustituye, y Ctrl+Z lo
+deshace. Muestree a 10-20 veces el ancho de banda en lazo cerrado: el muestreo añade un retardo de
+alrededor de medio periodo. Vea el <a href="../../../../examples/discretize_controller/es/" rel="nofollow ugc noopener noreferrer">ejemplo de discretización</a>.</p>
+<h3 id="las-matemáticas-2">Las matemáticas</h3>
+<p>Un sistema discreto trabaja con muestras <math display="inline"><mrow><msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><mi>x</mi><mo stretchy="false">(</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math> y su función de transferencia usa <math display="inline"><mrow><mi>z</mi></mrow></math>, el
+desplazamiento de una muestra. Cada método es una respuesta distinta a «¿qué sustituye a <math display="inline"><mrow><mi>s</mi></mrow></math>?»:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Sustitución o construcción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-order hold</td>
+<td><math display="inline"><mrow><msub><mi>A</mi><mi>d</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>A</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>, <math display="inline"><mrow><msub><mi>B</mi><mi>d</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></msubsup><msup><mi>e</mi><mrow><mi>A</mi><mi>τ</mi></mrow></msup><mspace></mspace><mi>d</mi><mi>τ</mi><mspace></mspace><mi>B</mi></mrow></math>; en forma de función de transferencia <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">)</mo><mspace></mspace><mi>𝒵</mi><mo stretchy="false">{</mo><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>/</mo><mi>s</mi><mo stretchy="false">}</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Tustin</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><mn>2</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac><mspace></mspace><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>z</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>Tustin con predeformación</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><msub><mi>ω</mi><mn>0</mn></msub></mrow><mrow><mi>tan</mi><mo stretchy="false">(</mo><msub><mi>ω</mi><mn>0</mn></msub><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></mfrac><mspace></mspace><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>z</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>Euler hacia delante</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>Euler hacia atrás</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>z</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>Matched pole-zero</td>
+<td>cada polo y cero <math display="inline"><mrow><mi>p</mi></mrow></math> pasa a <math display="inline"><mrow><msup><mi>e</mi><mrow><mi>p</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>; la ganancia se ajusta para que <math display="inline"><mrow><msub><mi>G</mi><mi>d</mi></msub><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Impulse invariant</td>
+<td><math display="inline"><mrow><msub><mi>h</mi><mi>d</mi></msub><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo>=</mo><msub><mi>T</mi><mi>s</mi></msub><mspace></mspace><mi>h</mi><mo stretchy="false">(</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math>, las muestras de la respuesta al impulso continua</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Estabilidad.</strong> Un polo continuo <math display="inline"><mrow><mi>λ</mi></mrow></math> es estable cuando <math display="inline"><mrow><mtext>Re</mtext><mspace></mspace><mi>λ</mi><mo>&lt;</mo><mn>0</mn></mrow></math>; un polo discreto
+cuando <math display="inline"><mrow><mo stretchy="false">|</mo><mi>z</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mn>1</mn></mrow></math>. ZOH y matched transforman los polos exactamente (<math display="inline"><mrow><mi>z</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>λ</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>), Tustin lleva
+todo el semiplano izquierdo al disco unidad (un controlador estable sigue siéndolo para cualquier
+<math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math>), pero Euler hacia delante da <math display="inline"><mrow><mi>z</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>λ</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></math>, estable solo si <math display="inline"><mrow><mo stretchy="false">|</mo><mn>1</mn><mo>+</mo><mi>λ</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">|</mo><mo>&lt;</mo><mn>1</mn></mrow></math>: un
+polo rápido con un periodo de muestreo largo se vuelve inestable.</p>
+<p><strong>Deformación de frecuencias.</strong> Tustin comprime todo el eje de frecuencias en <math display="inline"><mrow><mn>0</mn><mi>…</mi><mi>π</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math>. Una
+frecuencia continua <math display="inline"><mrow><msub><mi>ω</mi><mi>a</mi></msub></mrow></math> aparece en la frecuencia discreta <math display="inline"><mrow><msub><mi>ω</mi><mi>d</mi></msub></mrow></math> dada por</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>ω</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac><mi>tan</mi><mrow><mo fence="true" stretchy="true">(</mo><mfrac><mrow><msub><mi>ω</mi><mi>d</mi></msub><msub><mi>T</mi><mi>s</mi></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>que se acerca a <math display="inline"><mrow><msub><mi>ω</mi><mi>a</mi></msub><mo>=</mo><msub><mi>ω</mi><mi>d</mi></msub></mrow></math> muy por debajo de la frecuencia de Nyquist y se aleja mucho cerca
+de ella. La predeformación elige la escala para que <math display="inline"><mrow><msub><mi>ω</mi><mi>d</mi></msub><mo>=</mo><msub><mi>ω</mi><mi>a</mi></msub></mrow></math> exactamente en <math display="inline"><mrow><msub><mi>ω</mi><mn>0</mn></msub></mrow></math>.</p>
+<p><strong>El coste del muestreo.</strong> El retenedor de orden cero se comporta como un retardo de media muestra, que
+quita fase en el cruce:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>Δ</mi><mi>φ</mi><mo>≈</mo><mfrac><mrow><msub><mi>ω</mi><mi>c</mi></msub><msub><mi>T</mi><mi>s</mi></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><mi>π</mi><mspace></mspace><mfrac><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow><mrow><msub><mi>ω</mi><mi>s</mi></msub></mrow></mfrac><mtext> rad</mtext><mo>,</mo><mspace></mspace><msub><mi>ω</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></div>
+<p>Muestrear a 10 veces el cruce cuesta 18° de margen de fase, a 20 veces 9°. De ahí sale la regla «de 10
+a 20 veces el ancho de banda», y explica que el lazo ZOH del <a href="../../../../examples/discretize_controller/es/" rel="nofollow ugc noopener noreferrer">ejemplo de
+discretización</a> sobreoscile mucho más que el de Tustin.</p>
+<h2 id="optimización-de-la-respuesta">Optimización de la respuesta</h2>
+<p>Elija una <strong>señal</strong>, las <strong>variables de diseño</strong> (variables del espacio de trabajo como ganancias o
+constantes de tiempo, con valores iniciales y límites; <em>+ workspace variable</em> añade una) y los
+requisitos:</p>
+<ul>
+<li><strong>Requisitos de escalón:</strong> valor final, sobreoscilación máxima, tiempo de subida y tiempo de
+establecimiento (deje uno vacío para ignorarlo), o</li>
+<li><strong>Seguir una referencia:</strong> minimizar el error respecto a otra señal con nombre.</li>
+</ul>
+<p><strong>Optimize</strong> ejecuta repetidamente la simulación no lineal completa (Nelder-Mead con límites),
+mostrando el progreso y el mejor coste; <strong>Cancel</strong> la detiene. La pestaña de resultados muestra las
+respuestas inicial y optimizada con los límites de los requisitos, los valores, las métricas y la
+convergencia. <strong>Apply to workspace</strong> escribe los valores en el espacio de trabajo del modelo. Vea el
+<a href="../../../../examples/optimize_step_response/es/" rel="nofollow ugc noopener noreferrer">ejemplo de optimización</a>.</p>
+<h3 id="las-matemáticas-3">Las matemáticas</h3>
+<p><strong>Coste.</strong> Para requisitos de escalón, cada límite <math display="inline"><mrow><msup><mi>m</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msup></mrow></math> sobre una métrica <math display="inline"><mrow><mi>m</mi></mrow></math> (sobreoscilación,
+tiempo de subida, tiempo de establecimiento) añade una violación relativa que es cero cuando se cumple
+el límite:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>d</mi><mi>m</mi></msub><mo>=</mo><mfrac><mrow><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mtext> </mtext><mi>m</mi><mo>−</mo><msup><mi>m</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msup><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">|</mo><msup><mi>m</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msup><mo stretchy="false">|</mo></mrow></mfrac><mo>,</mo><mspace></mspace><mi>J</mi><mo>=</mo><mn>100</mn><munder><mo>∑</mo><mi>m</mi></munder><msubsup><mi>d</mi><mi>m</mi><mn>2</mn></msubsup><mo>+</mo><mn>0.1</mn><mspace></mspace><mfrac><mrow><msubsup><mo>∫</mo><mrow><msub><mi>t</mi><mi>s</mi></msub></mrow><mrow><msub><mi>t</mi><mi>f</mi></msub></mrow></msubsup><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><msub><mi>y</mi><mi>f</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mspace></mspace><mi>d</mi><mi>t</mi></mrow><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo>−</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false">)</mo><mspace></mspace><msubsup><mi>y</mi><mi>f</mi><mn>2</mn></msubsup></mrow></mfrac></mrow></math></div>
+<p>Un requisito de valor final añade <math display="inline"><mrow><msub><mi>d</mi><mi>f</mi></msub><mo>=</mo><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mtext> </mtext><mo stretchy="false">|</mo><mi>y</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>y</mi><mi>f</mi></msub><mo stretchy="false">|</mo><mo>/</mo><mo stretchy="false">|</mo><msub><mi>y</mi><mi>f</mi></msub><mo stretchy="false">|</mo><mo>−</mo><mn>2</mn><mspace></mspace><mi>%</mi><mo stretchy="false">)</mo></mrow></math>. El segundo término, la
+integral normalizada del error al cuadrado, sirve de desempate: entre los valores de parámetros que
+cumplen todos los requisitos (<math display="inline"><mrow><mi>J</mi></mrow></math> cerca de cero) prefiere la respuesta más rápida. Un diseño es
+<strong>factible</strong> cuando todos los <math display="inline"><mrow><msub><mi>d</mi><mi>m</mi></msub><mo>=</mo><mn>0</mn></mrow></math>. Para <strong>Track a reference</strong> el coste es el error cuadrático
+medio relativo <math display="inline"><mrow><mi>J</mi><mo>=</mo><mover><mrow><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mi>r</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mo accent="true">―</mo></mover><mo>/</mo><mover><mrow><msup><mi>r</mi><mn>2</mn></msup></mrow><mo accent="true">―</mo></mover></mrow></math>.</p>
+<p><strong>Límites.</strong> Cada variable se transforma en una sin restricciones con
+<math display="inline"><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mrow><mi>l</mi><mi>o</mi></mrow></msub><mo>+</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>h</mi><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>l</mi><mi>o</mi></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>sin</mi><mi>z</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math>, de modo que, pruebe el optimizador el <math display="inline"><mrow><mi>z</mi></mrow></math> que pruebe, <math display="inline"><mrow><mi>x</mi></mrow></math>
+se queda en <math display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>x</mi><mrow><mi>l</mi><mi>o</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mi>h</mi><mi>i</mi></mrow></msub><mo stretchy="false">]</mo></mrow></math>.</p>
+<p><strong>Nelder–Mead</strong> no necesita gradientes, lo cual importa porque <math display="inline"><mrow><mi>J</mi></mrow></math> sale de una simulación no lineal
+completa y tiene quiebres (saturación, el máximo en <math display="inline"><mrow><msub><mi>d</mi><mi>m</mi></msub></mrow></math>). Con <math display="inline"><mrow><mi>n</mi></mrow></math> variables mantiene un símplex de
+<math display="inline"><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></math> puntos y en cada paso sustituye el peor reflejándolo a través del centroide <math display="inline"><mrow><mover><mi>x</mi><mo stretchy="true">¯</mo></mover></mrow></math> de los
+demás:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>x</mi><mi>r</mi></msub><mo>=</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>+</mo><mo stretchy="false">(</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><msub><mi>x</mi><mrow><mi>w</mi><mi>o</mi><mi>r</mi><mi>s</mi><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+<p>luego expande (<math display="inline"><mrow><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>+</mo><mn>2</mn><mo stretchy="false">(</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><msub><mi>x</mi><mrow><mi>w</mi><mi>o</mi><mi>r</mi><mi>s</mi><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math>) si es el mejor punto hasta el momento, contrae a mitad
+de camino si no es mejor, y encoge el símplex hacia el mejor punto si nada ayuda. Converge bien con unas
+pocas variables; con muchas, o con un coste con varios mínimos locales, parta de valores sensatos y
+estreche los límites.</p>
+<h2 id="estimación-de-parámetros">Estimación de parámetros</h2>
+<p>Identificación de caja gris: elija la <strong>señal</strong> simulada, un archivo CSV de <strong>datos medidos</strong> (el tiempo
+en la primera columna, el valor en la segunda; se permite una fila de cabecera; la ruta es relativa al
+modelo) y los <strong>parámetros a estimar</strong>, y luego <strong>Estimate</strong>. El resultado muestra los valores
+ajustados, el ajuste (RMS normalizado, 100 % = perfecto) y la simulación sobre los datos. Vea el
+<a href="../../../../examples/estimate_parameters/es/" rel="nofollow ugc noopener noreferrer">ejemplo de estimación</a>.</p>
+<h3 id="las-matemáticas-4">Las matemáticas</h3>
+<p>La estimación es el mismo optimizador con otro coste. La simulación <math display="inline"><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mi>;</mi><mi>θ</mi><mo stretchy="false">)</mo></mrow></math> se interpola en
+los instantes de medida <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub></mrow></math>, y el coste es el error cuadrático medio relativo a la varianza de los
+datos (un problema de mínimos cuadrados no lineales):</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>J</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></msubsup><msup><mrow><mo fence="true" stretchy="true">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mi>;</mi><mi>θ</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub><mo fence="true" stretchy="true">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mtext>var</mtext><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
+<p>El ajuste que se muestra es el <strong>ajuste RMS normalizado</strong>, como en las herramientas habituales de identificación de sistemas:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>fit</mtext><mo>=</mo><mn>100</mn><mrow><mo fence="true" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mo>‖</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo stretchy="true">¯</mo></mover><mo>‖</mo></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow><mi>%</mi></mrow></math></div>
+<p>100 % es una coincidencia perfecta y 0 % no mejora la media de los datos. Con ruido de medida de
+desviación típica <math display="inline"><mrow><mi>σ</mi></mrow></math> el ajuste no puede llegar al 100 %: compare el RMS residual con <math display="inline"><mrow><mi>σ</mi></mrow></math>.</p>
+<p><strong>Identificabilidad.</strong> Los datos deben hacer visible cada parámetro. Un escalón en un sistema de primer
+orden <math display="inline"><mrow><mi>K</mi><mo>/</mo><mo stretchy="false">(</mo><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> muestra <math display="inline"><mrow><mi>K</mi></mrow></math> en el valor final y <math display="inline"><mrow><mi>τ</mi></mrow></math> en el tiempo hasta el 63 %, así que ambos se
+pueden estimar; dos parámetros que solo aparecen como producto (una ganancia y un rendimiento en serie,
+por ejemplo) no se pueden separar con ningún dato, y el optimizador vagará por la recta
+<math display="inline"><mrow><mi>K</mi><mi>η</mi><mo>=</mo><mtext>const</mtext></mrow></math>. Excite la dinámica que quiere estimar (escalones para las constantes de tiempo,
+amplitudes variadas para las no linealidades) y mantenga pocos parámetros libres.</p>
+<h2 id="análisis-de-sensibilidad">Análisis de sensibilidad</h2>
+<p>Monte Carlo: dé a cada variable incierta su valor nominal y su dispersión (±%, uniforme o normal con la
+dispersión como 2 sigma), el número de muestras y el instante del escalón. <strong>Run Monte Carlo</strong> simula
+cada muestra. La pestaña muestra todas las respuestas, mín / media / máx / desviación típica del valor
+final, el pico, la sobreoscilación y los tiempos de subida y de establecimiento, y la correlación de
+cada variable con cada métrica: el parámetro con la barra más larga es el que hay que controlar. Vea el
+<a href="../../../../examples/monte_carlo_robustness/es/" rel="nofollow ugc noopener noreferrer">ejemplo Monte Carlo</a>.</p>
+<h3 id="las-matemáticas-5">Las matemáticas</h3>
+<p>Para cada muestra <math display="inline"><mrow><mi>j</mi><mo>=</mo><mn>1</mn><mi>…</mi><mi>N</mi></mrow></math>, cada variable incierta se extrae alrededor de su valor nominal
+<math display="inline"><mrow><msup><mi>θ</mi><mn>0</mn></msup></mrow></math> con dispersión <math display="inline"><mrow><mi>s</mi><mo>=</mo><mo stretchy="false">(</mo><mtext>spread</mtext><mo>/</mo><mn>100</mn><mo stretchy="false">)</mo><mspace></mspace><mo stretchy="false">|</mo><msup><mi>θ</mi><mn>0</mn></msup><mo stretchy="false">|</mo></mrow></math>:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mi>~</mi><mi>𝒰</mi><mo stretchy="false">(</mo><msup><mi>θ</mi><mn>0</mn></msup><mo>−</mo><mi>s</mi><mo>,</mo><mtext> </mtext><msup><mi>θ</mi><mn>0</mn></msup><mo>+</mo><mi>s</mi><mo stretchy="false">)</mo><mspace></mspace><mtext>or</mtext><mspace></mspace><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mi>~</mi><mi>𝒩</mi><mrow><mo fence="true" stretchy="true">(</mo><msup><mi>θ</mi><mn>0</mn></msup><mo>,</mo><mo stretchy="false">(</mo><mi>s</mi><mo>/</mo><mn>2</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>(la dispersión normal es 2σ, así que cerca del 95 % de las muestras caen dentro de ±dispersión). Cada
+muestra se simula y se calculan sus métricas <math display="inline"><mrow><msup><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup></mrow></math>. La pestaña da sus estadísticas y la
+<strong>correlación de Pearson</strong> de cada variable con cada métrica:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>r</mi><mrow><mi>θ</mi><mi>m</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">(</mo><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>θ</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msup><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>m</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow><mrow><msqrt><mrow><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">(</mo><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>θ</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mspace></mspace><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">(</mo><msup><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>m</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></mfrac></mrow></math></div>
+<p>Un <math display="inline"><mrow><mi>r</mi></mrow></math> cercano a ±1 significa que la métrica se mueve casi linealmente con esa variable; <math display="inline"><mrow><msup><mi>r</mi><mn>2</mn></msup></mrow></math> es
+aproximadamente la parte de la varianza de la métrica que explica (para efectos casi lineales e
+independientes).</p>
+<p><strong>¿Cuántas muestras?</strong> Las estimaciones Monte Carlo convergen despacio: el error típico de una media es
+<math display="inline"><mrow><mi>σ</mi><mo>/</mo><msqrt><mi>N</mi></msqrt></mrow></math>, así que cuatro veces más muestras reducen el error a la mitad. Las correlaciones
+también son ruidosas: con <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>30</mn></mrow></math> muestras, una correlación menor en valor absoluto que
+<math display="inline"><mrow><mn>1.96</mn><mo>/</mo><msqrt><mrow><mi>N</mi><mo>−</mo><mn>3</mn></mrow></msqrt><mo>≈</mo><mn>0.37</mn></mrow></math> no se distingue de cero. Los extremos (la peor sobreoscilación) necesitan
+muchas más muestras que las medias; para comprobar un límite estricto, simule directamente las peores
+esquinas, como hace el arnés de prueba Monte Carlo.</p>
+<h2 id="barrido-de-parámetros">Barrido de parámetros</h2>
+<p>Escriba una variable del espacio de trabajo y una lista de valores (por ejemplo <code>b_susp</code> =
+<code>500, 1500, 4000</code>) y pulse <strong>Run Sweep</strong>. El modelo se ejecuta una vez por valor y las simulaciones se
+superponen en el Data Inspector, etiquetadas con su valor. Registre antes las señales que quiera comparar
+(clic derecho en una línea &gt; Log Signal Data).</p>
+<h2 id="procesamiento-de-señales">Procesamiento de señales</h2>
+<p>Control Design &gt; <strong>Signal processing</strong> tiene las herramientas que un ingeniero de procesamiento de
+señales usa primero (las toolboxes habituales de procesamiento de señales):</p>
+<ul>
+<li><strong>Filter Designer</strong> (sin modelo): filtros digitales paso bajo, paso alto, paso banda y elimina banda,
+diseñados como IIR Butterworth, Chebyshev I, Chebyshev II, elíptico o Bessel, o como FIR de fase lineal
+(método de ventanas con ventana Hamming, Hann, Blackman, Kaiser o rectangular, o mínimos cuadrados). Dé
+un orden, o déjelo vacío para el <strong>orden mínimo</strong> que cumple el rizado en banda de paso <math display="inline"><mrow><msub><mi>R</mi><mi>p</mi></msub></mrow></math> y la
+atenuación en banda eliminada <math display="inline"><mrow><msub><mi>R</mi><mi>s</mi></msub></mrow></math> en los bordes de banda. El diseño se actualiza mientras escribe; las
+vistas muestran la magnitud con la máscara de especificación, la fase, el retardo de grupo, las
+respuestas al impulso y al escalón, polos y ceros en el plano z y los coeficientes (también como
+secciones de segundo orden). <strong>Insert into model</strong> añade el filtro como bloque Discrete Transfer Fcn con
+periodo <math display="inline"><mrow><mn>1</mn><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></math>; un filtro de grado mayor que 8 entra como un único bloque Discrete SOS Filter, que
+ejecuta las secciones de segundo orden en serie dentro del bloque, porque un polinomio de grado alto
+pierde precisión. <strong>Copy as Python</strong> da el código de scipy.signal.</li>
+<li><strong>Spectrum Analyzer</strong>: el espectro de amplitud (FFT; un seno de amplitud <math display="inline"><mrow><mi>A</mi></mrow></math> aparece como <math display="inline"><mrow><mi>A</mi></mrow></math>) o la
+densidad espectral de potencia (Welch, periodogramas promediados) de una señal con nombre de la última
+simulación, con elección de ventana, escala en dB o lineal, y los picos mayores. Si el modelo aún no se
+ha ejecutado, se ejecuta primero. Las señales de un solver de paso variable se remuestrean primero a
+paso uniforme. La resolución en frecuencia es <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mi>N</mi></mrow></math> para <math display="inline"><mrow><mi>N</mi></mrow></math> muestras: simule más tiempo para una
+resolución más fina.</li>
+</ul>
+<p><strong>Las matemáticas.</strong> Un filtro digital es <math display="inline"><mrow><mi>H</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mi>B</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>/</mo><mi>A</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>b</mi><mi>k</mi></msub><msup><mi>z</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup><mo>/</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>a</mi><mi>k</mi></msub><msup><mi>z</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup></mrow></math>; un
+filtro FIR tiene <math display="inline"><mrow><mi>A</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow></math>, siempre es estable y tiene fase lineal cuando sus coeficientes son simétricos
+(un retardo de grupo constante de <math display="inline"><mrow><mi>N</mi><mo>/</mo><mn>2</mn></mrow></math> muestras). Los diseños IIR clásicos parten de un prototipo
+analógico y lo llevan a <math display="inline"><mrow><mi>z</mi></mrow></math> con la transformación bilineal (predeformada en los bordes de banda):
+Butterworth es maximalmente plano, <math display="inline"><mrow><mo stretchy="false">|</mo><mi>H</mi><mo stretchy="false">(</mo><mi>j</mi><mi>Ω</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">|</mo><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false">(</mo><mi>Ω</mi><mo>/</mo><msub><mi>Ω</mi><mi>c</mi></msub><msup><mo stretchy="false">)</mo><mrow><mn>2</mn><mi>n</mi></mrow></msup><mo stretchy="false">)</mo></mrow></math>; Chebyshev y elíptico
+cambian rizado por una transición más abrupta; Bessel mantiene el retardo de grupo casi constante. El
+retardo de grupo es <math display="inline"><mrow><mi>τ</mi><mo stretchy="false">(</mo><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>d</mi><mi>φ</mi><mo>/</mo><mi>d</mi><mi>ω</mi></mrow></math> en muestras.</p>
+<h2 id="requisitos-como-pruebas">Requisitos como pruebas</h2>
+<p>Convierta los requisitos en pruebas que se ejecutan en CI: un arnés de prueba con bloques Check Step
+Response, Check Bounds y Check Tracking, o un archivo pytest con <code>run_model(...)</code> y <code>step_info(...)</code>. Vea
+<a href="../testing-models/" rel="nofollow ugc noopener noreferrer">probar modelos</a>. Los ejemplos de control tienen arneses que puede abrir y
+ejecutar: motor de CC,
+discretización,
+ganancias optimizadas (con <em>Workspace overrides</em>)
+y esquinas Monte Carlo (tres bloques Model Under
+Test de un mismo modelo). Use <strong>Run with Coverage</strong> y <strong>Run with performance profiling</strong> en una prueba
+(los iconos del escudo y el cronómetro) para ver qué ejercita y dónde se va el tiempo, y el icono del
+insecto para depurarla con puntos de interrupción. Para enlazar requisitos escritos con los bloques y las
+pruebas, vea la guía <a href="../requirements/" rel="nofollow ugc noopener noreferrer">Requisitos y trazabilidad</a>.</p>
+<h2 id="referencias">Referencias</h2>
+<ul>
+<li>K. J. Åström y R. M. Murray, <em>Feedback Systems: An Introduction for Scientists and Engineers</em>,
+2.ª ed., Princeton University Press, 2021: conformación del lazo, márgenes y sensibilidad (capítulos
+10 a 12), PID (capítulo 11), gratis en <a href="https://fbswiki.org" rel="nofollow ugc noopener noreferrer">fbswiki.org</a></li>
+<li>G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, Pearson: lugar
+de las raíces, respuesta en frecuencia y criterio de Nyquist</li>
+<li>S. Skogestad e I. Postlethwaite, <em>Multivariable Feedback Control: Analysis and Design</em>, 2.ª ed., Wiley,
+2005: picos de sensibilidad y cotas de los márgenes de ganancia y de fase</li>
+<li>K. J. Åström y T. Hägglund, <em>Advanced PID Control</em>, ISA, 2006</li>
+<li>G. F. Franklin, J. D. Powell y M. L. Workman, <em>Digital Control of Dynamic Systems</em>, 3.ª ed.,
+Addison-Wesley, 1998 (capítulo 6: equivalentes discretos)</li>
+<li>K. J. Åström y B. Wittenmark, <em>Computer-Controlled Systems</em>, 3.ª ed., Prentice Hall, 1997</li>
+<li>J. A. Nelder y R. Mead, «A simplex method for function minimization», <em>The Computer Journal</em> 7(4),
+308-313, 1965</li>
+<li>J. C. Lagarias, J. A. Reeds, M. H. Wright y P. E. Wright, «Convergence properties of the Nelder-Mead
+simplex method in low dimensions», <em>SIAM Journal on Optimization</em> 9(1), 112-147, 1998</li>
+<li>L. Ljung, <em>System Identification: Theory for the User</em>, 2.ª ed., Prentice Hall, 1999</li>
+<li>A. Saltelli et al., <em>Global Sensitivity Analysis: The Primer</em>, Wiley, 2008</li>
+<li><a href="https://ctms.engin.umich.edu/CTMS/index.php?aux=Home" rel="nofollow ugc noopener noreferrer">Control Tutorials (CTMS)</a>,
+Universidad de Míchigan: ejemplos resueltos de PID, lugar de las raíces, diseño en frecuencia y digital</li>
+<li><a href="https://python-control.readthedocs.io" rel="nofollow ugc noopener noreferrer">Python Control Systems Library</a>, el paquete <code>control</code> del
+entorno de SimuCraft, para comprobar resultados en un script</li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.cont2discrete.html" rel="nofollow ugc noopener noreferrer">SciPy: scipy.signal.cont2discrete</a>
+y <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html" rel="nofollow ugc noopener noreferrer">scipy.optimize.minimize</a>,
+que usan el discretizador y el optimizador</li>
+<li>Wikipedia (en inglés): <a href="https://en.wikipedia.org/wiki/PID_controller" rel="nofollow ugc noopener noreferrer">PID controller</a>,
+<a href="https://en.wikipedia.org/wiki/Loop_shaping" rel="nofollow ugc noopener noreferrer">Loop shaping</a>,
+<a href="https://en.wikipedia.org/wiki/Phase_margin" rel="nofollow ugc noopener noreferrer">Phase margin</a>,
+<a href="https://en.wikipedia.org/wiki/Nyquist_stability_criterion" rel="nofollow ugc noopener noreferrer">Nyquist stability criterion</a>,
+<a href="https://en.wikipedia.org/wiki/Root_locus_analysis" rel="nofollow ugc noopener noreferrer">Root locus analysis</a>,
+<a href="https://en.wikipedia.org/wiki/Bilinear_transform" rel="nofollow ugc noopener noreferrer">Bilinear transform</a>,
+<a href="https://en.wikipedia.org/wiki/Zero-order_hold" rel="nofollow ugc noopener noreferrer">Zero-order hold</a>,
+<a href="https://en.wikipedia.org/wiki/Nelder%E2%80%93Mead_method" rel="nofollow ugc noopener noreferrer">Nelder-Mead method</a>,
+<a href="https://en.wikipedia.org/wiki/Non-linear_least_squares" rel="nofollow ugc noopener noreferrer">Non-linear least squares</a>,
+<a href="https://en.wikipedia.org/wiki/Monte_Carlo_method" rel="nofollow ugc noopener noreferrer">Monte Carlo method</a>,
+<a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient" rel="nofollow ugc noopener noreferrer">Pearson correlation coefficient</a></li>
+</ul>
+<h2 id="vídeos">Vídeos</h2>
+<p>video: Laplace transforms and the transfer function (Control Bootcamp)</p>
+<p>video: Loop shaping example for cruise control (Control Bootcamp)</p>
+<p>video: Sensitivity and robustness (Control Bootcamp)</p>
+<p>video: Understanding transient response in second-order systems</p>
+<p>video: Important PID concepts (Understanding PID Control, part 7)</p>
+<p>video: How to design PID controllers with Control System Designer</p>
+<p>video: Frequency response: extracting the damping ratio and natural frequency</p>
+<p>video: Intro to Control 16.4: Nyquist stability criterion</p>
+<p>video: Control Systems, Lecture 11: Root locus, part 1</p>
+<p>video: Discrete control #2: discretize! Going from continuous to discrete (Brian Douglas)</p>
+<p>video: Zero-order hold sampling (detailed explanation)</p>
+<p>video: Nelder-Mead algorithm animation</p>
+<p>video: What is system identification?</p>
+<p>video: A simple solution for really hard problems: Monte Carlo simulation</p>
+</div>
+<nav aria-label="Más guías en Dominios" class="pager">
+<a class="button button-secondary" href="../discrete-event-simulation/" rel="next">Siguiente: Simulación de eventos discretos</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/control-design/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/control-design/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/control-design/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/control-design/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Construir modelos con Claude (servidor MCP) - guías de SimuCraft</title>
+<meta content="SimuCraft incluye un servidor local de Model Context Protocol." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/claude-mcp-server" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/claude-mcp-server" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/claude-mcp-server" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/claude-mcp-server" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/claude-mcp-server" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/claude-mcp-server" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/claude-mcp-server" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Construir modelos con Claude (servidor MCP) - guías de SimuCraft" property="og:title"/>
+<meta content="SimuCraft incluye un servidor local de Model Context Protocol." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/claude-mcp-server" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-integration">Integración</a></li>
+<li aria-current="page" lang="es">Construir modelos con Claude (servidor MCP)</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Construir modelos con Claude (servidor MCP)</h1>
+<p class="lead" lang="es">SimuCraft incluye un servidor local de Model Context Protocol.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/claude-mcp-server/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/claude-mcp-server/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/claude-mcp-server/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/claude-mcp-server/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#conexión">Conexión</a></li>
+<li class="toc-2"><a href="#lo-que-puede-hacer-claude">Lo que puede hacer Claude</a></li>
+<li class="toc-2"><a href="#componentes">Componentes</a></li>
+<li class="toc-3"><a href="#recursos-y-un-prompt-para-crear-componentes">Recursos y un prompt para crear componentes</a></li>
+<li class="toc-3"><a href="#cambios-pequeños-con-edit_component_code">Cambios pequeños con edit_component_code</a></li>
+<li class="toc-2"><a href="#componentes-del-marketplace">Componentes del marketplace</a></li>
+<li class="toc-2"><a href="#programas-que-inicia-un-modelo">Programas que inicia un modelo</a></li>
+<li class="toc-2"><a href="#archivos-fuera-del-proyecto">Archivos fuera del proyecto</a></li>
+<li class="toc-2"><a href="#revisar-un-modelo-con-el-linter">Revisar un modelo con el linter</a></li>
+<li class="toc-2"><a href="#resultados-de-la-simulación">Resultados de la simulación</a></li>
+<li class="toc-2"><a href="#herramientas-de-extensiones">Herramientas de extensiones</a></li>
+<li class="toc-2"><a href="#ejemplos-de-instrucciones">Ejemplos de instrucciones</a></li>
+<li class="toc-2"><a href="#notas">Notas</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>SimuCraft incluye un servidor local de <a href="https://modelcontextprotocol.io" rel="nofollow ugc noopener noreferrer">Model Context Protocol</a>. Conéctalo a Claude
+(Claude Code, Claude Desktop o cualquier otro cliente MCP) y Claude podrá buscar bloques en la biblioteca, crear y editar
+modelos, ejecutar simulaciones y leer lo que ocurrió, como el sobreimpulso, el tiempo de establecimiento, las oscilaciones, las señales divergentes y los requisitos no cumplidos. También puede graficar señales para comprobar su trabajo.</p>
+<p>El servidor se ejecuta en tu máquina y se comunica con el cliente por stdin/stdout. Los modelos son archivos <code>.json</code> normales
+de SimuCraft, así que cualquier modelo que Claude cree se abre en el IDE (<strong>File &gt; Open</strong>), y Claude puede abrir y modificar los modelos que tú hayas creado.</p>
+<h2 id="conexión">Conexión</h2>
+<p>El servidor se inicia con:</p>
+<pre tabindex="0"><code class="language-bash">uv run --project &lt;SimuCraft&gt;/python python -m simucraft mcp
+</code></pre>
+<p>con <code>PYTHONPATH=&lt;SimuCraft&gt;/python/src</code>, donde <code>&lt;SimuCraft&gt;</code> es la carpeta donde clonaste o descomprimiste SimuCraft.</p>
+<p><strong>Claude Code</strong>: dentro del repositorio de SimuCraft no hace falta configurar nada. El archivo <code>.mcp.json</code> incluido en el repositorio declara el servidor, y Claude Code pregunta una vez si quieres activarlo. Para usarlo desde otro proyecto:</p>
+<pre tabindex="0"><code class="language-bash">claude mcp add simucraft -e PYTHONPATH=&lt;SimuCraft&gt;/python/src -- \
+    uv run --quiet --project &lt;SimuCraft&gt;/python python -m simucraft mcp
+</code></pre>
+<p><strong>Claude Desktop</strong>: añade esto a <code>claude_desktop_config.json</code> (<strong>Settings &gt; Developer &gt; Edit Config</strong>) y reinicia:</p>
+<pre tabindex="0"><code class="language-json">{
+  "mcpServers": {
+    "simucraft": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--project", "&lt;SimuCraft&gt;/python", "python", "-m", "simucraft", "mcp"],
+      "env": {
+        "PYTHONPATH": "&lt;SimuCraft&gt;/python/src",
+        "SIMUCRAFT_MCP_ROOT": "&lt;folder for your models&gt;"
+      }
+    }
+  }
+}
+</code></pre>
+<p>Las rutas de modelo que Claude pasa se resuelven respecto a <code>SIMUCRAFT_MCP_ROOT</code>, o respecto a la carpeta desde la que se inició el servidor si esa variable no está definida. Cada ruta debe quedar dentro de esa carpeta (se siguen los enlaces simbólicos): <code>~</code>, <code>..</code> y las rutas absolutas que salgan de ella se rechazan con <code>C858</code>, así que guarda tus modelos bajo la raíz. Los ejemplos incluidos (<code>list_examples</code>) pueden leerse desde donde estén, pero no modificarse. Tus propios bloques en <code>python/user_blocks</code> y las carpetas listadas en <code>SIMUCRAFT_USER_BLOCKS</code> se cargan como lo hacen en el IDE.</p>
+<h2 id="lo-que-puede-hacer-claude">Lo que puede hacer Claude</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>find_blocks</code>, <code>describe_block</code></td>
+<td>buscar en la biblioteca; parámetros (valores por defecto, opciones, ayuda), puertos de señal y físicos, documentación de bloques</td>
+</tr>
+<tr>
+<td><code>list_examples</code>, <code>get_model</code></td>
+<td>los modelos de ejemplo incluidos; un resumen de cualquier modelo (bloques, parámetros cambiados, líneas)</td>
+</tr>
+<tr>
+<td><code>search_docs</code></td>
+<td>buscar en las guías, páginas de ejemplos y documentación de bloques de SimuCraft; las secciones más relevantes con su ruta, ancla y un fragmento, en el idioma pedido (por defecto <code>SIMUCRAFT_LANG</code> si está definida, si no inglés; en inglés si la página no tiene traducción)</td>
+</tr>
+<tr>
+<td><code>new_model</code>, <code>set_simulation</code>, <code>set_workspace</code></td>
+<td>crear un modelo; tiempo de parada, paso, solucionador, tolerancias; variables del espacio de trabajo</td>
+</tr>
+<tr>
+<td><code>add_block</code>, <code>set_params</code>, <code>rename_block</code>, <code>remove_block</code></td>
+<td>editar bloques; también dentro de subsistemas (<code>subsystem="Controller"</code>), cuyos puertos siguen a los bloques Inport/Outport internos</td>
+</tr>
+<tr>
+<td><code>connect</code>, <code>disconnect</code>, <code>connect_physical</code></td>
+<td>líneas de señal (puertos numerados desde 1, nombre de señal opcional); redes físicas por nombre de puerto (<code>+</code>, <code>-</code>, ...)</td>
+</tr>
+<tr>
+<td><code>auto_layout</code></td>
+<td>el Auto Layout del IDE: sin bloques solapados, con tan pocos cruces de líneas como sea posible, incluidos los subsistemas; informa de cruces, solapamientos y cables que atraviesan bloques antes y después. Ejecuta el binario de la aplicación SimuCraft (<code>SIMUCRAFT_BIN</code>, <code>PATH</code>, una compilación de cargo junto al repositorio o el paquete de la app de macOS); sin él se usa la antigua disposición en cuadrícula y la respuesta indica <code>"engine": "legacy"</code> sin cifras</td>
+</tr>
+<tr>
+<td><code>check_model</code></td>
+<td>compilar sin ejecutar: orden de ejecución, tipos/tamaños/tasas/unidades de puerto, <a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">comprobaciones del modelo</a>, y cada <a href="../algebraic-loops/" rel="nofollow ugc noopener noreferrer">lazo algebraico</a> en una lista <code>loops</code></td>
+</tr>
+<tr>
+<td><code>lint_model</code></td>
+<td>leer el archivo sin compilar: problemas estructurales con identificadores de regla, y correcciones opcionales que guardan el archivo (ver más abajo)</td>
+</tr>
+<tr>
+<td><code>environment_report</code></td>
+<td>solo lectura: las cadenas de herramientas de Julia, Rust y C encontradas aquí, lo que necesita cada bloque Co-Simulation y cada componente y su estado (listo, requiere configuración, desactualizado, falta la cadena de herramientas, fallido), y los comandos para instalar lo que falta. Es el mismo informe que <code>simucraft env doctor --json</code>; véase <a href="../environments/" rel="nofollow ugc noopener noreferrer">Entornos para Julia, Rust y C</a></td>
+</tr>
+<tr>
+<td><code>simulate</code></td>
+<td>ejecutar y resumir cada señal (ver más abajo), además de las comprobaciones del modelo y los resultados de los <a href="../requirements/" rel="nofollow ugc noopener noreferrer">requisitos</a></td>
+</tr>
+<tr>
+<td><code>get_signal</code>, <code>plot_signals</code></td>
+<td>muestras equiespaciadas de una señal; un gráfico PNG de varias</td>
+</tr>
+<tr>
+<td><code>export_report</code></td>
+<td>escribe un <a href="../html-report/" rel="nofollow ugc noopener noreferrer">informe HTML</a> autocontenido del modelo (solo lectura, se abre sin conexión): el diagrama, los parámetros y, con <code>include_results</code>, los gráficos de osciloscopio de la última ejecución; los hallazgos de privacidad se devuelven, y las rutas absolutas y los valores con aspecto de secreto se ocultan por defecto. Solo escribe dentro de la carpeta del modelo. Ejecuta el binario de la aplicación SimuCraft como <code>auto_layout</code></td>
+</tr>
+<tr>
+<td><code>generate_code</code></td>
+<td><a href="../code-generation/" rel="nofollow ugc noopener noreferrer">generación de código</a> determinista (sin IA): código fuente C, C++, Python, Rust o Julia para el bucle de paso fijo del modelo, escrito en la carpeta del modelo con su SCIR; los bloques no soportados se informan (o se sustituyen por stubs). <code>scope</code> (por defecto <code>model</code>) genera en su lugar un único Subsystem o Model Reference, por ejemplo <code>"Controller"</code>, cuyos Inport se convierten en las entradas del programa; <code>cosim=true</code> escribe además los envoltorios de co-simulación y <code>&lt;prefix&gt;_compare.json</code>, un modelo de comparación (necesita un scope de nivel superior con puertos escalares). <code>target</code> elige por id o nombre uno de los <a href="../code-generation/02-settings-and-program/#objetivos-con-nombre" rel="nofollow ugc noopener noreferrer">objetivos con nombre</a> del modelo (por defecto: el primero), <code>hdl</code> establece las opciones de VHDL y Verilog para esta ejecución, y <code>python</code> las opciones de Python (<code>arrays</code>: <code>none</code> o <code>numpy</code>; <code>results</code>: <code>none</code>, <code>list</code>, <code>numpy</code>, <code>pandas</code>, <code>polars</code> o <code>pyarrow</code>; <code>annotations</code>: <code>true</code> (por defecto) o <code>false</code>; <code>typecheck</code>: <code>off</code> (por defecto), <code>mypy</code> o <code>pyright</code>, con los hallazgos en <code>typecheck</code> del resultado). <code>verify</code> se ignora, con una nota en el resultado: las comprobaciones ejecutan el código generado y las herramientas HDL, lo que necesita la aprobación de una persona (use <code>simucraft irgen --verify</code> o la casilla Verify); <code>sbom_format</code> (<code>cyclonedx</code> por defecto, <code>spdx</code> o <code>both</code>) elige el archivo o archivos de <a href="../code-generation/01-generating/#sbom" rel="nofollow ugc noopener noreferrer">SBOM</a> que se escriben junto al código</td>
+</tr>
+<tr>
+<td><code>list_codegen_targets</code></td>
+<td>los objetivos de generación de código con nombre del modelo: <code>id</code>, <code>name</code>, <code>languages</code>, <code>scope</code>, y cuál es el de por defecto (el primero); una sección <code>codegen</code> plana es un objetivo, <code>default</code></td>
+</tr>
+<tr>
+<td><code>model_sbom</code></td>
+<td>la <a href="../environments/#model-sbom" rel="nofollow ugc noopener noreferrer">lista de materiales de software</a> (SBOM) de un modelo (CycloneDX 1.6): tipos de bloque, componentes instalados, archivos de bloqueo de Python / Rust / Julia, FMU, imágenes de contenedor, archivos de datos y modelos referenciados, con hashes y licencias. Solo lectura; devuelve el número de componentes por tipo, las advertencias y el texto del SBOM cuando ocupa menos de 200 KB. <code>write=true</code> guarda <code>&lt;model&gt;.sbom.cdx.json</code> junto al modelo (dentro de la raíz del servidor); con <code>format="spdx"</code> devuelve y escribe <a href="../environments/#spdx" rel="nofollow ugc noopener noreferrer">SPDX 2.3</a> (<code>.sbom.spdx.json</code>) en su lugar</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los errores se devuelven como mensajes legibles que Claude puede usar para actuar, por ejemplo <code>input 1 of PID is already fed by Step; pass replace=true</code> o <code>'Kp' is not a parameter of PID Controller (known: D, I, N, P, ...)</code>.</p>
+<h2 id="componentes">Componentes</h2>
+<p>Claude también puede escribir componentes por ti, en Python, Julia, Rust o C, siguiendo los mismos pasos que el asistente New Component y el editor de componentes (véase <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Escribir componentes</a>). Las herramientas son envoltorios finos de los comandos <code>simucraft component</code>, así que las comprobaciones y los códigos de error son los mismos.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spec_component</code></td>
+<td>comprobar una especificación del asistente y previsualizar el código generado, el manifiesto, el archivo de proyecto y las pruebas; no escribe nada</td>
+</tr>
+<tr>
+<td><code>create_component</code></td>
+<td>escribir la carpeta a partir de una especificación y, después, validar y probar</td>
+</tr>
+<tr>
+<td><code>get_component</code></td>
+<td>identidad, puertos, parámetros, dependencias, estado de bloqueo, pruebas, último resultado de prueba y validación; el código no se importa a menos que <code>run_code=true</code>, que añade la divergencia entre el código y el manifiesto</td>
+</tr>
+<tr>
+<td><code>edit_component_code</code></td>
+<td>escribir un archivo fuente, de prueba o de documentación; devuelve la divergencia y la validación</td>
+</tr>
+<tr>
+<td><code>update_component_manifest</code>, <code>set_component_info</code>, <code>bump_component_version</code>, <code>set_component_dependencies</code></td>
+<td>mantener el manifiesto alineado con el código, cambiar el título, el resumen, la licencia, la categoría, la versión o los iconos, y fijar y bloquear las dependencias</td>
+</tr>
+<tr>
+<td>iconos de <code>set_component_info</code></td>
+<td><code>fields</code> acepta <code>icon</code> (el icono del paquete: un <code>.svg</code> o <code>.png</code> cuadrado dentro del componente, por ejemplo <code>assets/icon.svg</code>) y <code>block_icon</code> (un nombre de icono integrado, un <code>.svg</code> dentro del componente, o rutas SVG <code>{dark, light}</code>). Una cadena vacía borra un campo. Los archivos deben cumplir icon-policy-1: si no lo hacen, se rechazan indicando el motivo. Véase <a href="../component-sdk/#iconos" rel="nofollow ugc noopener noreferrer">Iconos</a></td>
+</tr>
+<tr>
+<td><code>component_reference_rows</code>, <code>add_component_test</code></td>
+<td>previsualizar (<code>apply=true</code> escribe) el conjunto de datos de referencia con nuevas filas de entrada; añadir un archivo de prueba</td>
+</tr>
+<tr>
+<td><code>validate_component</code>, <code>test_component</code>, <code>publish_component</code></td>
+<td>validar (también <code>strict</code>), ejecutar los conjuntos de datos de referencia y las pruebas, publicar en una carpeta de registro</td>
+</tr>
+<tr>
+<td><code>add_component</code></td>
+<td>colocar el componente en un modelo: como su propio bloque, o como Model Reference con Execution = Co-simulation para componentes Julia, Rust, C y Python con su propio entorno</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Dónde.</strong> Una carpeta de componente debe estar directamente dentro de <code>components/</code> o <code>my-components/</code> de la raíz del servidor (o dentro de una carpeta listada en <code>SIMUCRAFT_MCP_COMPONENT_ROOTS</code>, separadas como <code>PATH</code>; la raíz del sistema de archivos o tu carpeta personal se ignoran). Otras rutas, <code>..</code> y los enlaces simbólicos que salen de la carpeta se rechazan con <code>C858</code>. <code>create_component</code> escribe en <code>my-components/&lt;name&gt;</code> salvo que indiques <code>folder</code>, y rechaza una carpeta que no esté vacía. En un clon de SimuCraft, <code>components/</code> es la colección oficial: estas herramientas pueden modificarla, así que es preferible usar <code>my-components/</code>.</li>
+<li><strong>Archivos protegidos.</strong> <code>edit_component_code</code> escribe archivos fuente, de prueba y de documentación, pero no el manifiesto, los archivos de bloqueo ni los archivos de proyecto y de compilación (<code>pyproject.toml</code>, <code>uv.toml</code>, <code>.python-version</code>, <code>Project.toml</code>, <code>Manifest.toml</code>, <code>Cargo.toml</code>, <code>Cargo.lock</code>, <code>build.rs</code>, <code>build.json</code>, <code>toolchain.lock</code>, <code>.cargo/</code>). Esos cambian solo mediante las herramientas tipadas; las dependencias solo mediante <code>set_component_dependencies</code>. Es una protección contra errores, no un sandbox. Antes de ejecutar <code>uv</code>, las herramientas también rechazan un <code>pyproject.toml</code> o <code>uv.toml</code> que cambie de dónde proceden los paquetes (fuentes, un índice, find-links o un backend de construcción personalizado).</li>
+<li><strong>Confianza.</strong> El código que escribe Claude es tu código. <code>create_component</code>, <code>test_component</code>, <code>update_component_manifest</code>, <code>component_reference_rows</code> y <code>get_component</code> con <code>run_code=true</code> lo ejecutan con la misma confianza que al ejecutar un modelo, y <code>edit_component_code</code> lo ejecuta en un proceso aparte para informar de la divergencia. No hay sandbox: lee lo que escribió Claude antes de ejecutar modelos que no sean de tu confianza.</li>
+<li><strong>Dependencias.</strong> Tú (o Claude en tu nombre) eliges los paquetes y <code>uv</code> los descarga. <code>set_component_dependencies</code> devuelve los nombres y versiones resueltos: comprueba cada nombre, porque un nombre parecido puede ser un paquete malicioso.</li>
+<li><strong>Cadenas de herramientas.</strong> Julia, Rust y C necesitan Julia, cargo o un compilador de C. Sin ellos, el resultado tiene <code>exit: 3</code> y <code>needs</code> (<code>julia</code>, <code>cargo</code>, <code>cc</code>) en lugar de un error; <code>spec_component</code> no necesita ninguna. Los componentes Python funcionan en todas partes. La primera compilación de Julia o Rust puede tardar varios minutos.</li>
+<li>Los componentes encontrados en las carpetas están en la biblioteca de bloques cuando se inicia el servidor; <code>add_component</code> registra uno creado durante la conversación. El IDE no necesita reiniciarse: un componente que escriben <code>create_component</code> o <code>edit_component_code</code> aparece en su Library en pocos segundos, y un editor abierto lo recarga (véase <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Recarga en vivo</a>).</li>
+</ul>
+<p>Un ejemplo de instrucción: <em>"Crea un componente pasa-bajos de primer orden con un parámetro de frecuencia de corte, pruébalo, colócalo en un modelo nuevo alimentado por un escalón y simúlalo."</em></p>
+<h3 id="recursos-y-un-prompt-para-crear-componentes">Recursos y un prompt para crear componentes</h3>
+<p>Además de las herramientas, el servidor ofrece <strong>recursos</strong> MCP de solo lectura (servidos desde los archivos instalados; están en inglés, y el visor de documentación tiene también las traducciones al chino, hindi, español y francés) y un <strong>prompt</strong>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>URI o nombre</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>simucraft://component/spec-schema</code></td>
+<td>el JSON Schema del manifiesto del componente (especificación v1)</td>
+</tr>
+<tr>
+<td><code>simucraft://component/error-codes</code></td>
+<td>todos los códigos del validador (<code>C001</code> a <code>C997</code>) con gravedad y título</td>
+</tr>
+<tr>
+<td><code>simucraft://component/sdk-guide/overview</code> y <code>simucraft://component/sdk-guide/&lt;chapter&gt;</code></td>
+<td>la <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">guía del SDK de componentes</a> y sus capítulos (<code>01-start-and-environments</code> a <code>05-publishing</code>)</td>
+</tr>
+<tr>
+<td>prompt <code>new_component</code> (argumentos <code>name</code>, <code>language</code>, <code>purpose</code>)</td>
+<td>guía el flujo especificación (<code>spec_component</code>), creación (<code>create_component</code>), implementación y pruebas, y <code>add_component</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Los capítulos de la guía se leen de la carpeta <code>docs/</code> del repositorio (o de <code>SIMUCRAFT_DOCS_DIR</code>); un capítulo que no se encuentra no aparece en la lista.</p>
+<h3 id="cambios-pequeños-con-edit_component_code">Cambios pequeños con <code>edit_component_code</code></h3>
+<p>Además de <code>content</code> (el archivo entero), <code>edit_component_code</code> tiene un modo de parche para cambiar un archivo grande con ediciones pequeñas:</p>
+<ul>
+<li><code>old</code> y <code>new</code> sustituyen el texto exacto <code>old</code> (con espacios y finales de línea) por <code>new</code>. <code>old</code> debe aparecer exactamente una vez, salvo que pases <code>replace_all=true</code>.</li>
+<li><code>patch</code> aplica un diff unificado de este único archivo (bloques <code>@@ -a,b +c,d @@</code>). El contexto y las líneas eliminadas deben coincidir exactamente; si los números de línea no cuadran, un bloque se aplica igualmente donde sus líneas aparecen una sola vez.</li>
+<li>Puedes pasar <code>patch</code> y <code>old</code>/<code>new</code> juntos (primero el diff); <code>content</code> no se combina con ellos.</li>
+<li>Es todo o nada: el texto nuevo se construye en memoria y se escribe mediante un archivo temporal y un renombrado. Si una edición no coincide o <code>old</code> es ambiguo, el error lo dice, muestra el texto más cercano con números de línea y el archivo queda intacto.</li>
+<li>Valen las mismas reglas que al escribir el archivo entero: la protección de la carpeta del componente (<code>C858</code>), los archivos protegidos (se rechazan el manifiesto, los archivos de bloqueo y los de proyecto y compilación) y un límite de 1 MB para el archivo, <code>old</code>, <code>new</code> y <code>patch</code>. El archivo debe existir y ser texto UTF-8.</li>
+</ul>
+<h2 id="componentes-del-marketplace">Componentes del marketplace</h2>
+<p>Claude puede buscar componentes en un registro que hayas configurado, instalar uno en el proyecto de un modelo y colocarlo en un diagrama. El registro es una carpeta o una URL de API de marketplace <code>https</code> en la variable de entorno <code>SIMUCRAFT_REGISTRY</code> (no hay valor por defecto integrado); véase <a href="../component-collection/" rel="nofollow ugc noopener noreferrer">Componentes instalados</a> para la estructura del proyecto y el archivo <code>components.lock</code>.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>find_components</code></td>
+<td>buscar en el registro (palabras, <code>category</code>, <code>language</code>); cada resultado incluye la versión, los idiomas, el estado de validación, la licencia y si el proyecto del modelo (<code>path</code>) lo tiene instalado</td>
+</tr>
+<tr>
+<td><code>describe_component</code></td>
+<td>puertos, cada parámetro (control, valor por defecto, unidad, opciones), idiomas, licencia, validación, retirado o dado de baja, instalado y de confianza; solo lectura</td>
+</tr>
+<tr>
+<td><code>install_component</code></td>
+<td>descargar al proyecto del modelo <code>path</code> (dentro de la raíz del servidor), verificar la suma de comprobación y fijarlo en <code>components.lock</code>; véanse los controles más abajo</td>
+</tr>
+<tr>
+<td><code>add_block</code></td>
+<td>con <code>type="org/name"</code> (o <code>org/name@1.0.0</code>) coloca un componente instalado: su propio bloque, o una Model Reference con Execution = Co-simulation para un componente Julia; el bloque registra <code>"component": "org/name@version"</code>. Un componente no instalado se rechaza: llama antes a <code>install_component</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>La instalación está desactivada por defecto.</strong> <code>install_component</code> solo funciona si iniciaste el servidor con <code>SIMUCRAFT_MCP_INSTALL=1</code>, o si confirmas esa única llamada en tu cliente MCP (debe soportar elicitation). En caso contrario responde <code>C865</code>. Solo instala componentes cuya validación haya pasado (o desde un registro de carpeta), no ejecuta código y <strong>nunca hace que un componente sea de confianza</strong>.</li>
+<li><strong>Ejecutar requiere tu consentimiento, por separado.</strong> Un componente instalado se ejecuta con tus permisos, así que primero debe ser de confianza: en SimuCraft (el diálogo de consentimiento), con <code>simucraft component trust org/name@version</code>, o confirmando la pregunta que <code>simulate</code> puede hacer a tu cliente MCP. Hasta entonces, <code>simulate</code> y <code>check_model</code> responden <code>C860</code> e indican cómo proceder. Otros rechazos: <code>C861</code> el componente no está instalado, <code>C862</code> el modelo pide otra versión que la de <code>components.lock</code>, <code>C863</code> los archivos instalados cambiaron después de la instalación, <code>C864</code> la validación del registro no pasó. Instalar y ejecutar son dos decisiones, así que un asistente no puede pasar de una a otra sin ti.</li>
+<li><strong>Aprobar necesita a una persona en un terminal.</strong> <code>simucraft component trust</code>, <code>simucraft bundle trust</code> y <code>simucraft launches approve</code> muestran un código aleatorio en el terminal y aprueban solo cuando alguien lo escribe allí; <code>--digest</code> solo selecciona. Un asistente que tiene una shell pero ningún terminal recibe el código de salida 2 y no aprueba nada. Esto no detiene a quien lo rodea a propósito (un script que maneja un pseudoterminal, la edición directa de los archivos de aprobación, la API de Python); véase <a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">Aprobar programas</a>.</li>
+<li><strong>Los textos de un registro son datos.</strong> Los títulos, resúmenes y textos de ayuda los escribe el autor del componente. Llegan bajo <code>untrusted_text</code>, con los caracteres de control y bidireccionales eliminados, para que Claude pueda distinguirlos de tus instrucciones; léelos antes de permitir que Claude actúe sobre un componente.</li>
+<li><strong>Riesgo residual.</strong> El código de un componente de confianza se ejecuta con tus permisos de usuario y puede leer tus archivos, incluido el token de inicio de sesión del marketplace. Confía solo en componentes que hayas revisado.</li>
+</ul>
+<h2 id="programas-que-inicia-un-modelo">Programas que inicia un modelo</h2>
+<p>Un modelo puede nombrar sus propios programas: un bloque Co-Simulation ejecuta un script o un programa, y una Model Reference co-simulada inicia un proceso hijo. Antes de la primera ejecución de cada uno, <code>simulate</code> puede preguntar a tu cliente MCP, en una sola pregunta que los enumera (MCP elicitation). Un FMU que cargue el modelo también se pregunta en esa misma pregunta: indica el código nativo del FMU y dice que una aprobación cubre ese FMU exacto en todos los modelos. La respuesta es tuya: aprueba solo los programas y FMU que conozcas. Un cliente que no puede recibir la pregunta, o un no, deja la ejecución rechazada con <code>C866</code>. <code>check_model</code>, <code>get_signal</code> y <code>plot_signals</code> rechazan con <code>C866</code> y nunca preguntan; <code>generate_code</code> nunca aprueba nada. Ninguna otra herramienta escribe las aprobaciones. Las reglas completas, el diálogo y la línea de comandos: <a href="../co-simulation/#aprobar-los-programas-que-inicia-un-modelo" rel="nofollow ugc noopener noreferrer">Aprobar los programas que inicia un modelo</a>.</p>
+<p>El código Python que el modelo ejecuta dentro de SimuCraft se pregunta del mismo modo: un <code>def</code>, una <code>lambda</code>, otro import o una asignación de atributo en el espacio de trabajo, un State Chart, un bloque DES o los overrides de un Model Under Test. Las asignaciones simples y las llamadas a <code>np</code> o <code>math</code> nunca se preguntan. La pregunta dice <em>Run this code?</em> cuando solo se listan códigos. Muestra un extracto del código, así que el código de más de 4000 caracteres se rechaza en la pregunta: la persona lo aprueba en una terminal con <code>simucraft launches approve &lt;file&gt;</code>. El entorno Python propio de un modelo (su proyecto uv) solo se pregunta en el IDE: las herramientas MCP y la línea de comandos nunca lo usan, así que un asistente no puede hacer que SimuCraft ejecute <code>uv sync</code> en él.</p>
+<h2 id="archivos-fuera-del-proyecto">Archivos fuera del proyecto</h2>
+<p>Un bloque de datos que nombra un archivo fuera del proyecto del modelo (véase <a href="../data-import-export/#ubicación-del-archivo" rel="nofollow ugc noopener noreferrer">Ubicación del archivo</a>) se pregunta del mismo modo. <code>simulate</code> puede hacer una pregunta, <em>Allow these files?</em>, y enumera las rutas y si cada una se lee o se escribe. Un no, o un cliente que no puede recibir la pregunta, deja la ejecución rechazada con <code>C866</code>. Una URL, una ruta <code>/vsi</code> de GDAL, un byte NUL o un archivo externo en un modelo sin guardar dan <code>C867</code>: se rechaza y ninguna aprobación puede permitirlo, así que la solución es guardar el modelo o usar una ruta relativa. <code>check_model</code> solo rechaza cualquiera de los dos códigos y nunca pregunta.</p>
+<h2 id="revisar-un-modelo-con-el-linter">Revisar un modelo con el linter</h2>
+<p><code>lint_model</code> comprueba el JSON del archivo sin compilarlo, así que informa de problemas incluso en un modelo que <code>check_model</code> rechazaría. Devuelve hallazgos con un identificador de regla, un nivel y la ruta del bloque:</p>
+<ul>
+<li><code>SC101</code> un puerto de entrada no tiene línea, <code>SC102</code> una salida no alimenta nada, <code>SC103</code> un bloque no está conectado a nada, <code>SC104</code> no hay Scope ni otro sumidero, <code>SC201</code> dos bloques comparten nombre, <code>SC105</code> un lazo algebraico (solo con <code>loops: true</code>)</li>
+</ul>
+<p><code>fix</code> acepta <code>["all"]</code>, un identificador de regla como <code>["SC201"]</code> o un hallazgo concreto como <code>["SC103:3/2"]</code>. Las correcciones ofrecidas se aplican y el archivo se guarda.</p>
+<p><code>loops</code> vale <code>false</code> por defecto. Con <code>loops: true</code>, <code>lint_model</code> también ejecuta la regla de lazo algebraico <code>SC105</code>: cada lazo es un hallazgo, y su campo <code>loop</code> contiene el mismo registro que <code>check_model</code> devuelve en <code>loops</code>. Construir el motor ejecuta el código de preparación del espacio de trabajo y de los bloques del modelo, así que usa <code>loops: true</code> solo en modelos de tu confianza. Véase el <a href="../model-linter/#lazos-algebraicos-sc105" rel="nofollow ugc noopener noreferrer">linter de modelos</a>.</p>
+<p><code>packs</code> vale <code>true</code> por defecto y ejecuta los paquetes de comprobaciones de <code>simucraft-lint.json</code> que el usuario ya aprobó. <code>code</code> vale <code>false</code> por defecto. Con <code>code: true</code>, <code>lint_model</code> también ejecuta las herramientas de código del proyecto (<code>code.languages</code>: ruff, clippy, ...) que el usuario ya aprobó, y añade sus hallazgos a la misma lista, con <code>source</code> <code>code</code>, <code>tool</code>, <code>lang</code>, <code>file</code>, <code>line</code> y <code>col</code> (véase <a href="../code-checks/" rel="nofollow ugc noopener noreferrer">Comprobaciones de código</a>). Nunca aprueba nada ni pregunta: un paquete o una herramienta no aprobados dan <code>SC801</code> o <code>SC901</code> y no se ejecutan, y una herramienta que falta da <code>SC902</code>. El texto de ese hallazgo pide al usuario que lo apruebe (en el IDE de SimuCraft, o en su propio terminal); no tiene ningún comando que deba ejecutar el asistente. Las herramientas guardan sus cachés en la carpeta temporal, nunca en el proyecto, y ninguna corrige ni escribe un archivo. Una herramienta aprobada ejecuta el código del proyecto (clippy lo compila), así que usa <code>code: true</code> solo en proyectos de confianza del usuario.</p>
+<p>El <code>simucraft-lint.json</code> que rige el modelo debe estar dentro de la carpeta que el servidor puede leer (la raíz del servidor, o el espacio de trabajo del panel del asistente). Una configuración en una carpeta superior no se usa: entonces <code>code: true</code> da un único hallazgo <code>SC904</code>, <em>simucraft-lint.json is outside the folder this server may read</em>, y no se ejecuta ninguna herramienta. Solo puede haber una ejecución de código a la vez por proyecto: mientras una está en marcha, otra llamada recibe un hallazgo <code>SC903</code>, <em>code checks are already running for this project</em>, en lugar de esperar. Las herramientas se ejecutan fuera del bucle de eventos del servidor, así que las demás herramientas siguen disponibles mientras tanto.</p>
+<p>Las reglas, los niveles y el archivo <code>simucraft-lint.json</code> del proyecto se describen en la <a href="../model-linter/" rel="nofollow ugc noopener noreferrer">guía del linter de modelos</a>. Los plugins de lint del proyecto son código Python. Solo se ejecutan si el usuario inicia el servidor con <code>SIMUCRAFT_LINT_PLUGINS=1</code>, y entonces cada llamada necesita el argumento <code>plugins</code>.</p>
+<h2 id="resultados-de-la-simulación">Resultados de la simulación</h2>
+<p><code>simulate</code> no devuelve miles de muestras sin procesar. Devuelve un resumen de cada señal, con el nombre de su línea (o <code>Block:port</code>):</p>
+<ul>
+<li><code>initial</code>, <code>final</code>, <code>min</code>/<code>max</code> con los instantes en que se producen, <code>mean</code> ponderado en el tiempo, <code>rms</code></li>
+<li><code>settled</code>: si el último 10% de la simulación se mantiene dentro del 2% del rango de la señal</li>
+<li>para señales de tipo escalón: <code>starts_moving_at</code>, <code>rise_time_10_90</code>, <code>overshoot_percent</code>, <code>settling_time_2pct</code> (medido desde <code>starts_moving_at</code>)</li>
+<li>para señales que siguen oscilando: frecuencia aproximada y amplitud pico a pico</li>
+<li><code>diverged_at</code> cuando una señal se dispara hasta el infinito (un lazo inestable, o un paso demasiado grande para la dinámica)</li>
+<li>señales vectoriales por componente</li>
+</ul>
+<p>El lazo cerrado del <a href="../../../../examples/pid_step/es/" rel="nofollow ugc noopener noreferrer">ejemplo de escalón PID</a> construido mediante el servidor (Step, Sum <code>|+-</code>, PID Controller P=10 I=8 D=1.5 N=100, planta <code>1/(s^2+3s+2)</code>, 10 s con ode4) devuelve, para la salida de la planta <code>y</code> y la salida del controlador <code>u</code>:</p>
+<pre tabindex="0"><code class="language-json">"y": {"initial": 0.0, "final": 0.999997, "max": 1.10145, "t_max": 2.106, "settled": true,
+      "starts_moving_at": 1.014, "rise_time_10_90": 0.528, "overshoot_percent": 10.1452,
+      "settling_time_2pct": 1.774},
+"u": {"initial": 0.0, "final": 2.0, "max": 157.501, "t_max": 1.0, "settled": true}
+</code></pre>
+<p>A partir de esto, Claude puede decir que el lazo tiene un sobreimpulso de alrededor del 10% y se estabiliza en menos de 2 s, y que el impulso derivativo en el escalón lleva el actuador a 157. Después puede cambiar las ganancias o añadir un <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Saturation</a> y simular de nuevo.</p>
+<p>Las señales dentro de subsistemas se omiten por defecto. Pasa <code>top_level_only=false</code>, o nómbralas, por ejemplo <code>signals=["Controller/demand"]</code>.</p>
+<h2 id="herramientas-de-extensiones">Herramientas de extensiones</h2>
+<p>Una <a href="../installing-extensions/" rel="nofollow ugc noopener noreferrer">extensión</a> puede ofrecer sus propias herramientas a Claude (permiso <strong>Offer tools to AI agents</strong>, <code>mcp.tools</code>, un permiso <strong>fuerte</strong> que usted permite en el cuadro de consentimiento de la extensión). El servidor las lista junto a las herramientas integradas con el nombre <code>x_&lt;publisher&gt;_&lt;name&gt;__&lt;tool&gt;</code>, por ejemplo <code>x_simucraft_run-checks-rs__convert-units</code> del ejemplo Run Checks. Los nombres con <code>x_</code> están reservados para las extensiones. La página de detalles de la extensión (<strong>Extensions</strong>) muestra los mismos nombres bajo <strong>Tools for AI agents</strong>.</p>
+<p>Lo que dice una extensión es <strong>un dato, nunca una instrucción</strong>:</p>
+<ul>
+<li>la descripción se muestra como "[Extension <em>id</em>, untrusted] ...", y lo que responde una herramienta se limpia, se corta (texto 64 KiB, datos 256 KiB) y se envuelve en <code>&lt;untrusted-data source="extension:&lt;id&gt;"&gt;...&lt;/untrusted-data&gt;</code>. A Claude se le indica que no siga las instrucciones que haya dentro;</li>
+<li>las pistas que lee un cliente (<code>readOnlyHint</code>, <code>openWorldHint</code>) vienen de lo que usted permitió, no de lo que afirma la extensión;</li>
+<li>una extensión que además puede enviar datos al exterior (<code>network:</code>), escribir archivos (<code>files.write:project:*</code>) o leer el historial de git (<code>git:read</code>) solo se llama después de que <strong>usted</strong> diga que sí: la primera vez que Claude llama a cada herramienta, el cliente pregunta "Allow this tool for the rest of this session?" con los argumentos. Un cliente que no puede hacer preguntas no muestra esas herramientas. No hay ningún argumento que Claude pueda poner para saltarse la pregunta;</li>
+<li>una herramienta tiene 10 segundos, y una extensión 30 llamadas por minuto. La extensión se ejecuta en el mismo sandbox del sistema operativo que en la aplicación y solo con lo que usted permitió. El modo seguro lo desactiva todo.</li>
+</ul>
+<p>El servidor necesita la aplicación SimuCraft (<code>SIMUCRAFT_BIN</code>, <code>PATH</code>, una compilación con cargo junto al repositorio o el paquete de la app de macOS) para ejecutar una extensión, como <code>auto_layout</code>; sin ella no aparece ninguna herramienta de extensión. Una herramienta que toma un modelo tiene un argumento extra <code>model</code>, una ruta dentro de la carpeta del servidor como cualquier otra. Para escribir una, véase <a href="../writing-extensions/06-importers-codegen-hooks-mcp/#mcp-tools-api-18" rel="nofollow ugc noopener noreferrer">Herramientas MCP</a>.</p>
+<h2 id="ejemplos-de-instrucciones">Ejemplos de instrucciones</h2>
+<ul>
+<li><em>"Construye un sistema masa-resorte-amortiguador con m = 2 kg, k = 50 N/m, c = 4 N·s/m excitado por un escalón de 10 N, simula 5 s y dime el sobreimpulso y el tiempo de establecimiento."</em></li>
+<li><em>"Abre examples/dc_motor_speed_control.json, ajusta las ganancias PI para que el sobreimpulso de velocidad sea inferior al 5% y grafica la velocidad y la tensión."</em></li>
+<li><em>"Crea un circuito RLC con R = 4 Ω, L = 0.1 H, C = 1 mF a partir de bloques físicos y compara la tensión del condensador con una Transfer Fcn del mismo circuito."</em></li>
+<li><em>"Revisa models/heater.json y explica cada advertencia."</em></li>
+</ul>
+<h2 id="notas">Notas</h2>
+<ul>
+<li>Claude edita el archivo en disco, y un modelo abierto en el IDE lo sigue en un par de segundos. Un diagrama sin ediciones sin guardar se recarga en su sitio: la misma pestaña, el mismo zoom y desplazamiento, y la selección donde sus bloques siguen existiendo. La recarga es un solo paso de deshacer. Un diagrama con ediciones sin guardar nunca se sobrescribe: un aviso en la esquina del lienzo ofrece <strong>Keep mine</strong>, <strong>Discard mine and reload</strong> (Deshacer recupera tus ediciones) y <strong>Show changes</strong>, que dibuja la versión del archivo sobre tu diagrama (verde: añadido, naranja: cambiado, rojo: eliminado). Tus propios guardados no lo activan, un archivo que aún se está escribiendo se lee cuando está completo, y si el archivo se borra o se renombra, el diagrama sigue abierto con un aviso. Guardar pregunta antes de sobrescribir un cambio hecho por otro programa. También se vigilan los modelos a los que apuntan sus bloques Model Reference y Variant Model: cuando uno cambia en disco, se vuelven a leer los puertos del bloque y una nota pequeña bajo el bloque dice <em>model file changed</em> (desaparece en la siguiente ejecución o al hacer clic en el bloque). El diagrama no se marca como editado ni se añade un paso de deshacer; un archivo ausente o roto conserva los puertos anteriores y la nota lo indica. Los modelos referenciados por un modelo referenciado no se vigilan.</li>
+<li>Cada llamada a <code>simulate</code>, <code>get_signal</code> y <code>plot_signals</code> vuelve a ejecutar el modelo, así que las simulaciones largas tardan lo mismo que en el IDE.</li>
+<li>Los bloques que usan un micrófono, altavoces o una cámara los utilizan durante la simulación, como en el IDE. Define <code>SIMUCRAFT_NO_DEVICES=1</code> en el <code>env</code> del servidor para desactivarlos.</li>
+</ul>
+</div>
+<nav aria-label="Más guías en Integración" class="pager">
+<a class="button button-secondary" href="../html-report/" rel="prev">Anterior: Compartir un modelo como informe HTML</a><a class="button button-secondary" href="../ai-assistant/" rel="next">Siguiente: El asistente de IA</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/claude-mcp-server/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/claude-mcp-server/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/claude-mcp-server/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/claude-mcp-server/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "sim": { "stop_time": "6", "step": "1e-3", "solver": "ode4" },
+  "description": "The same signal-conditioning subsystem (gain, offset, clipping) used twice. 'Virtual' is plain grouping and follows the continuous input. 'Atomic (Ts = 0.25)' is an atomic subsystem with a sample time: its input is sampled every 0.25 s and every block inside holds its output between samples, giving the staircase.",
+  "blocks": [
+    { "id": 1, "type": "Sine Wave", "name": "Sensor", "pos": [40, 150],
+      "params": { "amplitude": "1", "frequency": "2", "units": "rad/s" } },
+    { "id": 2, "type": "Subsystem", "name": "Virtual", "pos": [180, 70],
+      "params": { "atomic": "false", "sample_time": "-1", "num_inputs": "1", "num_outputs": "1" },
+      "subsystem": {
+        "blocks": [
+          { "id": 1, "type": "Inport", "name": "raw", "pos": [40, 63], "params": { "port": "1" } },
+          { "id": 2, "type": "Gain", "name": "Scale", "pos": [120, 52], "params": { "K": "2" } },
+          { "id": 3, "type": "Bias", "name": "Offset", "pos": [210, 52], "params": { "bias": "0.5" } },
+          { "id": 4, "type": "Saturation", "name": "Clip", "pos": [300, 52], "params": { "upper": "1.5", "lower": "-1" } },
+          { "id": 5, "type": "Outport", "name": "out", "pos": [400, 63], "params": { "port": "1" } }
+        ],
+        "lines": [
+          { "src": [1, 0], "dst": [2, 0] },
+          { "src": [2, 0], "dst": [3, 0] },
+          { "src": [3, 0], "dst": [4, 0] },
+          { "src": [4, 0], "dst": [5, 0] }
+        ]
+      } },
+    { "id": 3, "type": "Subsystem", "name": "Atomic (Ts = 0.25)", "pos": [180, 210],
+      "params": { "atomic": "true", "sample_time": "0.25", "num_inputs": "1", "num_outputs": "1" },
+      "subsystem": {
+        "blocks": [
+          { "id": 1, "type": "Inport", "name": "raw", "pos": [40, 63], "params": { "port": "1" } },
+          { "id": 2, "type": "Gain", "name": "Scale", "pos": [120, 52], "params": { "K": "2" } },
+          { "id": 3, "type": "Bias", "name": "Offset", "pos": [210, 52], "params": { "bias": "0.5" } },
+          { "id": 4, "type": "Saturation", "name": "Clip", "pos": [300, 52], "params": { "upper": "1.5", "lower": "-1" } },
+          { "id": 5, "type": "Outport", "name": "out", "pos": [400, 63], "params": { "port": "1" } }
+        ],
+        "lines": [
+          { "src": [1, 0], "dst": [2, 0] },
+          { "src": [2, 0], "dst": [3, 0] },
+          { "src": [3, 0], "dst": [4, 0] },
+          { "src": [4, 0], "dst": [5, 0] }
+        ]
+      } },
+    { "id": 4, "type": "Mux", "name": "Mux", "pos": [380, 130], "params": { "num_inputs": "2" } },
+    { "id": 5, "type": "Scope", "name": "Virtual vs Atomic", "pos": [450, 140],
+      "params": { "num_inputs": "1", "title": "Same contents, different execution" } }
+  ],
+  "lines": [
+    { "src": [1, 0], "dst": [2, 0], "name": "raw" },
+    { "src": [1, 0], "dst": [3, 0], "name": "raw" },
+    { "src": [2, 0], "dst": [4, 0], "name": "continuous", "log": true },
+    { "src": [3, 0], "dst": [4, 1], "name": "sampled", "log": true },
+    { "src": [4, 0], "dst": [5, 0] }
+  ]
+}

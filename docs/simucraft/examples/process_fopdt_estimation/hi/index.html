@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>GEKKO से FOPDT पैरामीटर आकलन - SimuCraft उदाहरण</title>
+<meta content="A plant with a gain of 2, a time constant of 3 s and a dead time of 1 s, measured with noise and a square-wave input. Nobody tells the model the gain or the time constant. The FOPDT Estimator block takes the logged input and output, knows the dead time, and fits $K$ and $\tau$ once, at 30 s, with GEKKO's dynamic estimation. The displays show the fitted values and how well the model reproduces the data." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="GEKKO से FOPDT पैरामीटर आकलन - SimuCraft उदाहरण" property="og:title"/>
+<meta content="A plant with a gain of 2, a time constant of 3 s and a dead time of 1 s, measured with noise and a square-wave input. Nobody tells the model the gain or the time constant. The FOPDT Estimator block takes the logged input and output, knows the dead time, and fits $K$ and $\tau$ once, at 30 s, with GEKKO's dynamic estimation. The displays show the fitted values and how well the model reproduces the data." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/process_fopdt_estimation/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-control-design">कंट्रोल डिज़ाइन</a></li>
+<li aria-current="page" lang="en">FOPDT parameter estimation with GEKKO</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">GEKKO से FOPDT पैरामीटर आकलन</h1>
+<div class="lead" lang="hi"><p>गेन 2, टाइम कॉन्स्टेंट 3 s और डेड टाइम 1 s वाला एक प्लांट, शोर के साथ मापा जाता है और इनपुट एक स्क्वायर-वेव है। किसी ने मॉडल को गेन या टाइम कॉन्स्टेंट नहीं बताया है। <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT Estimator</a> (FOPDT एस्टिमेटर) ब्लॉक रिकॉर्ड किया गया इनपुट और आउटपुट लेता है, डेड टाइम को जानता है, और GEKKO के डायनामिक आकलन से 30 s पर एक बार <math display="inline"><mrow><mi>K</mi></mrow></math> और <math display="inline"><mrow><mi>τ</mi></mrow></math> फ़िट करता है। डिस्प्ले फ़िट किए गए मान और यह दिखाते हैं कि मॉडल डेटा को कितनी अच्छी तरह दोहराता है।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-control-design">कंट्रोल डिज़ाइन</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Math Operations</span><span class="chip">Process Control</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="process_fopdt_estimation.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=process_fopdt_estimation">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/process_fopdt_estimation.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/process_fopdt_estimation-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: FOPDT parameter estimation with GEKKO" decoding="async" fetchpriority="high" height="676" loading="eager" src="../../../static/gallery/process_fopdt_estimation-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/process_fopdt_estimation-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/process_fopdt_estimation-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">मॉडल</h2>
+<ul>
+<li><strong>इनपुट:</strong> "Input Pattern" एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Pulse Generator</a> (पल्स जनरेटर) है, जिसका एम्प्लिट्यूड 1, पीरियड 16 s, पल्स चौड़ाई 50 %, विलंब 2 s और सैंपल टाइम 0.5 s है।</li>
+<li><strong>प्लांट:</strong> "Plant" एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Transfer Fcn</a> (ट्रांसफ़र फ़ंक्शन) <math display="inline"><mrow><mn>2</mn><mo>/</mo><mo stretchy="false">(</mo><mn>3</mn><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> है, जिसके बाद 1 s का <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Transport Delay</a> (ट्रांसपोर्ट डिले) है।</li>
+<li><strong>सेंसर:</strong> "Sensor Noise" एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Random Number</a> (रैंडम नंबर) है जिसका वेरिएंस 0.0004 (मानक विचलन 0.02) है, और इसे "Measurement" में प्लांट आउटपुट में जोड़ा जाता है।</li>
+<li><strong>एस्टिमेटर:</strong> "Estimator" एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT Estimator</a> है जिसका ज्ञात डेड टाइम 1 s है, प्रारंभिक अनुमान <math display="inline"><mrow><msub><mi>K</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math> और <math display="inline"><mrow><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math> s, सीमाएँ <math display="inline"><mrow><mo>−</mo><mn>100</mn><mo>≤</mo><mi>K</mi><mo>≤</mo><mn>100</mn></mrow></math> और <math display="inline"><mrow><mn>0.01</mn><mo>≤</mo><mi>τ</mi><mo>≤</mo><mn>100</mn></mrow></math> s, डिफ़ॉल्ट 2 कोलोकेशन नोड्स, और फ़िट समय 30 s है।</li>
+<li><strong>डिस्प्ले:</strong> "K_hat", "tau_hat" और "RMSE" तीन आउटपुट दिखाते हैं; "Data" इनपुट और मापे गए आउटपुट को प्लॉट करता है।</li>
+</ul>
+<p>फ़िट स्थानीय रूप से चलता है। <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">FOPDT Estimator</a> इस कंप्यूटर पर GEKKO को उसके अपने सॉल्वर प्रोग्राम के साथ चलाता है (<code>GEKKO(remote=False)</code>)। डेटा एक अस्थायी फ़ोल्डर में जाता है, जो फ़िट के बाद हटा दिया जाता है, और कुछ भी नेटवर्क पर नहीं भेजा जाता। Apple Silicon Mac पर सॉल्वर एक Intel प्रोग्राम है और इसके लिए Rosetta 2 चाहिए (<code>softwareupdate --install-rosetta</code>); इसके बिना ब्लॉक यह बता देता है।</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">गणितीय आधार</h2>
+<p>इनपुट को उसके पहले सैंपल से विचलन, <math display="inline"><mrow><mover><mi>u</mi><mo stretchy="false">~</mo></mover><mo>=</mo><mi>u</mi><mo>−</mo><msub><mi>u</mi><mn>0</mn></msub></mrow></math>, के रूप में लिया जाता है, इसलिए लॉगिंग शुरू होते समय प्लांट स्थिर होना चाहिए। मॉडल है</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>τ</mi><mspace></mspace><mover><mi>x</mi><mo>˙</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>K</mi><mspace></mspace><mover><mi>u</mi><mo stretchy="false">~</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>b</mi></mrow></math></div>
+<p>जहाँ <math display="inline"><mrow><mi>θ</mi></mrow></math> ज्ञात डेड टाइम है और <math display="inline"><mrow><mi>b</mi></mrow></math> एक आउटपुट ऑफ़सेट है जो साथ में फ़िट किया जाता है, ताकि पहले मापे गए सैंपल का शोर <math display="inline"><mrow><mi>K</mi></mrow></math> को पक्षपाती न बनाए। लॉग किए गए इनपुट को <math display="inline"><mrow><mi>θ</mi></mrow></math> से खिसकाया जाता है, मॉडल में डिले नहीं डाला जाता। GEKKO अपनी सीमाओं के भीतर <math display="inline"><mrow><mi>K</mi></mrow></math> और <math display="inline"><mrow><mi>τ</mi></mrow></math> चुनता है ताकि <math display="inline"><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover></mrow></math> और डेटा के बीच वर्ग-त्रुटियों का योग न्यूनतम हो। ब्लॉक अवशेष को रूट-मीन-स्क्वेयर एरर के रूप में रिपोर्ट करता है</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><msub><mo>∑</mo><mrow><mi>k</mi></mrow></msub><mo stretchy="false">(</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></math></div>
+<p>मापन शोर के मानक विचलन <math display="inline"><mrow><mi>σ</mi></mrow></math> के साथ RMSE लगभग <math display="inline"><mrow><mi>σ</mi></mrow></math> के बराबर होता है। यहाँ <math display="inline"><mrow><mi>σ</mi><mo>=</mo><mn>0.02</mn></mrow></math> है और RMSE 0.0171 है, इसलिए मॉडल प्लांट का वर्णन शोर की सीमा के भीतर करता है।</p>
+<p>इनपुट को प्लांट को उत्तेजित करना चाहिए। स्थिर इनपुट <math display="inline"><mrow><mi>τ</mi></mrow></math> के बारे में कुछ नहीं बताता, और डेटा में कम से कम इनपुट का एक स्टेप और उसकी प्रतिक्रिया का अधिकांश भाग होना चाहिए। 16 s पीरियड की स्क्वायर वेव 30 s विंडो के भीतर उठान और गिरावट दोनों देती है।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">परिणाम</h2>
+<p>मॉडल के सिमुलेशन से (फ़िट 30 s पर एक बार होता है):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मात्रा</th>
+<th>मान</th>
+<th>सही मान</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>फ़िट किया गया गेन <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover></mrow></math></td>
+<td>2.0041</td>
+<td>2 (त्रुटि +0.2 %)</td>
+</tr>
+<tr>
+<td>फ़िट किया गया टाइम कॉन्स्टेंट <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover></mrow></math></td>
+<td>2.9986 s</td>
+<td>3 s (त्रुटि -0.05 %)</td>
+</tr>
+<tr>
+<td>फ़िट का RMSE</td>
+<td>0.01713</td>
+<td>शोर का मानक विचलन 0.02</td>
+</tr>
+<tr>
+<td>30 s से पहले के आउटपुट</td>
+<td>$K_0 = 1$, <math display="inline"><mrow><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math> s, RMSE 0</td>
+<td>प्रारंभिक अनुमान</td>
+</tr>
+</tbody>
+</table></div>
+<p>फ़िट किए गए मान रन के बाकी हिस्से में बने रहते हैं। <code>examples/tests/test_process_fopdt_estimation.py</code> का टेस्ट इन्हें जाँचता है।</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/process_fopdt_estimation-plot-dark.webp"/> <img alt="FOPDT parameter estimation with GEKKO के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="528" loading="lazy" src="../../../static/gallery/process_fopdt_estimation-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (0.25 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">u</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">y</th><td>1.651</td><td>-0.02184</td><td>1.874</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">आज़माएँ</h2>
+<ol>
+<li>मॉडल चलाएँ। तीनों डिस्प्ले 30 s तक RMSE के लिए 0 और प्रारंभिक अनुमान दिखाते हैं, फिर फ़िट किए गए मान।</li>
+<li><strong>Known dead time</strong> को 0 s (गलत) पर सेट करें। फ़िट <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>2.635</mn></mrow></math> और <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>5.069</mn></mrow></math> s देता है, टाइम कॉन्स्टेंट 69 % बड़ा हो जाता है, और RMSE बढ़कर 0.150 हो जाता है, जो शोर का लगभग सात गुना है। इसे 2 s पर सेट करें: <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>1.502</mn></mrow></math>, <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>1.458</mn></mrow></math> s और RMSE 0.150। खराब RMSE गलत डेड टाइम का पहला संकेत है।</li>
+<li><strong>Fit time</strong> को 15 s पर सेट करें। फ़िट डेटा के पहले 15 s का उपयोग करता है और <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>2.0169</mn></mrow></math> और <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>3.0037</mn></mrow></math> s देता है। इसे 20 s पर सेट करें: <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>2.0171</mn></mrow></math> और <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>3.0154</mn></mrow></math> s। 15 s और 30 s के बीच फ़िट किया गया <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover></mrow></math> 0.6 % और <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover></mrow></math> 0.2 % बदलता है।</li>
+<li>"Sensor Noise" का <strong>Variance</strong> 0 पर सेट करें। फ़िट लगभग सटीक हो जाता है: <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>1.9938</mn></mrow></math>, <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>2.9837</mn></mrow></math> s, RMSE 0.00153। बिना शोर के RMSE छोटा है पर शून्य नहीं (प्लांट सतत है और मॉडल उसका सैंपल्ड रूप है), और फ़िट <math display="inline"><mrow><mi>K</mi></mrow></math> में 0.3 % और <math display="inline"><mrow><mi>τ</mi></mrow></math> में 0.5 % दूर है।</li>
+<li>"Estimator" की <strong>Collocation nodes</strong> को 3 पर सेट करें। शोर वाला फ़िट <math display="inline"><mrow><mover accent="true"><mi>K</mi><mo>^</mo></mover><mo>=</mo><mn>2.0178</mn></mrow></math>, <math display="inline"><mrow><mover accent="true"><mi>τ</mi><mo>^</mo></mover><mo>=</mo><mn>3.0317</mn></mrow></math> s और RMSE 0.01710 देता है, जो डिफ़ॉल्ट 2 नोड्स की तुलना में सही मानों से थोड़ा दूर है। दोनों सही मानों के 2 % के भीतर हैं; अधिक नोड्स फ़िट को लगातार बेहतर नहीं बनाते।</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">संदर्भ</h2>
+<ul>
+<li>Beal, Hill, Martin and Hedengren, <a href="https://doi.org/10.3390/pr6080106" rel="nofollow ugc noopener noreferrer">GEKKO Optimization Suite</a>, Processes 6(8) (2018): यहाँ उपयोग किया गया डायनामिक आकलन मोड</li>
+<li>Seborg, Edgar, Mellichamp and Doyle, <em>Process Dynamics and Control</em>, 4th ed. (Wiley, 2016): प्रथम कोटि प्लस डेड टाइम मॉडल और स्टेप परीक्षणों से उनका पहचान</li>
+<li>Ljung, <em>System Identification: Theory for the User</em>, 2nd ed. (Prentice Hall, 1999)</li>
+<li><a href="https://en.wikipedia.org/wiki/System_identification" rel="nofollow ugc noopener noreferrer">System identification (Wikipedia)</a></li>
+<li><a href="https://gekko.readthedocs.io/" rel="nofollow ugc noopener noreferrer">GEKKO documentation</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Display</a></li><li><a class="chip" href="../../../hi/docs/#blocks">FOPDT Estimator</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Pulse Generator</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Random Number</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Transfer Fcn</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Transport Delay</a></li> </ul>
+</section>
+<nav aria-label="कंट्रोल डिज़ाइन में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../estimate_parameters/hi/" rel="prev">पिछला: Parameter estimation from measured data</a><a class="button button-secondary" href="../../optimize_step_response/hi/" rel="next">अगला: Response optimisation</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

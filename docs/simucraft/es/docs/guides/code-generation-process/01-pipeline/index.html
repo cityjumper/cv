@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Canalización - Proceso de generación de código: especificación - guías de SimuCraft</title>
+<meta content="En SimuCraft hay tres generadores de código." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/code-generation-process/01-pipeline" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation-process/01-pipeline" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/code-generation-process/01-pipeline" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/code-generation-process/01-pipeline" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/code-generation-process/01-pipeline" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/code-generation-process/01-pipeline" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation-process/01-pipeline" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Canalización - Proceso de generación de código: especificación - guías de SimuCraft" property="og:title"/>
+<meta content="En SimuCraft hay tres generadores de código." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/code-generation-process/01-pipeline" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">Ejemplos</a>
+
+<a href="../../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../../">Documentación</a>
+<a href="../../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../../">Documentación</a></li>
+<li><a href="../../../#group-integration">Integración</a></li>
+<li><a href="../">Proceso de generación de código: especificación</a></li>
+<li aria-current="page" lang="es">Canalización</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Canalización</h1>
+<p class="lead" lang="es">En SimuCraft hay tres generadores de código.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/code-generation-process/01-pipeline/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../../zh/docs/guides/code-generation-process/01-pipeline/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../../hi/docs/guides/code-generation-process/01-pipeline/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../../fr/docs/guides/code-generation-process/01-pipeline/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="Capítulos" class="guide-chapters">
+<h2 class="guide-side-h">Capítulos</h2>
+<ol>
+<li><a href="../">Proceso de generación de código: especificación</a></li>
+<li><span aria-current="page" lang="es">Canalización</span></li>
+<li><a href="../02-semantics-and-verification/">Semántica y verificación</a></li>
+<li><a href="../03-limitations/">Limitaciones</a></li>
+<li><a href="../04-extending-and-glossary/">Ampliación y glosario</a></li>
+</ol>
+</nav>
+<details class="guide-toc">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#1-visión-general">1. Visión general</a></li>
+<li class="toc-2"><a href="#2-cadena-de-etapas-una-por-una">2. Cadena de etapas, una por una</a></li>
+<li class="toc-3"><a href="#21-cargar-y-validar-el-modelo">2.1 Cargar y validar el modelo</a></li>
+<li class="toc-3"><a href="#22-elegir-el-alcance-scope">2.2 Elegir el alcance (scope)</a></li>
+<li class="toc-3"><a href="#23-aplanar-subsistemas-y-expandir-referencias">2.3 Aplanar subsistemas y expandir referencias</a></li>
+<li class="toc-3"><a href="#24-comprobar-que-cada-bloque-puede-reducirse">2.4 Comprobar que cada bloque puede reducirse</a></li>
+<li class="toc-3"><a href="#25-planificación-tiempos-de-muestreo-y-marcas">2.5 Planificación, tiempos de muestreo y marcas</a></li>
+<li class="toc-3"><a href="#26-reducción-cada-bloque-a-operaciones-de-scir">2.6 Reducción: cada bloque a operaciones de SCIR</a></li>
+<li class="toc-3"><a href="#27-el-documento-scir">2.7 El documento SCIR</a></li>
+<li class="toc-3"><a href="#28-expansión-al-ast-del-núcleo">2.8 Expansión al AST del núcleo</a></li>
+<li class="toc-3"><a href="#29-impresión-por-backend">2.9 Impresión por backend</a></li>
+<li class="toc-3"><a href="#210-salida-informe-e-historial">2.10 Salida, informe e historial</a></li>
+<li class="toc-3"><a href="#211-componente-de-co-simulación-y-modelo-de-comparación-opcional">2.11 Componente de co-simulación y modelo de comparación (opcional)</a></li>
+<li class="toc-3"><a href="#212-backend-de-hardware-vhdl">2.12 Backend de hardware: VHDL</a></li>
+<li class="toc-3"><a href="#213-verify-comparación-análisis-hdl-y-estimación-de-yosys-opcional">2.13 Verify: comparación, análisis HDL y estimación de Yosys (opcional)</a></li>
+<li class="toc-3"><a href="#214-c-entero-para-modelos-de-punto-fijo">2.14 C entero para modelos de punto fijo</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<h2 id="1-visión-general">1. Visión general</h2>
+<p>En SimuCraft hay tres generadores de código. Responden a preguntas distintas, así que hacen promesas distintas.</p>
+<ul>
+<li><strong>View Code</strong> (<code>simucraft/codegen.py</code>) escribe el programa Python que ejecuta el propio motor. Necesita SimuCraft.</li>
+<li><strong>Generate Code with AI</strong> (<code>simucraft/aicodegen.py</code>) pide a un modelo de lenguaje que escriba el programa. El generador no comprueba nada, y la misma petición puede dar código distinto.</li>
+<li><strong>Generate Code</strong> (el generador de SimuCraft, <code>simucraft/irgen/</code>) reduce el modelo a SCIR, una representación intermedia tipada, y la imprime en C, C++, Python, Rust o Julia. La salida no necesita SimuCraft y es idéntica byte a byte para la misma entrada. Los backends de hardware, VHDL y SystemVerilog, aceptan solo modelos de punto fijo (sección 2.12).</li>
+</ul>
+<p>El generador es una canalización fija sin ningún modelo de lenguaje. La primera figura compara los tres lado a lado: sus entradas, sus salidas y lo que garantiza cada uno. La sección 7.6 tiene la misma comparación en forma de tabla. La segunda figura muestra las once etapas de la sección 2.</p>
+<p><img alt="Las tres formas de obtener código de un modelo: View Code, Generate Code y Generate Code with AI" decoding="async" height="400" loading="lazy" src="../../../../../static/guides/codegen-generators.svg" width="1020"/></p>
+<p><em>Leyenda: tres columnas, una por cada generador. Cada columna enumera la entrada, la salida y las garantías. View Code escribe el propio bucle Python del motor, y por construcción es igual a Run. El generador de SimuCraft (etiquetado Generate Code) reduce los bloques admitidos a SCIR e imprime cinco lenguajes, con los mismos bytes para la misma entrada y salidas que coinciden con el motor. Generate Code with AI escribe el programa con un modelo de lenguaje, así que no es determinista ni se comprueba frente al motor.</em></p>
+<p><img alt="Canalización desde el JSON del modelo hasta los archivos de salida, con los puntos de rechazo" decoding="async" height="420" loading="lazy" src="../../../../../static/guides/codegen-pipeline.svg" width="1060"/></p>
+<p><em>Leyenda: cada caja es una etapa de la sección 2, en el orden en que el generador las ejecuta, desde el JSON del modelo arriba hasta los archivos, el informe y el arnés al final. Las etiquetas rojas marcan los puntos de rechazo, cada uno con su intervalo de códigos G de la sección 7. Un rechazo detiene la generación, y no se escribe nada por ello. Un <code>.scir.json</code> omite las etapas del modelo y se valida al leerlo (G7xx).</em></p>
+<h2 id="2-cadena-de-etapas-una-por-una">2. Cadena de etapas, una por una</h2>
+<p>La tabla da el resumen. Cada etapa tiene su propia sección más abajo.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Código</th>
+<th>Recibe</th>
+<th>Produce</th>
+<th>Puede rechazar con</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Carga y opciones</td>
+<td><code>irgen/api.py</code>, <code>irgen/options.py</code></td>
+<td>archivo de modelo, modelo por entrada estándar o <code>.scir.json</code></td>
+<td>diccionario del modelo con su ruta absoluta, opciones combinadas</td>
+<td>G1xx, G3xx</td>
+</tr>
+<tr>
+<td>2. Alcance (scope)</td>
+<td><code>irgen/scope.py</code></td>
+<td>el ajuste <code>codegen.scope</code></td>
+<td>una parte (Subsystem o Model Reference) y un modelo envoltorio</td>
+<td>G2xx</td>
+</tr>
+<tr>
+<td>3. Aplanado y variantes</td>
+<td>el paso de compilación del motor</td>
+<td>el modelo envoltorio</td>
+<td>el grafo compilado</td>
+<td>ninguno propio</td>
+</tr>
+<tr>
+<td>4. Comprobación de reducción</td>
+<td><code>irgen/lower.py</code> (<code>lowering_check</code>)</td>
+<td>cada bloque en el orden ordenado</td>
+<td>la lista de bloques que no se pueden reducir</td>
+<td>G401, G402, G412 a G417</td>
+</tr>
+<tr>
+<td>5. Planificación y tasas</td>
+<td><code>irgen/lower.py</code> (<code>fixed_steps</code>, <code>LowerCtx</code>)</td>
+<td>el orden compilado, los tiempos de muestreo, el paso y el tiempo de parada</td>
+<td>marcas por bloque, número de pasos</td>
+<td>G301</td>
+</tr>
+<tr>
+<td>6. Reducción</td>
+<td>el <code>lower()</code> de cada bloque</td>
+<td>el bloque, sus entradas y sus parámetros</td>
+<td>señales, estados, parámetros y operaciones SCIR</td>
+<td>G403 a G411, G501 a G522</td>
+</tr>
+<tr>
+<td>7. Documento SCIR</td>
+<td><code>irgen/ir.py</code></td>
+<td>la IR reducida</td>
+<td>el texto <code>.scir.json</code>, validado al leerlo</td>
+<td>G701 a G717</td>
+</tr>
+<tr>
+<td>8. Expansión</td>
+<td><code>irgen/expand.py</code> (<code>build_program</code>)</td>
+<td>la IR</td>
+<td>el AST del núcleo y el plan del programa</td>
+<td>G107, G801 a G805</td>
+</tr>
+<tr>
+<td>9. Impresión por backend</td>
+<td><code>irgen/backends/*.py</code></td>
+<td>el plan del programa</td>
+<td>un texto por cada archivo generado</td>
+<td>G801 a G807 (comprobaciones HDL: G307, G417, G518, G605)</td>
+</tr>
+<tr>
+<td>10. Salida</td>
+<td><code>irgen/options.py</code> (<code>write_outputs</code>)</td>
+<td>los archivos, la IR, la carpeta</td>
+<td>archivos bajo la carpeta del modelo</td>
+<td>G103, G109</td>
+</tr>
+<tr>
+<td>11. Co-simulación (opcional)</td>
+<td><code>irgen/cosim.py</code></td>
+<td>el alcance, los archivos generados</td>
+<td>los envoltorios y el modelo de comparación</td>
+<td>G901 a G908</td>
+</tr>
+</tbody>
+</table></div>
+<p>El motor construye los bloques y evalúa los parámetros en la etapa 1. La comprobación de la etapa 4 mira solo las clases y no arranca nada. La etapa 6 arranca una copia de sondeo del modelo una vez, para leer el tipo y el tamaño de cada salida (<code>Lowerer.probe_desc</code>). Un rechazo en cualquier etapa detiene la ejecución antes de escribir un archivo, a menos que <code>unsupported</code> sea <code>stub</code> (véase la etapa 4).</p>
+<h3 id="21-cargar-y-validar-el-modelo">2.1 Cargar y validar el modelo</h3>
+<ul>
+<li><strong>Entrada:</strong> un archivo de modelo, un modelo por la entrada estándar (<code>-</code>) o un archivo <code>.scir.json</code>. Un <code>.scir.json</code> salta a la etapa 7.</li>
+<li><strong>Salida:</strong> el diccionario del modelo, con su <code>path</code> absoluto. La ruta decide dónde está la carpeta de salida.</li>
+<li><strong>Código:</strong> <code>load_source</code> en <code>irgen/api.py</code>. Las opciones se leen de la sección <code>codegen</code> del modelo y se combinan con los parámetros de la línea de comandos o de MCP mediante <code>parse_options</code> en <code>irgen/options.py</code>. Cuando la sección es una lista de <a href="../../code-generation/#named-targets" rel="nofollow ugc noopener noreferrer">destinos con nombre</a> (ADR 0076), <code>select_target</code> elige primero el indicado por <code>--target</code> (o <code>target</code>), si no el primero; una sección plana es un solo destino, <code>default</code>. Una lista mal formada es G113 y un nombre desconocido es G114.</li>
+<li><strong>Invariantes:</strong> la carpeta de salida es un nombre relativo sencillo dentro de la carpeta del modelo (G103); el prefijo es un identificador (G107); un archivo o una ruta fuera de la carpeta del modelo se rechaza (G109).</li>
+<li><strong>Rechazos:</strong> un archivo inexistente o ilegible (G304), un texto que no es un modelo (G305), un modelo por la entrada estándar sin ruta absoluta (G306), y valores de opción incorrectos (G101 a G114).</li>
+<li><strong>Espacio de trabajo y parámetros:</strong> <code>Lowerer.__init__</code> construye <code>engine.Simulation</code>, que ejecuta el código del espacio de trabajo y evalúa cada expresión de parámetro una vez. Una expresión que falla da G303.</li>
+<li><strong>Solucionador:</strong> un solucionador de paso fijo se usa tal cual. Un solucionador de paso variable se sustituye por <code>ode4</code> con el paso del modelo, y la sustitución se escribe en <code>overrides</code> del informe. Un solucionador desconocido da G302.</li>
+</ul>
+<h3 id="22-elegir-el-alcance-scope">2.2 Elegir el alcance (scope)</h3>
+<ul>
+<li><strong>Entrada:</strong> el ajuste <code>codegen.scope</code>, <code>model</code> o una ruta de bloque como <code>Controller</code> o <code>Outer/Inner</code>.</li>
+<li><strong>Salida:</strong> un <code>Part</code> (tipo <code>subsystem</code> o <code>model_reference</code>, su ruta, su tiempo de muestreo y si es virtual) y un modelo envoltorio. <code>part_model</code> da al envoltorio un Inport raíz y un Outport raíz por cada puerto de la parte, tipados según el padre compilado. La reducción normal compila después el envoltorio. Un puerto puede ser un escalar, un vector o una matriz de <code>double</code>, <code>boolean</code>, <code>int32</code> o punto fijo, y conserva su forma. El valor por defecto de un puerto de arreglo tiene tipo (<code>np.zeros(shape, np.int32)</code> o <code>np.zeros(shape, np.bool_)</code>, y para punto fijo un cero convertido al tipo <code>fixdt</code>), de modo que la entrada generada tiene el tipo de la señal en el padre.</li>
+<li><strong>Código:</strong> <code>resolve_scope</code>, <code>part_model</code> y <code>list_scopes</code> en <code>irgen/scope.py</code>. Los segmentos de la ruta solo coinciden con nombres de bloques, nunca con archivos.</li>
+<li><strong>Tiempo de muestreo:</strong> una parte atómica con muestreo se ejecuta a su propia tasa. Cuando no se da ningún paso, el paso generado es el tiempo de muestreo de la parte.</li>
+<li><strong>Rechazos:</strong> el alcance no nombra ningún bloque, o nombra uno ambiguo (G209); no es un Subsystem ni un Model Reference (G207); su tiempo de muestreo no se puede evaluar (G202); el modelo no compila (G210); el alcance tiene puertos de habilitación o de disparo (G203, fuera de alcance); un Model Reference dentro de un subsistema atómico con su propia tasa (G206); un puerto que lleva datos opacos, como una imagen, una tabla o un objeto de audio (G211).</li>
+</ul>
+<p><img alt="Generación con alcance: la parte seleccionada, sus entradas y salidas, y el resto del modelo" decoding="async" height="380" loading="lazy" src="../../../../../static/guides/codegen-scope.svg" width="1040"/></p>
+<p><em>Leyenda: el modelo se dibuja con un Subsystem o Model Reference seleccionado mediante <code>codegen.scope</code>. La parte seleccionada es la que se genera. Se convierte en una copia con un Inport por cada entrada y un Outport por cada salida, tipados como las señales del padre. El resto del modelo, como la planta, las fuentes y los scopes, no se genera.</em></p>
+<h3 id="23-aplanar-subsistemas-y-expandir-referencias">2.3 Aplanar subsistemas y expandir referencias</h3>
+<p>El generador no aplana nada por sí mismo. El paso de compilación del motor lo hace, y el generador lee el resultado (<code>sim.order</code>, <code>sim.blocks</code> y <code>sim.inputs</code>):</p>
+<ul>
+<li>un Subsystem virtual se aplana en sus bloques;</li>
+<li>un Subsystem atómico también se aplana, pero sus bloques se planifican como una unidad que tiene su propia tasa;</li>
+<li>un Model Reference y un Variant Model se expanden en línea. La opción activa de un Variant Model es la que compiló el motor (<code>sim.variants</code>).</li>
+</ul>
+<p>Un bloque cuyo nombre es una ruta, como <code>Controller/Sum</code>, conserva esa ruta en los mensajes y en los comentarios de trazabilidad.</p>
+<h3 id="24-comprobar-que-cada-bloque-puede-reducirse">2.4 Comprobar que cada bloque puede reducirse</h3>
+<ul>
+<li><strong>Entrada:</strong> cada bloque en el orden ordenado.</li>
+<li><strong>Salida:</strong> la lista de bloques sin generación de código, con el motivo y el código de cada uno.</li>
+<li><strong>Código:</strong> <code>lowering_check</code> en <code>irgen/lower.py</code>. Solo mira la clase, así que no se ejecuta ningún bloque. Una clase tiene generación de código cuando se define un método <code>lower</code> en ella o en una clase base, y ninguna clase por debajo de esa sobrescribe <code>output</code>, <code>update</code> o <code>derivative</code>. Una clase que sobrescribe una de esas sin su propio <code>lower</code> se rechaza (G402).</li>
+<li><strong>Con <code>unsupported: fail</code></strong> (el valor por defecto) cada bloque no admitido aparece en un único resultado, con <code>ok</code> falso y sin archivo escrito. La comprobación es <code>UnsupportedBlocks</code>, un solo error para todos los bloques.</li>
+<li><strong>Con <code>unsupported: stub</code></strong> se genera el resto del modelo. Cada bloque no admitido se convierte en un muñón (stub): sus salidas valen cero, el programa tiene un comentario <code>TODO</code> y el bloque se informa en <code>stubbed</code>. Un muñón no es un modelo del bloque, así que los resultados posteriores a él difieren del motor.</li>
+</ul>
+<h3 id="25-planificación-tiempos-de-muestreo-y-marcas">2.5 Planificación, tiempos de muestreo y marcas</h3>
+<ul>
+<li><strong>Orden:</strong> los bloques se reducen en <code>sim.order</code>, el orden de ejecución ordenado del motor. Un bloque que lee un valor de un bloque que viene después en el orden recibe una referencia hacia delante, que se resuelve después de reducir todos los bloques (<code>Lowerer.resolve</code>).</li>
+<li><strong>Marcas:</strong> un bloque con tiempo de muestreo <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> tiene <code>ticks = round(T_s / h)</code>, donde <math display="inline"><mrow><mi>h</mi></mrow></math> es el paso base (<code>LowerCtx.__init__</code>). Las operaciones de un bloque discreto llevan esa <code>rate</code>, y el código generado las ejecuta cuando el número de pasos es múltiplo de ella.</li>
+<li><strong>Pasos:</strong> el número de pasos es el mayor entero <math display="inline"><mrow><mi>n</mi></mrow></math> tal que <math display="inline"><mrow><mi>n</mi><mtext> </mtext><mi>h</mi><mo>≤</mo><msub><mi>T</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow></mrow></msub><mo>+</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup><mo>max</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><msub><mi>T</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow></mrow></msub><mo stretchy="false">)</mo></mrow></math> (<code>fixed_steps</code>). El <code>advance_to</code> del motor usa la misma cota. Un recuento de <math display="inline"><mrow><msup><mn>2</mn><mrow><mn>31</mn></mrow></msup></mrow></math> o más da G301.</li>
+<li><strong>Bucles algebraicos:</strong> el generador no comprueba los bucles por sí mismo. Lo hace el paso de compilación del motor, que se detiene con el mensaje <code>algebraic loop detected: ...</code>. El resultado tiene entonces <code>ok</code> falso, y su <code>code</code> está vacío: el bucle todavía no tiene código de rechazo (previsto, #553; véase la nota de la sección 7). El buscador de bucles y la regla SC105 del linter los enumeran; véase <a href="../../algebraic-loops/" rel="nofollow ugc noopener noreferrer">Bucles algebraicos</a>.</li>
+</ul>
+<h3 id="26-reducción-cada-bloque-a-operaciones-de-scir">2.6 Reducción: cada bloque a operaciones de SCIR</h3>
+<ul>
+<li><strong>Entrada:</strong> el bloque compilado, sus señales de entrada (<code>lx.inp(i)</code>) y sus parámetros.</li>
+<li><strong>Salida:</strong> señales (<code>lx.out(i)</code>), estados continuos o discretos (<code>lx.cstate</code>, <code>lx.dstate</code>), parámetros plegados (<code>lx.param</code>) y operaciones en una de las tres secciones <code>output</code>, <code>derivative</code> o <code>update</code> (<code>lx.emit</code>).</li>
+<li><strong>Código:</strong> cada clase de bloque tiene un método <code>lower(self, lx)</code>, colocado junto a su <code>output()</code> (el patrón está en la sección 8).</li>
+<li><strong>Tipos:</strong> los tipos de datos del motor se corresponden con los tipos SCIR: <code>double</code> a <code>f64</code>, <code>boolean</code> a <code>bool</code> e <code>int32</code> a <code>i32</code>. Las dimensiones vienen del modelo compilado.</li>
+<li><strong>Solo números:</strong> el motor evalúa un parámetro una vez y lo guarda como una lista plana de números. Ningún texto de expresión llega a la IR.</li>
+<li><strong>Contrato:</strong> <code>lower()</code> debe declarar exactamente tantos estados continuos como tiene el bloque (G410), y debe definir cada salida (G410). Si lanza una excepción, las operaciones, señales y estados que añadió se eliminan, y el bloque se informa (o se sustituye por un muñón) como en la etapa 4.</li>
+<li><strong>Rechazos:</strong> una entrada sin conectar (G403); un bus en un bloque que no lo admite (G404); una forma de operando que no se difunde a la forma de salida (G406); un tipo de salida no admitido (G407); una salida de bus (G405); un tamaño de estado inicial que no coincide (G409); los límites de vectores y matrices de la sección 7.</li>
+<li><strong>Señales observadas:</strong> las salidas del programa. Con <code>outputs: auto</code> son los Outport raíz si el modelo los tiene, y si no, las entradas de los Scope registrados.</li>
+</ul>
+<h3 id="27-el-documento-scir">2.7 El documento SCIR</h3>
+<ul>
+<li><strong>Entrada:</strong> la IR reducida. <strong>Salida:</strong> el archivo <code>.scir.json</code>, escrito junto a los fuentes.</li>
+<li><strong>Código:</strong> <code>Ir.to_json</code> e <code>Ir.from_json</code> en <code>irgen/ir.py</code>. El texto es <code>json.dumps</code> con claves ordenadas, sangría de un espacio y <code>allow_nan=False</code>, así que es determinista byte a byte.</li>
+<li><strong>Estructura:</strong> <code>scir</code> (la versión: 1; 2 cuando el modelo tiene parámetros ajustables, una interfaz struct o puertos tipados; 3 cuando una operación elemento a elemento tiene un operando difundido; 4 cuando una operación de filtro por canal tiene <code>ch</code> &gt; 1 (se ejecuta una vez por cada elemento de una señal de matriz), 5 cuando el modelo tiene unidades (<code>codegen.references = modules</code>: las <code>units</code> de la raíz, un documento SCIR por cada archivo de modelo referenciado, y la operación <code>call</code> que ejecuta una instancia de una unidad); cualquier otro documento mantiene la versión 1 y sus bytes), <code>model</code>, <code>solver</code> (nombre, <code>h</code>, <code>stop</code>, <code>steps</code> y <code>tableau</code>, que contiene <code>c</code>, <code>A</code> y <code>b</code>), <code>signals</code>, <code>cstates</code>, <code>dstates</code>, <code>params</code>, <code>inputs</code>, <code>outputs</code>, <code>scope</code> y las tres secciones <code>output</code>, <code>derivative</code> y <code>update</code>.</li>
+<li><strong>Lectura posterior:</strong> <code>Ir.from_json</code> valida el documento entero (función <code>validate</code>). Versiones 1, 2, 3, 4 y 5 (G702); un documento que usa una característica de una versión posterior con un número de versión anterior se rechaza (G703). Cada nombre que llega al código es un identificador, no reservado (G707). Los campos enumerados están en el conjunto permitido. Los números son finitos (G704) y los enteros están en rango (G705). Los tamaños están limitados: 1 Mi elementos para una señal, estado o parámetro, 4 Mi en total, y 256 Ki operaciones (G709, G712). Cada nombre de operación tiene una regla de expansión (G715). Cada nombre y valor de campo se comprueba (G716). Cada operando de una operación elemento a elemento es un escalar, tan grande como la salida o (Sum, Gain, Product, Bias, Switch, Relational Operator y Logical Operator) difundido a ella; un <code>matmul</code> tiene tamaños compatibles; y una operación de filtro por canal tiene <code>ch</code> elementos en su entrada y en su salida, y <code>ch</code> veces su tamaño por canal en cada estado (G717).</li>
+<li><strong>Tipos de punto fijo:</strong> una señal, un estado discreto, un parámetro o un puerto puede tener el tipo <code>fixdt(s,wl,fl)</code>, por ejemplo <code>fixdt(1,16,15)</code>, donde <code>s</code> es 0 o 1, <math display="inline"><mrow><mn>1</mn><mo>≤</mo><mi>w</mi><mi>l</mi><mo>≤</mo><mn>64</mn></mrow></math> y <math display="inline"><mrow><mo stretchy="false">|</mo><mi>f</mi><mi>l</mi><mo stretchy="false">|</mo><mo>≤</mo><mn>256</mn></mrow></math>. Solo se acepta este texto canónico, sin espacios. Cualquier otro texto es G713. El valor de una señal así es su entero almacenado <math display="inline"><mrow><mi>n</mi></mrow></math>, escrito como entero JSON. El valor real <math display="inline"><mrow><mi>n</mi><mo>·</mo><msup><mn>2</mn><mrow><mo>−</mo><mi>f</mi><mi>l</mi></mrow></msup></mrow></math> no se almacena. Un booleano, un flotante o un entero fuera del rango del tipo se rechaza (G705). Cada constante de punto fijo es un parámetro de ese tipo, y las operaciones nunca llevan enteros sin procesar. La operación <code>fxcast</code> convierte de punto fijo a punto fijo, con los enumerados <code>fxround</code> y <code>overflow</code> (un valor incorrecto es G716). La versión sigue siendo 1: un lector que no conoce el punto fijo lo rechaza con G713.</li>
+</ul>
+<p>El documento real de <a href="../../../../../examples/pid_step/es/" rel="nofollow ugc noopener noreferrer">pid_step</a> (desde <code>simucraft ir</code>) tiene 4 señales, 2 parámetros, 2 estados continuos (<code>x4</code> y <code>x3</code>, con dos valores cada uno), ningún estado discreto, 4 operaciones en <code>output</code>, 2 en <code>derivative</code> y ninguna en <code>update</code>. Su solucionador es <code>ode4</code> con <code>h</code> = 0.001, <code>stop</code> = 10.0 y <code>steps</code> = 10000. La tercera operación de la sección <code>output</code> es el Sum (después de <code>step</code> y <code>tf</code>, antes de <code>pid</code>). Este extracto es esa operación, como un único objeto JSON completo:</p>
+<pre tabindex="0"><code class="language-json">{
+ "block": "2",
+ "ins": [
+  "s1_0",
+  "s4_0"
+ ],
+ "name": "Sum",
+ "op": "sum",
+ "out": "s2_0",
+ "signs": [
+  1.0,
+  -1.0
+ ],
+ "type": "Sum"
+}
+</code></pre>
+<h3 id="28-expansión-al-ast-del-núcleo">2.8 Expansión al AST del núcleo</h3>
+<ul>
+<li><strong>Entrada:</strong> la IR validada. <strong>Salida:</strong> un <code>Program</code>, con sus miembros (estados y señales), sus tablas de parámetros y sus funciones.</li>
+<li><strong>Código:</strong> <code>build_program</code> en <code>irgen/expand.py</code>. Cada operación se convierte en AST del núcleo mediante una de 98 reglas registradas con <code>@handles(section, name)</code> (las seis reglas de las operaciones de robótica están en <code>irgen/robotics_ops.py</code>, y las reglas de punto fijo, incluida <code>fxcast</code>, están en <code>irgen/fxexpand.py</code>). El AST tiene un pequeño conjunto de expresiones (constantes, variables, valores indexados, operadores binarios y unarios, llamadas, selecciones y conversiones) y de sentencias (asignaciones, declaraciones, <code>if</code>, <code>for</code> de rango constante, llamadas y comentarios).</li>
+<li><strong>Nodos enteros:</strong> la aritmética de punto fijo añade seis expresiones que llevan un tipo entero <math display="inline"><mrow><mi>s</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math> o <math display="inline"><mrow><mi>u</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math>, con <math display="inline"><mrow><mn>1</mn><mo>≤</mo><mi>W</mi><mo>≤</mo><mn>128</mn></mrow></math>: <code>Resize</code> (una extensión exacta, o un estrechamiento que cabe), <code>Wrap</code> (envolvimiento en complemento a dos, el único nodo que pierde bits), <code>Shl</code> y <code>Shr</code> (desplazamientos por una constante de al menos 1, donde <code>Shr</code> es la división por redondeo hacia abajo), <code>Mask</code> (los <math display="inline"><mrow><mi>n</mi></mrow></math> bits bajos) e <code>IBin</code> (<code>+</code>, <code>-</code> o <code>*</code>). El valor de cada nodo es su entero exacto. El ancho de un nodo es el más pequeño que contiene el intervalo exacto de su valor, que el expansor sigue para cada expresión. Los dos operandos de un <code>IBin</code> ya tienen su tipo, así que un impresor no necesita reglas de promoción. Los pasos de recuantización y saturación son macros construidas con estos nodos, según ADR-0068. Un ancho superior a 128 bits se rechaza (G604), y una conversión implícita entre tipos se rechaza (G802).</li>
+<li><strong>Estructura de paso:</strong> el expansor construye <code>sample</code> (las salidas principales en <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub></mrow></math>), <code>advance</code> (la actualización, luego las etapas de Runge-Kutta hasta <math display="inline"><mrow><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math> y <math display="inline"><mrow><mi>k</mi><mo>←</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></math>) y <code>step</code>, que ejecuta <code>sample</code>, lee las salidas y después ejecuta <code>advance</code>. Todos los backends usan el mismo orden.</li>
+<li><strong>Rechazos:</strong> un prefijo que no es un identificador (G107); un error interno o una operación sin forma imprimible (G801 a G805); un ancho de punto fijo superior a 128 bits (G604).</li>
+</ul>
+<h3 id="29-impresión-por-backend">2.9 Impresión por backend</h3>
+<ul>
+<li><strong>Entrada:</strong> el plan del programa. <strong>Salida:</strong> un texto por cada archivo del lenguaje.</li>
+<li><strong>Código:</strong> <code>irgen/backends/&lt;language&gt;.py</code>. Cada uno tiene una función <code>generate(ir, prefix)</code> y un <code>Dialect</code>, el impresor de un lenguaje. Los backends de C y C++ comparten <code>backends/_cfamily.py</code>. <code>backends/_util.py</code> contiene las funciones auxiliares, como <code>float_text</code>.</li>
+<li><strong>Literales:</strong> un número finito se escribe con <code>repr</code> (el texto más corto que se lee de vuelta como el mismo double). NaN e infinito usan las constantes del lenguaje: <code>math.nan</code> e <code>_inf</code> en Python, <code>NAN</code> e <code>INFINITY</code> en C y C++, <code>f64::NAN</code> y <code>f64::INFINITY</code> en Rust.</li>
+<li><strong>Nombres y texto:</strong> los identificadores vienen de la IR validada y no deben ser una palabra reservada (<code>RESERVED_IDS</code> en <code>ir.py</code>). Los comentarios y las cadenas se generan con <code>safe_text</code>, que sustituye comillas, barras invertidas, marcadores de comentario, llaves y caracteres no ASCII, así que el nombre de un bloque no puede cerrar un comentario.</li>
+<li><strong>Trazabilidad:</strong> cada operación va precedida de un comentario con su número, nombre, tipo e id de bloque, con el marcador de comentario del lenguaje. Véase el ejemplo de abajo.</li>
+<li><strong>Archivos:</strong> los archivos de cada lenguaje se listan en <a href="../../code-generation/#files-and-entry-points" rel="nofollow ugc noopener noreferrer">Archivos y puntos de entrada</a>.</li>
+<li><strong>Unidades (<code>codegen.references = modules</code>):</strong> el programa raíz tiene un miembro por cada instancia, y cada unidad se imprime una vez desde <code>build_unit</code> como <code>&lt;prefix&gt;_&lt;unit&gt;.&lt;ext&gt;</code> (C: <code>.h</code> y <code>.c</code>; C++: <code>.hpp</code>; Rust: <code>.rs</code> con un <code>mod</code> por cada una en <code>main.rs</code>; Julia: <code>.jl</code>, un submódulo incluido primero la unidad llamada; Python: <code>.py</code>), con las funciones auxiliares que comparten en <code>&lt;prefix&gt;_support.&lt;ext&gt;</code>. Una llamada es <code>&lt;unit&gt;.outputs(k, t, X, xo, major)</code>, <code>derivative</code> o <code>update</code>: <code>X[xo + i]</code> es el segmento de la instancia en el vector de estados. Los backends HDL rechazan las unidades (G811). La disposición está en la <a href="../../code-generation/#referenced-models-as-modules" rel="nofollow ugc noopener noreferrer">guía</a> y en el ADR 0084.</li>
+<li><strong>Hardware:</strong> los impresores de VHDL y SystemVerilog son un tipo de backend distinto, con sus propias comprobaciones antes de imprimir ningún texto. Se describen en la sección 2.12.</li>
+</ul>
+<p><img alt="Un bloque seguido de principio a fin: el bloque Sum del paso PID, como operación SCIR, como AST del núcleo y luego como C" decoding="async" height="479" loading="lazy" src="../../../../../static/guides/codegen-trace.svg" width="1040"/></p>
+<p><em>Leyenda: el bloque Sum de <a href="../../../../../examples/pid_step/es/" rel="nofollow ugc noopener noreferrer">pid_step</a> se sigue de izquierda a derecha. La primera caja es el bloque en el modelo con su id. La segunda es la operación SCIR en la sección <code>output</code>, con sus dos entradas y sus signos. La tercera es el AST del núcleo de la operación: una asignación que suma las dos entradas con sus signos. La última caja es la línea de C impresa para ella, después del comentario de trazabilidad que nombra el bloque.</em></p>
+<p>Para <code>pid_step</code>, el programa C imprime esto para el bloque Sum (la línea de comentario y la asignación, del archivo real):</p>
+<pre tabindex="0"><code class="language-c">    // 3. Sum (Sum) [block 2]
+    s-&gt;s2_0 = (0.0 + (1.0 * s-&gt;s1_0)) + ((-1.0) * s-&gt;s4_0);
+</code></pre>
+<p>El programa Python imprime la misma operación como <code>self.s2_0 = ((0.0 + (1.0 * self.s1_0)) + ((-1.0) * self.s4_0))</code>. Los números son los mismos, y solo cambia la sintaxis.</p>
+<p><strong>Las opciones <code>python</code>.</strong> El objeto <code>codegen.python</code> del archivo del modelo (validado una vez por <code>PythonOptions.parse</code> en <code>irgen/backends/python.py</code>, como <code>HdlOptions.parse</code> hace con <code>hdl</code>) tiene dos claves: <code>arrays</code> (<code>none</code> o <code>numpy</code>) y <code>results</code> (<code>none</code>, <code>list</code>, <code>numpy</code>, <code>pandas</code>, <code>polars</code> o <code>pyarrow</code>). Un valor que no es un objeto, o una clave desconocida, se rechaza con G104; un valor incorrecto, con G111; y <code>arrays = array-api</code> (reservado), con G117. Los valores por defecto imprimen el archivo descrito arriba, byte a byte. La línea de comandos las fija con <code>--python-arrays</code> y <code>--python-results</code>, y la herramienta MCP <code>generate_code</code> con su argumento <code>python</code>. <code>arrays = numpy</code> guarda las señales de vector y matriz como arrays de NumPy y vectoriza los bucles simples elemento a elemento; <code>results</code> añade un <code>run(steps, inputs, model)</code> que devuelve la trayectoria en el contenedor elegido, y un <code>requirements.txt</code> que nombra la biblioteca (el SBOM también la lista). La guía de usuario tiene los detalles y la salida real: <a href="../../code-generation/02-settings-and-program/#numpy-and-data-frames-in-python-python" rel="nofollow ugc noopener noreferrer">NumPy y data frames en Python</a>. El diseño es el ADR 0089 (<code>docs/adr/0089-python-codegen-options-arrays-and-results-run-and-requirements-txt.md</code>).</p>
+<p><strong>Anotaciones de tipo.</strong> <code>python.annotations</code> (por defecto <code>true</code>) escribe anotaciones de tipo: campos, firmas, funciones auxiliares y variables locales tipados, constantes <code>Final</code>, un <code>In</code> y un <code>Out</code> tipados para la disposición struct, y el tipo que devuelve <code>run()</code>. No necesitan ninguna biblioteca (solo el módulo estándar <code>typing</code>; los tipos de NumPy, pandas, Polars y PyArrow se importan solo bajo <code>TYPE_CHECKING</code>) y no cambian ningún resultado, y el archivo generado pasa <code>mypy --strict</code>. <code>false</code> escribe el archivo como era antes de la opción. Se fija con <code>--python-annotations on|off</code>, con la casilla <strong>Type annotations</strong> del grupo Python de la pestaña del destino, o con <code>annotations</code> en el argumento <code>python</code> de la herramienta MCP <code>generate_code</code>.</p>
+<p><strong>Comprobación de tipos.</strong> <code>python.typecheck</code> (<code>off</code>, <code>mypy</code> o <code>pyright</code>; por defecto <code>off</code>) ejecuta un verificador de tipos sobre los archivos Python generados una vez escritos (<code>irgen/typecheck.py</code>): un proceso hijo con su propio grupo de procesos y una carpeta temporal, <code>-I -X utf8</code> para mypy, un límite de 120 s y un tope de 4 MB en su salida, sin pasar nada por un shell. <code>pyright</code> solo se usa si está en <code>PATH</code> (sin <code>npx</code>, sin instalar nada). El resultado es <code>report["typecheck"]</code>, con el estado <code>ok</code>, <code>errors</code>, <code>skipped</code> (la herramienta no está instalada), <code>timeout</code> o <code>failed</code>, y los hallazgos con archivo, línea, columna, gravedad, código y mensaje (como máximo 200). La generación termina bien aunque el verificador encuentre errores. Véase <a href="../../code-generation/02-settings-and-program/#comprobación-de-tipos-del-python-generado" rel="nofollow ugc noopener noreferrer">Comprobación de tipos del Python generado</a>. No necesita aprobación: solo lee el texto de los archivos generados y nunca los ejecuta. Su entorno se limpia (no se pasan <code>MYPYPATH</code>, <code>MYPY_*</code> ni <code>PYRIGHT_PYTHON_*</code>), las directivas de comentario de los verificadores se inutilizan en la copia que lee, un archivo que escribe está limitado a 16 MB en POSIX (en Windows no hay ese límite) y un tiempo límite detiene todo su árbol de procesos en Windows; <code>pyright</code> no se toma de entradas de <code>PATH</code> vacías, relativas, de la carpeta actual o de la carpeta del modelo.</p>
+<h3 id="210-salida-informe-e-historial">2.10 Salida, informe e historial</h3>
+<ul>
+<li><strong>Código:</strong> <code>write_outputs</code> y <code>safe_target</code> en <code>irgen/options.py</code>. Cada archivo se escribe bajo <code>&lt;model folder&gt;/&lt;out_dir&gt;/&lt;language&gt;/</code>. Una ruta que saldría de la carpeta del modelo, mediante <code>..</code> o un enlace simbólico, se rechaza (G109). Un archivo que ya contiene el mismo texto no se vuelve a escribir (<code>write_text_if_changed</code>).</li>
+<li><strong>Resultado:</strong> <code>api.run</code> devuelve el resultado: los archivos, la tabla de trazabilidad (<code>blocks</code>, una entrada por id de bloque, con nombre y tipo), la interfaz (entradas y salidas), las listas <code>unsupported</code> y <code>stubbed</code> con sus códigos, y las notas.</li>
+<li><strong>Informe e historial:</strong> la aplicación guarda cada ejecución en el proyecto, así que un informe anterior se puede volver a mostrar (ADR 0047, y la sección <a href="../../code-generation/#reopening-an-earlier-report-the-history" rel="nofollow ugc noopener noreferrer">historial</a> de la guía práctica).</li>
+</ul>
+<h3 id="211-componente-de-co-simulación-y-modelo-de-comparación-opcional">2.11 Componente de co-simulación y modelo de comparación (opcional)</h3>
+<ul>
+<li><strong>Entrada:</strong> un alcance, y al menos uno de C, Rust o Python entre los lenguajes.</li>
+<li><strong>Salida:</strong> un envoltorio para cada uno de esos lenguajes (<code>&lt;prefix&gt;_cosim</code>), y un modelo de comparación <code>&lt;prefix&gt;_compare.json</code> en el que la parte original y la parte generada se ejecutan lado a lado con una comprobación.</li>
+<li><strong>Código:</strong> <code>wrappers</code>, <code>harness</code> y <code>check_overwrite</code> en <code>irgen/cosim.py</code>. El envoltorio está alineado: su primer <code>step</code> responde ceros y cada <code>step</code> posterior responde con el valor de un paso antes, tal como lo hacen un Zero-Order Hold y un Unit Delay en el original. La tolerancia es <code>codegen.cosim.tolerance</code>, por defecto <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math>.</li>
+<li><strong>Puertos vectoriales y matriciales:</strong> un puerto vectorial o matricial del componente es un puerto del bloque Co-Simulation, y su forma procede de <code>in_dims</code> y <code>out_dims</code>. Las estructuras generadas ya guardan cada elemento aplanado, por filas, así que el envoltorio solo cuenta elementos, y el modelo de comparación compara las salidas tras un Mux que las aplana en el mismo orden.</li>
+<li><strong>Rechazos:</strong> sin alcance (G908); sin C, Rust ni Python (G905); el alcance no está en el nivel superior (G902); un puerto no es double (G904); la comparación necesita el modelo y no un <code>.scir.json</code> (G907); un archivo que el generador no escribió se sobrescribiría (G906); una ruta relativa de un comando no se puede mover (G901).</li>
+</ul>
+<p><img alt="Comparación de co-simulación: el modelo original y el componente generado, con la comprobación" decoding="async" height="380" loading="lazy" src="../../../../../static/guides/codegen-cosim.svg" width="1040"/></p>
+<p><em>Leyenda: un único estímulo alimenta dos ramas. La rama "Original" son los bloques propios de la parte, con un Zero-Order Hold en sus entradas y un Unit Delay en sus salidas. La rama "Generated" es un bloque Co-Simulation que ejecuta el envoltorio generado, una rama por cada lenguaje. Un Sum toma la diferencia entre las dos salidas, y un bloque Check Tracking con la tolerancia (por defecto <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math>) la comprueba. El Scope muestra la diferencia.</em></p>
+<h3 id="212-backend-de-hardware-vhdl">2.12 Backend de hardware: VHDL</h3>
+<p>Esta sección cubre los dos backends de lenguajes de descripción de hardware, VHDL y SystemVerilog. Imprimen un circuito y no un programa. Forman un grupo aparte, <code>HDL_LANGUAGES</code> en <code>irgen/backends/__init__.py</code>, y no están en el conjunto de software por defecto. Elija VHDL con <code>--languages vhdl</code> y SystemVerilog con <code>--languages verilog</code> (o <code>codegen.languages</code>). El diseño y las reglas numéricas en que se apoyan están en el ADR 0073 (<code>docs/adr/0073-hdl-generation-vhdl-and-verilog-from-scir.md</code>). El código VHDL está en <code>irgen/backends/vhdl.py</code>, y el de SystemVerilog en <code>irgen/backends/verilog.py</code>. Ambos usan el plan común de <code>irgen/backends/_hdl.py</code>.</p>
+<p>Las reglas siguientes se aplican a los dos lenguajes:</p>
+<ul>
+<li><strong>Solo modelos de punto fijo.</strong> Cada señal, estado, parámetro y puerto debe ser de punto fijo o booleano. Uno de tipo double o int32 se rechaza (G605).</li>
+<li><strong>Los modelos multitasa se generan.</strong> Una operación que se ejecuta en cada r-ésimo paso base recibe un contador módulo-r <code>rc_&lt;r&gt;</code> y una bandera <code>hit_&lt;r&gt;</code> (verdadera en los pasos 0, r, 2r, ...); el contador avanza solo en un ciclo <code>ce</code>, y reset lo pone a cero. Las salidas mantienen su último valor entre dos aciertos, y hay una fila de resultado por cada paso base, así que las filas son las mismas que las del motor.</li>
+<li><strong>Solo modelos discretos.</strong> Un modelo con estados continuos se rechaza (G307). Discretícelo primero.</li>
+<li><strong>Solo los bloques que aceptan los impresores.</strong> Un bloque sin reducción HDL se rechaza (G417), y una ROM demasiado grande se rechaza (G518). Los impresores no imprimen tiempo, constantes flotantes ni negaciones, así que esas se rechazan (G807).</li>
+<li><strong>Los rechazos van primero.</strong> El plan comprueba G307, G417, G605 y G518 en ese orden, antes de imprimir cualquier texto, así que un modelo rechazado no escribe ningún archivo.</li>
+<li><strong>Puertos y temporización.</strong> La entidad tiene los puertos <code>clk</code>, un reset (<code>rst</code>, o <code>rst_n</code> cuando el reset es activo en bajo) y <code>ce</code>, luego las entradas y las salidas. Por defecto el reset es síncrono y activo en alto. Cuando <code>ce</code> es 0, cada registro mantiene su valor. Las salidas están registradas, así que la latencia es de un ciclo <code>ce</code> en los dos lenguajes, y la cabecera generada lo indica. Cualquier cosa que lea las salidas debe contar con ese ciclo. Las opciones <code>hdl</code> de abajo cambian el reset, quitan <code>ce</code> o dejan fuera el banco de pruebas.</li>
+</ul>
+<p><strong>Las opciones <code>hdl</code>.</strong> El objeto <code>codegen.hdl</code> del archivo de modelo (lo valida una única función, <code>HdlOptions.parse</code> en <code>irgen/backends/_hdl.py</code>, que llaman el analizador de opciones y los dos backends HDL, así que también se comprueba una llamada directa a la API). Las claves se combinan una a una: el objeto de opciones de una llamada refina la sección del modelo. El informe repite los valores efectivos como <code>report["hdl"]</code> cuando se genera un lenguaje HDL. Un valor que no es un objeto, o una clave desconocida, se rechaza con G104. Un valor incorrecto se rechaza con G111. Los valores por defecto imprimen exactamente los archivos descritos arriba. La línea de comandos los fija con <code>--hdl-reset</code>, <code>--hdl-reset-active</code>, <code>--hdl-ce</code>, <code>--hdl-testbench</code> y <code>--hdl-dialect</code>, y la herramienta MCP <code>generate_code</code> con su argumento <code>hdl</code>.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Clave</th>
+<th>Por defecto</th>
+<th>Valores</th>
+<th>Efecto en el texto impreso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reset</code></td>
+<td><code>"sync"</code></td>
+<td><code>sync</code>, <code>async</code></td>
+<td><code>sync</code>: el reset se comprueba dentro del flanco de reloj. <code>async</code>: el reset se comprueba primero y el proceso también es sensible a él, así que un reset activo carga el estado inicial de inmediato, sin flanco de reloj (VHDL <code>process (clk, rst)</code> con <code>if rst = '1' then ... elsif rising_edge(clk) then</code>; SystemVerilog <code>always_ff @(posedge clk or posedge rst)</code>)</td>
+</tr>
+<tr>
+<td><code>reset_active</code></td>
+<td><code>"high"</code></td>
+<td><code>high</code>, <code>low</code></td>
+<td><code>high</code>: el puerto <code>rst</code>, activo a 1. <code>low</code>: el puerto <code>rst_n</code>, activo a 0 (<code>if rst_n = '0'</code>, en SystemVerilog <code>if (!rst_n)</code>, y <code>negedge rst_n</code> para un reset asíncrono). <code>rst_n</code> se añade a los nombres reservados</td>
+</tr>
+<tr>
+<td><code>ce</code></td>
+<td><code>true</code></td>
+<td><code>true</code>, <code>false</code></td>
+<td><code>false</code>: sin puerto <code>ce</code> ni comprobación de <code>ce</code>. Cada flanco de subida del reloj avanza un paso, la cabecera lo indica, y el banco de pruebas no tiene señal <code>ce</code></td>
+</tr>
+<tr>
+<td><code>testbench</code></td>
+<td><code>true</code></td>
+<td><code>true</code>, <code>false</code></td>
+<td><code>false</code>: solo se escribe el archivo de diseño, sin archivo <code>_tb</code> ni <code>_stim.csv</code></td>
+</tr>
+<tr>
+<td><code>dialect</code></td>
+<td><code>"systemverilog"</code></td>
+<td><code>systemverilog</code>, <code>verilog2005</code></td>
+<td><code>systemverilog</code>: SystemVerilog-2012, archivos <code>.sv</code>. <code>verilog2005</code>: Verilog plano (IEEE 1364-2005), archivos <code>.v</code>, para herramientas que solo leen Verilog. Los puertos, el comportamiento y los números son los mismos (véase más abajo el dialecto Verilog-2005)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los dos estilos de reset solo se diferencian cuando el reset cambia entre dos flancos de reloj. Un reset síncrono espera al siguiente flanco. Uno asíncrono actúa en cuanto se activa (IEEE 1076-2008 14.7.3.4 y 11.3 para VHDL, donde un proceso se ejecuta ante un evento en una señal de su lista de sensibilidad; IEEE 1800-2017 9.4.2 para SystemVerilog, donde <code>posedge rst</code> o <code>negedge rst_n</code> en el control de eventos arranca el bloque). Soltar un reset asíncrono no ejecuta nada. El banco de pruebas mantiene el reset durante dos flancos de reloj y luego lo suelta entre flancos, en todas las variantes. Un diseño con reset asíncrono debe tener su reset liberado de forma síncrona por la lógica que lo rodea, como es habitual en los diseños para FPGA (la retirada del reset cerca de un flanco de reloj es un asunto de temporización que esta herramienta no analiza).</p>
+<h4 id="vhdl">VHDL</h4>
+<p>VHDL-2008, seleccionado con <code>--languages vhdl</code>. Los archivos van en <code>&lt;out_dir&gt;/vhdl/</code>, con <code>&lt;prefix&gt;</code> como prefijo de archivo:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;prefix&gt;.vhd</code></td>
+<td>La entidad: un proceso con reloj que contiene cada señal, estado y parámetro</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_tb.vhd</code></td>
+<td>Un banco de pruebas autotemporizado. Lee el archivo de estímulos y maneja la entidad</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_stim.csv</code></td>
+<td>El estímulo: una cabecera <code>k,&lt;inputs&gt;</code> y una fila con los valores por defecto de los Inport. El banco de pruebas repite la última fila para cada muestra posterior, así que para una ejecución más larga, edite este archivo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dos comprobaciones examinan el texto impreso, y ninguna necesita que el banco de pruebas se ejecute antes:</p>
+<ul>
+<li><strong>La comprobación del evaluador siempre se ejecuta.</strong> Un evaluador de subconjunto sin herramientas lee el VHDL impreso y compara su resultado, bit a bit, con el oráculo <code>irgen.fxref</code>, que interpreta el mismo programa de punto fijo. No necesita simulador.</li>
+<li><strong>La prueba NVC ejecuta el banco de pruebas.</strong> Compila y ejecuta el banco de pruebas con NVC y compara el resultado con el oráculo y con el evaluador. Cuando <code>nvc</code> no está en el <code>PATH</code>, la prueba se omite con un mensaje que la nombra. El ADR 0073 prevé que el CI instale NVC en Linux.</li>
+</ul>
+<p>Las señales de VHDL empiezan en 0 desde sus declaraciones, así que el diseño está definido antes del primer flanco de reset.</p>
+<h4 id="systemverilog">SystemVerilog</h4>
+<p>SystemVerilog-2012 (IEEE 1800-2012 o 1800-2017), seleccionado con <code>--languages verilog</code>. El dialecto Verilog-2005 se selecciona con la opción <code>dialect</code> (véase más abajo el dialecto Verilog-2005). Los archivos van en <code>&lt;out_dir&gt;/verilog/</code>, con <code>&lt;prefix&gt;</code> como prefijo de archivo (<code>.sv</code>, o <code>.v</code> para Verilog-2005):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;prefix&gt;.sv</code></td>
+<td>El módulo: un bloque <code>always_ff</code> que contiene cada señal, estado y parámetro. Empieza con <code>`timescale 1ns/1ps</code> y <code>`default_nettype none</code></td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_tb.sv</code></td>
+<td>Un banco de pruebas autotemporizado. Lee el archivo de estímulos, maneja el módulo y escribe los resultados</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_stim.csv</code></td>
+<td>El estímulo, en el mismo formato que el archivo VHDL: una cabecera <code>k,&lt;inputs&gt;</code> y una fila con los valores por defecto de los Inport</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;_hdl.csv</code></td>
+<td>Lo escribe el banco de pruebas cuando se ejecuta, no la generación de código: la cabecera <code>k,&lt;outputs&gt;</code> y STEPS + 1 filas, con los enteros almacenados en decimal</td>
+</tr>
+</tbody>
+</table></div>
+<p>El banco de pruebas lee el estímulo con <code>$fgets</code>, una línea cada vez, y convierte cada campo con <code>sc_dec_read</code>. Es un lector con signo de 128 bits, así que los valores de 64 bits se leen bien. No se usa <code>$fscanf</code> para ellos.</p>
+<p>El impresor nunca deja un ancho al contexto, porque Verilog dimensiona una expresión a partir de la expresión que la rodea. Las reglas de impresión son:</p>
+<ul>
+<li><strong>Extensión explícita.</strong> Cada operando se redimensiona al ancho del resultado antes del operador. Una extensión con ceros se imprime como <code>{{n{1'b0}}, a}</code> y una extensión de signo como <code>{{n{a[W-1]}}, a}</code>, así que el ancho y el signo quedan escritos.</li>
+<li><strong>Multiplicar a 2W.</strong> Un producto se forma con el doble de ancho. Primero los dos operandos se extienden a temporales, así que el producto de los valores extendidos es el producto exacto de los originales.</li>
+<li><strong>ROM de vector empaquetado.</strong> Una tabla es un vector empaquetado. Primero se copia a una variable de módulo <code>&lt;rom&gt;_v</code> mediante una asignación continua, porque algunas herramientas manejan mal una selección sobre una constante. Cada búsqueda es una selección indexada de parte de esa copia.</li>
+<li><strong>Literales con tamaño.</strong> Cada constante tiene tamaño, por ejemplo <code>32'sd3</code> u <code>8'h2a</code>. Un literal sin tamaño dimensionaría toda la expresión, así que ninguno se imprime dentro de un operador.</li>
+</ul>
+<p>El estado es <code>x</code> en un simulador de 4 estados hasta el primer flanco de reset, porque el reset es síncrono y los registros no tienen valor por defecto declarado. VHDL empieza en 0 desde sus declaraciones, así que los dos difieren antes del reset. Haga un reset del módulo antes de leer sus salidas.</p>
+<p>Las comprobaciones:</p>
+<ul>
+<li><strong>La comprobación del evaluador siempre se ejecuta.</strong> <code>python/tests/sv_subset.py</code> es un evaluador de subconjunto sin herramientas. Lee el SystemVerilog impreso y compara su resultado, bit a bit, con el oráculo <code>irgen.fxref</code>. No necesita simulador.</li>
+<li><strong>La prueba con Icarus Verilog ejecuta el banco de pruebas.</strong> Compila y ejecuta el banco de pruebas con <code>iverilog</code> y <code>vvp</code>. Cuando no están en el <code>PATH</code>, la prueba se omite con el motivo "Icarus Verilog not installed (iverilog/vvp not on PATH): SystemVerilog testbench not run".</li>
+<li><strong>La prueba con Verilator analiza el módulo.</strong> Ejecuta <code>verilator --lint-only</code>. Cuando <code>verilator</code> no está en el <code>PATH</code>, la prueba se omite con el motivo "Verilator not installed (verilator not on PATH): SystemVerilog lint not run".</li>
+<li><strong>La prueba con Yosys sintetiza el módulo.</strong> Ejecuta <code>yosys</code> sobre la salida Verilog-2005 y sobre la salida SystemVerilog (<code>read_verilog -sv</code>), para los ocho conjuntos de opciones y los tres modelos de la prueba de Icarus: <code>proc</code>, <code>opt</code>, <code>synth -run begin:fine</code> y <code>check -assert</code>. Comprueba que un reset asíncrono infiere flip-flops <code>$adff</code> y que uno síncrono no. El paso <code>abc</code> a nivel de puertas no se ejecuta (tarda minutos en los multiplicadores de 64 bits). Cuando <code>yosys</code> no está en el <code>PATH</code>, la prueba se omite con el motivo "Yosys not installed (yosys not on PATH): synthesis smoke test not run".</li>
+<li><strong>El CI ejecuta las pruebas de simulador.</strong> El flujo instala Icarus Verilog, Verilator y Yosys. En una máquina sin ellos esas pruebas se omiten, y la comprobación del evaluador es la prueba que se ejecuta en todos los entornos.</li>
+</ul>
+<h4 id="dialecto-verilog-2005">Dialecto Verilog-2005</h4>
+<p><code>"hdl": {"dialect": "verilog2005"}</code> imprime el mismo diseño como Verilog plano (IEEE 1364-2005), para herramientas que solo leen Verilog. Los archivos son <code>&lt;prefix&gt;.v</code> y <code>&lt;prefix&gt;_tb.v</code>, y el archivo de estímulos no cambia. Los puertos, los estilos de reset, la latencia y los números son los mismos. Es el mismo impresor, con estas diferencias:</p>
+<ul>
+<li><code>logic</code> pasa a <code>reg</code> (una variable o una salida) o <code>wire</code> (una entrada, o la copia de tabla <code>&lt;rom&gt;_v</code>), por ejemplo <code>reg signed [15:0]</code>.</li>
+<li><code>always_ff</code> pasa a <code>always @(...)</code>.</li>
+<li><code>int</code> pasa a <code>integer</code>, y una variable de bucle es un <code>integer</code> declarado en el módulo, no dentro del <code>for</code>.</li>
+<li><code>localparam logic [7:0] p</code> pasa a <code>localparam [7:0] p</code> (<code>localparam signed [7:0] p</code> para un valor con signo).</li>
+<li>El banco de pruebas usa <code>reg</code> y <code>wire</code>, y las variables locales de <code>sc_dec_read</code> son <code>reg</code>.</li>
+</ul>
+<p>Los literales con tamaño, <code>$signed</code>, las selecciones <code>+:</code>, <code>$fgets</code> y <code>$fwrite</code> existen todos en Verilog-2005, así que no se cambian. Un <code>integer</code> es una variable de 4 estados que empieza en <code>x</code>, mientras que un <code>int</code> empieza en 0. El impresor escribe cada variable antes de leerla, así que ningún resultado cambia.</p>
+<p>La prueba de Icarus también compila este dialecto con <code>iverilog -g2005</code>, que rechaza las palabras de SystemVerilog, y compara sus filas con el oráculo. El evaluador también lee este texto, y la prueba de Yosys lo sintetiza.</p>
+<h4 id="temporización-y-un-ejemplo-completo">Temporización y un ejemplo completo</h4>
+<p>Un paso de muestra del modelo es un flanco de subida de reloj con <code>ce = 1</code>. Maneje <code>ce</code> con un pulso por cada periodo de muestra (para un modelo con paso de 0.01 s y un reloj de 100 MHz, un pulso cada 1 000 000 de relojes), o átelo a 1 y dé reloj al diseño a la tasa de muestreo.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Entradas leídas</th>
+<th>Salidas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reset (<code>rst</code> = 1 en un flanco)</td>
+<td>ninguna</td>
+<td>0; los registros cargan el estado inicial; el siguiente paso de muestra es k = 0</td>
+</tr>
+<tr>
+<td>El k-ésimo flanco de subida con <code>ce</code> = 1</td>
+<td>la fila k del estímulo</td>
+<td>tras el flanco: la fila k de la simulación (un ciclo de latencia)</td>
+</tr>
+<tr>
+<td>Un flanco de subida con <code>ce</code> = 0</td>
+<td>ninguna</td>
+<td>sin cambios; cada registro mantiene su valor</td>
+</tr>
+</tbody>
+</table></div>
+<p>El ejemplo <a href="../../../#example-fixed_point_hdl_controller" rel="nofollow ugc noopener noreferrer">Controlador de punto fijo como VHDL y Verilog</a> genera un paso bajo de segundo orden de punto fijo y un PID con saturación de salida (entradas de 16 bits, salida de 24 bits). Sus diseños en VHDL-2008, SystemVerilog y Verilog-2005 coinciden con el motor en 401 de 401 muestras, en los evaluadores sin herramientas, en NVC y en Icarus Verilog. Yosys informa de 120 celdas tras <code>proc</code> y <code>opt</code> (5 <code>$mul</code>, 5 flip-flops <code>$sdffe</code>) y de 198 tras la síntesis gruesa. La página tiene la interfaz, los comandos y cada número de la ejecución.</p>
+<h3 id="213-verify-comparación-análisis-hdl-y-estimación-de-yosys-opcional">2.13 Verify: comparación, análisis HDL y estimación de Yosys (opcional)</h3>
+<ul>
+<li><strong>Entrada:</strong> un resultado generado y la petición <code>--verify</code> (la casilla <strong>Verify</strong> de la aplicación; la herramienta MCP la ignora con una nota, porque ejecuta el código generado y las herramientas HDL).</li>
+<li><strong>Salida:</strong> <code>verify</code> (<code>ok</code> y una lista de <code>checks</code>), <code>hdl_check</code>, <code>yosys</code>, y el estado <code>check_passed</code> o <code>check_failed</code> (código de salida 3 en la línea de comandos). Los archivos se escriben en todos los casos.</li>
+<li><strong>Código:</strong> <code>_Verify</code>, <code>_run_comparison</code>, <code>_hdl_check</code> y <code>_yosys</code> en <code>irgen/api.py</code>; <code>estimate</code> y <code>cell_counts</code> en <code>irgen/yosys.py</code>.</li>
+<li><strong>Comparación:</strong> con un alcance y C, Rust o Python entre los lenguajes, el modelo de comparación de 2.11 se genera aunque el destino no pida co-simulación, y se ejecuta mediante el motor; sus bloques Check Tracking son el veredicto. Sin ellos, la comprobación <em>no se ejecuta</em>, con el motivo indicado.</li>
+<li><strong>Análisis HDL:</strong> <code>aicodegen.check_hdl</code> sobre cada lenguaje HDL (los archivos SystemVerilog se analizan como SystemVerilog).</li>
+<li><strong>Yosys:</strong> <code>estimate(files, top)</code> escribe el Verilog en una carpeta temporal e inicia <code>yosys -q -p</code> con una lista de argumentos, sin shell y con un límite de tiempo. <code>synth -run begin:fine; stat -width</code> da los bits de flip-flop (el ancho está en el nombre de la celda, por ejemplo <code>$sdffe_24</code>), los multiplicadores (<code>$mul</code>, <code>$macc</code>) y los sumadores (<code>$alu</code>, <code>$add</code>, <code>$sub</code>). <code>synth; abc -lut 6; stat</code> da las LUT con un límite de 60 s; si se agota el tiempo, el recuento de LUT es <code>null</code> y el mensaje dice <em>LUTs not estimated: timed out</em>. Un destino con VHDL y sin Verilog recibe Verilog-2005 impreso desde la misma SCIR (<code>testbench</code> desactivado). Sin Yosys, <code>ok</code> es <code>null</code> con <em>Yosys not installed</em>, lo que no es un fallo. Un diseño que Yosys no puede leer ni sintetizar tiene <code>ok: false</code> y falla la comprobación.</li>
+<li><strong>Python <code>run()</code>:</strong> para un destino Python con <code>results</code> distinto de <code>none</code> (no hace falta un scope), un proceso hijo (<code>python -I</code>) importa el módulo generado, llama a <code>run()</code> y compara cada valor del contenedor con una referencia hecha avanzando a mano un <code>Model</code> nuevo, bit a bit (<code>_python_run_check</code> en <code>irgen/api.py</code>). Una biblioteca que no está instalada deja la comprobación como <em>no se ejecuta</em>, nunca como fallo; el límite es de 120 s. Para <code>pid_step</code> con <code>--python-results pandas</code>, la comprobación informa: <em>Python run() (pandas): run() returned 10001 rows and 3 columns equal to the stepped Model's, bit for bit</em>.</li>
+</ul>
+<p>Para el ejemplo anterior, <code>irgen examples/fixed_point_hdl_controller.json --verify</code> informó de 120 bits de flip-flop, 8 multiplicadores, 31 sumadores y 1756 LUT6 con Yosys 0.71. El recuento de LUT y los tipos de celda dependen de la versión de Yosys.</p>
+<h3 id="214-c-entero-para-modelos-de-punto-fijo">2.14 C entero para modelos de punto fijo</h3>
+<ul>
+<li><strong>Entrada:</strong> un IR con señales, estados o parámetros de punto fijo, para el lenguaje C. <strong>Salida:</strong> <code>&lt;p&gt;.h</code>, <code>&lt;p&gt;.c</code> y <code>&lt;p&gt;_main.c</code> como siempre, pero el código del paso es código entero sin coma flotante (ADR 0082, #474). La decisión está registrada allí; las reglas numéricas son las del ADR 0072.</li>
+<li><strong>Código:</strong> la expansión es la de la ruta HDL (<code>fxexpand.py</code>, sin una segunda reducción). <code>expand.expr</code> envía los nodos enteros de 2.8 a los métodos del dialecto <code>resize</code>, <code>wrap</code>, <code>shl</code>, <code>shr</code>, <code>mask</code>, <code>ibin</code> e <code>ifloordiv</code>, que la clase base rechaza (G803) y <code>CDialect</code> imprime como expresiones. <code>irgen/backends/_cint.py</code> comprueba antes el modelo. Las funciones auxiliares están en <code>irgen/backends/_support.py</code>.</li>
+<li><strong>Tipos y constantes:</strong> un dtype <math display="inline"><mrow><mi>s</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math> o <math display="inline"><mrow><mi>u</mi><mi>⟨</mi><mi>W</mi><mi>⟩</mi></mrow></math> es el más pequeño de <code>int8_t</code> a <code>uint64_t</code> que contiene <math display="inline"><mrow><mi>W</mi></mrow></math> bits. Una constante es un literal entero exacto para su contenedor (<code>INT64_C</code>, <code>UINT64_C</code>; el mínimo de un tipo se imprime como <code>-N - 1</code> porque su valor absoluto no es una constante del tipo). Una tabla de parámetros es <code>static const int16_t P[] = {enteros almacenados}</code>; <code>ParamSym</code> tiene un <code>dtype</code> para esto.</li>
+<li><strong>Operaciones:</strong> <code>Resize</code> es una conversión. <code>IBin</code> es <code>(CT)(a op b)</code>; los dos operandos ya tienen el tipo, lo que el impresor comprueba. <code>Shl</code> es una multiplicación por la constante <math display="inline"><mrow><msup><mn>2</mn><mi>n</mi></msup></mrow></math> (desplazar a la izquierda un valor negativo es indefinido en C). <code>Mask</code> es un AND en aritmética sin signo. El resto son funciones auxiliares <code>static inline</code>, impresas solo cuando el programa las usa: <code>sc_shr_s64</code> (desplazamiento hacia abajo: <code>a &gt;= 0 ? a &gt;&gt; n : -1 - ((-1 - a) &gt;&gt; n)</code>, y 0 o -1 para <math display="inline"><mrow><mi>n</mi><mo>≥</mo><mn>64</mn></mrow></math>), <code>sc_shr_u64</code>, <code>sc_wrap_s64</code> y <code>sc_wrap_u64</code> (máscara a <math display="inline"><mrow><mi>w</mi></mrow></math> bits y después una extensión de signo que nunca convierte un valor sin signo fuera de rango a un tipo con signo; se admite <math display="inline"><mrow><mi>w</mi><mo>=</mo><mn>64</mn></mrow></math>) y <code>sc_fdiv_s64</code> (división hacia abajo por un divisor de al menos 1). Ninguna operación desplaza un valor negativo, así que ninguna es comportamiento indefinido.</li>
+<li><strong>Sin coma flotante:</strong> los cuerpos de <code>&lt;p&gt;_outputs</code> y <code>&lt;p&gt;_update</code> no tienen <code>double</code>, ni <code>float</code>, ni literal de coma flotante, ni llamada de <code>math.h</code>. El tiempo <code>t</code> (la declaración <code>t0</code>, el argumento <code>t</code> y <code>out-&gt;t</code>) es el único double, y <code>X[1]</code> sigue en el estado. No se incluye <code>&lt;math.h&gt;</code>.</li>
+<li><strong>Puertos:</strong> en la disposición plana, <code>In.u</code> y <code>Out.y</code> son matrices <code>int64_t</code> de enteros almacenados y <code>&lt;p&gt;_input_defaults</code> es una tabla <code>int64_t</code>. En la disposición struct, un campo sin tipo de código tiene el tipo contenedor de su señal, y un tipo de código debe ser el <code>fixdt</code> de la propia señal, como en <code>_hdl_ports</code>. <code>&lt;p&gt;_main.c</code> imprime los enteros almacenados con <code>PRId64</code> (<code>PRIu64</code> para un campo <code>ufix64</code> de la disposición struct), y <code>t</code> conserva <code>%.17g</code>. <code>&lt;p&gt;.h</code> tiene un comentario por columna: <em>stored integer of fixdt(1,16,12); value = stored·2^-12</em>. En el informe, la fila de un puerto conserva <code>type</code> = el <code>fixdt</code> y <code>stored</code> = el tipo C real.</li>
+<li><strong>Modelos mixtos (#591, ADR 0083):</strong> un elemento double junto a elementos de punto fijo sigue siendo double. <code>fxcast</code> convierte double a fixdt (un nodo <code>FromReal</code>, impreso como el cuantizador <code>sc_q_fx...</code> de la interfaz de código) y fixdt a double (un nodo <code>ToReal</code>, impreso como <code>(double)s * 2^-fl</code>); el oráculo los evalúa con el algoritmo de <code>portconv</code> y <code>math.ldexp</code>. Un NaN se convierte en 0 (el motor lanza un error). Los arrays planos son <code>int64_t</code> cuando todos los puertos son de punto fijo o booleanos; si no, son <code>double</code> con el valor real de un puerto de punto fijo (más de 53 bits: G607, use la disposición struct). G601 está retirado.</li>
+<li><strong>Otros lenguajes (#591, enmienda de ADR 0083):</strong> C++, Rust, Julia y Python imprimen los mismos nodos del núcleo y la misma frontera <code>FromReal</code> y <code>ToReal</code>; el programa, las comprobaciones (<code>_cint</code>: G607, G810) y los puertos son los de C. C++ comparte los impresores de C (<code>CFamilyDialect</code>, las funciones <code>sc_*</code>). Rust imprime conversiones <code>as</code>, <code>&gt;&gt;</code> (un desplazamiento igual o mayor que el ancho se pliega a 0 o -1), un wrap como un par de desplazamientos a través de <code>u64</code> e <code>i64</code>, <code>div_euclid</code> para la división con redondeo hacia abajo y <code>wrapping_mul</code> para el desplazamiento a la izquierda, con literales con sufijo (<code>5i16</code>, <code>i64::MIN</code>); <code>+ - *</code> nunca desbordan, así que el código es el mismo con <code>-C overflow-checks=on</code>. Julia imprime <code>x % T</code> para un resize (nunca lanza error), <code>&gt;&gt;</code>, un wrap con <code>reinterpret</code>, <code>fld</code> y constantes con tipo (<code>Int16(5)</code>). Python usa enteros normales: un resize no imprime nada, un wrap es una máscara con extensión de signo y la división con redondeo hacia abajo es <code>//</code>. Los puertos guardan enteros almacenados en todos los lenguajes (un array plano <code>int64</code>, o un campo del tipo contenedor por puerto), el driver los imprime como enteros y las claves <code>stored</code> y <code>numerics</code> del informe son las mismas. <code>python/tests/test_irgen_fixedpoint_langs.py</code> compara los bloques y la frontera de cada lenguaje con el motor, y Rust una vez más con <code>-C overflow-checks=on</code>.</li>
+<li><strong>Rechazos:</strong> G810 para un tipo entero de más de 64 bits en cualquier lenguaje de software (el expansor admite 128; el mensaje nombra el bloque y la anchura). G607 para un tipo de código distinto del de la señal, o un puerto ufix64 en la disposición plana. G812 para una conversión entre punto fijo y <code>single</code> (de y hacia <code>int32</code> y <code>boolean</code> se genera como código entero). Un modelo de punto fijo o mixto no tiene envoltorio de co-simulación: los envoltorios no intercambian enteros almacenados (G904), así que Verify no tiene comparación que ejecutar.</li>
+<li><strong>Verificación:</strong> <code>python/tests/test_irgen_fixedpoint_blocks.py</code> da al C compilado (<code>-std=c99 -O2 -Wall -Wextra</code>, sin advertencias, <code>python/tests/fixedpoint_c.py</code>) los enteros almacenados que el motor vio en los puertos de cada bloque y compara los enteros: cada bloque, los seis redondeos, saturar y dar la vuelta, primero las esquinas y después valores aleatorios con semilla. Una compilación se ejecuta con UBSan y <code>-fno-sanitize-recover</code>. También se compara el Controller del ejemplo HDL. Un tipo de 64 bits junto a otro tipo suele necesitar más de 64 bits en un intermedio y se rechaza (G810).</li>
+</ul>
+<hr/>
+<p><a href="../" rel="nofollow ugc noopener noreferrer">Visión general</a> · <a href="../02-semantics-and-verification/" rel="nofollow ugc noopener noreferrer">Siguiente: Semántica y verificación -&gt;</a></p>
+</div>
+<nav aria-label="Capítulos" class="pager">
+<a class="button button-secondary" href="../" rel="prev">Anterior: Proceso de generación de código: especificación</a><a class="button button-secondary" href="../02-semantics-and-verification/" rel="next">Siguiente: Semántica y verificación</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/code-generation-process/01-pipeline/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../../zh/docs/guides/code-generation-process/01-pipeline/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../../hi/docs/guides/code-generation-process/01-pipeline/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../../fr/docs/guides/code-generation-process/01-pipeline/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

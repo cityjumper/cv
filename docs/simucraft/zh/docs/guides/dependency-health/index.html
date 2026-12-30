@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>依赖健康：项目中的已知漏洞 - SimuCraft 指南</title>
+<meta content="Dependency Health（依赖健康）是一个官方扩展。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/dependency-health" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/dependency-health" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/dependency-health" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/dependency-health" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/dependency-health" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/dependency-health" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/dependency-health" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="依赖健康：项目中的已知漏洞 - SimuCraft 指南" property="og:title"/>
+<meta content="Dependency Health（依赖健康）是一个官方扩展。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/dependency-health" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-verification">验证</a></li>
+<li aria-current="page" lang="zh">依赖健康：项目中的已知漏洞</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">依赖健康：项目中的已知漏洞</h1>
+<p class="lead" lang="zh">Dependency Health（依赖健康）是一个官方扩展。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/dependency-health/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/dependency-health/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/dependency-health/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/dependency-health/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#发送什么以及发送给谁">发送什么，以及发送给谁</a></li>
+<li class="toc-2"><a href="#安装">安装</a></li>
+<li class="toc-2"><a href="#读取的内容">读取的内容</a></li>
+<li class="toc-2"><a href="#立即检查">立即检查</a></li>
+<li class="toc-2"><a href="#阅读视图">阅读视图</a></li>
+<li class="toc-2"><a href="#离线模式与缓存">离线模式与缓存</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+<li class="toc-2"><a href="#后续计划">后续计划</a></li>
+<li class="toc-2"><a href="#相关指南">相关指南</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>Dependency Health</strong>（依赖健康）是一个官方扩展。它读取项目的锁文件，并询问 <a href="https://osv.dev" rel="nofollow ugc noopener noreferrer">OSV</a>（一个公开的漏洞数据库），你锁定的确切软件包是否存在已知问题。它在视图中为每个软件包显示一行，并在状态栏中显示一个徽章。它只提供建议：从不安装、更新或运行任何东西。</p>
+<p>它只在你要求时才检查。后台不会获取任何内容，打开视图只会显示之前一次检查的结果。</p>
+<p>&lt;picture&gt;
+&lt;source media="(prefers-color-scheme: dark)" srcset="../media/dependency-health-dark.png"&gt;
+&lt;img src="../media/dependency-health-light.png" alt="检查之后侧栏中的 Dependency Health 视图：项目摘要、上次检查的时间、第一行的 Check now 和 Clear cache 链接，以及一个表格，列为 Package、Version 和 Status。jinja2 2.10 和 urllib3 1.24.1 为 high，另外三个软件包为 private。表格下方 jinja2 的分支已展开：Fixed in 3.1.6 及其漏洞公告和严重程度。状态栏显示徽章 Deps: 2 high+。"&gt;
+&lt;/picture&gt;</p>
+<h2 id="发送什么以及发送给谁">发送什么，以及发送给谁</h2>
+<p>检查只会把数据发送到<strong>一个主机，即 <code>api.osv.dev</code></strong>，并且只涉及<strong>公共仓库</strong>中的软件包：</p>
+<ul>
+<li>每个此类软件包的生态系统、名称和版本（PyPI、crates.io 或 Julia General 仓库），分批发送；</li>
+<li>然后是 OSV 自己指出的每个漏洞公告的 id，用于读取其文本。</li>
+</ul>
+<p>除此之外，任何东西都不会离开你的电脑：不包括项目名称、路径、模型文件或用户名。来自路径、git 仓库或私有索引的软件包<strong>绝不会发送到任何地方</strong>。视图会将其列为 <strong>private</strong>（私有），让你知道它被排除在外，也确保私有软件包名称永远不会显示给公共服务器。</p>
+<p>该扩展只允许访问 <code>api.osv.dev</code>，不能访问其他主机，并可以读取项目文件夹中的文件。它不能写入项目、运行代码或打开其他连接。SimuCraft 在扩展首次运行之前会请你授予这两项权限，参见<a href="../installing-extensions/#allowing-a-code-extension" rel="nofollow ugc noopener noreferrer">允许代码扩展</a>。如果你使用代理，<a href="../installing-extensions/#behind-a-proxy" rel="nofollow ugc noopener noreferrer">它同样适用于此处</a>。</p>
+<h2 id="安装">安装</h2>
+<p>请从扩展的文件夹安装，即 SimuCraft 源代码中的 <code>extensions/dependency-health/extension</code>，在 Extensions 视图中使用 <strong>Install &gt; From Folder…</strong>，或使用命令行：</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext install ../extensions/dependency-health/extension
+</code></pre>
+<p>然后启用它，并阅读权限对话框。它列出两项权限：读取项目文件夹，以及访问 <code>api.osv.dev</code>。后者因为是网络权限，被标记为 <strong>! Strong permission</strong>。选择 <strong>Allow and enable</strong>。各步骤和其他按钮见<a href="../installing-extensions/" rel="nofollow ugc noopener noreferrer">安装和管理扩展</a>。</p>
+<p>启用后，活动栏中会出现一个 <strong>Dependency Health</strong> 图标（一个盾牌）。点击它即可打开视图。</p>
+<h2 id="读取的内容">读取的内容</h2>
+<p>它在项目文件夹及其下方最多六层的文件夹中查找以下锁文件：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>生态系统</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>uv.lock</code>、<code>pylock.toml</code>、<code>requirements*.txt</code>（仅 <code>name==version</code> 行）</td>
+<td>PyPI</td>
+</tr>
+<tr>
+<td><code>Cargo.lock</code></td>
+<td>crates.io</td>
+</tr>
+<tr>
+<td><code>Manifest.toml</code></td>
+<td>Julia</td>
+</tr>
+</tbody>
+</table></div>
+<p>它会跳过 <code>.git</code>、<code>.venv</code>、<code>target</code>、<code>node_modules</code>、<code>build</code> 和 <code>dist</code>，从不跟随链接。遇到无法读取的文件（超过 8 MiB、不是 UTF-8 或嵌套过深）时，它会报告而不是失败。对没有锁文件的项目进行检查时，会说明未找到任何软件包。命令 <strong>Scan Lock Files</strong> 只统计找到的内容，不发送任何数据。</p>
+<h2 id="立即检查">立即检查</h2>
+<p>从命令面板运行 <strong>Check Dependencies for Vulnerabilities</strong>，或点击视图中的 <strong>Check now</strong>。通知和扩展的 Output 频道会告诉你发生了什么。对于上图所示的项目（一个包含五个软件包的 <code>uv.lock</code>），通知显示：</p>
+<blockquote>
+<p>Dependency Health: 2 vulnerable of 5 packages (2 high); 0 not checked, 3 private</p>
+</blockquote>
+<p>Output 频道显示：</p>
+<blockquote>
+<p>39 requests to api.osv.dev, 0 answers from the cache</p>
+</blockquote>
+<h2 id="阅读视图">阅读视图</h2>
+<p><strong>Check now</strong> 和 <strong>Clear cache</strong> 两个命令位于视图的第一行，因此无论宽度多少都能看到。它们下方是摘要：在多少个锁文件中找到了多少个软件包，其中有多少存在漏洞（并按严重程度统计数量），多少没有已知漏洞，多少无法检查，以及多少是私有的。它还会说明上次询问 OSV 的时间。</p>
+<p>表格每行对应一个软件包，只有三列且很窄，因此无需滚动即可放入默认侧栏：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>列</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Package</strong>、<strong>Version</strong></td>
+<td>锁文件固定的内容</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>存在漏洞的软件包的最高严重程度（<strong>critical</strong>、<strong>high</strong>、<strong>medium</strong>、<strong>low</strong> 或 <strong>unknown</strong>）；在漏洞公告的文本仍缺失时为 <strong>pending</strong>；否则为 <strong>clean</strong>、<strong>not checked</strong> 或 <strong>private</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>存在漏洞的软件包排在最前，最严重的在最前面；然后是无法检查的，接着是私有的，最后是干净的。最多显示 1,000 行。</p>
+<p>所有较长的信息都放在表格下方的树形结构中，每个有问题的软件包对应一个分支。点击分支的箭头即可展开：</p>
+<ul>
+<li>存在漏洞的软件包会列出 <strong>Fixed in</strong>（OSV 指出的最高修复版本，即修复全部这些漏洞公告的版本；若 OSV 未指出任何版本则省略），然后是每个漏洞公告的 id 及其括号中的严重程度；如果超过 50 个，还会显示 "and N more advisories"（另有 N 个漏洞公告）；</li>
+<li>未检查的软件包会说明原因，例如 "network access denied"（网络访问被拒绝）或 "offline, nothing cached"（离线，无缓存）；</li>
+<li>私有软件包会显示 <strong>Source:</strong>（来源）及其来源位置（git、路径、私有索引），以及 <strong>Never sent anywhere</strong>（从不发送到任何地方）。</li>
+</ul>
+<p>对于视图中放不下的行，文字会被截断，将鼠标悬停其上即可看到完整内容。</p>
+<p><strong>状态栏徽章</strong>在至少一个软件包存在 high 或 critical 漏洞公告时显示 <strong>Deps: 2 high+</strong>（"high+" 表示 high 或更严重）。将鼠标悬停其上可查看完整文字，包括每个严重程度的数量和上次检查的时间。点击它可以再次运行检查。没有严重问题剩余时它会消失。</p>
+<p><img alt="同一视图在 800 像素宽的窄窗口中，深色主题：侧栏保持宽度，没有任何内容被截断" decoding="async" height="900" loading="lazy" src="../../../../static/guides/dependency-health-narrow-dark.webp" width="800"/></p>
+<h2 id="离线模式与缓存">离线模式与缓存</h2>
+<p>答案会以精简的 JSON 形式（仅保存 id、严重程度和修复版本，而非完整的 OSV 文本）保存在扩展的私有存储中，保存时长为 <strong>24 小时</strong>。在此期间再次检查时，不会向 OSV 请求任何内容。对于同一个项目，它显示：</p>
+<blockquote>
+<p>0 requests to api.osv.dev, 40 answers from the cache</p>
+</blockquote>
+<p><strong>Clear cache</strong>（视图中的链接，也是一个命令）会清空缓存，使下次检查重新询问。</p>
+<p>设置 <strong>Dependency Health: Offline mode</strong>（Settings &gt; Extensions）从不获取任何内容。此时检查会使用任意时间的缓存，视图会显示上次检查的时间，并把超过 24 小时的旧答案标记为 <strong>stale</strong>（过期）。没有缓存的软件包会显示为 "not checked: offline, nothing cached"（未检查：离线，无缓存）。Output 频道会在统计数字之后显示 "(offline mode)"（离线模式）。在飞机上，或者你想确保没有任何内容离开这台电脑时，可以使用它。</p>
+<p>如果网络出现故障或 OSV 拒绝请求，每个软件包仍会有一行，例如 "not checked: network access denied"（未检查：网络访问被拒绝）。缺失、过大或无效的答案显示方式相同。这从不算作错误。</p>
+<h2 id="限制">限制</h2>
+<ul>
+<li><strong>请求预算。</strong> 一次检查最多发出 45 个请求，并在约 5 秒后停止，因为 SimuCraft 允许扩展每分钟 60 个请求，而命令的时限是 10 秒。存在许多漏洞软件包的项目可能需要多次检查。漏洞公告文本仍缺失的行会显示 <strong>pending</strong>（并在其分支中于 id 后显示 "(pending)"），摘要会说明还有多少漏洞公告需要详情。再次点击 <strong>Check now</strong>：已获取的内容都已缓存，因此每次运行都从上次停止的地方继续。</li>
+<li><strong>仅限 CVSS 4.0。</strong> 严重程度取自漏洞公告携带的标签（GitHub 的标签），否则取从其向量计算出的 CVSS 3.x 基础分数。CVSS 4.0 向量不计分。没有其他信息的漏洞公告显示为 <strong>unknown</strong>，而不是 low。</li>
+<li><strong>仅限固定版本。</strong> <code>requirements.txt</code> 中不含 <code>==</code> 的行不是固定版本，会被跳过。扩展报告的是锁文件中的版本，而不是最新版本。</li>
+<li><strong>Julia。</strong> General 仓库中的 Julia 软件包会像其他软件包一样与 OSV 对照检查。OSV 收录的 Julia 软件包较少，因此一个干净的 Julia 软件包意味着"未发现漏洞公告"，而不是"已审查"。Julia 的仓库也没有许可证或发布日期数据，这会影响之后的许可证和年龄检查。</li>
+<li><strong>大小。</strong> 缓存最多保存 5,000 个文件。项目最多向下遍历六层文件夹和 5,000 个条目。当只搜索了大型项目的一部分时，视图会说明这一点。</li>
+</ul>
+<h2 id="后续计划">后续计划</h2>
+<p>本首个版本只涵盖漏洞。计划按以下顺序推进：</p>
+<ol>
+<li><strong>问题与例外：</strong> 在锁文件上的 Problems 面板中以行的形式显示发现的问题，并提供一个项目文件，用于将某个发现标记为已接受。</li>
+<li><strong>许可证与年龄：</strong> 依据你自己的策略检查许可证，显示每个依赖的年龄，并提供 Markdown 报告和 CycloneDX 导出。</li>
+<li><strong>CI 运行：</strong> 从命令行运行相同的检查，带退出码，供你自己的流水线使用。</li>
+</ol>
+<p>这些功能各自都会附带本指南的更新。</p>
+<h2 id="相关指南">相关指南</h2>
+<ul>
+<li><a href="../installing-extensions/" rel="nofollow ugc noopener noreferrer">安装和管理扩展</a>：权限、存储、代理、安全模式。</li>
+<li><a href="../writing-extensions/" rel="nofollow ugc noopener noreferrer">编写扩展</a>：像这样的扩展是如何构建的。</li>
+</ul>
+</div>
+<nav aria-label="验证中的更多指南" class="pager">
+<a class="button button-secondary" href="../lifecycle/" rel="prev">上一篇：产品生命周期：发布、基线和发布包</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/dependency-health/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/dependency-health/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/dependency-health/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/dependency-health/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

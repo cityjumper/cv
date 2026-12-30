@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Writing extensions - SimuCraft guides</title>
+<meta content="An extension adds to SimuCraft without changing its code." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-extensions" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Writing extensions - SimuCraft guides" property="og:title"/>
+<meta content="An extension adds to SimuCraft without changing its code." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-extending-simucraft">Extending SimuCraft</a></li>
+<li aria-current="page" lang="en">Writing extensions</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Writing extensions</h1>
+<p class="lead" lang="en">An extension adds to SimuCraft without changing its code.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/writing-extensions/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/writing-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/writing-extensions/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/writing-extensions/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="Chapters" class="guide-chapters">
+<h2 class="guide-side-h">Chapters</h2>
+<ol>
+<li><span aria-current="page">Writing extensions</span></li>
+<li><a href="01-manifest-and-contributions/">Manifest and contributions</a></li>
+<li><a href="02-code-extensions/">Writing code extensions</a></li>
+<li><a href="03-views-model-api-network/">Views, model API and network</a></li>
+<li><a href="04-testing-and-checking/">Testing and checking</a></li>
+<li><a href="05-sample-and-reference/">Sample and reference</a></li>
+<li><a href="06-importers-codegen-hooks-mcp/">Importers, code generation, hooks and MCP tools</a></li>
+</ol>
+</nav>
+<div class="prose guide-prose" lang="en">
+<p>An <strong>extension</strong> adds to SimuCraft without changing its code. An extension is a folder with a manifest
+(<code>extension.yaml</code>) and data files: themes, settings, key bindings, model templates, snippets and examples, Markdown
+guides and block packs. These are <strong>declarative</strong> (<code>extension_spec: '1'</code>): nothing in them runs, SimuCraft reads the
+files, checks them and shows them.</p>
+<p>A <strong>code extension</strong> (<code>extension_spec: '2'</code>) also ships a WebAssembly component that runs in a sandbox. It is described
+in <a href="02-code-extensions/#code-extensions" rel="nofollow ugc noopener noreferrer">Code extensions</a> below. To install and manage extensions, read
+<a href="../installing-extensions/" rel="nofollow ugc noopener noreferrer">Installing and managing extensions</a>.</p>
+<p>The design is in ADR 0060 (package format, storage, index and safe mode), ADR 0061 (the code runtime) and ADR 0062
+(permissions). Block packs are
+components bundled together, see <a href="../marketplace-components/#installing-bundles" rel="nofollow ugc noopener noreferrer">Using marketplace components</a>
+and ADR 0059. The <code>icon</code> field follows ADR 0058.</p>
+<h2 id="chapters">Chapters</h2>
+<ol>
+<li><a href="01-manifest-and-contributions/" rel="nofollow ugc noopener noreferrer">Manifest and contributions</a></li>
+<li><a href="02-code-extensions/" rel="nofollow ugc noopener noreferrer">Writing code extensions</a></li>
+<li><a href="03-views-model-api-network/" rel="nofollow ugc noopener noreferrer">Views, model API and network</a></li>
+<li><a href="04-testing-and-checking/" rel="nofollow ugc noopener noreferrer">Testing and checking</a></li>
+<li><a href="05-sample-and-reference/" rel="nofollow ugc noopener noreferrer">Sample and reference</a></li>
+<li><a href="06-importers-codegen-hooks-mcp/" rel="nofollow ugc noopener noreferrer">Importers, code generation, hooks and MCP tools</a></li>
+</ol>
+<h2 id="sections">Sections</h2>
+<ul>
+<li><span id="start-a-new-extension"></span><a href="01-manifest-and-contributions/#start-a-new-extension" rel="nofollow ugc noopener noreferrer">Start a new extension</a></li>
+<li><span id="the-folder"></span><a href="01-manifest-and-contributions/#the-folder" rel="nofollow ugc noopener noreferrer">The folder</a></li>
+<li><span id="the-manifest-extensionyaml"></span><a href="01-manifest-and-contributions/#the-manifest-extensionyaml" rel="nofollow ugc noopener noreferrer">The manifest: <code>extension.yaml</code></a></li>
+<li><span id="contribution-kinds"></span><a href="01-manifest-and-contributions/#contribution-kinds" rel="nofollow ugc noopener noreferrer">Contribution kinds</a> <span id="themes"></span> <span id="settings"></span> <span id="key-bindings"></span> <span id="templates-snippets-and-examples"></span> <span id="guides"></span> <span id="icon"></span> <span id="block-packs-bundles"></span> <span id="permissions-in-spec-1"></span></li>
+<li><span id="code-extensions"></span><a href="02-code-extensions/#code-extensions" rel="nofollow ugc noopener noreferrer">Code extensions</a> <span id="which-language"></span> <span id="a-minimal-manifest"></span> <span id="activation-events"></span> <span id="commands"></span> <span id="context-menus"></span> <span id="permissions"></span> <span id="git-history-and-copies"></span> <span id="the-component"></span> <span id="json-rpc-methods-api-10"></span> <span id="git-image-and-copy-methods"></span> <span id="limits"></span> <span id="check-it"></span></li>
+<li><span id="writing-a-code-extension-in-rust"></span><a href="02-code-extensions/#writing-a-code-extension-in-rust" rel="nofollow ugc noopener noreferrer">Writing a code extension in Rust</a></li>
+<li><span id="views"></span><a href="03-views-model-api-network/#views" rel="nofollow ugc noopener noreferrer">Views</a> <span id="nodes"></span></li>
+<li><span id="model-api"></span><a href="03-views-model-api-network/#model-api" rel="nofollow ugc noopener noreferrer">Model API</a> <span id="modelget"></span> <span id="modelapplyedit"></span> <span id="model-notifications"></span></li>
+<li><span id="lint-rules"></span><a href="03-views-model-api-network/#lint-rules" rel="nofollow ugc noopener noreferrer">Lint rules</a></li>
+<li><span id="network"></span><a href="03-views-model-api-network/#network" rel="nofollow ugc noopener noreferrer">Network</a> <span id="the-policy"></span> <span id="the-request"></span></li>
+<li><span id="tests"></span><a href="04-testing-and-checking/#tests" rel="nofollow ugc noopener noreferrer">Tests</a></li>
+<li><span id="the-extension-development-host"></span><a href="04-testing-and-checking/#the-extension-development-host" rel="nofollow ugc noopener noreferrer">The Extension Development Host</a></li>
+<li><span id="theme-tokens"></span><a href="04-testing-and-checking/#theme-tokens" rel="nofollow ugc noopener noreferrer">Theme tokens</a></li>
+<li><span id="check-the-extension"></span><a href="04-testing-and-checking/#check-the-extension" rel="nofollow ugc noopener noreferrer">Check the extension</a></li>
+<li><span id="the-sample-solarized-ocean"></span><a href="05-sample-and-reference/#the-sample-solarized-ocean" rel="nofollow ugc noopener noreferrer">The sample: Solarized Ocean</a></li>
+<li><span id="tools-for-assistants"></span><a href="05-sample-and-reference/#tools-for-assistants" rel="nofollow ugc noopener noreferrer">Tools for assistants</a></li>
+<li><span id="validation-codes"></span><a href="05-sample-and-reference/#validation-codes" rel="nofollow ugc noopener noreferrer">Validation codes</a></li>
+<li><span id="importers-and-exporters"></span><a href="06-importers-codegen-hooks-mcp/#importers-and-exporters" rel="nofollow ugc noopener noreferrer">Importers and exporters</a></li>
+</ul>
+</div>
+<nav aria-label="Chapters" class="pager">
+<a class="button button-secondary" href="01-manifest-and-contributions/" rel="next">Next: Manifest and contributions</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/writing-extensions/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/writing-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/writing-extensions/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/writing-extensions/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

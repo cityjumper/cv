@@ -1,0 +1,541 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "360",
+  "step": "0.5",
+  "solver": "ode1"
+ },
+ "workspace": "# Airport security checkpoint, 05:00 to 11:00 (time in minutes)\nopen_at = 20        # passengers waiting before the supervisor opens another lane\nclose_at = 8        # ... and closes one again\nmin_open = 20       # minutes a lane stays open at least\n",
+ "description": "A security checkpoint with four lanes during three waves of departures. Passengers join the shortest open lane. Lanes 1 and 2 are always open; a State Chart supervisor watches the total queue (signals from the queues) and opens lanes 3 and 4 through Entity Gates when it grows, closing them again after the wave: discrete-event flow controlled by a state machine.",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Function of Time",
+   "name": "Passengers per minute",
+   "pos": [
+    40,
+    40
+   ],
+   "params": {
+    "expr": "0.5 + 3.0 * exp(-((t - 60) / 20)**2) + 2.4 * exp(-((t - 180) / 25)**2) + 2.8 * exp(-((t - 290) / 20)**2)"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Entity Generator",
+   "name": "Passengers",
+   "pos": [
+    40,
+    200
+   ],
+   "params": {
+    "rate_input": "true",
+    "etype": "Passenger",
+    "icon": "🧍",
+    "attributes": "bags = randint(0, 2)\ncolor = ['#4fc3f7', '#81c784', '#ffb74d'][bags]"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Entity Output Switch",
+   "name": "Lane choice",
+   "pos": [
+    180,
+    200
+   ],
+   "params": {
+    "n": "4",
+    "criterion": "Shortest queue"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Entity Gate",
+   "name": "Lane 3 open",
+   "pos": [
+    330,
+    320
+   ],
+   "params": {}
+  },
+  {
+   "id": 5,
+   "type": "Entity Gate",
+   "name": "Lane 4 open",
+   "pos": [
+    330,
+    420
+   ],
+   "params": {}
+  },
+  {
+   "id": 6,
+   "type": "Entity Queue",
+   "name": "Lane 1",
+   "pos": [
+    460,
+    60
+   ],
+   "params": {
+    "outputs": "n"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Entity Server",
+   "name": "Scanner 1",
+   "pos": [
+    610,
+    60
+   ],
+   "params": {
+    "capacity": "1",
+    "service": "triangular(0.5, 0.8, 1.6) + 0.25 * bags"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Entity Queue",
+   "name": "Lane 2",
+   "pos": [
+    460,
+    170
+   ],
+   "params": {
+    "outputs": "n"
+   }
+  },
+  {
+   "id": 9,
+   "type": "Entity Server",
+   "name": "Scanner 2",
+   "pos": [
+    610,
+    170
+   ],
+   "params": {
+    "capacity": "1",
+    "service": "triangular(0.5, 0.8, 1.6) + 0.25 * bags"
+   }
+  },
+  {
+   "id": 10,
+   "type": "Entity Queue",
+   "name": "Lane 3",
+   "pos": [
+    460,
+    320
+   ],
+   "params": {
+    "outputs": "n"
+   }
+  },
+  {
+   "id": 11,
+   "type": "Entity Server",
+   "name": "Scanner 3",
+   "pos": [
+    610,
+    320
+   ],
+   "params": {
+    "capacity": "1",
+    "service": "triangular(0.5, 0.8, 1.6) + 0.25 * bags"
+   }
+  },
+  {
+   "id": 12,
+   "type": "Entity Queue",
+   "name": "Lane 4",
+   "pos": [
+    460,
+    420
+   ],
+   "params": {
+    "outputs": "n"
+   }
+  },
+  {
+   "id": 13,
+   "type": "Entity Server",
+   "name": "Scanner 4",
+   "pos": [
+    610,
+    420
+   ],
+   "params": {
+    "capacity": "1",
+    "service": "triangular(0.5, 0.8, 1.6) + 0.25 * bags"
+   }
+  },
+  {
+   "id": 14,
+   "type": "Entity Delay",
+   "name": "To the gates",
+   "pos": [
+    760,
+    230
+   ],
+   "params": {
+    "delay": "uniform(2, 4)"
+   }
+  },
+  {
+   "id": 15,
+   "type": "Entity Terminator",
+   "name": "Airside",
+   "pos": [
+    900,
+    230
+   ],
+   "params": {
+    "outputs": "count, tis"
+   }
+  },
+  {
+   "id": 16,
+   "type": "Sum",
+   "name": "Total waiting",
+   "pos": [
+    760,
+    420
+   ],
+   "params": {
+    "signs": "++++"
+   }
+  },
+  {
+   "id": 17,
+   "type": "State Chart",
+   "name": "Lane supervisor",
+   "pos": [
+    900,
+    400
+   ],
+   "params": {
+    "inputs": "waiting",
+    "outputs": "lane3, lane4",
+    "locals": "",
+    "sample_time": "0.5",
+    "state_output": "false",
+    "chart": "{\"states\": [{\"id\": 1, \"name\": \"TwoLanes\", \"parent\": 0, \"initial\": true, \"entry\": \"lane3 = 0\\nlane4 = 0\", \"during\": \"\", \"exit\": \"\", \"x\": 40, \"y\": 140, \"w\": 160, \"h\": 80}, {\"id\": 2, \"name\": \"ThreeLanes\", \"parent\": 0, \"initial\": false, \"entry\": \"lane3 = 1\\nlane4 = 0\", \"during\": \"\", \"exit\": \"\", \"x\": 300, \"y\": 140, \"w\": 160, \"h\": 80}, {\"id\": 3, \"name\": \"FourLanes\", \"parent\": 0, \"initial\": false, \"entry\": \"lane3 = 1\\nlane4 = 1\", \"during\": \"\", \"exit\": \"\", \"x\": 560, \"y\": 140, \"w\": 160, \"h\": 80}], \"transitions\": [{\"id\": 4, \"src\": 1, \"dst\": 2, \"condition\": \"waiting > open_at\", \"action\": \"\", \"priority\": 1}, {\"id\": 5, \"src\": 2, \"dst\": 3, \"condition\": \"after(10, sec) && waiting > open_at\", \"action\": \"\", \"priority\": 1}, {\"id\": 6, \"src\": 3, \"dst\": 2, \"condition\": \"after(min_open, sec) && waiting < 2 * close_at\", \"action\": \"\", \"priority\": 1}, {\"id\": 7, \"src\": 2, \"dst\": 1, \"condition\": \"after(min_open, sec) && waiting < close_at\", \"action\": \"\", \"priority\": 2}]}"
+   }
+  },
+  {
+   "id": 18,
+   "type": "Scope",
+   "name": "Waiting and lanes",
+   "pos": [
+    1060,
+    300
+   ],
+   "params": {
+    "num_inputs": "3",
+    "title": "Passengers waiting, lane 3 open, lane 4 open"
+   }
+  },
+  {
+   "id": 19,
+   "type": "Entity Animation",
+   "name": "Animation",
+   "pos": [
+    40,
+    360
+   ],
+   "params": {
+    "scene": "scenes/airport_security.scene.json",
+    "speed": "4",
+    "time_unit": "min",
+    "title": "Airport security: morning departures"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    2,
+    1000
+   ],
+   "dst": [
+    3,
+    1000
+   ]
+  },
+  {
+   "src": [
+    3,
+    1001
+   ],
+   "dst": [
+    6,
+    1000
+   ]
+  },
+  {
+   "src": [
+    3,
+    1002
+   ],
+   "dst": [
+    8,
+    1000
+   ]
+  },
+  {
+   "src": [
+    3,
+    1003
+   ],
+   "dst": [
+    4,
+    1000
+   ]
+  },
+  {
+   "src": [
+    3,
+    1004
+   ],
+   "dst": [
+    5,
+    1000
+   ]
+  },
+  {
+   "src": [
+    4,
+    1001
+   ],
+   "dst": [
+    10,
+    1000
+   ]
+  },
+  {
+   "src": [
+    5,
+    1001
+   ],
+   "dst": [
+    12,
+    1000
+   ]
+  },
+  {
+   "src": [
+    6,
+    1001
+   ],
+   "dst": [
+    7,
+    1000
+   ]
+  },
+  {
+   "src": [
+    7,
+    1001
+   ],
+   "dst": [
+    14,
+    1000
+   ]
+  },
+  {
+   "src": [
+    8,
+    1001
+   ],
+   "dst": [
+    9,
+    1000
+   ]
+  },
+  {
+   "src": [
+    9,
+    1001
+   ],
+   "dst": [
+    14,
+    1000
+   ]
+  },
+  {
+   "src": [
+    10,
+    1001
+   ],
+   "dst": [
+    11,
+    1000
+   ]
+  },
+  {
+   "src": [
+    11,
+    1001
+   ],
+   "dst": [
+    14,
+    1000
+   ]
+  },
+  {
+   "src": [
+    12,
+    1001
+   ],
+   "dst": [
+    13,
+    1000
+   ]
+  },
+  {
+   "src": [
+    13,
+    1001
+   ],
+   "dst": [
+    14,
+    1000
+   ]
+  },
+  {
+   "src": [
+    14,
+    1001
+   ],
+   "dst": [
+    15,
+    1000
+   ]
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "rate",
+   "log": true
+  },
+  {
+   "src": [
+    6,
+    0
+   ],
+   "dst": [
+    16,
+    0
+   ],
+   "name": "lane 1",
+   "log": true
+  },
+  {
+   "src": [
+    8,
+    0
+   ],
+   "dst": [
+    16,
+    1
+   ],
+   "name": "lane 2",
+   "log": true
+  },
+  {
+   "src": [
+    10,
+    0
+   ],
+   "dst": [
+    16,
+    2
+   ],
+   "name": "lane 3",
+   "log": true
+  },
+  {
+   "src": [
+    12,
+    0
+   ],
+   "dst": [
+    16,
+    3
+   ],
+   "name": "lane 4",
+   "log": true
+  },
+  {
+   "src": [
+    16,
+    0
+   ],
+   "dst": [
+    17,
+    0
+   ],
+   "name": "waiting",
+   "log": true
+  },
+  {
+   "src": [
+    17,
+    0
+   ],
+   "dst": [
+    4,
+    0
+   ],
+   "name": "open 3",
+   "log": true
+  },
+  {
+   "src": [
+    17,
+    1
+   ],
+   "dst": [
+    5,
+    0
+   ],
+   "name": "open 4",
+   "log": true
+  },
+  {
+   "src": [
+    16,
+    0
+   ],
+   "dst": [
+    18,
+    0
+   ]
+  },
+  {
+   "src": [
+    17,
+    0
+   ],
+   "dst": [
+    18,
+    1
+   ]
+  },
+  {
+   "src": [
+    17,
+    1
+   ],
+   "dst": [
+    18,
+    2
+   ]
+  }
+ ]
+}

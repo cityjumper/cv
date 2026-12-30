@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "30",
+    "step": "0.1",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Sine Wave",
+      "name": "Commanded acceleration",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "amplitude": "0.5",
+        "bias": "0",
+        "frequency": "0.5",
+        "units": "rad/s",
+        "phase": "0",
+        "sample_time": "Ts",
+        "unit": ""
+      }
+    },
+    {
+      "id": 2,
+      "type": "Random Number",
+      "name": "Disturbance",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "mean": "0",
+        "variance": "sigma_a**2",
+        "seed": "1",
+        "sample_time": "Ts",
+        "unit": ""
+      }
+    },
+    {
+      "id": 3,
+      "type": "Sum",
+      "name": "Total acceleration",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "signs": "++"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Discrete State-Space",
+      "name": "Cart",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "A": "[1 Ts; 0 1]",
+        "B": "[Ts**2/2; Ts]",
+        "C": "[1 0; 0 1]",
+        "D": "[0; 0]",
+        "x0": "[0 1]",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Demux",
+      "name": "True states",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "num_outputs": "2"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Random Number",
+      "name": "Sensor noise",
+      "pos": [
+        60,
+        300
+      ],
+      "params": {
+        "mean": "0",
+        "variance": "sigma_v**2",
+        "seed": "2",
+        "sample_time": "Ts",
+        "unit": ""
+      }
+    },
+    {
+      "id": 7,
+      "type": "Sum",
+      "name": "Position sensor",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {
+        "signs": "++"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Kalman Filter",
+      "name": "Kalman filter",
+      "pos": [
+        910,
+        80
+      ],
+      "params": {
+        "A": "[1 Ts; 0 1]",
+        "B": "[Ts**2/2; Ts]",
+        "C": "[1 0]",
+        "D": "0",
+        "Q": "sigma_a**2 * np.outer([Ts**2/2, Ts], [Ts**2/2, Ts])",
+        "R": "sigma_v**2",
+        "x0": "[0 0]",
+        "P0": "1",
+        "estimate": "Current x[k|k]",
+        "output_P": "false",
+        "output_innovation": "false",
+        "sample_time": "Ts"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Demux",
+      "name": "Estimates",
+      "pos": [
+        1080,
+        80
+      ],
+      "params": {
+        "num_outputs": "2"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Scope",
+      "name": "Position",
+      "pos": [
+        1250,
+        80
+      ],
+      "params": {
+        "num_inputs": "3",
+        "layout": "Overlay",
+        "title": "Position [m]",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Scope",
+      "name": "Velocity",
+      "pos": [
+        1250,
+        190
+      ],
+      "params": {
+        "num_inputs": "2",
+        "layout": "Overlay",
+        "title": "Velocity [m/s]",
+        "xlabel": "Time (seconds)",
+        "ylabel": "",
+        "ylim": "auto",
+        "legend": "true"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "u",
+      "log": true
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        1
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "position",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        1
+      ]
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        1
+      ],
+      "name": "measurement",
+      "log": true
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        10,
+        1
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        10,
+        2
+      ],
+      "name": "position estimate",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        1
+      ],
+      "dst": [
+        11,
+        0
+      ],
+      "name": "velocity",
+      "log": true
+    },
+    {
+      "src": [
+        9,
+        1
+      ],
+      "dst": [
+        11,
+        1
+      ],
+      "name": "velocity estimate",
+      "log": true
+    }
+  ],
+  "workspace": "Ts = 0.1       # sample time of the sensor and the filter [s]\nsigma_a = 0.5  # random acceleration disturbance, standard deviation [m/s^2]\nsigma_v = 0.5  # position sensor noise, standard deviation [m]\n",
+  "description": "Kalman filter position tracking: a cart pushed by a known acceleration and a random disturbance is seen only through a noisy position sensor; the filter estimates its position and velocity."
+}

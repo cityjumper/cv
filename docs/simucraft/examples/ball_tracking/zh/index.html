@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>跟踪运动的小球 - SimuCraft 示例</title>
+<meta content="Vision in a loop: a synthetic camera (Moving Object) films a ball; the frames are thresholded, cleaned with morphology and reduced to the ball's centre by Blob Centroid. The estimate is drawn over the video and compared with the true position." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/ball_tracking/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/ball_tracking" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/ball_tracking/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/ball_tracking/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/ball_tracking/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/ball_tracking/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/ball_tracking" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="跟踪运动的小球 - SimuCraft 示例" property="og:title"/>
+<meta content="Vision in a loop: a synthetic camera (Moving Object) films a ball; the frames are thresholded, cleaned with morphology and reduced to the ball's centre by Blob Centroid. The estimate is drawn over the video and compared with the true position." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/ball_tracking/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-image-processing">图像处理</a></li>
+<li aria-current="page" lang="en">Tracking a moving ball</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">跟踪运动的小球</h1>
+<div class="lead" lang="zh"><p>回路中的视觉：合成相机(<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Moving Object</a>)拍摄一个小球；图像帧经过阈值分割、形态学清理，再由 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Blob Centroid</a> 计算出小球的中心。估计值绘制在视频上，并与真实位置进行比较。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-image-processing">图像处理</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Image Processing</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="ball_tracking.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=ball_tracking">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/ball_tracking.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/ball_tracking-diagram-dark.webp"/> <img alt="模型的模块图：Tracking a moving ball" decoding="async" fetchpriority="high" height="519" loading="eager" src="../../../static/gallery/ball_tracking-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/ball_tracking-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/ball_tracking-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">数学基础</h2>
+<p><strong>分割。</strong> 每帧灰度图(背景 0.25，像素噪声标准差 0.15)被转换为二值掩膜：在 <math display="inline"><mrow><mi>I</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0.6</mn></mrow></math> 处 <math display="inline"><mrow><mi>B</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow></math>。
+阈值比背景高 <math display="inline"><mrow><mn>2.3</mn><mi>σ</mi></mrow></math>，所以约 1 % 的背景像素会越过阈值，形成孤立的斑点。</p>
+<p><strong>形态学开运算。</strong> 用结构元素 <math display="inline"><mrow><mi>S</mi></mrow></math>(这里是 3x3 正方形，半径 1)先腐蚀再膨胀：
+<math display="block"><mrow><mi>B</mi><mo>∘</mo><mi>S</mi><mo>=</mo><mo stretchy="false">(</mo><mi>B</mi><mo>⊖</mo><mi>S</mi><mo stretchy="false">)</mo><mo>⊕</mo><mi>S</mi></mrow></math></p>
+<p>腐蚀只保留周围整个正方形都为 1 的像素，从而删除比正方形小的斑点；膨胀再把保留下来的形状恢复到原来的大小。
+小球保留下来，噪声则被去除。</p>
+<p><strong>由图像矩求质心。</strong> 掩膜的原始矩为 <math display="inline"><mrow><msub><mi>M</mi><mrow><mi>p</mi><mi>q</mi></mrow></msub><mo>=</mo><msub><mo>∑</mo><mi>x</mi></msub><msub><mo>∑</mo><mi>y</mi></msub><msup><mi>x</mi><mi>p</mi></msup><msup><mi>y</mi><mi>q</mi></msup><mi>B</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></math>。面积为 <math display="inline"><mrow><msub><mi>M</mi><mrow><mn>00</mn></mrow></msub></mrow></math>(像素)，中心为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mrow><mn>10</mn></mrow></msub></mrow><mrow><msub><mi>M</mi><mrow><mn>00</mn></mrow></msub></mrow></mfrac><mo>,</mo><mspace></mspace><mover><mi>y</mi><mo stretchy="true">¯</mo></mover><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mrow><mn>01</mn></mrow></msub></mrow><mrow><msub><mi>M</mi><mrow><mn>00</mn></mrow></msub></mrow></mfrac></mrow></math></div>
+<p>由于对许多像素求平均，质心是亚像素级的估计，比像素网格精细得多。</p>
+<p><strong>误差。</strong> 掩膜中残留的任何噪声像素都会把质心拉向自己，权重为约 120 个像素(小球面积)中的一个。使用开运算后，平均误差低于 0.1 像素。这一测量是视觉伺服回路的传感部分；控制器会把 <math display="inline"><mrow><mo stretchy="false">(</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>,</mo><mover><mi>y</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow></math> 用作反馈，延迟一帧(0.05 s)。</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">动手试试</h2>
+<ol>
+<li>运行模型并打开 Tracking 查看器：红色标记沿着八字形轨迹跟随小球。</li>
+<li>打开 Estimate vs truth 示波器：估计值以不到一个像素的误差跟随真实位置；Display 显示斑点面积约 120 像素。</li>
+<li>打开 Mask 查看器：经过阈值和开运算的掩膜，只剩下小球。</li>
+<li>把 Morphology 操作从 Open 改为 Dilate：噪声斑点不但没有消失反而变大，斑点面积跃升到约 190 像素，   误差平均升到约 2 像素(最大 6)。</li>
+<li>改回 Open，把相机 <code>noise</code> 提高到 0.3：开运算仍能去除几乎全部噪声，误差保持在 0.1 像素左右。</li>
+</ol>
+<p><strong>测试：</strong> <code>examples/tests/test_ball_tracking.py</code> 和 <code>ball_tracking_harness.json</code>。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">仿真运行的结果</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/ball_tracking-plot-dark.webp"/> <img alt="Tracking a moving ball仿真运行的信号图" decoding="async" height="528" loading="lazy" src="../../../static/gallery/ball_tracking-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.05 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">estimate[0]</th><td>48</td><td>14.41</td><td>81.59</td></tr>
+<tr><th scope="row">estimate[1]</th><td>36</td><td>12.95</td><td>59.05</td></tr>
+<tr><th scope="row">true position[0]</th><td>48</td><td>14.4</td><td>81.6</td></tr>
+<tr><th scope="row">true position[1]</th><td>36</td><td>12.96</td><td>59.04</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">参考资料</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Mathematical_morphology" rel="nofollow ugc noopener noreferrer">Mathematical morphology (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Opening_(morphology)" rel="nofollow ugc noopener noreferrer">Opening (morphology) (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Image_moment" rel="nofollow ugc noopener noreferrer">Image moment (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Visual_servoing" rel="nofollow ugc noopener noreferrer">Visual servoing (Wikipedia)</a></li>
+<li>R. Szeliski,<em>Computer Vision: Algorithms and Applications</em>，第 2 版，Springer,2022，可在 <a href="https://szeliski.org/Book/" rel="nofollow ugc noopener noreferrer">szeliski.org/Book</a> 免费获取</li>
+</ul>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">视频</h2>
+<p>video：计算机视觉：斑点检测(The Coding Train)</p>
+<p>video：图像处理中的腐蚀与膨胀(含示例)</p>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Blob Centroid</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Color to Grayscale</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Display</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Draw Marker</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Image Viewer</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Morphology</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Moving Object</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Threshold</a></li> </ul>
+</section>
+<nav aria-label="图像处理中的更多示例" class="pager">
+<a class="button button-secondary" href="../../image_edges/zh/" rel="prev">上一个：Edge detection pipeline</a><a class="button button-secondary" href="../../video_traffic/" rel="next">下一个：Traffic video: motion, tracking and flow</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>视图、模型 API 与网络 - 编写扩展 - SimuCraft 指南</title>
+<meta content="视图是扩展描述、SimuCraft 绘制的树。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/03-views-model-api-network" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/03-views-model-api-network" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/03-views-model-api-network" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions/03-views-model-api-network" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-extensions/03-views-model-api-network" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/03-views-model-api-network" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/03-views-model-api-network" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="视图、模型 API 与网络 - 编写扩展 - SimuCraft 指南" property="og:title"/>
+<meta content="视图是扩展描述、SimuCraft 绘制的树。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/03-views-model-api-network" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">示例</a>
+
+<a href="../../../../languages/">语言</a>
+<a aria-current="true" href="../../../">文档</a>
+<a href="../../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../../">文档</a></li>
+<li><a href="../../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li><a href="../">编写扩展</a></li>
+<li aria-current="page" lang="zh">视图、模型 API 与网络</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">视图、模型 API 与网络</h1>
+<p class="lead" lang="zh">视图是扩展描述、SimuCraft 绘制的树。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/writing-extensions/03-views-model-api-network/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../../hi/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../../es/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../../fr/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="章节" class="guide-chapters">
+<h2 class="guide-side-h">章节</h2>
+<ol>
+<li><a href="../">编写扩展</a></li>
+<li><a href="../01-manifest-and-contributions/">清单与贡献项</a></li>
+<li><a href="../02-code-extensions/">编写代码扩展</a></li>
+<li><span aria-current="page" lang="zh">视图、模型 API 与网络</span></li>
+<li><a href="../04-testing-and-checking/">测试与检查</a></li>
+<li><a href="../05-sample-and-reference/">示例与参考</a></li>
+<li><a href="../06-importers-codegen-hooks-mcp/">导入器、代码生成、钩子与 MCP 工具</a></li>
+</ol>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#视图">视图</a></li>
+<li class="toc-3"><a href="#节点">节点</a></li>
+<li class="toc-3"><a href="#图标和图片">图标和图片</a></li>
+<li class="toc-2"><a href="#模型-api">模型 API</a></li>
+<li class="toc-3"><a href="#modelget">model/get</a></li>
+<li class="toc-3"><a href="#modelapplyedit">model/applyEdit</a></li>
+<li class="toc-3"><a href="#模型通知">模型通知</a></li>
+<li class="toc-2"><a href="#lint-规则">Lint 规则</a></li>
+<li class="toc-3"><a href="#示例lint-pack">示例：Lint Pack</a></li>
+<li class="toc-2"><a href="#网络">网络</a></li>
+<li class="toc-3"><a href="#策略">策略</a></li>
+<li class="toc-3"><a href="#使用代理时">使用代理时</a></li>
+<li class="toc-3"><a href="#请求">请求</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<h2 id="视图">视图</h2>
+<p>视图是扩展描述、SimuCraft 绘制的树。扩展发送的是数据，而不是控件。在清单中声明视图：</p>
+<pre tabindex="0"><code class="language-yaml">contributes:
+  views:
+    - id: acme.hello.blocks       # &lt;扩展 id&gt;.&lt;名称&gt;（X310），唯一，最多 64 个字符
+      title: Blocks               # 1 到 40 个字符
+      location: sidebar           # sidebar（默认）或 panel
+      icons: [assets/block.svg]   # 树可用作图标的包内文件（可选，见“图标和图片”）
+      images: [assets/logo.png]   # Markdown 可显示的包内文件（可选）
+</code></pre>
+<p>视图最多 10 个。视图可放在两处之一：</p>
+<ul>
+<li><strong>侧边栏</strong>：活动栏中、AI 按钮之后的一个入口，仅当某个已启用的扩展有侧栏视图时才出现。它会在侧栏中打开该视图。其标志来自 <code>activityIcon</code>，见<a href="../01-manifest-and-contributions/#activity-bar-icon" rel="nofollow ugc noopener noreferrer">活动栏图标</a>。内置扩展排在最前，其余按标题排序，顺序只取决于清单，与哪个扩展已启动无关。最多放五个入口：有六个或更多时，第五个是按钮 <strong>More extension views</strong>，它会列出全部。</li>
+<li><strong>面板</strong>：底部面板中的 <strong>VIEWS</strong> 标签，带有面板视图的选择器。</li>
+</ul>
+<p>视图第一次显示时才开始工作（<code>onView:&lt;id&gt;</code>，见<a href="../02-code-extensions/#激活事件" rel="nofollow ugc noopener noreferrer">激活事件</a>）。随后 SimuCraft 通过 <code>view/resolve {view}</code> 请求其树，应答为 <code>{root}</code> 或 <code>null</code>。每当数据变化时，扩展通过通知 <code>view/update {view, root}</code> 发送新树。清单中未声明的视图会被丢弃并记录日志。即使视图被隐藏，最新的树仍会保留。</p>
+<h3 id="节点">节点</h3>
+<p>节点是带有 <code>type</code> 的对象。API 1.0 的类型如下（API 1.1 增加了图标和图片，见下文）：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stack</code></td>
+<td><code>children</code>：节点列表，最多 50 个。其子节点自上而下排列</td>
+</tr>
+<tr>
+<td><code>markdown</code></td>
+<td><code>text</code>：Markdown，最多 16 KiB。链接是惰性的，但 <code>command:&lt;id&gt;</code> 除外，它指向扩展自己的命令。只有列在 <code>images</code> 下的包内文件才会显示图片（见<a href="#图标和图片" rel="nofollow ugc noopener noreferrer">图标和图片</a>），远程图片从不加载</td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td><code>id</code>；<code>items</code>：项目列表。每个项目有 <code>id</code>、<code>label</code>、可选的 <code>description</code>、<code>icon</code>（<code>info</code>、<code>warning</code>、<code>error</code>、<code>ok</code>、<code>block</code>、<code>file</code>、<code>folder</code> 之一，或 <code>package:&lt;path&gt;</code>）、<code>expanded</code>（默认 <code>false</code>）、<code>children</code>（更多项目）和 <code>command</code>（扩展自己的命令之一）</td>
+</tr>
+<tr>
+<td><code>table</code></td>
+<td><code>id</code>；<code>columns</code>：最多 12 列，每列有 <code>id</code>、<code>title</code>、<code>width</code>（40 到 400 像素，默认 120）；<code>rows</code>：每行有 <code>id</code> 和 <code>cells</code>，每列一个单元格。单元格可以是文本、数字、布尔值或 <code>null</code>，或 <code>{"text": ..., "icon": ...}</code></td>
+</tr>
+<tr>
+<td><code>form</code></td>
+<td><code>id</code>；<code>fields</code>：最多 50 个字段，每个有 <code>id</code>、<code>label</code>、<code>kind</code>（<code>text</code>、<code>number</code>、<code>checkbox</code>、<code>choice</code> 或 <code>button</code>），并可选地包含 <code>value</code>、<code>choices</code>（最多 50 个）、<code>min</code>、<code>max</code>、<code>placeholder</code> 和 <code>icon</code>；<code>submit</code>：提交按钮的标签，最多 40 个字符</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个 <code>id</code> 为 1 到 64 个字母、数字、<code>_</code>、<code>.</code>、<code>:</code> 或 <code>-</code>，并且在其视图内唯一。超出任一上限的树会被整体拒绝，视图会显示 <strong>cannot show this view</strong> 及原因。原因会写入扩展的日志。</p>
+<p><strong>上限。</strong> 一个视图最多有 5000 个元素（节点、项目、行和字段合计），<code>stack</code> 和 <code>tree</code> 的嵌套最深为 8 层。标签和单元格会被截断为 200 个字符。</p>
+<h3 id="图标和图片">图标和图片</h3>
+<p>API 1.1 允许视图绘制其自身包内的文件，且只能是这些文件。两者都用相对于扩展文件夹的路径命名，并且必须在清单中列出：视图的 <code>icons</code>（最多 32 个）和 <code>images</code>（最多 32 个）。验证器会检查每个列出的文件（图标为 X152，图片为 X153），SimuCraft 不会绘制未列出的文件。</p>
+<ul>
+<li><strong>图标。</strong> 树项目、表单字段或表格单元格（<code>{"text": "Gain", "icon": "package:assets/block.svg"}</code>）的 <code>icon</code> 是内置名称或 <code>package:&lt;path&gt;</code>。包图标是符合 ADR 0058 图标策略的 SVG 或正方形 PNG（SVG 不含脚本、外部引用或文本，最大 128 KiB；PNG 为 128 到 1024 像素，最大 1 MiB），以 16 像素高度按自身颜色绘制。</li>
+<li><strong>图片。</strong> 在 Markdown 中，仅由 <code>![alt](assets/logo.png)</code> 构成的段落，在路径列于 <code>images</code> 下时会显示该文件。图片可以是 PNG、JPEG 或 SVG（SVG 策略相同，形状不限），最大 2 MiB、每边 2048 像素、400 万像素。远程地址（<code>http:</code>、<code>https:</code>）、<code>data:</code> 和 <code>file:</code> 地址、绝对路径、<code>..</code> 和链接从不加载：它们显示带替代文本的占位符。</li>
+<li><strong>路径。</strong> 路径必须是朴素的：不以 <code>/</code> 开头，没有 <code>\</code>、<code>:</code>，没有 <code>.</code> 或 <code>..</code> 段，最多 200 字节。它只在已安装的包文件夹内解析，经过链接的路径或不存在的文件会被拒绝。</li>
+<li><strong>失败。</strong> 被拒绝或缺失的图标会绘制为通用文件图标，被拒绝的图片显示为占位符。视图继续工作，原因会按每个文件和视图一次写入扩展的日志。文件在 UI 线程之外读取和解码，并按内容缓存，因此数千行使用同一图标的表格只解码一次。</li>
+</ul>
+<p>为 API 1.0 编写的扩展无需任何更改。使用 <code>package:</code> 图标的树需要支持 API 1.1 的 SimuCraft（请相应设置 <code>engines.simucraft</code>）；旧版本会因图标未知而拒绝该树。</p>
+<p><strong>事件。</strong> 用户操作会以 <code>view/event {view, node, event, ...}</code> 发送给扩展：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>event</code></th>
+<th>发送时机</th>
+<th>其他字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>select</code></td>
+<td>选中某个项目</td>
+<td><code>item</code></td>
+</tr>
+<tr>
+<td><code>toggle</code></td>
+<td>树的项目展开或折叠</td>
+<td><code>item</code>、<code>expanded</code></td>
+</tr>
+<tr>
+<td><code>click</code></td>
+<td>点击项目的命令，或点击按钮字段</td>
+<td><code>item</code> 或 <code>field</code></td>
+</tr>
+<tr>
+<td><code>change</code></td>
+<td>表单字段变化</td>
+<td><code>field</code>、<code>value</code></td>
+</tr>
+<tr>
+<td><code>submit</code></td>
+<td>提交表单</td>
+<td><code>values</code>：按 id 列出的字段</td>
+</tr>
+</tbody>
+</table></div>
+<p>扩展以 <code>null</code> 应答。一个视图同一时间只有一个事件在途。在其等待期间，只保留最后一个 <code>change</code>，并且最多有 16 个事件在其后等待。</p>
+<p><strong>绘制。</strong> 树和表格的行高为 22 像素，表单的行高为 24 像素。列宽固定，文本会被截断而不是换行。绘制不依赖鼠标位置，因此移动鼠标时面板不会改变大小。</p>
+<h2 id="模型-api">模型 API</h2>
+<p>拥有 <code>files.read:model</code> 的扩展可以读取已打开的模型；拥有 <code>model.edit</code> 时还可以修改它。模型始终是当前标签页中的那一个。下面的形式仅作说明，其中的数值是虚构的。</p>
+<h3 id="modelget">model/get</h3>
+<p><code>model/get {}</code> 以<strong>扁平</strong>列表返回模型。模块和线不嵌套：</p>
+<pre tabindex="0"><code class="language-json">{
+  "rev": 12,
+  "name": "Step response",
+  "path": "models/step.json",
+  "dirty": false,
+  "sim": {"stop_time": 10, "step": 0.01, "solver": "ode45", "max_step": 0.1, "rel_tol": 0.001, "abs_tol": 0.000001},
+  "blocks": [
+    {"path": "3", "id": 3, "system": "", "type": "Gain", "name": "Gain1", "params": {"gain": "2"},
+     "pos": [120, 80], "component": null, "subsystem": false}
+  ],
+  "lines": [
+    {"system": "", "src": {"block": "2", "port": 0}, "dst": {"block": "3", "port": 0}, "name": "", "log": false}
+  ],
+  "fixed_point": {"locked": []}
+}
+</code></pre>
+<ul>
+<li><code>fixed_point</code> 始终存在：<code>{"locked": ["4:0", "4/6:1"]}</code> 列出用户在 Fixed-Point Tool 中锁定的定点类型，格式为 <code>&lt;模块路径&gt;:&lt;端口&gt;</code>（端口从 0 起），没有锁定时为空。它只是同一个返回值中多出的一个键，所以只需要 <code>files.read:model</code>，不需要其他权限。内置的 Fixed-Point Tool 用它来标记其视图中被锁定的行。</li>
+<li><code>rev</code> 标识此模型及其修订版本：每次变化都会改变它，两个打开的模型从不共用同一个值。将其视为不透明的数字。</li>
+<li><code>path</code> 是文件相对于项目的路径，对于尚未保存的模型为 <code>null</code>。</li>
+<li>子系统中的模块其路径为其父级的路径加斜杠和其 id，例如 <code>3/5</code>。其 <code>system</code> 为父级的路径。</li>
+<li>端口从 0 开始编号，与文件中一致。<code>workspace</code> 代码从不包含在内。</li>
+<li>没有打开模型时返回 -32002；模型超过 20 000 个模块或 JSON 大于 2 MiB 时返回 -32603。</li>
+</ul>
+<h3 id="modelapplyedit">model/applyEdit</h3>
+<p><code>model/applyEdit {rev, label, ops}</code> 修改模型。传入 <code>model/get</code> 返回的 <code>rev</code>：如果模型自那时起已变化，或另一个模型已成为当前模型，则编辑会被拒绝，返回 -32005，且不做任何更改。<code>rev</code> 为必需。<code>label</code> 是撤销步骤的文本，最多 80 个字符。<code>ops</code> 是至多 500 个操作的列表，按顺序应用：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>字段</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setParam</code></td>
+<td><code>block</code>、<code>name</code>、<code>value</code>（文本，最多 4096 个字符）</td>
+<td>名称必须是模块的参数</td>
+</tr>
+<tr>
+<td><code>rename</code></td>
+<td><code>block</code>、<code>name</code></td>
+<td>1 到 100 个字符，不含 <code>/</code> 或控制字符，在其系统中唯一</td>
+</tr>
+<tr>
+<td><code>move</code></td>
+<td><code>block</code>、<code>pos</code></td>
+<td>两个有限数字，每个的大小都小于 1e6</td>
+</tr>
+<tr>
+<td><code>addBlock</code></td>
+<td><code>system</code>、<code>type</code>、<code>name</code>（可选）、<code>pos</code>、<code>params</code>（可选）</td>
+<td><code>type</code> 必须是库中的模块</td>
+</tr>
+<tr>
+<td><code>removeBlock</code></td>
+<td><code>block</code></td>
+<td>同时删除其线</td>
+</tr>
+<tr>
+<td><code>connect</code></td>
+<td><code>src</code>、<code>dst</code>，均为 <code>{block, port}</code></td>
+<td>位于同一系统，输入尚未连接，端口存在</td>
+</tr>
+<tr>
+<td><code>disconnect</code></td>
+<td><code>dst</code>，<code>{block, port}</code></td>
+<td>删除连到该输入的线</td>
+</tr>
+<tr>
+<td><code>setSim</code></td>
+<td><code>key</code>、<code>value</code></td>
+<td><code>key</code> 为 <code>stop_time</code>、<code>step</code>、<code>solver</code>、<code>max_step</code>、<code>rel_tol</code> 或 <code>abs_tol</code> 之一</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>block</code> 可以是路径，也可以是 <code>$i</code>，即索引为 <code>i</code> 的操作所创建的模块（从 0 计数，且只能是更早的操作）。返回值为 <code>{rev, created}</code>，其中 <code>created</code> 为每个新模块列出的 <code>{op, block}</code>。</p>
+<p>模型中的部分内容不在该 API 中：工作区、Python 环境、数据字典、CAD 参数、代码生成和组件设置。</p>
+<p><strong>全有或全无。</strong> 操作在副本上运行。然后 SimuCraft 检查名称是否唯一、没有线指向缺失的模块、模块不超过 20 000 个，并且副本可以保存后再重新读取。如果任何检查失败，则不做任何更改，返回 -32602 并附带 <code>data: {op, reason}</code>，其中 <code>op</code> 是失败操作的索引。</p>
+<p><strong>拒绝情况。</strong></p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>错误</th>
+<th>发生时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-32001</td>
+<td>没有 <code>model.edit</code> 权限，或打开的文件不是模型 <code>.json</code> 文件。<code>.solidcraft</code> 设计从不会被编辑</td>
+</tr>
+<tr>
+<td>-32005</td>
+<td><code>rev</code> 缺失或不是当前活动模型的当前修订版本，用户正在拖动或按住鼠标按键，或模块库仍在加载</td>
+</tr>
+<tr>
+<td>-32602</td>
+<td>某个操作无效。<code>data</code> 说明是哪一个操作以及原因</td>
+</tr>
+<tr>
+<td>-32002</td>
+<td>没有打开模型</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>撤销。</strong> 一次成功的编辑是<strong>一个</strong>撤销步骤，因此一次撤销（Mod+Z）即可撤回全部。文件<strong>不会被保存</strong>：模型被标记为已更改（<code>model/get</code> 中 <code>dirty</code> 为 <code>true</code>），需用常规的保存来保存它。状态栏显示的是 <em>{extension} changed the model: {label}</em>。</p>
+<h3 id="模型通知">模型通知</h3>
+<p>拥有 <code>files.read:model</code> 或 <code>model.edit</code> 的扩展还会收到以下通知：</p>
+<ul>
+<li><code>model/didOpen {path, name}</code>：打开模型时；</li>
+<li><code>model/didSave {path}</code>：保存模型时；</li>
+<li><code>model/didChange {rev}</code>：模型变化时，每秒最多两次。</li>
+</ul>
+<h2 id="lint-规则">Lint 规则</h2>
+<p>lint 规则会向 <strong>Problems</strong> 面板添加发现（findings）。在清单中声明规则：</p>
+<pre tabindex="0"><code class="language-yaml">contributes:
+  lintRules:
+    - id: default-name            # 小写字母、数字和连字符，以字母或数字开头，最多 40 个字符（X312）
+      title: Block keeps its default name
+      level: warning              # info、warning（默认）或 error
+      description: A block still has the name SimuCraft gave it, such as Gain1.
+</code></pre>
+<p>规则最多 50 条。规则需要 <code>files.read:model</code> 或 <code>model.edit</code>，因为它要读取模型（X313）。id 必须唯一（X100）。</p>
+<p>SimuCraft 在编译模型时运行这些规则（<code>onLint</code>）。它发送 <code>lint/run {model, rules}</code>，其中 <code>model</code> 是 <code>model/get</code> 的应答，<code>rules</code> 列出已声明的规则及其级别。扩展以 <code>{findings: [{rule, message, block?, level?}]}</code> 应答：</p>
+<ul>
+<li>针对扩展未声明的规则的发现会被丢弃；</li>
+<li><code>message</code> 截断为 500 个字符，没有消息的发现会被丢弃；</li>
+<li><code>block</code> 是模块路径。模型中不存在的路径会被丢弃，该发现没有模块；</li>
+<li><code>level</code> 可选。缺省时，或其值不是三个级别之一时，使用该规则的级别；</li>
+<li>发现最多 500 条。</li>
+</ul>
+<p>每条发现都会成为 <strong>Problems</strong> 中的一行，消息为 <code>[&lt;ext&gt;/&lt;rule&gt;] message</code>。其规则为 <code>&lt;ext&gt;/&lt;rule&gt;</code>，例如 <code>acme.hello/default-name</code>。这些行没有自动修复。新的运行会替换该扩展的行，内置 lint 的行则保留。如果运行失败，会有一行规则为 <code>&lt;ext&gt;/lint</code> 的提示说明此情况。</p>
+<h3 id="示例lint-pack">示例：Lint Pack</h3>
+<p><code>examples/extensions/lint-pack/</code> 是一个带有三条 lint 规则的小型代码扩展。规则在清单中声明，但发现项需要代码，所以 lint 规则包是一个只请求 <code>files.read:model</code> 的 Rust 扩展。它的清单写有 <code>activationEvents: [onLint]</code> 并列出规则：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>级别</th>
+<th>发现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gain-zero</code></td>
+<td>warning</td>
+<td>增益为数字 0 的 Gain 块</td>
+</tr>
+<tr>
+<td><code>gain-unity</code></td>
+<td>info</td>
+<td>增益为数字 1 的 Gain 块</td>
+</tr>
+<tr>
+<td><code>scope-untitled</code></td>
+<td>info</td>
+<td>有两个或更多输入且标题为空的 Scope</td>
+</tr>
+</tbody>
+</table></div>
+<p>对示例中的模型 <code>tests/fixtures/model.json</code>，<strong>Problems</strong> 显示这些行：</p>
+<pre tabindex="0"><code class="language-text">[simucraft.lint-pack/gain-zero] the Gain block `Mute` has gain 0, so its output is always 0
+[simucraft.lint-pack/gain-unity] the Gain block `Same` has gain 1, so it changes nothing
+[simucraft.lint-pack/scope-untitled] the Scope `Plot` shows 2 inputs and has no title
+</code></pre>
+<p>这些规则列在 <strong>设置 &gt; 模型检查</strong> 的 <strong>扩展规则</strong> 一节中，并显示其级别。你可以在那里为自己的所有项目（我的默认值）或某一个项目关闭规则或更改级别。项目级设置写入模型旁边的 <code>simucraft-lint.json</code>，规则写作 <code>&lt;扩展 id&gt;/&lt;规则&gt;</code>：</p>
+<pre tabindex="0"><code class="language-json">{"rules": {"simucraft.lint-pack/gain-unity": "off", "simucraft.lint-pack/gain-zero": "error"}}
+</code></pre>
+<p>关闭的规则不会出现在 Problems 中。扩展在 <code>lint/run</code> 的 <code>rules</code> 里仍会收到该规则；SimuCraft 把级别应用到发现项上，所以代码从不读取 <code>simucraft-lint.json</code>。在 <code>tests/</code> 中用两个文件来测试：一个用违反规则的模型，一个用不违反的模型，各含一个 <code>lint</code> 步骤，见<a href="../04-testing-and-checking/#tests" rel="nofollow ugc noopener noreferrer">测试</a>。</p>
+<h2 id="网络">网络</h2>
+<p>扩展只有在拥有 <code>network:&lt;host-glob&gt;</code> 权限时才能访问网络，并且只能通过 <code>http-fetch</code>。扩展根本无法使用原始套接字和域名解析。</p>
+<p>这一限制由两层共同执行。运行你扩展的辅助进程还受操作系统沙盒限制（macOS 和 Linux；Windows 目前没有），它没有套接字、没有域名解析、不能启动程序，也不能访问 <code>/storage</code> 和 <code>/project</code> 之外的文件。因此，即使某个库尝试这些操作，打开套接字、运行程序或读取这些文件夹之外路径的代码也会失败。网页请使用 <code>http-fetch</code>（由 SimuCraft 替你发出请求），文件请使用 <code>/storage</code> 和 <code>/project</code> 文件夹。像平常一样在测试工具中测试这些路径：测试不在操作系统沙盒中运行，因此请在真实机器上检查你使用的库是否需要更多权限。参见<a href="../../installing-extensions/#操作系统沙盒" rel="nofollow ugc noopener noreferrer">操作系统沙盒</a>。</p>
+<p>glob 是主机名或通配符：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Glob</th>
+<th>匹配</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>api.example.com</code></td>
+<td>恰好是 <code>api.example.com</code></td>
+</tr>
+<tr>
+<td><code>*.example.com</code></td>
+<td><code>example.com</code> 前面的一个或多个名称，例如 <code>a.example.com</code> 或 <code>a.b.example.com</code>。不匹配 <code>example.com</code> 本身</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个主机需要一项 <code>network:</code> 权限。glob 绝不能是单独的 <code>*</code>，也不能是顶级域名（X304）。</p>
+<p>同意对话框会列出这些主机，且网络权限是<strong>较强的</strong>。对没有任何 <code>network:</code> 授权匹配的主机发起的抓取会得到错误 <code>denied</code>。</p>
+<h3 id="策略">策略</h3>
+<p>SimuCraft 在请求开始时检查 URL，并在每次重定向时再次检查：</p>
+<ul>
+<li><strong>仅 HTTPS</strong>，且只使用 443 端口。URL 中不得包含用户名或密码。</li>
+<li><strong>域名</strong>，绝不接受 IP 地址（任何写法均不可）。</li>
+<li><strong>主机必须匹配已授予的 glob。</strong></li>
+<li><strong>仅公共地址。</strong> 域名只查询一次，它返回的每个地址都必须是公共地址。回环、私有、链路本地、组播、文档或其他特殊地址都会拒绝请求，包括映射或转换的 IPv6 地址中嵌入的 IPv4 地址。SimuCraft 只连接它已检查过的地址。</li>
+<li><strong>没有特殊名称。</strong> 不含点的主机名（<code>intranet</code>）以及以 <code>.local</code>、<code>.internal</code>、<code>.localhost</code> 和 <code>.home.arpa</code> 结尾的名称即使有匹配的授权也会被拒绝（<code>denied</code>），因为它们只在私有网络中才有意义。无论是否使用代理都是如此，因此像 <code>network:*.corp.internal</code> 这样的授权可以被接受，但对此类名称的每次获取都会被拒绝。</li>
+</ul>
+<p>请求头 <code>host</code>、<code>content-length</code>、<code>transfer-encoding</code>、<code>connection</code>、<code>upgrade</code>、<code>te</code> 和 <code>proxy-*</code> 会被拒绝。只有在“设置”中配置了代理时才会使用，见<a href="../../installing-extensions/#在代理之后使用" rel="nofollow ugc noopener noreferrer">在代理之后使用</a>。</p>
+<h3 id="使用代理时">使用代理时</h3>
+<p>在 <strong>Settings &gt; Extensions</strong> 中设置代理后，SimuCraft 只通过 <code>CONNECT</code> 连接代理，由代理查询主机。策略的其余部分不变：URL、授权和重定向的检查相同。每次请求之前，SimuCraft 还会自己查询主机（最多 2 秒），只要有任何地址不是公共地址就以 <code>denied</code> 拒绝。查询失败不会阻止请求，因此代理自己的规则是最后一道防线。代理拒绝隧道时返回错误 <code>network</code>。测试中的模拟请求从不使用代理。见<a href="../../installing-extensions/#在代理之后使用" rel="nofollow ugc noopener noreferrer">在代理之后使用</a>。</p>
+<h3 id="请求">请求</h3>
+<p><code>http-fetch</code> 接受一段 JSON 文本，并返回一段 JSON 文本：</p>
+<pre tabindex="0"><code class="language-json">{"method": "GET", "url": "https://api.example.com/v1/status", "headers": [["Accept", "application/json"]], "timeoutMs": 5000}
+</code></pre>
+<ul>
+<li><code>method</code>：<code>GET</code>、<code>HEAD</code>、<code>POST</code>、<code>PUT</code>、<code>PATCH</code> 或 <code>DELETE</code>。</li>
+<li><code>url</code>：匹配已授予 glob 的 <code>https://</code> URL。</li>
+<li><code>headers</code>（可选）：最多 32 对名称和值，每个最多 8 KiB。</li>
+<li><code>body</code>（可选）：文本，或用于字节的 <code>bodyBase64</code>。最多 1 MiB。</li>
+<li><code>timeoutMs</code>（可选）：100 到 30 000。默认 15 000。</li>
+</ul>
+<p>应答包含状态和响应：</p>
+<pre tabindex="0"><code class="language-json">{"status": 200, "headers": [["content-type", "application/json"]], "body": "{\"ok\": true}", "url": "https://api.example.com/v1/status", "redirects": 0}
+</code></pre>
+<ul>
+<li><code>headers</code> 最多 64 对。<code>url</code> 是重定向之后的最终地址。</li>
+<li>当主体为 UTF-8 时，<code>body</code> 为文本；否则为 <code>bodyBase64</code>。</li>
+<li>失败时返回 <code>{"code", "message"}</code>，代码为以下之一：<code>denied</code>（主机或策略拒绝，或没有 <code>network:</code> 授权）、<code>invalid</code>（请求格式错误）、<code>timeout</code>、<code>too-large</code>（解压后主体超过 10 MiB）、<code>network</code>、<code>redirect</code>（重定向被拒绝，或超过 3 次）、<code>rate</code>（一分钟内超过 60 次抓取）和 <code>busy</code>（超过 8 次抓取正在运行）。</li>
+</ul>
+<p><strong>重定向</strong>由 SimuCraft 手动跟随，最多 3 次。<code>Location</code> 会相对于当前地址解析，并再次检查。303 应答会把请求变为不带主体的 <code>GET</code>，<code>POST</code> 之后的 301 或 302 也是如此。主机变化时会丢弃 <code>authorization</code> 头。</p>
+<p><strong>限制。</strong> 扩展每分钟最多可发起 60 次抓取，且同时最多运行 8 次。一次抓取（包括其重定向）共享一个 30 秒的预算。</p>
+<p>测试运行从不访问网络（见<a href="../04-testing-and-checking/#测试" rel="nofollow ugc noopener noreferrer">测试</a>）。</p>
+<hr/>
+<p><a href="../02-code-extensions/" rel="nofollow ugc noopener noreferrer">&lt;- 上一章: 编写代码扩展</a> · <a href="../" rel="nofollow ugc noopener noreferrer">概览</a> · <a href="../04-testing-and-checking/" rel="nofollow ugc noopener noreferrer">下一章: 测试与检查 -&gt;</a></p>
+</div>
+<nav aria-label="章节" class="pager">
+<a class="button button-secondary" href="../02-code-extensions/" rel="prev">上一篇：编写代码扩展</a><a class="button button-secondary" href="../04-testing-and-checking/" rel="next">下一篇：测试与检查</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/writing-extensions/03-views-model-api-network/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../../hi/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../../es/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../../fr/docs/guides/writing-extensions/03-views-model-api-network/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

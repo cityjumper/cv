@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "description": "LQR position control of a cart with friction: state feedback from the Riccati equation, with a reference precompensator.",
+  "sim": {
+    "stop_time": "10",
+    "step": "1e-3",
+    "solver": "ode4"
+  },
+  "workspace": "m = 1.0      # cart mass [kg]\nb = 0.5      # viscous friction [N s/m]\nq_pos = 10   # weight on position error\nq_vel = 1    # weight on velocity\nr_u = 1      # weight on force\nr_ref = 1    # position step [m]\n",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Position reference",
+      "pos": [
+        40,
+        120
+      ],
+      "params": {
+        "step_time": "1",
+        "initial_value": "0",
+        "final_value": "r_ref"
+      }
+    },
+    {
+      "id": 2,
+      "type": "LQR Controller",
+      "name": "LQR",
+      "pos": [
+        200,
+        100
+      ],
+      "params": {
+        "A": "[0 1; 0 -b/m]",
+        "B": "[0; 1/m]",
+        "Q": "[q_pos 0; 0 q_vel]",
+        "R": "r_u",
+        "N": "0",
+        "reference": "true",
+        "C": "[1 0]",
+        "ts": "0"
+      }
+    },
+    {
+      "id": 3,
+      "type": "State-Space",
+      "name": "Cart",
+      "pos": [
+        400,
+        100
+      ],
+      "params": {
+        "A": "[0 1; 0 -b/m]",
+        "B": "[0; 1/m]",
+        "C": "[1 0; 0 1]",
+        "D": "[0; 0]",
+        "x0": "[0 0]"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Demux",
+      "name": "Demux",
+      "pos": [
+        580,
+        100
+      ],
+      "params": {
+        "num_outputs": "2"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Scope",
+      "name": "Position and force",
+      "pos": [
+        700,
+        90
+      ],
+      "params": {
+        "num_inputs": "3",
+        "layout": "Stacked"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "r"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "x"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "u"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "position"
+    },
+    {
+      "src": [
+        4,
+        1
+      ],
+      "dst": [
+        5,
+        1
+      ],
+      "name": "velocity"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        5,
+        2
+      ]
+    }
+  ]
+}

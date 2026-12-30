@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>हीटर स्टेप टेस्ट: मापी गई डेटा बनाम प्रथम-कोटि मॉडल - SimuCraft उदाहरण</title>
+<meta content="A heater is switched on at 10 s and the temperature rise of a part is logged: 151 samples every 2 s in data/heater_step_measured.csv (columns time_s and temperature_rise_degC). The measurement is noisy. The model is a first-order lag with a gain $K$ and a time constant $\tau$, both workspace variables. The pipeline cleans the CSV, adds the rise as a percent of the final value and compares the measurement with the model in a scope." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_heater_measured_vs_model/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_heater_measured_vs_model" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_heater_measured_vs_model/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_heater_measured_vs_model/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_heater_measured_vs_model/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_heater_measured_vs_model/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_heater_measured_vs_model" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="हीटर स्टेप टेस्ट: मापी गई डेटा बनाम प्रथम-कोटि मॉडल - SimuCraft उदाहरण" property="og:title"/>
+<meta content="A heater is switched on at 10 s and the temperature rise of a part is logged: 151 samples every 2 s in data/heater_step_measured.csv (columns time_s and temperature_rise_degC). The measurement is noisy. The model is a first-order lag with a gain $K$ and a time constant $\tau$, both workspace variables. The pipeline cleans the CSV, adds the rise as a percent of the final value and compares the measurement with the model in a scope." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/etl_heater_measured_vs_model/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Heater step test: measured data against a first-order model</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">हीटर स्टेप टेस्ट: मापी गई डेटा बनाम प्रथम-कोटि मॉडल</h1>
+<div class="lead" lang="hi"><p>10 s पर एक हीटर चालू होता है और एक पार्ट की तापमान वृद्धि दर्ज की जाती है: <code>data/heater_step_measured.csv</code> में हर 2 s पर 151 नमूने (कॉलम <code>time_s</code> और <code>temperature_rise_degC</code>)। माप में शोर है। मॉडल एक प्रथम-कोटि लैग है, जिसमें गेन <math display="inline"><mrow><mi>K</mi></mrow></math> और टाइम कॉन्स्टेंट <math display="inline"><mrow><mi>τ</mi></mrow></math> हैं, और दोनों वर्कस्पेस वेरिएबल हैं। पाइपलाइन CSV को साफ़ करती है, वृद्धि को अंतिम मान के प्रतिशत के रूप में जोड़ती है, और स्कोप में माप की तुलना मॉडल से करती है।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-etl">ETL</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">ETL</span><span class="chip">Math Operations</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="etl_heater_measured_vs_model.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=etl_heater_measured_vs_model">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/etl_heater_measured_vs_model.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_heater_measured_vs_model-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Heater step test: measured data against a first-order model" decoding="async" fetchpriority="high" height="392" loading="eager" src="../../../static/gallery/etl_heater_measured_vs_model-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/etl_heater_measured_vs_model-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/etl_heater_measured_vs_model-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>ब्लॉक</th>
+<th>मॉडल</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Measured step</em> (Read Table)</td>
+<td><code>data/heater_step_measured.csv</code></td>
+</tr>
+<tr>
+<td><em>Valid samples</em> (Filter Rows)</td>
+<td><code>temperature_rise_degC IS NOT NULL AND time_s &lt;= 300</code></td>
+</tr>
+<tr>
+<td><em>Percent of final</em> (Derived Column)</td>
+<td><code>rise_percent = 100 * temperature_rise_degC / $K</code></td>
+</tr>
+<tr>
+<td><em>Measured</em> (Table To Signals)</td>
+<td>समय कॉलम <code>time_s</code>; कॉलम <code>temperature_rise_degC</code> और <code>rise_percent</code></td>
+</tr>
+<tr>
+<td><em>Heater on</em> (Step)</td>
+<td>10 s पर 1 तक स्टेप</td>
+</tr>
+<tr>
+<td><em>Gain K</em> → <em>Thermal lag</em> (Transfer Fcn)</td>
+<td><math display="inline"><mrow><mi>K</mi><mo>·</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mstyle></mrow></math>, वर्कस्पेस में <code>K = 2.4</code> और <code>tau = 35.5</code></td>
+</tr>
+<tr>
+<td><em>Rise: model, measured</em> (Scope)</td>
+<td>मॉडल और मापा गया सिग्नल एक साथ</td>
+</tr>
+<tr>
+<td><em>Rise percent</em> (Scope)</td>
+<td>टेबल से <code>rise_percent</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>रन 300 s तक चलता है, 0.5 s के फ़िक्स्ड स्टेप और <code>ode4</code> सॉल्वर के साथ। Derived Column में <code>$K</code> एक वर्कस्पेस वेरिएबल है जो क्वेरी पैरामीटर के रूप में बँधा है। देखें <a href="../../../hi/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">ETL गाइड</a>।</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">गणितीय पृष्ठभूमि</h2>
+<p>गेन <math display="inline"><mrow><mi>K</mi></mrow></math> और टाइम कॉन्स्टेंट <math display="inline"><mrow><mi>τ</mi></mrow></math> वाला प्रथम-कोटि लैग, <math display="inline"><mrow><msub><mi>t</mi><mn>0</mn></msub></mrow></math> पर ऊँचाई 1 के स्टेप के लिए उत्तर देता है:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mrow><mo fence="true" stretchy="true">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>/</mo><mi>τ</mi></mrow></msup><mo fence="true" stretchy="true">)</mo></mrow><mo>,</mo><mspace></mspace><mi>t</mi><mo>≥</mo><msub><mi>t</mi><mn>0</mn></msub></mrow></math></div>
+<p>वृद्धि <math display="inline"><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>+</mo><mi>τ</mi></mrow></math> पर <math display="inline"><mrow><mi>K</mi></mrow></math> के 63 % तक पहुँचती है, और लगभग <math display="inline"><mrow><mn>4</mn><mi>τ</mi></mrow></math> के बाद अपने अंतिम मान के 2 % के भीतर होती है। अंतिम मान का प्रतिशत <math display="inline"><mrow><mn>100</mn><mspace></mspace><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>/</mo><mi>K</mi></mrow></math> है, इसलिए टेबल का आख़िरी कॉलम स्थिर-अवस्था के सापेक्ष अनुपात के रूप में प्रतिक्रिया है।</p>
+<p>माप को न्यूनतम वर्ग (least squares) से फ़िट किया जाता है: <math display="inline"><mrow><mi>K</mi></mrow></math> और <math display="inline"><mrow><mi>τ</mi></mrow></math> इस तरह चुने जाते हैं कि नमूनों पर <math display="inline"><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>K</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>/</mo><mi>τ</mi></mrow></msup><mo stretchy="false">)</mo><msup><mo>)</mo><mn>2</mn></msup></mrow></math> न्यूनतम हो। फ़िट <math display="inline"><mrow><mi>K</mi><mo>=</mo><mn>2.398</mn></mrow></math> degC और <math display="inline"><mrow><mi>τ</mi><mo>=</mo><mn>35.57</mn></mrow></math> s देता है। मॉडल पूर्णांकित मान 2.4 और 35.5 s उपयोग करता है। नमूनों पर वर्ग-माध्य-मूल (RMS) अवशेष 0.035 degC है, जो माप के शोर के आकार के बराबर है।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">परिणाम</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मात्रा</th>
+<th>मान</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>मॉडल बनाम मापा गया सिग्नल, 601 स्टेप पर: RMS</td>
+<td>0.0288 degC</td>
+</tr>
+<tr>
+<td>मॉडल बनाम मापा गया सिग्नल, 601 स्टेप पर: सबसे बड़ा निरपेक्ष अंतर</td>
+<td>0.0905 degC</td>
+</tr>
+<tr>
+<td>मॉडल का अंतिम मान</td>
+<td>2.3993 degC</td>
+</tr>
+<tr>
+<td>मापा गया अंतिम मान (आख़िरी पंक्ति)</td>
+<td>2.3716 degC</td>
+</tr>
+<tr>
+<td>आख़िरी पंक्ति पर <em>rise_percent</em></td>
+<td>98.82 %</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Measured</em> टेबल सिग्नल अपने 151 नमूना समयों पर CSV को ठीक-ठीक दोहराता है। नमूनों के बीच सिग्नल इंटरपोलेट किया जाता है (देखें <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Table To Signals</a>)।</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_heater_measured_vs_model-plot-dark.webp"/> <img alt="Heater step test: measured data against a first-order model के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="756" loading="lazy" src="../../../static/gallery/etl_heater_measured_vs_model-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (0.28 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">model</th><td>2.399</td><td>0</td><td>2.399</td></tr>
+<tr><th scope="row">measured</th><td>2.372</td><td>-0.0397</td><td>2.481</td></tr>
+<tr><th scope="row">rise_percent</th><td>98.82</td><td>-1.654</td><td>103.4</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">आज़माएँ</h2>
+<ol>
+<li>मॉडल चलाएँ। मॉडल और मापी गई वक्र रेखा शोर की सीमा में एक-दूसरे पर आ जाती हैं। मॉडल का अंतिम मान (2.3993 degC) आख़िरी माप (2.3716 degC) से थोड़ा ऊपर है।</li>
+<li>वर्कस्पेस में <code>K = 1</code> और <code>tau = 10</code> सेट करें (जो <a href="../../estimate_parameters/hi/" rel="nofollow ugc noopener noreferrer">पैरामीटर अनुमान उदाहरण</a> का प्रारंभिक अनुमान है) और फिर चलाएँ। त्रुटि फ़िट किए गए मानों वाली त्रुटि से दस गुना से भी अधिक है। एक खराब अनुमान स्कोप में आसानी से दिख जाता है।</li>
+<li><code>tau = 35.5</code> रखें और <code>K</code> को 2.2 करें। मॉडल का अंतिम मान डेटा से दूर चला जाता है, और <em>Rise percent</em> स्कोप अब प्रतिशत कॉलम में 100 % से ऊपर का अंतिम मान दिखाता है, क्योंकि प्रतिशत गलत <math display="inline"><mrow><mi>K</mi></mrow></math> से भाग दिया गया है।</li>
+<li>CSV की एक प्रति में एक ऐसी पंक्ति जोड़ें जिसमें <code>temperature_rise_degC</code> खाली हो, और <em>Measured step</em> को उस प्रति की ओर इंगित करें। <em>Valid samples</em> उस पंक्ति को derived column तक पहुँचने से पहले हटा देता है।</li>
+<li>पैरामीटर अपने-आप फ़िट करने के लिए, देखें <a href="../../estimate_parameters/hi/" rel="nofollow ugc noopener noreferrer">मापी गई डेटा से पैरामीटर अनुमान</a>।</li>
+</ol>
+<p><strong>टेस्ट:</strong> <code>examples/tests/test_etl_examples.py</code>।</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">संदर्भ</h2>
+<ul>
+<li>G. F. Franklin, J. D. Powell और A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8th ed., Pearson, 2019: प्रथम-कोटि स्टेप प्रतिक्रिया</li>
+<li>K. J. Åström और R. M. Murray, <em>Feedback Systems: An Introduction for Scientists and Engineers</em>, Princeton University Press, 2008: स्टेप टेस्ट से प्रथम-कोटि मॉडल</li>
+<li><a href="https://en.wikipedia.org/wiki/Least_squares" rel="nofollow ugc noopener noreferrer">Least squares (Wikipedia)</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Derived Column</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Filter Rows</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Gain</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Read Table</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Step</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Table To Signals</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Transfer Fcn</a></li> </ul>
+</section>
+<nav aria-label="ETL में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../etl_factory_quality/hi/" rel="prev">पिछला: Factory sensor data: quality check, join and summary</a><a class="button button-secondary" href="../../etl_drive_cycle_log/hi/" rel="next">अगला: Drive cycle log: from Excel to a speed loop and back to a database</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

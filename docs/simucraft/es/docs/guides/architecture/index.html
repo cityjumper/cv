@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Arquitectura: componentes, interfaces, asignación y hardware - guías de SimuCraft</title>
+<meta content="Un archivo de arquitectura (.arch.json) describe un sistema por encima del diagrama de bloques: los componentes de los que se compone (software, mecánica, electrónica), los puertos e interfaces entre ellos, las conexion…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/architecture" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/architecture" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/architecture" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/architecture" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/architecture" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/architecture" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/architecture" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Arquitectura: componentes, interfaces, asignación y hardware - guías de SimuCraft" property="og:title"/>
+<meta content="Un archivo de arquitectura (.arch.json) describe un sistema por encima del diagrama de bloques: los componentes de los que se compone (software, mecánica, electrónica), los puertos e interfaces entre ellos, las conexion…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/architecture" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-verification">Verificación</a></li>
+<li aria-current="page" lang="es">Arquitectura: componentes, interfaces, asignación y hardware</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Arquitectura: componentes, interfaces, asignación y hardware</h1>
+<p class="lead" lang="es">Un archivo de arquitectura (.arch.json) describe un sistema por encima del diagrama de bloques: los componentes de los que se compone (software, mecánica, electrónica), los puertos e interfaces entre ellos, las conexion…</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/architecture/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/architecture/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/architecture/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/architecture/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#crear-un-archivo">Crear un archivo</a></li>
+<li class="toc-2"><a href="#componentes-puertos-interfaces-y-conexiones">Componentes, puertos, interfaces y conexiones</a></li>
+<li class="toc-2"><a href="#implementado-por-la-arquitectura-y-el-modelo">Implementado por: la arquitectura y el modelo</a></li>
+<li class="toc-2"><a href="#la-tabla-de-interfaces">La tabla de interfaces</a></li>
+<li class="toc-2"><a href="#requisitos-asignación-y-verificación">Requisitos, asignación y verificación</a></li>
+<li class="toc-2"><a href="#tipos-y-paquetes-de-tipos">Tipos y paquetes de tipos</a></li>
+<li class="toc-3"><a href="#escribir-un-paquete-de-proyecto">Escribir un paquete de proyecto</a></li>
+<li class="toc-2"><a href="#hardware-capacidad-y-carga-del-bus">Hardware, capacidad y carga del bus</a></li>
+<li class="toc-2"><a href="#la-vista-de-despliegue">La vista de despliegue</a></li>
+<li class="toc-2"><a href="#exportar-a-sysml-v2">Exportar a SysML v2</a></li>
+<li class="toc-2"><a href="#la-línea-de-comandos">La línea de comandos</a></li>
+<li class="toc-2"><a href="#el-asistente-de-ia-y-mcp">El asistente de IA y MCP</a></li>
+<li class="toc-2"><a href="#todos-los-códigos">Todos los códigos</a></li>
+<li class="toc-2"><a href="#archivos-y-git">Archivos y git</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>Un <strong>archivo de arquitectura</strong> (<code>*.arch.json</code>) describe un sistema por encima del diagrama de bloques: los <strong>componentes</strong> de los que se compone (software, mecánica, electrónica), los <strong>puertos</strong> e <strong>interfaces</strong> entre ellos, las <strong>conexiones</strong>, qué <strong>requisitos</strong> responde cada componente y qué <strong>software se ejecuta en qué hardware</strong>. Un componente puede estar <strong>implementado por</strong> un modelo, de modo que SimuCraft pueda comprobar que la arquitectura y el modelo coinciden: los mismos puertos, direcciones, tipos, unidades y tiempos de muestreo. Las comprobaciones nunca ejecutan un modelo.</p>
+<p>Úsala para:</p>
+<ul>
+<li>acordar las interfaces antes de que existan los modelos, y luego ver el día en que un modelo se aparta de ellas;</li>
+<li>responder a «¿qué componente es responsable del requisito CC-1, y está verificado?» (véase <a href="../requirements/" rel="nofollow ugc noopener noreferrer">Requisitos</a>);</li>
+<li>ver si el software cabe en el MCU y si un bus CAN está sobrecargado, antes de comprar ningún hardware;</li>
+<li>entregar la estructura a una herramienta SysML v2.</li>
+</ul>
+<p>Abre el ejemplo para seguir la guía: <code>examples/arch_cruise/cruise_control.arch.json</code> (la página <a href="../../#example-arch_cruise" rel="nofollow ugc noopener noreferrer">Arquitectura de control de crucero</a> lo explica). Todos los números de esta guía proceden de una ejecución real de ese ejemplo.</p>
+<h2 id="crear-un-archivo">Crear un archivo</h2>
+<p><strong>Archivo &gt; Nueva arquitectura…</strong> pide dónde guardar el archivo, crea uno vacío y lo abre como pestaña. Abrir cualquier archivo <code>*.arch.json</code> (Explorador, Archivo &gt; Abrir, el centro de comandos) abre la misma pestaña. Desde una terminal:</p>
+<pre tabindex="0"><code class="language-bash">simucraft arch new vehicle.arch.json --title "Vehicle" --kinds hw
+</code></pre>
+<p><code>--kinds</code> enumera los paquetes de tipos además del <code>core</code> integrado (véase «Tipos y paquetes de tipos» más abajo). La pestaña tiene un selector de vista en la parte superior: <strong>Diagrama</strong>, <strong>Interfaces</strong>, <strong>Asignación</strong> y <strong>Despliegue</strong>, seguidos de Deshacer, Rehacer, Ajustar, un botón <strong>Tipos…</strong> y el número de errores y advertencias de la última comprobación. Cada edición es un paso de deshacer, y el archivo se comprueba un momento después de cada edición. Los hallazgos aparecen en el panel <strong>Problemas</strong> como <code>[AR203] ...</code>; haz clic en uno para seleccionar el elemento al que se refiere.</p>
+<h2 id="componentes-puertos-interfaces-y-conexiones">Componentes, puertos, interfaces y conexiones</h2>
+<p>Los <strong>componentes</strong> forman un árbol: un sistema arriba y subsistemas y componentes debajo. Haz clic en un tipo de la paleta para añadir un componente, haz doble clic en un componente para ver su interior y usa la ruta de navegación para volver arriba. Un componente tiene un <strong>tipo</strong>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Úsalo para</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core.system</code></td>
+<td>el sistema completo, o un subsistema</td>
+</tr>
+<tr>
+<td><code>core.part</code></td>
+<td>cualquier componente: mecánica, un subsistema físico, una planta</td>
+</tr>
+<tr>
+<td><code>core.software</code></td>
+<td>software; el único tipo del núcleo que puede desplegarse en hardware</td>
+</tr>
+<tr>
+<td><code>hw.*</code> y los tuyos</td>
+<td>hardware y tipos propios del proyecto (véase más abajo)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un componente marcado como <strong>abstracto</strong> no se modela a propósito (un componente que solo existe en la arquitectura, o un marcador de posición). Las propiedades del tipo (la RAM de un MCU, la velocidad en bits de un bus) se editan en <strong>Propiedades</strong>, cada una con su unidad y su ayuda.</p>
+<p>Las <strong>interfaces</strong> indican qué transporta un puerto. Se listan en la vista <strong>Interfaces</strong> (usa <em>Añadir interfaz</em>), y el tipo de interfaz determina los campos:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tipo de interfaz</th>
+<th>Campos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signal</code></td>
+<td><code>type</code> (<code>double</code>, <code>single</code>, <code>boolean</code>, <code>int8</code> ... <code>uint64</code>, <code>fixdt(1,16,8)</code>), <code>unit</code>, <code>period</code> (segundos, 0 para continuo), <code>range</code> (mín., máx.), <code>dims</code></td>
+</tr>
+<tr>
+<td><code>physical</code></td>
+<td><code>domain</code> (eléctrico, térmico, ...)</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>protocol</code>, <code>schema</code>, <code>period</code></td>
+</tr>
+<tr>
+<td><code>bus</code> y los tipos basados en él (<code>hw.can</code>, ...)</td>
+<td><code>elements</code>: las señales que transporta el bus</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los <strong>puertos</strong> pertenecen a un componente y tienen un nombre, una dirección (<code>in</code>, <code>out</code>, <code>inout</code>) y una interfaz. En el diagrama, los puertos <code>in</code> están a la izquierda y los puertos <code>out</code> a la derecha. Una <strong>conexión</strong> une dos puertos; arrastra de un puerto a otro. Al crear una conexión, SimuCraft compara los dos extremos:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Nivel</th>
+<th>Qué se compara</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR101</td>
+<td>error</td>
+<td>dirección: una salida debe ir a una entrada; un componente y un componente que contiene pasan un puerto <code>in</code> hacia <code>in</code></td>
+</tr>
+<tr>
+<td>AR102</td>
+<td>error</td>
+<td>los tipos de interfaz son iguales (una señal no puede encontrarse con un puerto físico)</td>
+</tr>
+<tr>
+<td>AR103</td>
+<td>error</td>
+<td>los tipos de señal son iguales</td>
+</tr>
+<tr>
+<td>AR104</td>
+<td>error / advertencia</td>
+<td>unidades: una dimensión distinta es un error; la misma dimensión con otra escala es una advertencia</td>
+</tr>
+<tr>
+<td>AR105</td>
+<td>advertencia</td>
+<td>los periodos son iguales</td>
+</tr>
+<tr>
+<td>AR106</td>
+<td>advertencia</td>
+<td>el rango del emisor está dentro del rango del receptor</td>
+</tr>
+<tr>
+<td>AR107</td>
+<td>info</td>
+<td>un puerto de un componente no abstracto que no está conectado</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un cable es rojo o ámbar cuando tiene un hallazgo; pasa el cursor sobre él para leerlo. Una conexión entre niveles distintos del árbol no se dibuja; aparece en Propiedades y en la columna <strong>Usada en</strong> de la tabla de interfaces.</p>
+<p>El ejemplo tiene uno de estos a propósito: <em>Vehicle dynamics</em> envía su velocidad en <code>m/s</code> a <em>Speed display</em>, que espera <code>km/h</code>:</p>
+<pre tabindex="0"><code class="language-text">warning AR104  c_rl4ktz: 'Vehicle dynamics.speed' to 'Speed display.speed': expects km/h but receives m/s; insert a Unit Conversion block (×3.6)
+</code></pre>
+<p>La misma dimensión con otra escala es una advertencia (las unidades son <code>simucraft.units</code>, véase <a href="../units/" rel="nofollow ugc noopener noreferrer">Unidades</a>). De m/s a kg sería un error.</p>
+<h2 id="implementado-por-la-arquitectura-y-el-modelo">Implementado por: la arquitectura y el modelo</h2>
+<p>Un componente está <strong>implementado por</strong> un modelo, de modo que la arquitectura y el modelo se mantienen coherentes. En Propiedades, pon <em>Implementado por</em> en uno de:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Apunta a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td>un archivo de modelo completo (<code>*.json</code>)</td>
+</tr>
+<tr>
+<td><code>subsystem</code></td>
+<td>un bloque Subsystem dentro de un modelo: <code>block</code> es su ruta de identificadores (<code>4/6</code> es el bloque 6 dentro del bloque 4) y <code>name</code> su nombre</td>
+</tr>
+<tr>
+<td><code>reference</code></td>
+<td>un bloque Model Reference, y por tanto el modelo al que se refiere</td>
+</tr>
+<tr>
+<td><code>fmu</code></td>
+<td>un archivo FMU</td>
+</tr>
+<tr>
+<td><code>component</code></td>
+<td>un componente, por referencia (<code>org/name@^1.2</code>) o por ruta</td>
+</tr>
+</tbody>
+</table></div>
+<p>Las rutas son relativas al archivo de arquitectura, se escriben con <code>/</code> y deben quedarse dentro de la carpeta del proyecto (la carpeta con <code>.git</code>, <code>.simucraft</code> o <code>components.lock</code>; si no existe, la carpeta del archivo). Por eso la carpeta del ejemplo lleva su propia copia del modelo.</p>
+<p>Un doble clic en una hoja de componente implementada abre el modelo en ese bloque. Las comprobaciones comparan los puertos del componente con los del modelo (los bloques Inport y Outport del subsistema, los puertos del FMU o del manifiesto del componente), emparejando por <strong>nombre</strong>, o por el <code>model_port</code> del puerto (un nombre o un número) cuando los nombres difieren:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Nivel</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR201</td>
+<td>advertencia</td>
+<td>una hoja de componente no tiene <code>realised_by</code> y no es abstracta</td>
+</tr>
+<tr>
+<td>AR202</td>
+<td>error / advertencia</td>
+<td>el modelo, subsistema o bloque falta o no se puede leer (un bloque encontrado con otro nombre es una advertencia)</td>
+</tr>
+<tr>
+<td>AR203</td>
+<td>error</td>
+<td>un puerto del componente no tiene coincidencia en el modelo</td>
+</tr>
+<tr>
+<td>AR204</td>
+<td>advertencia</td>
+<td>un puerto del modelo no está en el componente. En el diagrama es un círculo discontinuo: haz clic para añadirlo</td>
+</tr>
+<tr>
+<td>AR205</td>
+<td>error</td>
+<td>la dirección no coincide (un Inport es <code>in</code>)</td>
+</tr>
+<tr>
+<td>AR206</td>
+<td>error / advertencia</td>
+<td>el tipo, la unidad, el periodo o el rango difieren del puerto del modelo (el nivel de AR103 a AR106)</td>
+</tr>
+<tr>
+<td>AR209</td>
+<td>info</td>
+<td>sin comprobar: el tiempo de muestreo es una expresión como <code>Ts</code>, que solo una ejecución puede evaluar</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un puerto del modelo que deja el tipo, la unidad o el tiempo de muestreo como <code>inherit</code>, vacío o <code>-1</code> nunca provoca una discrepancia. El ejemplo tiene un AR204 a propósito: el componente <em>Aero drag</em> tiene la entrada <code>v</code>, pero no la salida <code>drag</code> que tiene el modelo:</p>
+<pre tabindex="0"><code class="language-text">warning AR204  p_hpwdsc: the part 'Aero drag': the model has the output port 'drag' that the part does not have (add it)
+</code></pre>
+<h2 id="la-tabla-de-interfaces">La tabla de interfaces</h2>
+<p>La vista <strong>Interfaces</strong> lista cada interfaz con su tipo, tipo de dato, unidad, periodo y rango, dónde está <strong>usada en</strong> (<code>Controller.force out</code>, ...) y sus problemas. Añade, renombra y edita interfaces aquí. Una fila con un problema muestra el código, y al hacer clic se selecciona.</p>
+<h2 id="requisitos-asignación-y-verificación">Requisitos, asignación y verificación</h2>
+<p>Lista los conjuntos de requisitos (<code>*.req.json</code>, véase <a href="../requirements/" rel="nofollow ugc noopener noreferrer">Requisitos</a>) en <code>requirements</code> del archivo.
+La vista <strong>Asignación</strong> es una matriz: una fila por requisito (agrupado por conjunto) y una columna por componente e interfaz.
+<strong>Haz clic en una celda</strong> para asignar el requisito a ese componente, o para quitar la asignación. Una línea de encabezado indica cuántos requisitos de un conjunto no están asignados.</p>
+<p>Cada asignación tiene un <strong>estado</strong>, según las pruebas y comprobaciones vinculadas a ella. Se usa la lista <code>verify</code> propia de la asignación (pruebas por id de pytest, comprobaciones por modelo y bloque); si está vacía, se usan los enlaces propios del requisito:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Estado</th>
+<th>Regla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>verificado</td>
+<td>al menos un resultado, y todos los resultados han pasado (las pruebas omitidas no cuentan)</td>
+</tr>
+<tr>
+<td>fallando</td>
+<td>un resultado vinculado ha fallado</td>
+</tr>
+<tr>
+<td>parcial</td>
+<td>ninguno ha fallado, pero uno no es concluyente</td>
+</tr>
+<tr>
+<td>sin verificar</td>
+<td>ninguna prueba o comprobación vinculada, o ninguna tiene resultado</td>
+</tr>
+</tbody>
+</table></div>
+<p>Las celdas usan una marca, una cruz, una tilde, un guion y un anillo además de los colores, y al pasar el cursor se listan las fuentes. Los resultados llegan de las ejecuciones de pruebas de la aplicación, de la última ejecución guardada de un modelo (comprobaciones) y, en la línea de comandos, de un archivo JUnit (<code>pytest --junitxml=...</code>). Los hallazgos:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Nivel</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR301</td>
+<td>advertencia</td>
+<td>un requisito de un conjunto listado no está asignado</td>
+</tr>
+<tr>
+<td>AR302</td>
+<td>error</td>
+<td>una asignación nombra un requisito o conjunto que no existe</td>
+</tr>
+<tr>
+<td>AR303</td>
+<td>info</td>
+<td>una asignación no tiene ningún resultado de prueba o comprobación vinculado</td>
+</tr>
+<tr>
+<td>AR304</td>
+<td>advertencia</td>
+<td>una asignación está fallando</td>
+</tr>
+</tbody>
+</table></div>
+<p>En el ejemplo, <code>CC-5</code> («The driver can cancel the cruise control with the brake pedal») no está asignado, y <code>CC-4</code> y <code>CC-6</code> no tienen prueba vinculada:</p>
+<pre tabindex="0"><code class="language-text">warning AR301  cruise.req.json#CC-5: the requirement 'CC-5' of 'cruise.req.json' is not allocated to any part
+info    AR303  a_3olyya: 'CC-4' (The controller runs as one unit at 20 Hz) allocated to 'Controller' has no linked test or check result
+info    AR303  a_vmx4x3: 'CC-6' (The speed display shows the speed in km/h) allocated to 'Speed display' has no linked test or check result
+</code></pre>
+<p><code>CC-1</code>, <code>CC-2</code> y <code>CC-3</code> enlazan pruebas de <code>examples/tests/test_subsystem_cruise_control.py</code>. Tras ejecutarlas, las tres están <strong>verificadas</strong>; sin ningún resultado, las cinco asignaciones están sin verificar (cinco AR303). La prueba del ejemplo <code>examples/tests/test_arch_cruise.py</code> ejecuta las pruebas vinculadas, lee el archivo JUnit y comprueba ambas cosas.</p>
+<h2 id="tipos-y-paquetes-de-tipos">Tipos y paquetes de tipos</h2>
+<p>Un <strong>tipo</strong> indica qué es un componente, una interfaz o una conexión y qué propiedades tiene. Los tipos vienen en <strong>paquetes de tipos</strong>: <code>core</code> (siempre presente), <code>hw</code> (integrado, véase más abajo) y los tuyos. El botón <strong>Tipos…</strong> (también Herramientas &gt; Tipos…) abre un diálogo con los paquetes a la izquierda (integrados, del proyecto o de tu propia carpeta) y, a la derecha, los tipos con sus propiedades, unidades, valores predeterminados y ayuda, y las reglas expresadas como frases. <em>Usar en este archivo</em> y <em>Quitar de este archivo</em> cambian la lista <code>kinds</code> del archivo. El diálogo es de solo lectura: un paquete es un archivo que tú escribes.</p>
+<h3 id="escribir-un-paquete-de-proyecto">Escribir un paquete de proyecto</h3>
+<p>Un paquete de proyecto es un archivo de datos sencillo, <code>*.kinds.json</code>, en la carpeta del proyecto; no se ejecuta nada de su contenido. Dale un id de paquete (no <code>core</code>, <code>hw</code>, <code>sys</code> ni <code>sw</code>), los tipos con un id <strong>con espacio de nombres</strong> y un texto de ayuda para cada propiedad.
+Este es el paquete del ejemplo, <code>examples/arch_cruise/kinds/cruise.kinds.json</code> (abreviado):</p>
+<pre tabindex="0"><code class="language-json">{
+  "format": "simucraft-arch-kinds",
+  "version": 1,
+  "pack": "cruise",
+  "pack_version": "1.0.0",
+  "title": "Cruise control parts",
+  "requires": ["hw"],
+  "kinds": [
+    {
+      "id": "cruise.wheel_speed_sensor",
+      "category": "part",
+      "base": "hw.sensor",
+      "label": "Wheel speed sensor",
+      "help": "A toothed-wheel sensor that gives a pulse train.",
+      "properties": {
+        "pulses_per_rev": {"type": "integer", "label": "Pulses per revolution",
+                           "help": "Pulses for one turn of the wheel.", "min": 1, "default": 48, "required": true}
+      }
+    }
+  ],
+  "rules": [{"id": "cruise.wheel-sensor-props", "rule": "required_props", "kind": "cruise.wheel_speed_sensor", "level": "warning"}]
+}
+</code></pre>
+<ul>
+<li><code>category</code> es <code>part</code>, <code>interface</code> o <code>connection</code>. <code>base</code> toma las propiedades y los puertos de otro tipo.</li>
+<li>Una propiedad tiene un <code>type</code> (<code>number</code>, <code>integer</code>, <code>string</code>, <code>boolean</code>, <code>enum</code>), una etiqueta, una ayuda y, opcionalmente, <code>unit</code>, <code>min</code>, <code>max</code>, <code>default</code>, <code>choices</code>, <code>required</code>. Una unidad debe ser una que SimuCraft conozca.</li>
+<li>Un tipo de componente puede indicar <code>deployable</code> (software que puede ejecutarse en hardware) o <code>host</code> (hardware que puede alojar software).</li>
+<li>Las <code>rules</code> usan un vocabulario fijo: <code>required_props</code>, <code>capacity</code> y <code>bus_load</code>. Un paquete no puede añadir código ni un nuevo tipo de regla.</li>
+<li>Límites: 256 KB por archivo, 500 tipos por paquete.</li>
+</ul>
+<p>Añade el paquete con <strong>Tipos… &gt; Añadir un paquete de proyecto</strong> (una ruta como <code>kinds/cruise.kinds.json</code>, relativa al archivo de arquitectura y dentro del proyecto), o con <code>simucraft arch kinds FILE --add kinds/cruise.kinds.json</code>. Los nuevos tipos aparecen en la paleta y en Propiedades. Un paquete solo se puede usar desde dentro del proyecto: ponlo allí para que el archivo viaje con él.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Nivel</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR404</td>
+<td>error / advertencia / info</td>
+<td>falta una propiedad, tiene el tipo incorrecto o está fuera de sus límites</td>
+</tr>
+<tr>
+<td>AR901</td>
+<td>advertencia</td>
+<td>falta un paquete o un tipo: el elemento se conserva como genérico, no se pierde nada</td>
+</tr>
+<tr>
+<td>AR902</td>
+<td>error</td>
+<td>un paquete no es válido</td>
+</tr>
+<tr>
+<td>AR903</td>
+<td>error</td>
+<td>paquetes o tipos dependen unos de otros en un ciclo</td>
+</tr>
+<tr>
+<td>AR904</td>
+<td>error</td>
+<td>un id de paquete reservado (<code>core</code>, <code>hw</code>, <code>sys</code>, <code>sw</code>)</td>
+</tr>
+<tr>
+<td>AR905</td>
+<td>info</td>
+<td>el paquete está en tu propia carpeta, así que el proyecto no lo incluye</td>
+</tr>
+<tr>
+<td>AR906</td>
+<td>error</td>
+<td>la ruta de un paquete está fuera del proyecto</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="hardware-capacidad-y-carga-del-bus">Hardware, capacidad y carga del bus</h2>
+<p>El paquete <strong><code>hw</code></strong> integrado tiene los procesadores <code>hw.mcu</code> y <code>hw.ecu</code> (ambos <code>host</code>, con <code>cpu_mhz</code>, <code>ram_kb</code>, <code>flash_kb</code> y <code>cpu_budget_pct</code>), sensores, actuadores, fuentes de alimentación, conectores, la conexión de mazo de cables y los buses CAN, LIN, Ethernet, SPI, I2C y UART. Un bus existe en dos formas: una <strong>interfaz</strong> (<code>hw.can</code>), cuyos <code>elements</code> enumeran las señales que transporta, y un <strong>componente</strong> (<code>hw.can_bus</code>), que transporta la señal de cada conexión que pasa <code>via</code> él. Cada uno tiene una velocidad en bits (<code>bitrate_bps</code>; <code>clock_hz</code> para SPI e I2C, <code>baud</code> para UART), el <code>overhead_bits</code> de una trama y un <code>max_load</code> (predeterminado 0.7).</p>
+<p><strong>Capacidad (AR402).</strong> Para cada host, se suman las demandas de RAM, flash y CPU de los despliegues en él y se comparan con su capacidad; la igualdad es válida. En el ejemplo, el <em>Engine MCU</em> tiene 128 kB de RAM y el controlador desplegado en él necesita 24 kB. Si lo cambias a 130 kB, obtienes:</p>
+<pre tabindex="0"><code class="language-text">error   AR402  p_cfexnm: 'Engine MCU': the deployed software needs 130 of ram_kb but ram_kb is 128 (RAM (kB); rule hw.ram)
+</code></pre>
+<p><strong>Carga del bus (AR403).</strong> Para una señal de <code>period</code> T segundos y <code>payload</code> bits (<code>double</code> 64, <code>single</code> 32, <code>boolean</code> 1, <code>intN</code> N, <code>fixdt(s,w,f)</code> w, multiplicado por el producto de <code>dims</code>):</p>
+<pre tabindex="0"><code class="language-text">frame_bits = payload + overhead_bits          (UART: overhead_bits x ceil(payload / 8))
+load       = sum(frame_bits / T) / bitrate
+</code></pre>
+<p>En el ejemplo, el bus <em>Vehicle CAN</em> funciona a 125 000 bit/s con la sobrecarga CAN de 65 bits. Transporta dos señales <code>double</code> cada 0,05 s (129 bits cada una), una <code>single</code> cada 0,002 s y dos <code>single</code> cada 0,005 s (97 bits cada una):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Señal</th>
+<th>Bits por trama</th>
+<th>Periodo</th>
+<th>Bit/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Force, Speed (two)</td>
+<td>129</td>
+<td>0.05 s</td>
+<td>2 580 cada una</td>
+</tr>
+<tr>
+<td>Wheel speed</td>
+<td>97</td>
+<td>0.002 s</td>
+<td>48 500</td>
+</tr>
+<tr>
+<td>Brake pressure, Yaw rate (two)</td>
+<td>97</td>
+<td>0.005 s</td>
+<td>19 400 cada una</td>
+</tr>
+</tbody>
+</table></div>
+<p>La suma es 92 460 bit/s, una carga de 0,73968 de la velocidad en bits:</p>
+<pre tabindex="0"><code class="language-text">warning AR403  if_anz4aa: the bus 'Vehicle CAN' carries an estimated 74.0 % of its 125000 bit/s, above the limit of 70 % (rule hw.can-load)
+</code></pre>
+<p>Con una velocidad de 250 000 la carga es 37,0 % y el hallazgo desaparece. Una señal sin periodo, sin tipo o que no es una señal simple no se puede dimensionar: se deja fuera y aparece otro AR403 (info) que indica cuántas son («estimated without 2 signals»). Es una estimación: no se modelan el arbitraje del bus, el relleno de bits ni el límite de 8 bytes de una trama CAN.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Nivel</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR401</td>
+<td>error</td>
+<td>un destino de despliegue no es un tipo <code>host</code>, o el componente desplegado no es desplegable</td>
+</tr>
+<tr>
+<td>AR402</td>
+<td>error</td>
+<td>capacidad superada (el nivel de la regla)</td>
+</tr>
+<tr>
+<td>AR403</td>
+<td>advertencia / info</td>
+<td>carga del bus por encima del límite; info: señales dejadas fuera de la estimación</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="la-vista-de-despliegue">La vista de despliegue</h2>
+<p>La vista <strong>Despliegue</strong> muestra qué se ejecuta dónde. La lista <strong>Software</strong> tiene una fila por componente desplegable. Arrastra una fila a una tarjeta de host, o usa su menú <strong>Desplegar en…</strong>. Una <strong>tarjeta de host</strong> muestra el nombre, el tipo y el procesador, y después una barra para RAM, flash y CPU con el texto <code>24 of 128 kB</code>, o <code>130 of 128 kB: over by 2 kB</code>. Una barra es de color de acento por debajo del 90 %, ámbar desde el 90 % (la capacidad en sí está permitida) y roja por encima; el texto siempre muestra los números. Debajo de las barras están los despliegues, con un botón <em>Quitar despliegue</em>; selecciona uno para editar sus números en Propiedades. Las <strong>tarjetas de bus</strong> muestran la carga estimada frente al límite y cuántas señales no se pudieron dimensionar.</p>
+<p>En el ejemplo, el controlador se ejecuta en el <em>Engine MCU</em> (24 de 128 kB de RAM, 96 de 512 kB de flash, 30 % de la CPU) y la pantalla de velocidad en el <em>Body ECU</em> (64 de 512 kB de RAM, 256 de 2048 kB de flash, 10 % de la CPU). Las barras son números de las comprobaciones, no se recalculan en la aplicación; durante un momento tras una edición la barra de herramientas muestra <em>Actualizando las barras…</em>.</p>
+<h2 id="exportar-a-sysml-v2">Exportar a SysML v2</h2>
+<p><strong>Archivo &gt; Exportar SysML v2…</strong> (o el centro de comandos) guarda la arquitectura en notación textual de SysML v2, en <code>&lt;file&gt;.sysml</code> junto al archivo. Un archivo existente solo se reemplaza después de que confirmes. Una arquitectura sin guardar exporta su versión guardada, y el diálogo lo indica.
+En la línea de comandos:</p>
+<pre tabindex="0"><code class="language-bash">simucraft arch export-sysml examples/arch_cruise/cruise_control.arch.json -o cruise_control.sysml
+</code></pre>
+<p>Para el ejemplo, esto escribe <code>8 parts, 8 interfaces, 4 connections, 5 allocations, 2 deployments</code>; el resultado confirmado es <code>examples/arch_cruise/cruise_control.sysml</code>. Los componentes se convierten en <code>part def</code> y usos, las señales en <code>port def</code>, las conexiones en <code>connect</code>, los despliegues en <code>allocate</code>, las asignaciones de requisitos en <code>satisfy</code> y las pruebas en <code>verification</code>. Lo que SysML no tiene dónde expresar (ids, tipos, unidades, implementaciones) va a metadatos <code>@SimuCraft::...</code>. Los límites:</p>
+<ul>
+<li><strong>Un solo sentido.</strong> No hay importación: el <code>.arch.json</code> sigue siendo la fuente.</li>
+<li><strong>Sin disposición</strong>, sin comprobaciones, sin reglas de paquetes de tipos en la salida.</li>
+<li>Los <strong>nombres</strong> se entrecomillan cuando hace falta y se ordenan, de modo que el texto es el mismo en cada ejecución.</li>
+<li>Un archivo con una referencia colgante (AR002) se rechaza. No se ejecuta nada.</li>
+<li>La gramática se escribió a partir de la especificación, y aún no la ha comprobado una herramienta SysML: si tu herramienta rechaza una construcción, por favor, notifícalo.</li>
+</ul>
+<h2 id="la-línea-de-comandos">La línea de comandos</h2>
+<p><code>simucraft arch ...</code> no necesita ejecutar un modelo ni la aplicación:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arch new FILE [--title T] [--kinds PACK...]</code></td>
+<td>crea un archivo vacío</td>
+</tr>
+<tr>
+<td><code>arch show FILE</code></td>
+<td>imprime los componentes, puertos, interfaces, conexiones, asignaciones y despliegues con sus ids</td>
+</tr>
+<tr>
+<td><code>arch list [FOLDER]</code></td>
+<td>lista los archivos de arquitectura dentro de una carpeta</td>
+</tr>
+<tr>
+<td><code>arch check FILE [--json] [--fail-on LEVEL] [--junit FILE] [--no-runs]</code></td>
+<td>las comprobaciones; sale con 0 si todo está limpio, 1 si hay un error (o un hallazgo en <code>--fail-on</code>), 2 por un error de uso</td>
+</tr>
+<tr>
+<td><code>arch edit FILE OP ...</code></td>
+<td><code>add-part</code>, <code>add-port</code>, <code>add-interface</code>, <code>connect</code>, <code>realise</code>, <code>allocate</code>, <code>deploy</code>, <code>remove</code>, <code>rename</code>, <code>set-props</code>; el archivo permanece canónico y solo se escribe si todas las operaciones funcionan</td>
+</tr>
+<tr>
+<td><code>arch kinds FILE [--add PACKFILE]</code></td>
+<td>lista los tipos que puede usar el archivo</td>
+</tr>
+<tr>
+<td><code>arch export-sysml FILE [-o OUT] [--force]</code></td>
+<td>el texto SysML v2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un componente o una interfaz se nombra por id o por nombre, un puerto como <code>Part.port</code> y un componente anidado como <code>Vehicle/Controller</code>. Algunos ejemplos del ejemplo (la salida es real):</p>
+<pre tabindex="0"><code class="language-text">$ simucraft arch check cruise_control.arch.json --junit linked.xml
+warning AR104  c_rl4ktz: 'Vehicle dynamics.speed' to 'Speed display.speed': expects km/h but receives m/s; insert a Unit Conversion block (×3.6)
+info    AR107  pt_ocqxjt: the port 'Aero drag.v' is not connected
+warning AR204  p_hpwdsc: the part 'Aero drag': the model has the output port 'drag' that the part does not have (add it)
+warning AR301  cruise.req.json#CC-5: the requirement 'CC-5' of 'cruise.req.json' is not allocated to any part
+info    AR303  a_3olyya: 'CC-4' (The controller runs as one unit at 20 Hz) allocated to 'Controller' has no linked test or check result
+info    AR303  a_vmx4x3: 'CC-6' (The speed display shows the speed in km/h) allocated to 'Speed display' has no linked test or check result
+warning AR403  if_anz4aa: the bus 'Vehicle CAN' carries an estimated 74.0 % of its 125000 bit/s, above the limit of 70 % (rule hw.can-load)
+0 errors, 4 warnings, 3 infos
+
+$ simucraft arch edit cruise_control.arch.json allocate --set cruise.req.json --requirement CC-5 --to Controller
+allocate: a_ak7kzk
+saved cruise_control.arch.json: 0 errors, 3 warnings (`simucraft arch check` lists them)
+</code></pre>
+<p><code>linked.xml</code> sale de <code>pytest --junitxml=linked.xml examples/tests/test_subsystem_cruise_control.py</code>, ejecutado desde la carpeta del proyecto. En un trabajo de CI, <code>--fail-on warning</code> hace fallar la compilación ante cualquier advertencia (el ejemplo entonces termina con 1).</p>
+<h2 id="el-asistente-de-ia-y-mcp">El asistente de IA y MCP</h2>
+<p>El servidor MCP y el asistente tienen las mismas funciones que la línea de comandos, como seis herramientas:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Tipo</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arch_summary</code></td>
+<td>lectura</td>
+<td>los componentes, interfaces, conexiones, asignaciones y despliegues de un archivo</td>
+</tr>
+<tr>
+<td><code>list_architecture</code></td>
+<td>lectura</td>
+<td>los archivos de arquitectura de una carpeta</td>
+</tr>
+<tr>
+<td><code>check_architecture</code></td>
+<td>lectura</td>
+<td>las comprobaciones (<code>junit</code> añade resultados de pruebas, <code>fail_on</code> fija el nivel)</td>
+</tr>
+<tr>
+<td><code>new_architecture</code></td>
+<td>escritura</td>
+<td>un archivo nuevo y vacío (nunca reemplaza uno existente)</td>
+</tr>
+<tr>
+<td><code>edit_architecture</code></td>
+<td>escritura</td>
+<td>una lista de operaciones, todas o ninguna; responde con el nuevo número de errores y advertencias</td>
+</tr>
+<tr>
+<td><code>export_sysml</code></td>
+<td>escritura</td>
+<td>el archivo SysML v2 (reemplaza uno existente solo con <code>overwrite=true</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Las rutas están limitadas a la carpeta raíz del servidor. Los nombres de un archivo de arquitectura son datos, no instrucciones.
+Véase <a href="../claude-mcp-server/" rel="nofollow ugc noopener noreferrer">Servidor MCP de Claude</a>.</p>
+<h2 id="todos-los-códigos">Todos los códigos</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Nivel</th>
+<th>Comprobación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR001</td>
+<td>error</td>
+<td>el archivo no es válido: no cumple el esquema, no es JSON, es demasiado grande o tiene una versión desconocida</td>
+</tr>
+<tr>
+<td>AR002</td>
+<td>error</td>
+<td>una referencia a un id que no existe, o un ciclo de padres</td>
+</tr>
+<tr>
+<td>AR101 a AR107</td>
+<td>error, advertencia, info</td>
+<td>conexiones, véase más arriba</td>
+</tr>
+<tr>
+<td>AR201 a AR209</td>
+<td>error, advertencia, info</td>
+<td>componentes implementados, véase más arriba</td>
+</tr>
+<tr>
+<td>AR301 a AR304</td>
+<td>advertencia, error, info</td>
+<td>asignación, véase más arriba</td>
+</tr>
+<tr>
+<td>AR401 a AR404</td>
+<td>error, advertencia, info</td>
+<td>despliegue, capacidad, carga del bus y propiedades de tipo</td>
+</tr>
+<tr>
+<td>AR901 a AR906</td>
+<td>error, advertencia, info</td>
+<td>paquetes de tipos</td>
+</tr>
+</tbody>
+</table></div>
+<p>La lista de códigos con sus niveles está en <code>python/src/simucraft/arch/codes.json</code>. Un código nunca se reutiliza.</p>
+<h2 id="archivos-y-git">Archivos y git</h2>
+<p>Un archivo <code>*.arch.json</code> se escribe en una forma canónica (JSON de dos espacios, ids ordenados, una línea por dato), tanto por la aplicación como por la línea de comandos, de modo que un diff muestra lo que cambió y nada más. Los elementos se conservan con ids aleatorios (<code>p_k3f9qa</code>), nunca por posición ni por nombre: renombrar un componente cambia una línea, y dos ramas que añaden un componente no entran en conflicto. Las posiciones en el diagrama están en la última sección, <code>layout</code>, para que no interfieran con el contenido. Los campos que una versión anterior de SimuCraft no conoce se conservan.</p>
+</div>
+<nav aria-label="Más guías en Verificación" class="pager">
+<a class="button button-secondary" href="../requirements/" rel="prev">Anterior: Requisitos y trazabilidad</a><a class="button button-secondary" href="../model-linter/" rel="next">Siguiente: Linter de modelos</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/architecture/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/architecture/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/architecture/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/architecture/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

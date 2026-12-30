@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Releasing SimuCraft - SimuCraft guides</title>
+<meta content="For maintainers." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/releasing" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/releasing" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/releasing" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/releasing" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/releasing" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/releasing" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/releasing" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Releasing SimuCraft - SimuCraft guides" property="og:title"/>
+<meta content="For maintainers." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/releasing" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-extending-simucraft">Extending SimuCraft</a></li>
+<li aria-current="page" lang="en">Releasing SimuCraft</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Releasing SimuCraft</h1>
+<p class="lead" lang="en">For maintainers.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/releasing/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/releasing/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/releasing/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/releasing/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#two-ways-to-prepare-a-release">Two ways to prepare a release</a></li>
+<li class="toc-2"><a href="#merging-the-release-pr">Merging the release PR</a></li>
+<li class="toc-2"><a href="#release-qualification">Release qualification</a></li>
+<li class="toc-2"><a href="#the-notes">The notes</a></li>
+<li class="toc-2"><a href="#security-scan">Security scan</a></li>
+<li class="toc-2"><a href="#by-the-numbers">By the numbers</a></li>
+<li class="toc-2"><a href="#performance">Performance</a></li>
+<li class="toc-2"><a href="#sbom">SBOM</a></li>
+<li class="toc-2"><a href="#licences">Licences</a></li>
+<li class="toc-2"><a href="#guards">Guards</a></li>
+<li class="toc-2"><a href="#dry-run">Dry run</a></li>
+<li class="toc-2"><a href="#website-update">Website update</a></li>
+<li class="toc-2"><a href="#signing">Signing</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>For maintainers. One command prepares a release PR with the version bump and the release notes; merging the PR tags the
+version, and the existing build publishes it. Nothing is published before a person has read the notes.</p>
+<h2 id="two-ways-to-prepare-a-release">Two ways to prepare a release</h2>
+<ul>
+<li><strong>On GitHub:</strong> Actions &gt; <strong>Prepare release</strong> &gt; Run workflow. Choose <code>bump</code> (patch, minor, major) or type an explicit <code>version</code>
+(<code>0.2.0</code>, or <code>0.2.0-rc.1</code> for a pre-release). It opens the PR <strong>release: vX.Y.Z</strong>.</li>
+<li><strong>On your machine:</strong> <code>scripts/release.sh --bump minor --pr</code> (or <code>--version 0.2.0-rc.1</code>). It makes the branch <code>release/vX.Y.Z</code>
+and one commit, and with <code>--pr</code> pushes it and opens the PR. It needs <code>gh</code> and a clean checkout of an up-to-date <code>main</code>.</li>
+</ul>
+<p>The PR changes the version in <code>Cargo.toml</code>, <code>Cargo.lock</code>, <code>python/pyproject.toml</code>, <code>python/uv.lock</code> and
+<code>python/src/simucraft/__init__.py</code> (a test checks they agree), adds the notes to <code>CHANGELOG.md</code> (newest first) and writes
+<code>docs/releases/vX.Y.Z.md</code> plus the index <code>docs/releases/README.md</code>. Edit the notes in the PR as you like.</p>
+<h2 id="merging-the-release-pr">Merging the release PR</h2>
+<p>When the PR is merged, <strong>Tag release</strong> tags the merge commit <code>vX.Y.Z</code> and starts <strong>Release</strong> on that tag (GitHub does not
+start workflows from tags made with the workflow token, so the tag workflow dispatches it). <strong>Release</strong> builds every
+platform and publishes the GitHub release with <code>docs/releases/vX.Y.Z.md</code> as its text, or GitHub's generated notes when that
+file is missing. A version with a <code>-</code> such as <code>0.2.0-rc.1</code> is published as a pre-release.</p>
+<h2 id="release-qualification">Release qualification</h2>
+<p>Before <strong>Release</strong> publishes anything, it runs a longer test on Windows, Linux and macOS. A failure stops the release and
+says which OS and which suite failed.</p>
+<p><strong>What runs</strong> (workflow <code>release-test.yml</code>, called by <code>release.yml</code>, also started by hand and every Sunday at 03:00 UTC on <code>main</code>):</p>
+<ul>
+<li>per OS, at the same time: the whole Rust suite (clippy and every test, the UI tests included), the whole Python suite (<code>python/tests</code>
+and <code>examples/tests</code>, slow tests included) and the component SDK tests (Python, Julia 1.13, Rust);</li>
+<li>per built package (Linux on ubuntu-22.04 and on a newer Ubuntu, Windows, macOS Apple Silicon, macOS Intel under Rosetta):
+<code>scripts/qualify_package.py</code> unpacks the package in a clean environment (a temporary home folder, a minimal <code>PATH</code>, no repository
+checkout, a workspace path with spaces and non-ASCII letters), checks the first-start seeding of the workspace, simulates <strong>every</strong>
+example model with <code>simucraft --run</code>, compares the outputs with <code>scripts/qualify_expected.json</code>, and runs the example that needs a
+third-party Python package through the bundled uv. Run it yourself with <code>python scripts/qualify_package.py &lt;package&gt; --json report.json</code>.</li>
+</ul>
+<p><strong>Expected duration:</strong> about one to two hours per OS (an estimate, until the first runs are measured); the OSes and suites run in
+parallel, so the release waits for the slowest. The caches (cargo, uv, the Julia depot) make later runs shorter.</p>
+<p><strong>Reading the results:</strong> the summary of the run has a table of suites against OSes with the time of each, and the first error of every
+failing suite. A failing step prints an <code>::error::</code> line such as <code>Rust UI tests 2/2 failed on windows: ...</code>. The UI screenshots of each OS
+are in the artifacts <code>ui-shots-linux</code>, <code>ui-shots-windows</code> and <code>ui-shots-macos</code>. The package table lists every example with PASS, FAIL or
+SKIP (an example that needs Julia or another tool that the clean environment lacks is skipped and named, never hidden).</p>
+<p><strong>Known platform failures:</strong> a test that fails on one OS only and is not fixed yet is listed in <code>tests/platform-skips.toml</code> with
+<code>runner</code> (<code>rust</code> or <code>pytest</code>), <code>test</code>, <code>os</code> and <code>issue</code>. Rust gets <code>--skip</code>, pytest marks the test skipped with the issue link as the
+reason, so <code>pytest -ra</code> shows it. An entry without an issue fails the first step of the run (<code>python/tests/test_platform_skips.py</code>
+checks the file too). Remove the entry when the issue is fixed.</p>
+<p><strong>The weekly run:</strong> a failure opens the issue <strong>Release qualification failing on main</strong>, or updates it when it is open; the next green
+run closes it. Do not tag a release while it is open unless you know why.</p>
+<p><strong>Not covered yet:</strong> the <code>.dmg</code> under Gatekeeper (quarantine), C components, and the ubuntu-22.04 build on older distributions than that.
+If the runner has no Rosetta, a manual run only warns, but a tag run fails: a release is never published with an Intel package that has not been started.</p>
+<p><strong>Skipped examples:</strong> examples that need Julia, Rust or ffmpeg, a registry download or a container image are skipped in the package qualification (the clean environment has none of them) and named, with the reason and the count, in the table. They are covered by the components suite and their model tests. A skip for a reason that <code>scripts/qualify_expected.json</code> does not list fails the run.</p>
+<h2 id="the-notes">The notes</h2>
+<p>They are written from the pull requests merged since the last <code>v*</code> tag, with no AI step: each PR's <code>## Summary</code> (else its
+first paragraph) is condensed to one to three sentences and grouped by the title prefix (<code>feat</code>, <code>fix</code>, <code>docs</code>, then
+refactor/test/ci/chore/build/perf as "Under the hood"). Highlights are the feat PRs that close an issue, longest description
+first. Upgrade notes are the PRs that mention breaking, renamed, "now requires" or migration, or carry a <code>breaking</code> label.
+They are English only, like the ADRs, and show in the app under Documentation &gt; Releases.</p>
+<h2 id="security-scan">Security scan</h2>
+<p>Every release is scanned for known advisories (CVE, GHSA, RUSTSEC) with <a href="https://google.github.io/osv-scanner/" rel="nofollow ugc noopener noreferrer">osv-scanner</a>
+(<code>scripts/security_scan.py</code>; the OSV database includes RustSec, GitHub advisories and PyPA). It reads <code>Cargo.lock</code>,
+<code>python/uv.lock</code> and every <code>uv.lock</code> and <code>Cargo.lock</code> under <code>examples/</code>, <code>components/</code> and <code>sdk/</code>. Julia <code>Manifest.toml</code> files are
+<strong>not covered</strong> (osv-scanner has no Julia support); the notes and the job summary say so. The bundled <code>uv</code> binary is not in a
+lockfile either, so it is not scanned. <code>cargo deny</code> (<code>deny.toml</code>) keeps checking the Rust advisories and licences on every PR.</p>
+<p><strong>What blocks.</strong> An unignored <strong>critical</strong> (CVSS 9.0 or more) or <strong>high</strong> (7.0 or more) advisory in <code>Cargo.lock</code> or
+<code>python/uv.lock</code>, the two files of what ships in the app and its engine:</p>
+<ul>
+<li>the <code>security</code> job of <strong>Release</strong> fails, names the package, version, lockfile and advisory, and <code>release</code> needs it, so nothing
+is published;</li>
+<li>a <strong>pull request</strong> fails only on a <em>new</em> such advisory compared with <code>main</code> (the <code>Security advisories</code> job of CI), so an old one
+does not stop every unrelated PR; the full list is in the job summary;</li>
+<li>a daily scan of <code>main</code> (<code>security-scan.yml</code>) opens or updates the issue <strong>Security advisories on main</strong>, and closes it when the
+scan is clean again.</li>
+</ul>
+<p><strong>What only reports.</strong> Medium, low and unknown severity (RustSec "unmaintained" and "unsound" notices have no score), and every
+advisory in the example and component lockfiles: they are not in the app binary, they are templates whose environments the user
+resolves, and a fix is a normal PR. They are listed in the job summary and the release notes.</p>
+<p><strong>Unscored advisories.</strong> An advisory with neither a CVSS score nor a severity label is reported as "unknown" and does not block (in the
+notes, the job summary and the issue). Rust ones are also covered by <code>cargo deny</code>, which fails every PR on any RustSec vulnerability.
+<code>security_scan.py scan --fail-on-unknown</code> (also for <code>check</code>) makes unknown ones block too; it is off by default.</p>
+<p><strong>Dev dependencies.</strong> <code>python/uv.lock</code> includes the dev dependencies (pytest and the like), so an advisory in them blocks too. This is
+intended: the dev environment is what builds and tests the release.</p>
+<p><strong>The ignore list</strong> is <code>.osv-scanner.toml</code> (osv-scanner's format). Every entry needs an <code>id</code> (or an alias), a <code>reason</code> (why SimuCraft is
+not affected, or what mitigates it) and an <code>ignoreUntil</code> date at most a year ahead:</p>
+<pre tabindex="0"><code class="language-toml">[[IgnoredVulns]]
+id = "GHSA-xxxx-xxxx-xxxx"
+ignoreUntil = 2027-06-30
+reason = "The vulnerable function is never called: SimuCraft uses the crate only for ..."
+</code></pre>
+<p>A missing reason or date, an expired date or a repeated id fails the scan (and the daily run opens the issue), so an ignore
+cannot be forgotten. Renew an entry with a new reason after looking at it again, or fix the dependency. Ignored advisories stay in
+the release notes with their reason. <code>python3 scripts/security_scan.py ignores</code> validates the file without a scanner.</p>
+<p><strong>The Security section of the release notes</strong> is added by <code>scripts/release.py</code>:</p>
+<ul>
+<li><strong>Fixed since vX.Y.Z:</strong> advisories present in the lockfiles of the previous tag (read with <code>git show</code>, no checkout) and gone now,
+each with the dependency change (old to new version) and the PR that made it, when it can be found from the git history;</li>
+<li><strong>Known advisories, not fixed:</strong> everything still present, with severity, the version that fixes it, and the ignore reason and
+date when it is ignored; <em>New since the last release</em> marks one that was not in the previous tag;</li>
+<li><strong>Not covered:</strong> what the scan cannot see.</li>
+</ul>
+<p>The first release has nothing to compare with, so it lists the known advisories only. The text of an advisory comes from a
+third-party database: it is stripped of links and HTML and sanitised like the PR text. <code>release.py</code> needs <code>osv-scanner</code> for
+this section: install it with <code>brew install osv-scanner</code>, or run with <code>--no-security</code> to leave the section out. Without the
+scanner a local run warns and leaves the section out; the <strong>Prepare release</strong> workflow installs the pinned scanner and fails when it is
+missing. Locally, <code>python3 scripts/security_scan.py scan</code> shows what would block, and <code>diff --base v0.1.0</code> what is fixed since a tag.
+The CI scanner is pinned with a checksum in <code>scripts/install-osv-scanner.sh</code> (update version and checksum together).</p>
+<h2 id="by-the-numbers">By the numbers</h2>
+<p>The notes of the release PR contain the generated <strong>By the numbers</strong> section (#406): tests per language, examples, documentation pages, blocks and lines of code, each with the change since the previous release (its attached <code>metrics.json</code>, found like <code>release_metrics.py render --previous auto</code>). Nobody types a number. <code>release.py</code> takes the counts from <code>--metrics FILE</code> (a <code>release_metrics.py collect</code> file) or collects them itself without running a suite; the <strong>Prepare release</strong> workflow collects them on <code>main</code> and adds the coverage and qualification figures of the latest successful <strong>Release metrics</strong> run on <code>main</code> when there is one (otherwise the table says coverage was not measured). The section names the commit it was measured on. After the tag, the full metrics (measured on the tag, with coverage) are attached to the GitHub release and their table replaces this section on the release page; those are the authoritative figures. <code>--no-metrics</code> leaves the section out. A local run that cannot collect warns and leaves it out; with <code>--github-commit</code> that is an error.</p>
+<h2 id="performance">Performance</h2>
+<p>The release notes also get a <strong>Performance</strong> section (#404): the new build against the previous release, timed on the same runner in the same job (<code>scripts/release_bench.py</code>, run only by the metrics workflow, never per pull request). Each case is run alternately on both builds after a warm-up and reported as a median with a noise band; the notes list only changes above both the threshold (5 %) and the noise. A regression is marked with a warning sign and does not stop the release (runners are noisy), but you must explain it in the notes before announcing the release. The raw results are attached to the release as <code>bench.json</code>. Without an earlier release the section says that nothing was compared. Adding a case: <code>docs/design/release-metrics.md</code>.</p>
+<h2 id="sbom">SBOM</h2>
+<p>Every package has a software bill of materials in the CycloneDX 1.6 JSON format, <code>simucraft-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.cdx.json</code> (Linux x86_64, Windows x86_64, macOS arm64 and x86_64), published as a release asset next to the package and listed in the release notes. The <code>build</code> job of <code>release.yml</code> makes it with <code>scripts/release_sbom.py</code> from the finished package (after notarisation), on the runner that built it.</p>
+<p>What a file contains:</p>
+<ul>
+<li><strong>The app and uv:</strong> the <code>simucraft</code> binary and the bundled <code>uv</code> with the SHA-256 of the files as they are inside the package, and <code>uv</code> with its package URL (<code>pkg:github/astral-sh/uv@&lt;version&gt;</code>). The SBOM's own root component carries the SHA-256 of the package file.</li>
+<li><strong>Rust crates:</strong> the crates linked into the app for that target (<code>cargo metadata --filter-platform</code>, with the build's flags, so the Linux build has no WebKit crates): name, version, <code>pkg:cargo/...</code>, the licence expression as the crate declares it, the SHA-256 from <code>Cargo.lock</code> and the dependency edges. Crates that exist only at build time (build scripts and their dependencies, proc-macros, dev dependencies) are excluded.</li>
+<li><strong>Python packages:</strong> what the engine installs at first start, from <code>python/uv.lock</code> for the platform and for the Python of <code>python/.python-version</code>: <code>pkg:pypi/...</code>, the hashes of the wheels for the platform (the sdist when there is none) and the dependency edges. They are not in the package: the bundled <code>uv</code> fetches them, so this is the lock's resolution, not a list of shipped files. The app installs the <code>dev</code> group too (it runs <code>uv run</code> without <code>--no-dev</code>), so those packages are required and carry the property <code>simucraft:group = dev</code>. The Python is the one in <code>python/.python-version</code>; a minor-only version counts as <code>X.Y.0</code>, so a marker on the patch level is an approximation, and a marker with a variable the generator does not know gives a warning and lists the package. Their licences are not listed: the lock has none, and nothing is guessed.</li>
+<li><strong>Resources:</strong> <code>python</code>, <code>examples</code>, <code>docs</code> and <code>components</code> as <code>data</code> components with the file count, size and a digest of the file list.</li>
+</ul>
+<p>SimuCraft's own licence is not decided yet, so the root component has none.</p>
+<p>The output is reproducible: no timestamp unless <code>SOURCE_DATE_EPOCH</code> is set (the release uses the commit time), and the serial number is derived from the content. To make one locally: <code>python scripts/release_sbom.py dist/&lt;package&gt; --target &lt;rust-triple&gt;</code> from the checkout the package was built from (it refuses a <code>python/uv.lock</code> that is not the package's).</p>
+<p><strong>Reading and verifying.</strong> <code>jq '.components | length' &lt;file&gt;</code> counts the components; <code>jq -r '.components[] | select(.purl | startswith("pkg:cargo/")) | "\(.name) \(.version)"' &lt;file&gt;</code> lists the crates. Compare <code>sha256sum &lt;package&gt;</code> with the hash of <code>metadata.component</code>. When attestation is available for the repository, each SBOM is also attested with GitHub artifact attestations (the <code>attest</code> job, tag builds, not a gate for the release): <code>gh attestation verify &lt;package&gt; --repo &lt;owner&gt;/&lt;repo&gt; --predicate-type https://cyclonedx.org/bom</code>.</p>
+<h2 id="licences">Licences</h2>
+<p>SimuCraft's own licence is not decided yet (#694); this section is about the licences of what it uses.</p>
+<p><strong>Policy.</strong> The allow-list is <code>[licenses].allow</code> in <code>deny.toml</code>: <code>cargo deny</code> applies it to the Rust crates (the <code>cargo-deny</code> job), and <code>scripts/licence_check.py</code> applies <strong>the same list</strong> to the Python packages (it reads <code>deny.toml</code>, there is no second copy). Copyleft (GPL, LGPL, AGPL) is not on it. A new licence is a decision: add it to <code>deny.toml</code> with the crate that needs it, never as a blanket allowance. What only Python needs lives in <code>licences-python.toml</code>, each entry with a <code>reason</code> naming the package.</p>
+<p><strong>The Python check.</strong> <code>uv.lock</code> has no licences, so the check reads them from the METADATA of the packages installed by <code>uv sync --frozen</code> in <code>python/</code> (what the app installs, dev group included): the <code>License-Expression</code> field, else the <code>License</code> field (an SPDX expression or a known name such as "Apache 2.0"), else the <code>License ::</code> classifiers; <code>licences-python.toml</code> can fill in a package whose metadata says nothing usable. <code>A OR B</code> passes when one side is allowed, <code>A AND B</code> when both are. The <code>licences</code> job of <code>ci.yml</code> runs it on every pull request, and <code>release.yml</code> runs it before publishing (<code>release</code> needs it). A failure names the package, its licence and how it is pulled in, for example <code>deep 0.5: GPL-3.0-only is not on the allow-list ...; pulled in by good -&gt; deep</code>. Run it locally with <code>cd python &amp;&amp; uv sync --frozen &amp;&amp; cd .. &amp;&amp; python scripts/licence_check.py</code> (<code>--list</code> prints every package).</p>
+<p><strong>Exceptions.</strong> A package whose licence is not on the list is either replaced or gets an <code>[[exception]]</code> in <code>licences-python.toml</code> with <code>package</code>, <code>licence</code> and a <code>reason</code>. An exception covers that package and that exact licence only: if a new release changes the licence, the check fails again. Today the exceptions are LGPL libraries that the user's <code>uv</code> installs from PyPI and that SimuCraft imports unmodified (<code>ase</code>, <code>casadi</code>, <code>psycopg</code>, <code>psycopg-binary</code>, <code>pymssql</code>, <code>simplekml</code>); revisit them when SimuCraft's own licence is decided. Unused exceptions, overrides and extras are reported as warnings: remove them.</p>
+<p><strong>The notices file.</strong> Every package contains <code>THIRD_PARTY_LICENSES.txt</code> (next to the binary on Linux and Windows, in <code>SimuCraft.app/Contents/Resources</code> on macOS), made by <code>scripts/package.sh</code> with <code>scripts/third_party_notices.py</code>; it is generated, not committed. It holds the licence texts of the Rust crates linked for that target (from the crate sources in the cargo registry, so the build comes first; a crate without a licence file gets the standard MIT or Apache-2.0 text with its authors from <code>Cargo.toml</code>), of the Python packages (from the synced environment: the bundled <code>uv</code> makes one with <code>uv sync --frozen</code>, or set <code>SIMUCRAFT_NOTICES_VENV</code>), of the bundled <code>uv</code> (<code>packaging/licences/</code>), of the fonts of egui and of the web libraries under <code>python/src/simucraft/des/viewer/vendor</code>. Components with identical texts share one copy, and the order is fixed. <code>NOTICES_CARGO_FLAGS</code> carries the cargo flags of the build (the release sets it like the SBOM step).</p>
+<p><strong>In the app.</strong> <strong>Help &gt; About SimuCraft &gt; Licences</strong> opens the file in a scrollable read-only window (<strong>Copy</strong> copies it all). A development build has no such file and says so.</p>
+<h2 id="guards">Guards</h2>
+<p>The release is refused, with a message saying why, when the tag already exists, when no PR was merged since the last tag, or
+when CI on <code>main</code> is red, still running or cannot be read. Override the CI guard with <code>--allow-red-ci</code> (script) or the
+<code>allow_red_ci</code> input (workflow); use it only while you know why CI is not green, for instance when Actions is unavailable.</p>
+<h2 id="dry-run">Dry run</h2>
+<p><code>scripts/release.sh --bump minor --dry-run</code> prints the next version and the draft notes and changes nothing. Add <code>--json</code>
+for the machine-readable form that the workflow uses.</p>
+<h2 id="website-update">Website update</h2>
+<p>After a stable release (not a pre-release) the <code>notify-site</code> job of <code>release.yml</code> waits for the <code>site-gallery</code> and <code>site-videos</code> runs of the tag, then sends a <code>simucraft-release</code> dispatch to <code>cityjumper/simucraft-marketplace</code>, which opens the site update PR (ADR 0101). Set the repository secret <code>SITE_DISPATCH_TOKEN</code>: a fine-grained PAT or App token limited to that repository, with "Contents: Read and write" (what <code>repository_dispatch</code> needs) and nothing else. Without the secret the job skips with a notice. It never blocks or fails the release; if it warns, run the site update workflow by hand with the tag.</p>
+<h2 id="signing">Signing</h2>
+<p>Commits are never unsigned. The script makes a normal commit, so your own git signing setup applies (stop and fix it if
+signing fails; do not turn it off). The workflow does not use git to commit: it creates the branch, commit and PR through the
+GitHub API with the workflow token, and GitHub signs that commit as the bot. The tag is a plain reference to the signed merge
+commit. The repository setting "Allow GitHub Actions to create and approve pull requests" must be on, and CI does not start
+by itself on a PR opened with the workflow token: <strong>close and reopen the PR</strong> (or push an empty commit) to start it. Or set the repository secret <code>RELEASE_TOKEN</code> (a personal access token or an App token): the workflow then uses it for the branch and the PR, and CI runs at once.</p>
+</div>
+<nav aria-label="More guides in Extending SimuCraft" class="pager">
+<a class="button button-secondary" href="../rust-extensions/" rel="prev">Previous: Writing a code extension in Rust</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/releasing/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/releasing/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/releasing/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/releasing/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

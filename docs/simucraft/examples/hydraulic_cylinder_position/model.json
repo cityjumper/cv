@@ -1,0 +1,521 @@
+{
+  "version": 1,
+  "description": "Hydraulic cylinder position control: a pump with a relief valve feeds a proportional 4-way valve; a P controller moves the double-acting cylinder and its load to the reference position. Watch the chamber pressures in the animation.",
+  "sim": {
+    "stop_time": "4",
+    "step": "1e-3",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Position reference",
+      "pos": [
+        30,
+        40
+      ],
+      "params": {
+        "step_time": "0.5",
+        "initial_value": "0.05",
+        "final_value": "0.2"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Step",
+      "name": "Back",
+      "pos": [
+        30,
+        120
+      ],
+      "params": {
+        "step_time": "2.2",
+        "final_value": "-0.1"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Sum",
+      "name": "Reference",
+      "pos": [
+        130,
+        60
+      ],
+      "params": {
+        "signs": "++"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Sum",
+      "name": "Error",
+      "pos": [
+        200,
+        60
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Gain",
+      "name": "Kp",
+      "pos": [
+        270,
+        60
+      ],
+      "params": {
+        "K": "Kp"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Saturation",
+      "name": "Spool limit",
+      "pos": [
+        360,
+        60
+      ],
+      "params": {
+        "upper": "1",
+        "lower": "-1"
+      }
+    },
+    {
+      "id": 7,
+      "type": "4-Way Directional Valve",
+      "name": "Valve",
+      "pos": [
+        460,
+        160
+      ],
+      "params": {}
+    },
+    {
+      "id": 8,
+      "type": "Hydraulic Flow Source",
+      "name": "Pump",
+      "pos": [
+        360,
+        300
+      ],
+      "params": {
+        "q": "30"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Pressure Relief Valve",
+      "name": "Relief",
+      "pos": [
+        480,
+        330
+      ],
+      "params": {
+        "p_set": "120"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Hydraulic Reference",
+      "name": "Tank",
+      "pos": [
+        620,
+        330
+      ],
+      "params": {}
+    },
+    {
+      "id": 11,
+      "type": "Double-Acting Cylinder",
+      "name": "Cylinder",
+      "pos": [
+        600,
+        30
+      ],
+      "params": {
+        "x0": "0.05"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Mass",
+      "name": "Load",
+      "pos": [
+        780,
+        40
+      ],
+      "params": {
+        "m": "50"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Translational Damper",
+      "name": "Load friction",
+      "pos": [
+        780,
+        140
+      ],
+      "params": {
+        "b": "1500"
+      }
+    },
+    {
+      "id": 14,
+      "type": "Mechanical Translational Reference",
+      "name": "Ground",
+      "pos": [
+        900,
+        150
+      ],
+      "params": {}
+    },
+    {
+      "id": 15,
+      "type": "Ideal Translational Motion Sensor",
+      "name": "Position",
+      "pos": [
+        780,
+        -80
+      ],
+      "params": {
+        "x0": "0.05"
+      }
+    },
+    {
+      "id": 16,
+      "type": "Pressure Sensor",
+      "name": "p A",
+      "pos": [
+        560,
+        230
+      ],
+      "params": {}
+    },
+    {
+      "id": 17,
+      "type": "Pressure Sensor",
+      "name": "p B",
+      "pos": [
+        660,
+        230
+      ],
+      "params": {}
+    },
+    {
+      "id": 18,
+      "type": "Pressure Sensor",
+      "name": "p pump",
+      "pos": [
+        270,
+        240
+      ],
+      "params": {}
+    },
+    {
+      "id": 19,
+      "type": "Scope",
+      "name": "Position",
+      "pos": [
+        1000,
+        -60
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Position (m)"
+      }
+    },
+    {
+      "id": 20,
+      "type": "Scope",
+      "name": "Pressures",
+      "pos": [
+        1000,
+        60
+      ],
+      "params": {
+        "num_inputs": "3",
+        "title": "Pressures (bar)"
+      }
+    },
+    {
+      "id": 21,
+      "type": "3D Scene",
+      "name": "3D view",
+      "pos": [
+        1000,
+        190
+      ],
+      "params": {
+        "title": "Hydraulic cylinder",
+        "view": "3D",
+        "orientation": "as drawn"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        1
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "x_ref"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        19,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ],
+      "name": "error"
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "spool",
+      "log": true
+    },
+    {
+      "src": [
+        8,
+        1000
+      ],
+      "dst": [
+        7,
+        1002
+      ]
+    },
+    {
+      "src": [
+        8,
+        1000
+      ],
+      "dst": [
+        9,
+        1000
+      ]
+    },
+    {
+      "src": [
+        9,
+        1001
+      ],
+      "dst": [
+        10,
+        1000
+      ]
+    },
+    {
+      "src": [
+        7,
+        1003
+      ],
+      "dst": [
+        10,
+        1000
+      ]
+    },
+    {
+      "src": [
+        7,
+        1000
+      ],
+      "dst": [
+        11,
+        1000
+      ]
+    },
+    {
+      "src": [
+        7,
+        1001
+      ],
+      "dst": [
+        11,
+        1001
+      ]
+    },
+    {
+      "src": [
+        11,
+        1002
+      ],
+      "dst": [
+        12,
+        1000
+      ]
+    },
+    {
+      "src": [
+        13,
+        1000
+      ],
+      "dst": [
+        12,
+        1000
+      ]
+    },
+    {
+      "src": [
+        13,
+        1001
+      ],
+      "dst": [
+        14,
+        1000
+      ]
+    },
+    {
+      "src": [
+        15,
+        1000
+      ],
+      "dst": [
+        12,
+        1000
+      ]
+    },
+    {
+      "src": [
+        16,
+        1000
+      ],
+      "dst": [
+        11,
+        1000
+      ]
+    },
+    {
+      "src": [
+        17,
+        1000
+      ],
+      "dst": [
+        11,
+        1001
+      ]
+    },
+    {
+      "src": [
+        18,
+        1000
+      ],
+      "dst": [
+        8,
+        1000
+      ]
+    },
+    {
+      "src": [
+        15,
+        0
+      ],
+      "dst": [
+        4,
+        1
+      ],
+      "name": "position",
+      "log": true
+    },
+    {
+      "src": [
+        15,
+        0
+      ],
+      "dst": [
+        19,
+        1
+      ]
+    },
+    {
+      "src": [
+        16,
+        0
+      ],
+      "dst": [
+        20,
+        0
+      ],
+      "name": "p_A"
+    },
+    {
+      "src": [
+        17,
+        0
+      ],
+      "dst": [
+        20,
+        1
+      ],
+      "name": "p_B"
+    },
+    {
+      "src": [
+        18,
+        0
+      ],
+      "dst": [
+        20,
+        2
+      ],
+      "name": "p_pump"
+    }
+  ],
+  "workspace": "Kp = 25  # spool per metre of error"
+}

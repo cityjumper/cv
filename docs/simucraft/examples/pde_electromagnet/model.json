@@ -1,0 +1,169 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "2.5",
+  "step": "0.05"
+ },
+ "workspace": "N_turns = 200\nI_peak = 5        # A\ng_gap = 0.004     # m\nmu_iron = 2000\nl_iron = 0.32     # m, the mean iron path\nmu_0 = 4e-7*pi\n",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Sine Wave",
+   "name": "Coil current",
+   "pos": [
+    40,
+    120
+   ],
+   "params": {
+    "amplitude": "I_peak",
+    "frequency": "2*pi*0.5",
+    "bias": "0"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Magnetostatics",
+   "name": "Magnet",
+   "pos": [
+    220,
+    110
+   ],
+   "params": {
+    "n_inputs": "1",
+    "sample_time": "0.05",
+    "geometry": "Rectangle(-0.1, -0.1, 0.3, 0.2, name=\"air\") | (Rectangle(0, -0.05, 0.1, 0.1) - Rectangle(0.02, -0.03, 0.06, 0.06) - Rectangle(0.075, -0.002, 0.03, g_gap)).named(\"core\") | Rectangle(0.022, -0.025, 0.012, 0.05, name=\"coil_in\") | Rectangle(-0.014, -0.025, 0.012, 0.05, name=\"coil_out\")",
+    "mesh_size": "0.006",
+    "refine": "core: 0.002",
+    "materials": "all: mu_r=1\ncore: mu_r=mu_iron\ncoil_in: current=N_turns*u1\ncoil_out: current=-N_turns*u1",
+    "bcs": "air: potential 0",
+    "outputs": "B_gap = By(0.09, 0)\nB_max = max(B)\nW = energy()",
+    "image": "true",
+    "image_field": "B",
+    "image_range": "0 1.2",
+    "image_width": "360"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Scope",
+   "name": "Gap flux density",
+   "pos": [
+    500,
+    40
+   ],
+   "params": {
+    "num_inputs": "2",
+    "title": "Flux density in the gap (T): FEM, magnetic circuit"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Gain",
+   "name": "Magnetic circuit",
+   "pos": [
+    220,
+    260
+   ],
+   "params": {
+    "K": "mu_0*N_turns/(g_gap + l_iron/mu_iron)"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Scope",
+   "name": "Stored energy",
+   "pos": [
+    500,
+    160
+   ],
+   "params": {
+    "num_inputs": "1",
+    "title": "Stored magnetic energy (J per metre of depth)"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Image Viewer",
+   "name": "Flux density",
+   "pos": [
+    500,
+    270
+   ],
+   "params": {
+    "sample_time": "0.05",
+    "max_frames": "100",
+    "max_width": "360"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "current",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    0
+   ],
+   "dst": [
+    3,
+    0
+   ],
+   "name": "b_gap",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    4,
+    0
+   ]
+  },
+  {
+   "src": [
+    4,
+    0
+   ],
+   "dst": [
+    3,
+    1
+   ],
+   "name": "b_circuit",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    2
+   ],
+   "dst": [
+    5,
+    0
+   ],
+   "name": "energy",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    3
+   ],
+   "dst": [
+    6,
+    0
+   ]
+  }
+ ]
+}

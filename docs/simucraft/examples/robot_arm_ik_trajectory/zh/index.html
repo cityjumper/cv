@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>机械臂：笛卡尔路径、逆运动学与计算力矩 - SimuCraft 示例</title>
+<meta content="A planar two-link arm ($l_1 = 1$ m, $l_2 = 0.8$ m, $m_1 = 2$ kg, $m_2 = 1$ kg, the Two-Link Arm block) moves its tool along a straight line from $P_0 = (1.2, -0.4)$ m to $P_1 = (0.5, 1.0)$ m and back, resting at each end. The task is given in Cartesian space; the blocks of the Robotics family turn it into joint torques:" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="机械臂：笛卡尔路径、逆运动学与计算力矩 - SimuCraft 示例" property="og:title"/>
+<meta content="A planar two-link arm ($l_1 = 1$ m, $l_2 = 0.8$ m, $m_1 = 2$ kg, $m_2 = 1$ kg, the Two-Link Arm block) moves its tool along a straight line from $P_0 = (1.2, -0.4)$ m to $P_1 = (0.5, 1.0)$ m and back, resting at each end. The task is given in Cartesian space; the blocks of the Robotics family turn it into joint torques:" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/robot_arm_ik_trajectory/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-physical-modelling">物理建模</a></li>
+<li aria-current="page" lang="en">Robot arm: Cartesian path, inverse kinematics and computed torque</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">机械臂：笛卡尔路径、逆运动学与计算力矩</h1>
+<div class="lead" lang="zh"><p>一个平面两连杆机械臂（<math display="inline"><mrow><msub><mi>l</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow></math> m，<math display="inline"><mrow><msub><mi>l</mi><mn>2</mn></msub><mo>=</mo><mn>0.8</mn></mrow></math> m，<math display="inline"><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn></mrow></math> kg，<math display="inline"><mrow><msub><mi>m</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow></math> kg，即 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Two-Link Arm</a> 模块）将其工具沿直线从 <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1.2</mn><mo>,</mo><mo>−</mo><mn>0.4</mn><mo stretchy="false">)</mo></mrow></math> m 运动到 <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0.5</mn><mo>,</mo><mn>1.0</mn><mo stretchy="false">)</mo></mrow></math> m 再返回，并在两端各停留。任务以笛卡尔空间给出；<em>Robotics</em> 系列的模块把它转换为关节力矩：</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-physical-modelling">物理建模</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Math Operations</span><span class="chip">Robotics</span><span class="chip">Signal Routing</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="robot_arm_ik_trajectory.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=robot_arm_ik_trajectory">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/robot_arm_ik_trajectory.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/robot_arm_ik_trajectory-diagram-dark.webp"/> <img alt="模型的模块图：Robot arm: Cartesian path, inverse kinematics and computed torque" decoding="async" fetchpriority="high" height="533" loading="eager" src="../../../static/gallery/robot_arm_ik_trajectory-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/robot_arm_ik_trajectory-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/robot_arm_ik_trajectory-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<ol>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Joint Trajectory</a>（“Cartesian path”）规划工具位置 <math display="inline"><mrow><mi>p</mi></mrow></math>、其速度 <math display="inline"><mrow><mover><mi>p</mi><mo>˙</mo></mover></mrow></math> 和加速度 <math display="inline"><mrow><mover><mi>p</mi><mo>¨</mo></mover></mrow></math>，经过路径点 <math display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>P</mi><mn>0</mn></msub><mi>;</mi><msub><mi>P</mi><mn>1</mn></msub><mi>;</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false">]</mo></mrow></math>，时刻为 <math display="inline"><mrow><mo stretchy="false">[</mo><mn>0.5</mn><mo>,</mo><mn>2.5</mn><mo>,</mo><mn>4.5</mn><mo stretchy="false">]</mo></mrow></math> s，采用五次轮廓（每个路径点处静止）。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Inverse Kinematics</a>（“IK”，开启 Joint rates）通过阻尼最小二乘法，以起始位姿为初值，为每个 <math display="inline"><mrow><mi>p</mi></mrow></math> 求解关节位置 <math display="inline"><mrow><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math>，并把任务速度和加速度映射为 <math display="inline"><mrow><msub><mover><mi>q</mi><mo>˙</mo></mover><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> 和 <math display="inline"><mrow><msub><mover><mi>q</mi><mo>¨</mo></mover><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math>。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Inverse Dynamics</a>（“Computed torque”）计算该运动对应的递归牛顿-欧拉力矩（包括重力），即前馈 <math display="inline"><mrow><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math>。其质量、质心和惯量描述的是与被控对象相同的均匀细杆，因此它是被控对象的精确逆模型。</li>
+<li>两个 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Sum</a>（Position error、Velocity error）、逐元素的 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Gain</a> Kp 和 Kd（<math display="inline"><mrow><mo stretchy="false">[</mo><mn>400</mn><mtext> </mtext><mn>150</mn><mo stretchy="false">]</mo></mrow></math> 与 <math display="inline"><mrow><mo stretchy="false">[</mo><mn>60</mn><mtext> </mtext><mn>25</mn><mo stretchy="false">]</mo></mrow></math>）以及一个三输入的 Sum（Torque）加上关节 PD 项：<math display="inline"><mrow><mi>τ</mi><mo>=</mo><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mo stretchy="false">(</mo><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mo stretchy="false">(</mo><msub><mover><mi>q</mi><mo>˙</mo></mover><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>−</mo><mover><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo></mrow></math>。</li>
+<li>对被控对象的关节角执行 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Forward Kinematics</a>，得到在 XY Graph 中绘制的工具路径；对 <math display="inline"><mrow><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> 执行 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Jacobian</a>，得到可操作度 <math display="inline"><mrow><mi>w</mi></mrow></math>。</li>
+</ol>
+<p>起始位姿是 <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></math> 的闭式肘朝下解，在工作区中计算：
+<math display="inline"><mrow><mi>cos</mi><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>−</mo><msubsup><mi>l</mi><mn>1</mn><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>l</mi><mn>2</mn><mn>2</mn></msubsup><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>l</mi><mn>1</mn></msub><msub><mi>l</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math>，
+<math display="inline"><mrow><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><mo></mo><mrow><mi>a</mi><mi>t</mi><mi>a</mi><mi>n</mi><mn>2</mn></mrow><mo stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mo></mo><mrow><mi>a</mi><mi>t</mi><mi>a</mi><mi>n</mi><mn>2</mn></mrow><mo stretchy="false">(</mo><msub><mi>l</mi><mn>2</mn></msub><mi>sin</mi><msub><mi>q</mi><mn>2</mn></msub><mo>,</mo><mtext> </mtext><msub><mi>l</mi><mn>1</mn></msub><mo>+</mo><msub><mi>l</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math>。</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学背景</h2>
+<p><strong>计算力矩。</strong> 机械臂满足 <math display="inline"><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mover><mi>q</mi><mo>¨</mo></mover><mo>+</mo><mi>C</mi><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mover><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo><mo>+</mo><mi>G</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mi>τ</mi></mrow></math>。在参考运动上计算左侧，得到恰好产生该运动的力矩，因此反馈只需修正扰动和较小的逆运动学误差。在精确前馈和 PD 项的作用下，误差 <math display="inline"><mrow><mi>e</mi><mo>=</mo><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>−</mo><mi>q</mi></mrow></math> 满足 <math display="inline"><mrow><mi>M</mi><mover><mi>e</mi><mo>¨</mo></mover><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mover><mi>e</mi><mo>˙</mo></mover><mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mi>e</mi><mo>=</mo><mn>0</mn></mrow></math>（对于精确模型），当 <math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub></mrow></math> 和 <math display="inline"><mrow><msub><mi>K</mi><mi>d</mi></msub></mrow></math> 为正时该系统稳定。</p>
+<p><strong>微分运动学。</strong> 记工具位置的雅可比为 <math display="inline"><mrow><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math>，则 <math display="inline"><mrow><mover><mi>p</mi><mo>˙</mo></mover><mo>=</mo><mi>J</mi><mover><mi>q</mi><mo>˙</mo></mover></mrow></math>，<math display="inline"><mrow><mover><mi>p</mi><mo>¨</mo></mover><mo>=</mo><mi>J</mi><mover><mi>q</mi><mo>¨</mo></mover><mo>+</mo><mover><mi>J</mi><mo>˙</mo></mover><mover><mi>q</mi><mo>˙</mo></mover></mrow></math>，因此模块在所选轴（掩码 <math display="inline"><mrow><mo stretchy="false">[</mo><mn>1</mn><mtext> </mtext><mn>1</mn><mtext> </mtext><mn>0</mn><mtext> </mtext><mn>0</mn><mtext> </mtext><mn>0</mn><mtext> </mtext><mn>0</mn><mo stretchy="false">]</mo></mrow></math>：<math display="inline"><mrow><mi>x</mi></mrow></math> 和 <math display="inline"><mrow><mi>y</mi></mrow></math>）上求解 <math display="inline"><mrow><mover><mi>q</mi><mo>˙</mo></mover><mo>=</mo><msup><mi>J</mi><mo>+</mo></msup><mover><mi>p</mi><mo>˙</mo></mover></mrow></math> 与 <math display="inline"><mrow><mover><mi>q</mi><mo>¨</mo></mover><mo>=</mo><msup><mi>J</mi><mo>+</mo></msup><mo stretchy="false">(</mo><mover><mi>p</mi><mo>¨</mo></mover><mo>−</mo><mover><mi>J</mi><mo>˙</mo></mover><mover><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo></mrow></math>。</p>
+<p><strong>可操作度。</strong> 平面位置雅可比的 Yoshikawa 度量 <math display="inline"><mrow><mi>w</mi><mo>=</mo><msqrt><mrow><mo movablelimits="true">det</mo><mo stretchy="false">(</mo><mi>J</mi><msup><mi>J</mi><mi>T</mi></msup><mo stretchy="false">)</mo></mrow></msqrt></mrow></math> 等于 <math display="inline"><mrow><msub><mi>l</mi><mn>1</mn></msub><msub><mi>l</mi><mn>2</mn></msub><mo stretchy="false">|</mo><mi>sin</mi><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false">|</mo></mrow></math>：机械臂伸直或折叠时为零，在肘部为直角时最大。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>所有数值均复制自仿真（ode4，步长 1 ms，5 s）。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>起始位姿 <math display="inline"><mrow><msub><mi>q</mi><mrow><mi>s</mi><mi>t</mi><mi>a</mi><mi>r</mi><mi>t</mi></mrow></msub></mrow></math>（肘朝下）</td>
+<td><math display="inline"><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1.0062</mn><mo>,</mo><mn>1.5958</mn><mo stretchy="false">)</mo></mrow></math> rad</td>
+</tr>
+<tr>
+<td><math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math> 处的位姿（t = 2.5 s）</td>
+<td><math display="inline"><mrow><mo stretchy="false">(</mo><mn>0.3402</mn><mo>,</mo><mn>1.8170</mn><mo stretchy="false">)</mo></mrow></math> rad</td>
+</tr>
+<tr>
+<td>路径长度 <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>→</mo><msub><mi>P</mi><mn>1</mn></msub></mrow></math></td>
+<td>1.565 m</td>
+</tr>
+<tr>
+<td>工具偏离直线的最大距离</td>
+<td>3.3e-7 m</td>
+</tr>
+<tr>
+<td><math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math> 处的工具误差（t = 2.5 s）</td>
+<td>5.7e-8 m</td>
+</tr>
+<tr>
+<td>结束时（回到 <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></math>）的工具误差</td>
+<td>2.4e-7 m</td>
+</tr>
+<tr>
+<td>关节误差的最大值 <math display="inline"><mrow><mo>|</mo><mi>q</mi><mo>−</mo><msub><mi>q</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>|</mo></mrow></math></td>
+<td>1.1e-6 rad</td>
+</tr>
+<tr>
+<td>关节 1 的峰值力矩</td>
+<td>19.47 N m（去程 t = 1.383 s，回程 t = 3.617 s，峰值相同）</td>
+</tr>
+<tr>
+<td>关节 2 的峰值力矩</td>
+<td>3.70 N m（去程 t = 0.765 s，回程 t = 4.235 s，峰值相同）</td>
+</tr>
+<tr>
+<td>起始时的保持力矩，关节 1 和 2</td>
+<td>13.76 N m，3.26 N m</td>
+</tr>
+<tr>
+<td><math display="inline"><mrow><mo>|</mo><mi>τ</mi><mo>−</mo><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>|</mo></mrow></math> 的最大值（反馈分量）</td>
+<td>3.6e-4 N m</td>
+</tr>
+<tr>
+<td>可操作度 <math display="inline"><mrow><mi>w</mi></mrow></math>，最小值</td>
+<td>0.681 m^2（t = 1.576 s）</td>
+</tr>
+<tr>
+<td>可操作度 <math display="inline"><mrow><mi>w</mi></mrow></math>，最大值</td>
+<td>0.800 m^2</td>
+</tr>
+<tr>
+<td>无前馈（仅 PD）：关节误差最大值</td>
+<td>0.0467 rad</td>
+</tr>
+<tr>
+<td>无前馈：偏离直线的最大距离</td>
+<td>0.0318 m</td>
+</tr>
+</tbody>
+</table></div>
+<p>前馈几乎承担了全部工作：PD 项至多只提供 3.6e-4 N m。可操作度始终不会下降太多：肘部保持在 <math display="inline"><mrow><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mn>1.6</mn></mrow></math> 与 <math display="inline"><mrow><mn>1.8</mn></mrow></math> rad 之间，接近直角，因此路径远离任何奇异位形。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/robot_arm_ik_trajectory-plot-dark.webp"/> <img alt="Robot arm: Cartesian path, inverse kinematics and computed torque仿真运行的信号图" decoding="async" height="528" loading="lazy" src="../../../static/gallery/robot_arm_ik_trajectory-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（25.93 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">J:2</th><td>0.7997</td><td>0.6809</td><td>0.7997</td></tr>
+<tr><th scope="row">tau[0]</th><td>13.76</td><td>13.11</td><td>19.47</td></tr>
+<tr><th scope="row">tau[1]</th><td>3.262</td><td>-2.171</td><td>3.698</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">动手试试</h2>
+<ol>
+<li>运行模型并打开 End-effector path：工具在那里画出往返的直线。</li>
+<li>打开 Joint torques：当工具从 <math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></math> 加速离开时，以及在接近 <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math> 制动时，关节 1 的力矩达到峰值。</li>
+<li>在 Computed torque 与 Torque 之间的 <math display="inline"><mrow><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math> 线上放一个 <code>K</code> = <code>0</code> 的 Gain（不含 <math display="inline"><mrow><msub><mi>τ</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math>）后运行：工具偏离直线最多 0.0318 m。</li>
+<li>把 Computed torque 的 <code>mass</code> 改为 <code>[m1 2]</code>，使模型在肘部比被控对象重 1 kg：反馈现在必须补偿这一差异，关节误差最大值从 1.1e-6 rad 增大到 0.0245 rad。</li>
+</ol>
+<p><strong>测试：</strong> <code>examples/tests/test_robot_arm_ik_trajectory.py</code> 检查路径（与直线的偏差在 1 mm 以内）、2.5 s 时到达 <math display="inline"><mrow><msub><mi>P</mi><mn>1</mn></msub></mrow></math>、跟踪误差、前馈与闭式 Two-Link Arm 力矩的一致性，以及可操作度。</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">参考文献</h2>
+<ul>
+<li>M. W. Spong, S. Hutchinson and M. Vidyasagar, <em>Robot Modeling and Control</em>, 2nd ed., Wiley, 2020
+（逆运动学，计算力矩控制）</li>
+<li>T. Yoshikawa, "Manipulability of robotic mechanisms", <em>The International Journal of Robotics
+Research</em> 4(2), 3-9, 1985</li>
+<li>K. M. Lynch and F. C. Park, <em>Modern Robotics</em>, Cambridge University Press, 2017，可在
+<a href="http://modernrobotics.org" rel="nofollow ugc noopener noreferrer">modernrobotics.org</a> 免费获取</li>
+<li><a href="https://en.wikipedia.org/wiki/Inverse_kinematics" rel="nofollow ugc noopener noreferrer">Inverse kinematics (Wikipedia)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Robot_control" rel="nofollow ugc noopener noreferrer">Robot control (Wikipedia)</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Demux</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Forward Kinematics</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Gain</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Inverse Dynamics</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Inverse Kinematics</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Jacobian</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Joint Trajectory</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Mux</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Two-Link Arm</a></li><li><a class="chip" href="../../../zh/docs/#blocks">XY Graph</a></li> </ul>
+</section>
+<nav aria-label="物理建模中的更多示例" class="pager">
+<a class="button button-secondary" href="../../urdf_robot_arm/" rel="prev">上一个：Three-axis robot from URDF</a><a class="button button-secondary" href="../../rf_bandpass_cascade/zh/" rel="next">下一个：RF bandpass filter in a cascade</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

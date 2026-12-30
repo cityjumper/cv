@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Testing models - SimuCraft guides</title>
+<meta content="Open a model and the Testing view lists the tests that exercise it under Tests for &lt;model&gt;, with Run model tests and New test…." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/testing-models" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/testing-models" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/testing-models" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/testing-models" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/testing-models" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/testing-models" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/testing-models" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Testing models - SimuCraft guides" property="og:title"/>
+<meta content="Open a model and the Testing view lists the tests that exercise it under Tests for &lt;model&gt;, with Run model tests and New test…." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/testing-models" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-verification">Verification</a></li>
+<li aria-current="page" lang="en">Testing models</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Testing models</h1>
+<p class="lead" lang="en">Open a model and the Testing view lists the tests that exercise it under Tests for &lt;model&gt;, with Run model tests and New test….</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/testing-models/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/testing-models/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/testing-models/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/testing-models/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#which-tests-are-listed">Which tests are listed</a></li>
+<li class="toc-2"><a href="#creating-a-test">Creating a test</a></li>
+<li class="toc-3"><a href="#worked-example-pid_step">Worked example: pid_step</a></li>
+<li class="toc-3"><a href="#compare-with-reference-data">Compare with reference data</a></li>
+<li class="toc-3"><a href="#check-a-requirement">Check a requirement</a></li>
+<li class="toc-3"><a href="#generated-code-matches">Generated code matches</a></li>
+<li class="toc-3"><a href="#other-files">Other files</a></li>
+<li class="toc-2"><a href="#pytest-tests">pytest tests</a></li>
+<li class="toc-2"><a href="#visual-test-harnesses">Visual test harnesses</a></li>
+<li class="toc-3"><a href="#reading-timing-check-results">Reading timing-check results</a></li>
+<li class="toc-2"><a href="#model-coverage-and-test-generation">Model coverage and test generation</a></li>
+<li class="toc-3"><a href="#what-an-outcome-is">What an outcome is</a></li>
+<li class="toc-3"><a href="#measuring-in-the-app">Measuring in the app</a></li>
+<li class="toc-3"><a href="#generating-tests">Generating tests</a></li>
+<li class="toc-3"><a href="#command-line">Command line</a></li>
+<li class="toc-3"><a href="#in-pytest">In pytest</a></li>
+<li class="toc-3"><a href="#in-the-html-report">In the HTML report</a></li>
+<li class="toc-3"><a href="#limits">Limits</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>Open a model and the <strong>Testing</strong> view lists the tests that exercise it under <em>Tests for &lt;model&gt;</em>, with
+<strong>Run model tests</strong> and <strong>New test…</strong>. Tests live in a <code>tests/</code> folder next to the
+model (any <code>tests</code> folder in the workspace is discovered).</p>
+<h2 id="which-tests-are-listed">Which tests are listed</h2>
+<p>The Testing view shows the tests of the <strong>workspace</strong>, the folder open in the Explorer: every <code>tests</code> folder below it, with its
+<code>test_*.py</code> files and <code>*_harness.json</code> harnesses. SimuCraft's own tests and the examples' tests are not listed, so your own tests are
+easy to find. When no folder is open (the Explorer rests at your home folder), the <code>tests</code> folders next to the open models are used.</p>
+<p>The <strong>Show</strong> row under the toolbar picks the scope: <strong>Workspace</strong> (the default) or <strong>All</strong>, which adds the examples' tests and
+SimuCraft's engine tests as separate groups (<em>Workspace</em>, <em>Examples</em>, <em>SimuCraft engine</em>). The choice is remembered for each
+workspace. When the workspace is the SimuCraft repository itself, <strong>Workspace</strong> lists the repository's own tests, as always.</p>
+<p>Tests are discovered in the background by one <code>pytest --collect-only</code> process at a time. <strong>Refresh</strong> or a new request ends the running
+one and starts the next, <strong>Cancel</strong> (in the Show row) stops it, and closing the view, opening another folder or quitting ends it too,
+so no collection is left running. A model without tests invites you to <strong>Create a test for &lt;model&gt;…</strong> (see below).</p>
+<p>The command line and the MCP server follow the same rules: <code>simucraft tests [PATH] [--all] [--json]</code> and the <code>list_tests</code> tool
+(<code>all=true</code>).</p>
+<h2 id="creating-a-test">Creating a test</h2>
+<p>A model without tests shows a short explanation, a <strong>Create a test for &lt;model&gt;…</strong> button and up to three suggested checks built from the
+model's signals (for example the step response of <code>y</code>, or keeping today's results as a baseline). A model that has tests has <strong>New test…</strong>.
+Both open the New test dialog. It runs the model once, so its fields start from what the model does now. The templates it offers depend on the
+open file; for a model they are:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Template</th>
+<th>What it makes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Keep today's results (regression)</strong></td>
+<td>stores the model's logged and scope signals in <code>tests/baselines/&lt;test&gt;.csv</code>; the test fails when a later run differs by more than an absolute and a relative tolerance</td>
+</tr>
+<tr>
+<td><strong>Check a signal against a limit</strong></td>
+<td>one signal and one check: step response (overshoot, rise time, settling time), within bounds, final value, never NaN or infinite, monotonic</td>
+</tr>
+<tr>
+<td><strong>Compare with reference data</strong></td>
+<td>compares signals with the columns of a CSV file in the workspace, within an absolute and a relative tolerance</td>
+</tr>
+<tr>
+<td><strong>Check a requirement</strong></td>
+<td>the signal check above, linked to a requirement of a <code>*.req.json</code> file in the workspace</td>
+</tr>
+<tr>
+<td><strong>Build a check model (advanced)</strong></td>
+<td>a <code>*_harness.json</code> with a Model Under Test block and a Check Step Response, Check Bounds or Check Final Value block</td>
+</tr>
+<tr>
+<td><strong>Generated code matches</strong></td>
+<td>only for a model with a code generation configuration: builds the generated C and Rust and compares them with the simulation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The signal list holds the model's outports, logged lines and scope inputs, inside subsystems too (named by their path, <code>Controller/u</code>). The
+<strong>Preview (editable)</strong> is the test that will be saved; you can edit it, and what you see is what is written. <strong>Save and run</strong> writes the test into the
+<code>tests</code> folder next to the model (for example <code>tests/test_pid_step_y_step.py</code>; a name that is taken gets <code>_2</code>, <code>_3</code>, and nothing is
+overwritten), lists it in the Testing tree, runs it once and shows <strong>PASS</strong> or <strong>FAIL</strong> with an <strong>Open</strong> button. Tests are written only inside the
+workspace, and only by SimuCraft's Python side, so the model must be inside the folder open in the Explorer. The generated tests use
+<code>simucraft.testkit</code>, so they also run with plain <code>pytest</code> and in CI.</p>
+<p>The command line and the MCP server make the same tests: <code>simucraft test new pid_step.json --kind requirement --signal y --check step</code>
+(<code>--param key=value</code>, <code>--dry-run</code>, <code>--force</code>, <code>--json</code>), <code>simucraft test suggest pid_step.json --run</code>, and the <code>new_test</code> tool.</p>
+<h3 id="worked-example-pid_step">Worked example: pid_step</h3>
+<p>On a copy of <a href="../../../examples/pid_step/" rel="nofollow ugc noopener noreferrer">pid_step</a> the step response of <code>y</code> measures an overshoot of 10.1 %, a rise time of 0.528 s and a
+settling time of 1.786 s (2 % band, step at 1 s). The dialog proposes limits about 10 % above those, rounded up: 12 % overshoot, 0.59 s
+rise time and 2 s settling time, and writes:</p>
+<pre tabindex="0"><code class="language-python">def test_pid_step_y_step(run):
+    y = run.signal(SIGNAL)
+    info = step_info(run.t, y, step_time=1.0, settle_band=0.02, final=1.0)
+    assert info["overshoot"] &lt;= 12.0, f"overshoot {info['overshoot']:.1f} % is above 12 %"
+    assert info["rise_time"] &lt;= 0.59, f"rise time {info['rise_time']:.3g} s is above 0.59 s"
+    assert info["settling_time"] &lt;= 2.0, f"settling time {info['settling_time']:.3g} s is above 2 s"
+</code></pre>
+<p>It passes. Double the PID Controller's <code>P</code> from 10 to 20 and it fails with <code>overshoot 16.6 % is above 12 %</code>.</p>
+<p>Helpers the generated tests use: <code>assert_matches_baseline(run, path, atol, rtol, per_signal)</code> (set <code>SIMUCRAFT_UPDATE_BASELINES=1</code> to accept new
+results), <code>assert_finite(y)</code>, <code>is_monotonic(y, increasing, tol)</code>, <code>run.signal("Controller/u")</code> and <code>run.signal_key(key)</code>. The engine records a NaN as
+0 and an infinity as 1e300 (JSON has neither), but it also counts them: <code>run.assert_finite("y")</code> (or <code>run.assert_finite_key(key)</code>) fails on any
+NaN, infinity or overflow, and <code>run.nonfinite("y")</code> returns <code>{"first_t", "count", "nan", "inf"}</code> (or <code>None</code>; <code>run.nonfinite_signals()</code> lists every
+affected signal). The <em>Never NaN or infinite</em> check uses it. The list-based <code>assert_finite(y)</code> still only sees infinities and overflow, because a NaN in the recorded values is a 0.</p>
+<p><strong>NaN and infinite samples.</strong> When a signal had NaN or infinite samples, the result has a <code>nonfinite</code> field and Problems shows one warning per signal.
+For <code>1 / x</code> with <code>x</code> a Ramp that starts at -1 and crosses 0 at t = 1 s, the warning is
+<em>signal 'y' (block 'Divide') became infinite at t = 1 s (1 sample NaN or infinite; recorded as 0 / ±1e300)</em>.
+A result with only finite samples has no <code>nonfinite</code> field, and old results without it still load. Counts cover the engine process only: a co-simulation child process (FMU, Julia, C or Rust component) is not counted.</p>
+<h3 id="compare-with-reference-data">Compare with reference data</h3>
+<p>Choose a CSV file inside the workspace: a header row, the time in the first column, then one column per value (a measurement, or the result of
+another tool). The dialog reads it, matches each column with the signal of the same name (ignoring case) and lets you change the match or leave a
+column out. The tolerances are an absolute and a relative one: a sample may differ by <code>atol + rtol * |reference|</code> (the defaults are 0.001 and
+0.001, loose enough for a measurement; tighten them for another solver's result). The run is interpolated onto the file's times, which must lie
+inside the run. Parquet files are not read: save the data as CSV. The run is linearly interpolated onto the file's times, so a held or discrete signal (a zero-order hold, a counter) can differ from the file between its steps. A value that is not finite (<code>nan</code>, <code>inf</code>) in the file fails the test.</p>
+<p>On a copy of <a href="../../../examples/pid_step/" rel="nofollow ugc noopener noreferrer">pid_step</a>, with <code>data/measured.csv</code> holding <code>y</code> every 0.5 s (<code>0.5,0.0</code>, <code>1.5,0.7964</code>, ...), the dialog writes</p>
+<pre tabindex="0"><code class="language-python">COLUMNS = {"y_measured": "y"}   # column of the file: signal of the model
+
+def test_pid_step_measured_reference(run):
+    compare_reference(run, Path(__file__).parent / REFERENCE, COLUMNS, atol=0.001, rtol=0.001)
+</code></pre>
+<p>It passes. After <code>P</code> is doubled it fails with <code>y vs y_measured: 16 of 21 samples differ; worst at t=1.5 (reference 0.7964, simulation 1.07106, tolerance 0.0018)</code>. The command line is <code>simucraft test new pid_step.json --kind reference --param file=data/measured.csv --param 'columns={"y_measured":"y"}'</code>.</p>
+<h3 id="check-a-requirement">Check a requirement</h3>
+<p>The template lists the requirements of the <code>*.req.json</code> files in the workspace (those that already link a block of this model first). The test is
+the signal check you choose, with the requirement in its first line, and <strong>Save and run</strong> also adds a link <code>{"kind": "test", "test": ...}</code> to that
+requirement in the requirements file, so the Requirements view shows it as verified (and as failing when the test fails). Only the requirements
+file changes: the model is never touched, a link that is there already is not added again, and the new link carries the requirement's current
+fingerprint, so it is not shown as needing review. For requirement <code>PID-2</code> of <code>pid_step.req.json</code> the link is</p>
+<pre tabindex="0"><code class="language-json">{"kind": "test", "test": "tests/test_pid_step_y_step.py::test_pid_step_y_step", "reviewed": "71ac46476139"}
+</code></pre>
+<p>From the command line: <code>simucraft test new pid_step.json --kind linked --signal y --check step --param requirement_file=pid_step.req.json --param requirement=PID-2</code>.
+If the Requirements view has the file open with unsaved changes, save or close it first: the link is written to the file on disk.</p>
+<h3 id="generated-code-matches">Generated code matches</h3>
+<p>Offered when the model has a <code>codegen</code> section (see <a href="../code-generation/" rel="nofollow ugc noopener noreferrer">Code generation</a>). The test copies the model into a temporary folder,
+generates the code as the section says (its languages, scope and solver) with the comparison model switched on, builds it and runs it next to the
+original blocks. It fails when the largest difference is above the tolerance (the section's <code>cosim.tolerance</code>, 1e-9 by default). With no C compiler
+(<code>cc</code>) or Rust compiler (<code>rustc</code>) the test is skipped, and the skip says which one is missing; the dialog warns about it. The model is copied alone:
+files it reads, such as a data dictionary, are not.</p>
+<h3 id="other-files">Other files</h3>
+<p>With a file other than a model in the editor, the Testing view shows <strong>Create a test for &lt;file&gt;…</strong>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it makes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a Python block or component file (<code>.py</code>)</td>
+<td><code>tests/test_&lt;file&gt;.py</code> next to it: one test per public function and class (a function keeps its parameters, a class its public methods), a check that the file loads and that its <code>@block</code> classes are registered. For <code>user_blocks/soft_saturation.py</code> the tests are <code>test_loads</code>, <code>test_registers_its_blocks</code> and <code>test_class_softsaturation</code>. The calls are yours to add</td>
+</tr>
+<tr>
+<td>a data dictionary (<code>.dd.json</code>)</td>
+<td>every entry has a valid, unique name and a value that evaluates (later entries may use earlier ones) and stays inside its <code>min</code> and <code>max</code>; the list of names is kept, so a removed or renamed entry fails. For <code>data/controllers.dd.json</code> the names are <code>Kp, Ki, Kd, N, PLANT_NUM, PLANT_DEN, U_MAX, PLANT</code></td>
+</tr>
+<tr>
+<td>a CSV data file</td>
+<td>its columns are still there, it has at least half of today's rows, and each numeric column stays within today's range plus about 10 %. For <code>heater_step_measured.csv</code> that is <code>temperature_rise_degC</code> in [-0.3, 2.8]</td>
+</tr>
+<tr>
+<td>a code extension (<code>extension.yaml</code>)</td>
+<td><code>tests/&lt;id&gt;_smoke.test.json</code> (format <code>extension-test-1</code>) with one step for each command and view the manifest declares. Add what each step must show, then run it with <code>simucraft ext test</code> (it needs the SimuCraft app)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pytest-tests">pytest tests</h2>
+<p>A test module names the model it tests with <code>MODEL</code> (relative to the test file) and uses <code>simucraft.testkit</code>:</p>
+<pre tabindex="0"><code class="language-python">from simucraft.testkit import run_model, step_info
+
+MODEL = "../pid_step.json"
+PATH = __import__("pathlib").Path(__file__).parent / MODEL
+
+def test_step_response_spec():
+    run = run_model(PATH)
+    info = step_info(run.t, run.signal("y"), step_time=1.0, final=1.0)
+    assert info["overshoot"] &lt; 15 and info["settling_time"] &lt; 3
+
+def test_more_gain_means_more_overshoot():
+    hot = run_model(PATH, params={"PID Controller": {"P": "30"}})   # or workspace="Kp = 30"
+    ...
+</code></pre>
+<p><code>run.signal(name)</code> finds a signal by line name or block name, <code>run.at(name, t)</code>, <code>run.final(name)</code>,
+<code>run.scope(block)</code>, <code>run.checks</code> (compile checks) and <code>run.verification</code> are available. <code>@pytest.mark.model("x.json")</code>
+works too.</p>
+<h2 id="visual-test-harnesses">Visual test harnesses</h2>
+<p>A harness (<code>*_harness.json</code>) is a model you can open, run and look at. A <strong>Model Under Test</strong> block includes the
+whole model and exposes the signals you name (e.g. <code>y, u</code>); <em>Workspace overrides</em> change variables for this test
+only (<code>PLANT = "linear"</code>). Feed the signals into <strong>Verification</strong> blocks:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Passes when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check Step Response</td>
+<td>overshoot, rise time and settling time are within limits</td>
+</tr>
+<tr>
+<td>Check Bounds</td>
+<td>the signal stays in [lower, upper] during a time window</td>
+</tr>
+<tr>
+<td>Check Final Value</td>
+<td>the last value is within tolerance of the target</td>
+</tr>
+<tr>
+<td>Check Tracking</td>
+<td>the error between two signals stays below a limit</td>
+</tr>
+<tr>
+<td>Assertion</td>
+<td>the input is true at every sample</td>
+</tr>
+</tbody>
+</table></div>
+<p>A Model Under Test card can show a picture of its own instead of its icon: its <em>Appearance</em> group has <em>Image</em>,
+<em>Image fit</em> and <em>Hide name</em>, as on a Subsystem. The picture changes only the look; the test does not see it (see
+the <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Subsystem</a> block page for how to pick one).</p>
+<p>Run the harness in the editor and each check shows <strong>PASS</strong>/<strong>FAIL</strong> (details in Properties and Problems). pytest
+collects harnesses automatically, so they also run from the Testing view and in CI.</p>
+<h3 id="reading-timing-check-results">Reading timing-check results</h3>
+<p>The timing checks (<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Check Response Within</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Check Holds For</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Check Not Longer Than</a> and the other blocks of the Verification group that relate two moments in time) give one of three results, and a run shows them in several places.</p>
+<h4 id="results">Results</h4>
+<ul>
+<li><strong>Passed</strong>: every wait ended in time, every run lasted long enough.</li>
+<li><strong>Failed</strong>: the first violation is known to the sample: its time, the sample step, the event that started the wait (the trigger) and, for a vector signal, the element.</li>
+<li><strong>Inconclusive</strong>: the run ended before the check could decide (a response that was not due yet, a pulse that was still on). The check does not fail, so CI and pytest stay green, but the requirement is <strong>not verified</strong>: the Requirements view marks it PARTIAL and the report shows INCONCLUSIVE. Run longer, or set <em>When the run ends first</em> (<code>at_end</code>) to <code>fail</code> to make the check strict. pytest and the Testing panel cannot show "inconclusive": they report the test as passed.</li>
+</ul>
+<h4 id="what-you-see">What you see</h4>
+<ul>
+<li><strong>Problems</strong>: a failed check is an error row with the time of the first violation and of the trigger; a check that was not decided is a warning row ("check not decided"), and its time is the time the wait started (the trigger time). The sample steps, the other violations (one per element) and the word "inconclusive" are in the row's tooltip. Click a row to select the block and move the plots' playback time to that moment.</li>
+<li><strong>Stop the run on failure</strong>: with this option the run ends at the first violation. The status bar says <code>Stopped at t = ... by &lt;block&gt;: &lt;reason&gt;</code> (the full text is on hover); this is a stop, not a failed simulation, and everything up to that time is kept.</li>
+<li><strong>Shading</strong>: the time of each violation is shaded in the failure colour behind the traces (an undecided wait in the warning colour), in the check block's own window, in every Scope fed by the same signal and in the Data Inspector for the logged signal. The shading is per signal, not per element: the spans of all elements of a vector signal are drawn together. The <em>check results</em> chip in the corner of the plot hides and shows the shading.</li>
+<li><strong>Requirements</strong>: each linked check block shows PASS, FAIL or <code>? inconclusive</code> after a run, and the requirement is FAIL when a linked check failed and PARTIAL when one was not decided and none failed. The canvas badge of an undecided check block reads OPEN.</li>
+</ul>
+<p>Examples: <code>examples/tests/</code> — a pytest file for every example model and harnesses for
+pid_step, thermostat,
+ball tracking, variants, DC motor, discretisation, hydraulic servo, cruise control, house heating, Monte Carlo corners, optimised gains and
+co-simulation.</p>
+<p>The example <a href="../../#example-thermostat_timing_checks" rel="nofollow ugc noopener noreferrer">Thermostat with timing checks</a> uses five timing checks on a heater (response, minimum and maximum on-time, chatter and settling), with the failing variants of each.</p>
+<h2 id="model-coverage-and-test-generation">Model coverage and test generation</h2>
+<p><strong>Model coverage</strong> records which parts of a model a run reached. <strong>Test generation</strong> searches for inputs that reach the parts
+no test has reached yet, shortens them and saves them as ordinary pytest tests. Both are off by default. A run measured with
+coverage costs from about 1 % to about 20 % more time in the examples measured (ADR 0092: +1 % on the <a href="../../../examples/state_chart_thermostat/" rel="nofollow ugc noopener noreferrer">state chart thermostat</a>, +8 % on the Relay thermostat, +19 % on the small traffic light).
+The worked example is <a href="../../#example-button_long_press" rel="nofollow ugc noopener noreferrer">Button long press</a>.</p>
+<h3 id="what-an-outcome-is">What an outcome is</h3>
+<p>Coverage counts <strong>outcomes</strong>: results that a part of the model can produce. Each outcome has a target id made of the
+block key, then the kind and the outcome, for example <code>2#state.4</code> (block 2, state 4).</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>An outcome is</th>
+<th>In <a href="../../#example-button_long_press" rel="nofollow ugc noopener noreferrer">Button long press</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>States</strong></td>
+<td>a state of a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">State Chart</a> is entered</td>
+<td><code>LongPressReleased</code> entered</td>
+</tr>
+<tr>
+<td><strong>Transitions</strong></td>
+<td>a transition of a State Chart is taken</td>
+<td><code>Held → TimedOut</code> taken</td>
+</tr>
+<tr>
+<td><strong>Decisions</strong></td>
+<td>a branch of a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Switch</a> (passes input 1 or 3), a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Relational Operator</a> (true or false), a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Logical Operator</a> (its result true or false), or a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Relay</a> switching on or off</td>
+<td>the Gate passes its first input</td>
+</tr>
+<tr>
+<td><strong>Regions</strong></td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Saturation</a> or <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Dead Zone</a> reaches its region: below, inside or above the limits; or a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Rate Limiter</a> limits a rising or falling edge, or its output follows the input</td>
+<td>the soft button is above its upper limit</td>
+</tr>
+<tr>
+<td><strong>Lookup intervals</strong></td>
+<td>a segment between two breakpoints of a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">1-D Lookup Table</a> is used, or the extrapolation beyond the ends</td>
+<td>not in this model</td>
+</tr>
+<tr>
+<td><strong>Conditions</strong></td>
+<td>each input of a <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Logical Operator</a> is seen both true and false</td>
+<td>not in this model</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only the blocks in the table have outcomes; a block without outcomes is not counted.
+For an array signal an outcome counts when any element reaches it.</p>
+<h3 id="measuring-in-the-app">Measuring in the app</h3>
+<p>Press <strong>Run with model coverage</strong> in the <strong>MODEL COVERAGE</strong> section of the Testing panel. It runs the open model once and keeps
+the result until the next run.</p>
+<ul>
+<li>The section shows the share of all outcomes reached, coloured green from 80 %, amber from 50 % and red below that, and one
+line per kind with a bar and its count (for example <code>state 1/5</code>). Outcomes that can never be reached (dead states or branches)
+are counted apart.</li>
+<li><strong>Show on the diagram and in charts</strong> draws the result on the canvas. A block with every outcome reached has a solid green
+outline and a tick; some reached, a dashed amber outline; none, a dotted red one. Each block has a chip with its count, such as
+<code>✓ 3/3</code> or <code>1/3</code>. Hover a block to see what it misses. The legend is at the bottom left of the diagram. The outlines show the
+result without colour, too.</li>
+<li>In a State Chart a reached state shows <code>✓ ×N</code>, where N is the number of times it was entered; a state never entered shows
+<code>× never</code>. Each transition carries its count. The legend gives the share of outcomes and the states and transitions reached.
+Hovering shows when the outcome was first reached, or how close it came.</li>
+<li><strong>Export JSON…</strong> writes the run as a coverage file (format <code>simucraft-model-coverage</code>, version 1). Coverage files from test runs
+are merged with the command line (see below).</li>
+<li><strong>Stale results.</strong> A result describes the model that ran. After an edit the section says <em>The model changed since this run: run it
+again to refresh</em>, a block you edited is no longer outlined, and the chart legend says <em>changed since the run</em>. An outcome whose
+definition changed (a State Chart state's path, a transition's source and target, the operator of a Relational Operator) is not
+reused: its old counts are dropped.</li>
+</ul>
+<h3 id="generating-tests">Generating tests</h3>
+<p>Press <strong>Generate tests to cover gaps…</strong> in the same section. The search reads the model from its saved file, so save the model
+first (with unsaved changes, the dialog says so). The dialog has four stages.</p>
+<ol>
+<li><strong>Options.</strong> <em>REACH</em> lists the six kinds of outcome, all ticked by default. <em>BUDGET</em> sets the <strong>Runs</strong> (400 by default: the number
+of model runs), the <strong>Time cap (s)</strong> (60) and the <strong>Seed</strong> (1). <em>INPUT RANGES</em> has one row for each top-level Inport, with the
+Minimum and Maximum taken from the <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Inport</a> itself. A change in this table is an assumption for this search
+only: the model is not changed. A boolean Inport needs no range (its values are 0 and 1). An Inport without a range is named in
+the dialog and <strong>Start</strong> stays disabled until you give one.</li>
+<li><strong>Running.</strong> The dialog shows the outcomes reached so far, the time and whether the search is searching or shortening the
+tests. <strong>Stop</strong> keeps what has been found (it is not available while the tests are being shortened). <strong>Cancel</strong> throws the
+search away.</li>
+<li><strong>Review.</strong> Nothing is saved yet. Each proposed test lists the outcomes it adds and its length in seconds; tick the tests you
+want to keep. <strong>NOT REACHED</strong> lists the outcomes the search did not reach, each with its closest distance. <strong>NEVER REACHABLE</strong>
+lists outcomes that the structure of the chart rules out (a state that no transition leads to). <strong>Save n tests</strong> writes the ticked tests,
+<strong>Search again</strong> goes back to the options, and <strong>Close</strong> leaves without saving.</li>
+<li><strong>Saved.</strong> Each test runs once, and the dialog shows <strong>PASS</strong>, <strong>FAIL</strong> or <strong>NOT RUN</strong>, with an <strong>Open</strong> button.</li>
+</ol>
+<p>The files go to the model's <code>tests</code> folder: <code>tests/test_&lt;model&gt;_gen_&lt;n&gt;.py</code>, a baseline <code>tests/baselines/test_&lt;model&gt;_gen_&lt;n&gt;.csv</code>
+with today's results, and <code>tests/conftest.py</code> the first time. Numbers continue from the files already there, and nothing is
+overwritten. Regenerating therefore adds a new numbered set; it does not remove the earlier one.</p>
+<p>Each generated test stores its inputs, its stop time and its targets as literals, asserts the targets with <code>assert_covered</code>, and
+compares the run with the baseline. The first lines of <code>test_button_long_press_gen_1.py</code> are:</p>
+<pre tabindex="0"><code class="language-python">INPUTS = {
+    "Button": {"dt": 0.1, "segments": [[0, 1], [0.2, 0], [0.3, 0.501, "ramp"], [2.6, 0.34]]},
+}
+STOP = 3.7
+TARGETS = [
+    "2#state.1",  # state Idle entered
+    ...               # 16 targets in all
+]
+
+def test_button_long_press_gen_1():
+    run = run_model(Path(__file__).parent / MODEL, inputs=INPUTS, sim={"stop_time": STOP}, coverage=True)
+    assert_covered(run, targets=TARGETS)
+    # generated: review the expected values (stored from the current model)
+    assert_matches_baseline(run, BASELINE)
+</code></pre>
+<p>The baseline is what the model does today, so read it before you trust it. The test fails when the model changes what it reaches,
+and when its results change.</p>
+<p><strong>Reproducible searches.</strong> The run budget is the reproducible limit: the same model, seed, outcome kinds, ranges and run budget
+give the same files, byte for byte. The time cap is not: it ends the search when the clock says so, so a slower machine can stop
+earlier. The summary says how many runs were used, and <code>--runs N --seed S</code> repeats a search that stopped on the time cap (the
+shortening is then cut short, so the tests can be longer than they need to be).</p>
+<h3 id="command-line">Command line</h3>
+<pre tabindex="0"><code>simucraft coverage button_long_press.json                    # run once and report
+simucraft coverage button_long_press.json --tests coverage/  # with the coverage files of test runs
+simucraft coverage merge coverage/                           # one merged file per model, in coverage/merged/
+simucraft test generate button_long_press.json --runs 400 --seed 1 --budget 60s
+</code></pre>
+<p><code>simucraft coverage MODEL</code> takes <code>--tests DIR</code> (coverage files to merge in), <code>--json</code>, <code>--out FILE</code> and <code>--min PCT</code> (exit status 1
+below the percentage, for CI). <code>simucraft coverage merge DIR</code> takes <code>--out DIR2</code> (default <code>DIR/merged</code>) and <code>--json</code>.</p>
+<p><code>simucraft test generate MODEL</code> takes:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--coverage KINDS</code></td>
+<td>the kinds to reach, comma-separated: <code>states</code>, <code>transitions</code>, <code>decisions</code>, <code>regions</code>, <code>intervals</code>, <code>conditions</code>, or <code>all</code></td>
+<td>all</td>
+</tr>
+<tr>
+<td><code>--budget 60s</code></td>
+<td>the time cap</td>
+<td>60 s</td>
+</tr>
+<tr>
+<td><code>--runs N</code></td>
+<td>the run budget</td>
+<td>400</td>
+</tr>
+<tr>
+<td><code>--seed N</code></td>
+<td>the random seed</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>--assume NAME=LOW..HIGH</code></td>
+<td>a range for an Inport, for this search only (repeat it for more Inports)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>--out DIR</code></td>
+<td>write the tests to <code>DIR/tests</code> (inside the workspace)</td>
+<td>the model's folder</td>
+</tr>
+<tr>
+<td><code>--workspace DIR</code></td>
+<td>the workspace (the tests must stay inside it)</td>
+<td>the current folder</td>
+</tr>
+<tr>
+<td><code>--dry-run</code>, <code>--force</code>, <code>--json</code></td>
+<td>list the files without writing, overwrite existing files, print progress as JSON lines</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>To measure the coverage of a whole test suite, run pytest with <code>SIMUCRAFT_MODEL_COVERAGE</code> set to a folder. Every <code>run_model</code> then
+writes a coverage file there, and <code>simucraft coverage MODEL --tests FOLDER</code> merges them with the model's own run.</p>
+<p>The Claude and MCP tools <code>model_coverage</code> (run and report) and <code>generate_tests</code> (with <code>dry_run</code>) do the same. The MCP tool limits
+the runs to 5000 and the time cap to 600 s.</p>
+<h3 id="in-pytest">In pytest</h3>
+<p><code>assert_covered</code> takes target ids, kinds or a percentage. A target can name its block by name (<code>"Long press#state.4"</code>) in place of
+its key:</p>
+<pre tabindex="0"><code class="language-python">from simucraft.testkit import assert_covered, run_model
+
+def test_long_press_is_reached():
+    run = run_model(PATH, inputs={"Button": {"dt": 0.1, "segments": [[0, 0], [0.2, 1], [2.5, 0]]}},
+                    sim={"stop_time": 8}, coverage=True)
+    assert_covered(run, targets=["2#state.4"])     # LongPressReleased entered
+    assert_covered(run, min_percent=70)            # and at least 70 % of all outcomes
+</code></pre>
+<p>With no argument, <code>assert_covered</code> requires every outcome that is not statically unreachable. Its failure message lists each outcome
+that was missed, with its closest distance.</p>
+<h3 id="in-the-html-report">In the HTML report</h3>
+<p>When the results in a report were measured with coverage, the report has a <strong>Coverage NN%</strong> tab. It shows the totals per kind and,
+for each block, every outcome with its hit count and first time, and the outcomes never reached. See the
+<a href="../html-report/" rel="nofollow ugc noopener noreferrer">HTML report</a> guide.</p>
+<h3 id="limits">Limits</h3>
+<ul>
+<li>Outcomes are seen at major steps only. A short excursion between two steps is missed, so the result depends on the solver and
+the step size. A chart counts an entry or a transition once per event.</li>
+<li>Only the blocks listed above have outcomes. Integrators with reset, two-dimensional lookup tables and other blocks report nothing
+yet. A block whose measurement fails is counted as <em>could not be measured</em> in the Testing panel, and the run goes on.</li>
+<li>Conditions are counted only for the inputs of a Logical Operator; its true and false results are decisions. There is no MC/DC coverage and no coverage of the parts of a
+chart guard.</li>
+<li>The search is not a proof. <strong>NOT REACHED</strong> means the search did not find an input, not that none exists. <strong>NEVER REACHABLE</strong>
+comes only from the structure of the chart (a state that no transition leads to). It does not prove that a guarded outcome can
+never happen.</li>
+<li>Inputs come from the top-level Inports and need a range. Chart guards must be pure, because they are evaluated again to measure
+their distance.</li>
+<li>Generated baselines are today's results. Review the expected values before you rely on them.</li>
+</ul>
+</div>
+<nav aria-label="More guides in Verification" class="pager">
+<a class="button button-secondary" href="../requirements/" rel="next">Next: Requirements and traceability</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/testing-models/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/testing-models/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/testing-models/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/testing-models/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

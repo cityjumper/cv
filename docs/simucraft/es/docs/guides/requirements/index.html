@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Requisitos y trazabilidad - guías de SimuCraft</title>
+<meta content="Un conjunto de requisitos (.req.json) es una lista de requisitos." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/requirements" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/requirements" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/requirements" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/requirements" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/requirements" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/requirements" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/requirements" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Requisitos y trazabilidad - guías de SimuCraft" property="og:title"/>
+<meta content="Un conjunto de requisitos (.req.json) es una lista de requisitos." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/requirements" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-verification">Verificación</a></li>
+<li aria-current="page" lang="es">Requisitos y trazabilidad</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Requisitos y trazabilidad</h1>
+<p class="lead" lang="es">Un conjunto de requisitos (.req.json) es una lista de requisitos.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/requirements/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/requirements/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/requirements/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/requirements/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#la-vista-requirements">La vista Requirements</a></li>
+<li class="toc-2"><a href="#crear-y-editar-requisitos">Crear y editar requisitos</a></li>
+<li class="toc-2"><a href="#enlazar-bloques-en-ambos-sentidos">Enlazar bloques: en ambos sentidos</a></li>
+<li class="toc-2"><a href="#enlazar-pruebas">Enlazar pruebas</a></li>
+<li class="toc-2"><a href="#cuando-un-requisito-cambia">Cuando un requisito cambia</a></li>
+<li class="toc-2"><a href="#requisitos-en-el-código-generado">Requisitos en el código generado</a></li>
+<li class="toc-2"><a href="#matriz-de-trazabilidad-y-comprobación-de-consistencia">Matriz de trazabilidad y comprobación de consistencia</a></li>
+<li class="toc-2"><a href="#diagrama-de-trazabilidad">Diagrama de trazabilidad</a></li>
+<li class="toc-2"><a href="#archivos-y-git">Archivos y git</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>Un <strong>conjunto de requisitos</strong> (<code>*.req.json</code>) es una lista de requisitos. Cada uno puede enlazarse con los <strong>bloques</strong> que
+lo implementan y con las <strong>pruebas</strong> que lo verifican, sean funciones de pytest o modelos de arnés de prueba. Puede
+seguir un enlace en ambos sentidos. Cuando un requisito cambia, sus enlaces quedan marcados para revisión. La <strong>matriz
+de trazabilidad</strong> y la <strong>comprobación de consistencia</strong> muestran qué está cubierto y qué falta, y <strong>Traceability Diagram</strong>
+lo dibuja todo.</p>
+<p>Abra <code>examples/pid_step.req.json</code> (junto a <code>pid_step.json</code>) para probarlo.</p>
+<h2 id="la-vista-requirements">La vista Requirements</h2>
+<p>El icono <strong>Requirements</strong> de la barra de actividades (el portapapeles, entre Testing y Documentation) abre la
+vista Requirements:</p>
+<ul>
+<li><strong>New…</strong> crea un conjunto de requisitos (pregunta dónde guardarlo) y lo abre.</li>
+<li><strong>Open…</strong> carga un conjunto de requisitos desde cualquier carpeta.</li>
+<li><strong>Save</strong> guarda el conjunto de requisitos de la pestaña activa (también Ctrl+S). <strong>Save All</strong> guarda todos
+los conjuntos con cambios sin guardar. Un conjunto con cambios sin guardar lleva ● tras su nombre.</li>
+<li><strong>Requirement sets</strong> lista todos los conjuntos que SimuCraft encuentra: bajo el espacio de trabajo, la
+carpeta del Explorer y las carpetas de los modelos abiertos, además de las pestañas abiertas. Cada uno
+muestra su carpeta, su número de requisitos, cuántos enlaces necesitan revisión y cuántos requisitos no
+tienen enlaces. Despliegue un conjunto para ver sus requisitos y haga clic en uno para abrirlo, o pulse
+<strong>Open</strong> (o haga doble clic en el nombre) para abrir el conjunto. El icono de actualizar vuelve a buscar
+conjuntos.</li>
+</ul>
+<h2 id="crear-y-editar-requisitos">Crear y editar requisitos</h2>
+<p><strong>New…</strong> en la vista Requirements, o <strong>Explorer → ⋯ → New Requirement Set…</strong>, pregunta dónde guardar el archivo y lo abre. Abrir cualquier archivo
+<code>*.req.json</code> abre el mismo editor.</p>
+<ul>
+<li><strong>+ Add</strong> inserta un requisito después del seleccionado, con el siguiente id libre (<code>REQ-7</code> después de <code>REQ-6</code>,
+<code>SYS-010</code> después de <code>SYS-009</code>). <strong>↑ / ↓</strong> cambian el orden y <strong>Delete</strong> elimina el seleccionado.</li>
+<li>Cada requisito tiene un <strong>Id</strong> (en rojo si está vacío o repetido), un <strong>Summary</strong> (resumen) y una <strong>Description</strong>.</li>
+<li>La lista muestra para cada requisito el número de bloques (▣) y pruebas (✓) enlazados, y ▲ cuando algún enlace
+necesita revisión. <strong>Filter requirements</strong> busca en los ids y en el texto.</li>
+<li><strong>Save</strong> (Ctrl+S) guarda el archivo. El <strong>Title</strong> da nombre al conjunto en los selectores y en el diagrama.</li>
+</ul>
+<h2 id="enlazar-bloques-en-ambos-sentidos">Enlazar bloques: en ambos sentidos</h2>
+<p><em>Desde un requisito:</em> seleccione un bloque en un modelo (el modelo debe estar guardado), cambie al conjunto de
+requisitos, seleccione el requisito y haga clic en <strong>Link selected block "…"</strong>. Haga clic en un bloque enlazado para abrir
+su modelo con el bloque seleccionado; si está dentro de un subsistema, se abren los subsistemas del camino. <strong>×</strong> quita
+un enlace.</p>
+<p><em>Desde un bloque:</em> selecciónelo y mire <strong>Requirements</strong> en Properties. Lista todos los requisitos enlazados con el
+bloque: haga clic en uno para abrirlo. <strong>Link to requirement…</strong> enlaza el bloque con cualquier requisito de cualquier
+conjunto que SimuCraft vea, y <strong>Unlink</strong> quita el enlace. SimuCraft busca conjuntos bajo el espacio de trabajo, la
+carpeta del Explorer y las carpetas de los modelos abiertos, además de las pestañas de requisitos abiertas. Un bloque
+puede implementar varios requisitos, y un requisito puede implementarse con varios bloques.</p>
+<p>En el lienzo, un bloque que implementa requisitos muestra una etiqueta morada por requisito sobre su esquina
+superior derecha (dos como máximo, y luego <code>+n</code> para el resto). <strong>Haga clic en una etiqueta para abrir ese
+requisito</strong>; pase el ratón por encima para ver su resumen. <code>+n</code> selecciona el bloque, cuyas Properties listan
+todos sus requisitos. Una etiqueta es amarilla cuando su enlace necesita revisión. Las etiquetas se desactivan con
+<em>Requirement badges</em> en Run and Debug.</p>
+<p>Los bloques se identifican por su ruta de ids (<code>4/2</code> es el bloque 2 dentro del subsistema 4), que no cambia al
+renombrar o mover un bloque. El enlace guarda también el nombre del bloque, así que la comprobación de consistencia
+informa de los cambios de nombre.</p>
+<h2 id="enlazar-pruebas">Enlazar pruebas</h2>
+<p><strong>Link test…</strong>, bajo <em>Verified by (tests)</em>, lista las pruebas que la vista Testing ha descubierto: funciones de pytest
+y arneses de prueba (marcados <em>harness</em>, <code>*_harness.json</code>). Una prueba enlazada muestra su último resultado (✔ superada, ✘ fallida,
+● aún no ejecutada); haga clic en ella para abrir su archivo o su modelo de arnés. <strong>Run linked tests</strong> ejecuta solo
+esas pruebas.</p>
+<p>En la vista Testing, cada fila de prueba muestra los ids de los requisitos que verifica (pase el ratón por encima para
+ver sus resúmenes).</p>
+<h2 id="cuando-un-requisito-cambia">Cuando un requisito cambia</h2>
+<p>Cada enlace recuerda el texto del requisito (resumen y descripción) de cuando se enlazó o se revisó por última vez.
+Al editar el texto (salvo los espacios al final de las líneas o el id), todos los enlaces del requisito quedan marcados
+<strong>changed — review</strong>:</p>
+<ul>
+<li>el editor de requisitos muestra un aviso amarillo y ▲ en la lista,</li>
+<li>las Properties del bloque muestran <em>changed — review</em> junto al requisito,</li>
+<li>la vista Testing muestra el id del requisito en amarillo,</li>
+<li>la comprobación de consistencia los lista uno por uno.</li>
+</ul>
+<p>Compruebe que el bloque o la prueba sigue haciendo lo que dice el requisito y haga clic en <strong>Confirm</strong> en ese enlace, o
+en <strong>Confirm all</strong>. Al confirmar un enlace a un bloque, también se toma el nombre actual del bloque.</p>
+<h2 id="requisitos-en-el-código-generado">Requisitos en el código generado</h2>
+<p><strong>Generate Code with AI…</strong> (vista Code Generation) puede escribir los requisitos de cada bloque en su código: marque
+<em>Add linked requirements as comments</em> (indica cuántos requisitos están enlazados con el modelo o con el
+subsistema elegido). El código de cada bloque enlazado lleva entonces un comentario por requisito justo después
+de su comentario <code>[block &lt;id&gt;]</code>, con la sintaxis de comentarios del lenguaje:</p>
+<pre tabindex="0"><code class="language-c">/* [block 3] PID Controller */
+/* Requirement PID-1: The output shall track a unit step with no steady-state error */
+/* Requirement PID-2: The step response shall meet the transient specification */
+</code></pre>
+<p>Si el modelo de IA omite un comentario, SimuCraft lo añade. El <em>Traceability Report</em> del informe tiene una
+columna <strong>Requirements</strong>, así que puede seguir un requisito hasta el código generado además de hasta los
+bloques y las pruebas.</p>
+<h2 id="matriz-de-trazabilidad-y-comprobación-de-consistencia">Matriz de trazabilidad y comprobación de consistencia</h2>
+<p><strong>Matrix</strong> muestra los requisitos como filas y, como columnas, los <strong>Blocks</strong> de un modelo (elíjalo entre los modelos
+enlazados en el conjunto o abiertos en pestañas; se omiten los bloques Inport/Outport) o los <strong>Tests</strong>. ● es un
+enlace y ▲ un enlace que necesita revisión. Haga clic en una celda para enlazar o desenlazar, en un encabezado de
+columna para abrir el bloque o la prueba, y en una fila para editar el requisito. Σ cuenta los enlaces de cada fila.</p>
+<p><strong>Check Consistency</strong> informa de:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Errores</th>
+<th>Avisos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ids vacíos o duplicados</td>
+<td>requisito sin resumen</td>
+</tr>
+<tr>
+<td>modelo enlazado que no se puede leer</td>
+<td>bloque renombrado desde que se enlazó</td>
+</tr>
+<tr>
+<td>bloque enlazado que ya no está en su modelo</td>
+<td>enlace que necesita revisión (el requisito cambió)</td>
+</tr>
+<tr>
+<td>prueba enlazada no encontrada (una vez descubiertas las pruebas)</td>
+<td>prueba enlazada que falla</td>
+</tr>
+<tr>
+<td></td>
+<td>requisito sin bloque (<em>not implemented</em>) o sin prueba (<em>not verified</em>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Haga clic en un problema para seleccionar su requisito. <em>Consistent: no problems found</em> significa que cada requisito
+está implementado, verificado, revisado y apunta a cosas que existen.</p>
+<h2 id="diagrama-de-trazabilidad">Diagrama de trazabilidad</h2>
+<p><strong>Traceability Diagram</strong> escribe <code>&lt;nombre&gt;.trace.svg</code> junto al archivo de requisitos y lo abre. Los bloques (agrupados
+por modelo) quedan a la izquierda, los requisitos en el centro y las pruebas a la derecha. Los enlaces que necesitan
+revisión son discontinuos y naranjas, y un requisito sin enlaces tiene el borde rojo. El SVG puede ir en informes y
+documentación (<code>![](pid_step.trace.svg)</code>) y se vuelve a generar cada vez que pulsa el botón.</p>
+<h2 id="archivos-y-git">Archivos y git</h2>
+<p>Un conjunto de requisitos es JSON simple, con sangría y un salto de línea final, así que se compara y se fusiona bien:</p>
+<pre tabindex="0"><code class="language-json">{
+  "title": "PID step response",
+  "requirements": [
+    {
+      "id": "PID-1",
+      "summary": "The output shall track a unit step with no steady-state error",
+      "description": "After a step of the reference from 0 to 1 at t = 1 s, …",
+      "links": [
+        { "kind": "block", "model": "pid_step.json", "block": "3", "name": "PID Controller", "reviewed": "54559afbee57" },
+        { "kind": "test", "test": "examples/tests/test_pid_step.py::test_tracks_the_step", "reviewed": "54559afbee57" }
+      ]
+    }
+  ]
+}
+</code></pre>
+<ul>
+<li>Los requisitos y los enlaces conservan su orden, y guardar un conjunto sin cambios escribe exactamente los mismos bytes.</li>
+<li>Las rutas de los modelos son relativas al archivo de requisitos, con <code>/</code> en todas las plataformas. Los ids de las
+pruebas son ids de pytest relativos al espacio de trabajo.</li>
+<li>Los enlaces se guardan en el archivo de requisitos, así que enlazar nunca modifica un archivo de modelo.</li>
+<li><code>reviewed</code> es una huella corta del texto del requisito. Si una fusión cambia el texto de un requisito, sus enlaces
+aparecen como pendientes de revisión.</li>
+<li>Varios conjuntos pueden enlazar los mismos bloques, por ejemplo un archivo por subsistema o por documento de
+especificación.</li>
+</ul>
+</div>
+<nav aria-label="Más guías en Verificación" class="pager">
+<a class="button button-secondary" href="../testing-models/" rel="prev">Anterior: Probar modelos</a><a class="button button-secondary" href="../architecture/" rel="next">Siguiente: Arquitectura: componentes, interfaces, asignación y hardware</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/requirements/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/requirements/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/requirements/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/requirements/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

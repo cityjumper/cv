@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>वेरिएशनल क्वांटम क्लासिफ़ायर - SimuCraft उदाहरण</title>
+<meta content="A one-qubit machine-learning model. Each of four training samples $x_i$ (Constant blocks) is encoded in a rotation of its own Quantum Circuit with the trainable parameters $\theta = [b, w]$: RY 0 theta[0] + theta[1]*x[0]. A Quantum Measurement reads $f(x_i) = \langle Z\rangle$, a Python Fcn sums the squared errors to the labels, and a Variational Optimizer trains $\theta$ to minimise that loss." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="वेरिएशनल क्वांटम क्लासिफ़ायर - SimuCraft उदाहरण" property="og:title"/>
+<meta content="A one-qubit machine-learning model. Each of four training samples $x_i$ (Constant blocks) is encoded in a rotation of its own Quantum Circuit with the trainable parameters $\theta = [b, w]$: RY 0 theta[0] + theta[1]*x[0]. A Quantum Measurement reads $f(x_i) = \langle Z\rangle$, a Python Fcn sums the squared errors to the labels, and a Variational Optimizer trains $\theta$ to minimise that loss." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/quantum_variational_classifier/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-quantum-computing">क्वांटम कंप्यूटिंग</a></li>
+<li aria-current="page" lang="en">Variational quantum classifier</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">वेरिएशनल क्वांटम क्लासिफ़ायर</h1>
+<div class="lead" lang="hi"><p>एक एक-क्यूबिट मशीन-लर्निंग मॉडल। चार प्रशिक्षण नमूनों <math display="inline"><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow></math> (Constant ब्लॉक) में से हर एक को उसके अपने <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Quantum Circuit</a> के घुमाव में प्रशिक्षित पैरामीटर <math display="inline"><mrow><mi>θ</mi><mo>=</mo><mo stretchy="false">[</mo><mi>b</mi><mo>,</mo><mi>w</mi><mo stretchy="false">]</mo></mrow></math> के साथ एन्कोड किया जाता है: <code>RY 0 theta[0] + theta[1]*x[0]</code>। एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Quantum Measurement</a> <math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>⟨</mi><mi>Z</mi><mi>⟩</mi></mrow></math> पढ़ता है, एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Python Fcn</a> लेबलों से वर्ग-त्रुटियों का योग करता है, और एक <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Variational Optimizer</a> उस हानि को न्यूनतम करने के लिए <math display="inline"><mrow><mi>θ</mi></mrow></math> को प्रशिक्षित करता है।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>उन्नत</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-quantum-computing">क्वांटम कंप्यूटिंग</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">Quantum Computing</span><span class="chip">Sinks</span><span class="chip">Sources</span><span class="chip">User-Defined Functions</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="quantum_variational_classifier.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=quantum_variational_classifier">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/quantum_variational_classifier.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/quantum_variational_classifier-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Variational quantum classifier" decoding="async" fetchpriority="high" height="736" loading="eager" src="../../../static/gallery/quantum_variational_classifier-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/quantum_variational_classifier-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/quantum_variational_classifier-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">गणितीय पृष्ठभूमि</h2>
+<p>घुमाव <math display="inline"><mrow><msub><mi>R</mi><mi>Y</mi></msub><mo stretchy="false">(</mo><mi>ϕ</mi><mo stretchy="false">)</mo></mrow></math> <math display="inline"><mrow><mo stretchy="false">|</mo><mn>0</mn><mi>⟩</mi></mrow></math> को उस स्टेट में ले जाता है जिसका <math display="inline"><mrow><mi>⟨</mi><mi>Z</mi><mi>⟩</mi><mo>=</mo><mi>cos</mi><mi>ϕ</mi></mrow></math> है, इसलिए मॉडल है</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mi>;</mi><mspace></mspace><mi>b</mi><mo>,</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mi>cos</mi><mo stretchy="false">(</mo><mi>b</mi><mo>+</mo><mi>w</mi><mspace></mspace><mi>x</mi><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><mtext>पूर्वानुमान</mtext><mo>=</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">n</mi></mrow><mspace></mspace><mi>f</mi></mrow></math></div>
+<p>डेटा <math display="inline"><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">(</mo><mn>0.2</mn><mo>,</mo><mtext> </mtext><mn>0.5</mn><mo>,</mo><mtext> </mtext><mn>1.1</mn><mo>,</mo><mtext> </mtext><mn>1.4</mn><mo stretchy="false">)</mo></mrow></math> है, लेबल <math display="inline"><mrow><mi>y</mi><mo>=</mo><mo stretchy="false">(</mo><mo>+</mo><mn>1</mn><mo>,</mo><mtext> </mtext><mo>+</mo><mn>1</mn><mo>,</mo><mtext> </mtext><mo>−</mo><mn>1</mn><mo>,</mo><mtext> </mtext><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> हैं, और हानि <math display="inline"><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math> है। आरंभ <math display="inline"><mrow><mi>θ</mi><mo>=</mo><mo stretchy="false">[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false">]</mo></mrow></math> है, जो हर नमूने के लिए <math display="inline"><mrow><mi>f</mi><mo>=</mo><mi>cos</mi><mn>1</mn><mo>=</mo><mn>0.54</mn></mrow></math> देता है: मॉडल वर्गों में भेद नहीं कर सकता (अप्रोब किए गए <math display="inline"><mrow><mi>θ</mi></mrow></math> के लिए हानि 5.168)। <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></math> पर लॉग की गई हानि 5.2849 जाँचे गए <math display="inline"><mrow><mi>θ</mi><mi>±</mi><mi>c</mi><mspace></mspace><mi>δ</mi></mrow></math> का मान है, इसलिए यह थोड़ी अधिक है। <math display="inline"><mrow><mo stretchy="false">(</mo><mi>b</mi><mo>,</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math> पर ग्रिड सर्च वैश्विक न्यूनतम हानि 0.0666 देता है। SPSA (<math display="inline"><mrow><mi>a</mi><mo>=</mo><mn>0.1</mn></mrow></math>, <math display="inline"><mrow><mi>c</mi><mo>=</mo><mn>0.05</mn></mrow></math>, सीड 3) हर 0.2 s पर दो हानि मूल्यांकनों से <math display="inline"><mrow><mi>θ</mi></mrow></math> अपडेट करता है।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">परिणाम</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><math display="inline"><mrow><mi>t</mi></mrow></math> (s)</th>
+<th>हानि</th>
+<th><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mn>0.2</mn><mo stretchy="false">)</mo></mrow></math></th>
+<th><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow></math></th>
+<th><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mn>1.1</mn><mo stretchy="false">)</mo></mrow></math></th>
+<th><math display="inline"><mrow><mi>f</mi><mo stretchy="false">(</mo><mn>1.4</mn><mo stretchy="false">)</mo></mrow></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>5.2849</td>
+<td>0.506</td>
+<td>0.519</td>
+<td>0.545</td>
+<td>0.557</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1.7824</td>
+<td>0.272</td>
+<td>-0.073</td>
+<td>-0.697</td>
+<td>-0.900</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1.9398</td>
+<td>0.322</td>
+<td>-0.215</td>
+<td>-0.965</td>
+<td>-0.961</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.1792</td>
+<td>0.998</td>
+<td>0.665</td>
+<td>-0.742</td>
+<td>-0.999</td>
+</tr>
+<tr>
+<td>20</td>
+<td>0.0836</td>
+<td>0.967</td>
+<td>0.784</td>
+<td>-0.818</td>
+<td>-0.951</td>
+</tr>
+<tr>
+<td>30</td>
+<td>0.0788</td>
+<td>0.939</td>
+<td>0.791</td>
+<td>-0.892</td>
+<td>-0.859</td>
+</tr>
+</tbody>
+</table></div>
+<p>प्रशिक्षण के बाद सभी चार पूर्वानुमानों के चिह्न सही हैं (4 में से 4 सही, शुरुआत में 4 में से 2) और हानि 0.0788 सर्वोत्तम संभव 0.0666 के निकट है। लॉग किए गए मानों में SPSA प्रोब <math display="inline"><mrow><mi>θ</mi><mi>±</mi><mi>c</mi><mspace></mspace><mi>δ</mi></mrow></math> शामिल हैं, इसलिए वे प्रशिक्षित मॉडल के आसपास थोड़े बिखरते हैं।</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/quantum_variational_classifier-plot-dark.webp"/> <img alt="Variational quantum classifier के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="1212" loading="lazy" src="../../../static/gallery/quantum_variational_classifier-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (0.30 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">loss</th><td>0.07883</td><td>0.06662</td><td>5.341</td></tr>
+<tr><th scope="row">f1</th><td>0.9395</td><td>-0.4894</td><td>1</td></tr>
+<tr><th scope="row">f2</th><td>0.7914</td><td>-0.7657</td><td>0.874</td></tr>
+<tr><th scope="row">f3</th><td>-0.8919</td><td>-0.9997</td><td>0.6074</td></tr>
+<tr><th scope="row">f4</th><td>-0.8587</td><td>-1</td><td>0.5636</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">इसे आज़माएँ</h2>
+<ol>
+<li>मॉडल चलाएँ और Loss स्कोप खोलें: हानि 30 s के भीतर 5.3 से 0.1 से नीचे गिरती है, SPSA से थोड़े शोर के साथ।</li>
+<li>Prediction स्कोप खोलें: वर्ग +1 के दो वक्र धनात्मक पर समाप्त होते हैं, वर्ग -1 के दो ऋणात्मक पर।</li>
+<li>ऑप्टिमाइज़र का सीड बदलें: दूसरा पथ, लगभग समान अंतिम हानि।</li>
+<li>एक पाँचवाँ नमूना जोड़ें, जैसे <math display="inline"><mrow><mi>x</mi><mo>=</mo><mn>1.8</mn></mrow></math> लेबल <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> के साथ: एक Constant, एक सर्किट और एक मापन ब्लॉक कॉपी करें, और Python Fcn को बढ़ाएँ।</li>
+<li>प्रोग्राम को <code>RY 0 theta[0]</code> (कोई डेटा एन्कोडिंग नहीं) करें: हानि 4 से नीचे नहीं जा सकती, क्योंकि मॉडल हर नमूने के लिए एक ही उत्तर देता है।</li>
+</ol>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">संदर्भ</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Quantum_machine_learning" rel="nofollow ugc noopener noreferrer">Quantum machine learning (Wikipedia)</a></li>
+<li>M. Schuld, A. Bocharov, K. Svore, N. Wiebe, <em>Circuit-centric quantum classifiers</em>, Physical Review A 101, 032308 (2020)</li>
+<li>M. Benedetti et al., <em>Parameterized quantum circuits as machine learning models</em>, Quantum Science and Technology 4, 043001 (2019)</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Constant</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Python Fcn</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Quantum Circuit</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Quantum Measurement</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Qubit State</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Variational Optimizer</a></li> </ul>
+</section>
+<nav aria-label="क्वांटम कंप्यूटिंग में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../quantum_h2_vqe/hi/" rel="prev">पिछला: H2 ground state with a variational quantum eigensolver</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

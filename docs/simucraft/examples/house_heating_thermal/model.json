@@ -1,0 +1,417 @@
+{
+  "version": 1,
+  "description": "House heating over a day: room air and wall thermal masses, conduction through the wall, convection to the outside air whose temperature follows the day. A thermostat (relay with hysteresis) switches a 6 kW heater.",
+  "sim": {
+    "stop_time": "86400",
+    "step": "10",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Constant",
+      "name": "Setpoint",
+      "pos": [
+        30,
+        40
+      ],
+      "params": {
+        "value": "T_set"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Error",
+      "pos": [
+        140,
+        50
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Relay",
+      "name": "Thermostat",
+      "pos": [
+        210,
+        40
+      ],
+      "params": {
+        "on_point": "0.5",
+        "off_point": "-0.5",
+        "on_value": "6000",
+        "off_value": "0"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Controlled Heat Flow Source",
+      "name": "Heater",
+      "pos": [
+        340,
+        160
+      ],
+      "params": {}
+    },
+    {
+      "id": 5,
+      "type": "Thermal Mass",
+      "name": "Room air",
+      "pos": [
+        460,
+        60
+      ],
+      "params": {
+        "m": "600",
+        "cp": "1005",
+        "T0": "15"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Thermal Mass",
+      "name": "Furniture",
+      "pos": [
+        460,
+        200
+      ],
+      "params": {
+        "m": "2000",
+        "cp": "1000",
+        "T0": "15"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Convective Heat Transfer",
+      "name": "Air-furniture",
+      "pos": [
+        560,
+        140
+      ],
+      "params": {
+        "h": "5",
+        "area": "30"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Convective Heat Transfer",
+      "name": "Inside film",
+      "pos": [
+        600,
+        60
+      ],
+      "params": {
+        "h": "8",
+        "area": "120"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Thermal Mass",
+      "name": "Wall",
+      "pos": [
+        720,
+        60
+      ],
+      "params": {
+        "m": "20000",
+        "cp": "900",
+        "T0": "12"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Conductive Heat Transfer",
+      "name": "Wall insulation",
+      "pos": [
+        820,
+        60
+      ],
+      "params": {
+        "k": "0.04",
+        "area": "120",
+        "thickness": "0.1"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Controlled Temperature Source",
+      "name": "Outside air",
+      "pos": [
+        960,
+        160
+      ],
+      "params": {}
+    },
+    {
+      "id": 12,
+      "type": "Sine Wave",
+      "name": "Day",
+      "pos": [
+        820,
+        260
+      ],
+      "params": {
+        "amplitude": "6",
+        "bias": "4",
+        "frequency": "2*pi/86400",
+        "phase": "-pi/2"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Temperature Sensor",
+      "name": "Room temperature",
+      "pos": [
+        460,
+        -60
+      ],
+      "params": {}
+    },
+    {
+      "id": 14,
+      "type": "Temperature Sensor",
+      "name": "Wall temperature",
+      "pos": [
+        720,
+        -60
+      ],
+      "params": {}
+    },
+    {
+      "id": 15,
+      "type": "Scope",
+      "name": "Temperatures",
+      "pos": [
+        1100,
+        -40
+      ],
+      "params": {
+        "num_inputs": "3",
+        "title": "Temperatures (degC)"
+      }
+    },
+    {
+      "id": 16,
+      "type": "Scope",
+      "name": "Heater",
+      "pos": [
+        1100,
+        80
+      ],
+      "params": {
+        "title": "Heater power (W)"
+      }
+    },
+    {
+      "id": 17,
+      "type": "3D Scene",
+      "name": "3D view",
+      "pos": [
+        1100,
+        200
+      ],
+      "params": {
+        "title": "House heating",
+        "view": "3D",
+        "orientation": "as drawn"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "error"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "heat",
+      "log": true
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        16,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        1000
+      ],
+      "dst": [
+        5,
+        1000
+      ]
+    },
+    {
+      "src": [
+        5,
+        1000
+      ],
+      "dst": [
+        7,
+        1000
+      ]
+    },
+    {
+      "src": [
+        7,
+        1001
+      ],
+      "dst": [
+        6,
+        1000
+      ]
+    },
+    {
+      "src": [
+        5,
+        1000
+      ],
+      "dst": [
+        8,
+        1000
+      ]
+    },
+    {
+      "src": [
+        8,
+        1001
+      ],
+      "dst": [
+        9,
+        1000
+      ]
+    },
+    {
+      "src": [
+        9,
+        1000
+      ],
+      "dst": [
+        10,
+        1000
+      ]
+    },
+    {
+      "src": [
+        10,
+        1001
+      ],
+      "dst": [
+        11,
+        1000
+      ]
+    },
+    {
+      "src": [
+        12,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ],
+      "name": "T outside",
+      "log": true
+    },
+    {
+      "src": [
+        13,
+        1000
+      ],
+      "dst": [
+        5,
+        1000
+      ]
+    },
+    {
+      "src": [
+        14,
+        1000
+      ],
+      "dst": [
+        9,
+        1000
+      ]
+    },
+    {
+      "src": [
+        13,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "T room",
+      "log": true
+    },
+    {
+      "src": [
+        13,
+        0
+      ],
+      "dst": [
+        15,
+        0
+      ]
+    },
+    {
+      "src": [
+        14,
+        0
+      ],
+      "dst": [
+        15,
+        1
+      ],
+      "name": "T wall"
+    },
+    {
+      "src": [
+        12,
+        0
+      ],
+      "dst": [
+        15,
+        2
+      ]
+    }
+  ],
+  "workspace": "T_set = 21  # degC"
+}

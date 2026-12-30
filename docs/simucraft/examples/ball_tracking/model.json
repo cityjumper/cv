@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "sim": { "stop_time": "4", "step": "0.05", "solver": "ode1" },
+  "blocks": [
+    { "id": 1, "type": "Moving Object", "name": "Camera", "pos": [40, 120],
+      "params": { "trajectory": "Figure eight", "period": "4", "noise": "0.15", "sample_time": "0.05" } },
+    { "id": 2, "type": "Color to Grayscale", "name": "Gray", "pos": [150, 100], "params": {} },
+    { "id": 3, "type": "Threshold", "name": "Threshold", "pos": [250, 100], "params": { "level": "0.6" } },
+    { "id": 4, "type": "Morphology", "name": "Open", "pos": [350, 100], "params": { "op": "Open", "radius": "1" } },
+    { "id": 5, "type": "Blob Centroid", "name": "Centroid", "pos": [450, 100], "params": {} },
+    { "id": 6, "type": "Draw Marker", "name": "Overlay", "pos": [570, 40], "params": { "color": "Red", "size": "6" } },
+    { "id": 7, "type": "Image Viewer", "name": "Tracking", "pos": [690, 40], "params": { "sample_time": "0.1" } },
+    { "id": 8, "type": "Scope", "name": "Estimate vs truth", "pos": [690, 140], "params": { "num_inputs": "2", "layout": "Stacked" } },
+    { "id": 9, "type": "Display", "name": "Blob area (px)", "pos": [570, 220], "params": {} },
+    { "id": 10, "type": "Image Viewer", "name": "Mask", "pos": [450, 10], "params": { "sample_time": "0.1" } }
+  ],
+  "lines": [
+    { "src": [1, 0], "dst": [2, 0], "name": "frame" },
+    { "src": [2, 0], "dst": [3, 0] },
+    { "src": [3, 0], "dst": [4, 0] },
+    { "src": [4, 0], "dst": [5, 0], "name": "mask" },
+    { "src": [1, 0], "dst": [6, 0] },
+    { "src": [5, 0], "dst": [6, 1], "name": "estimate", "log": true },
+    { "src": [6, 0], "dst": [7, 0] },
+    { "src": [5, 0], "dst": [8, 0] },
+    { "src": [1, 1], "dst": [8, 1], "name": "true position", "log": true },
+    { "src": [5, 1], "dst": [9, 0] },
+    { "src": [4, 0], "dst": [10, 0] }
+  ]
+}

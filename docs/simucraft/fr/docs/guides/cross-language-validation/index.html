@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Comparer les implémentations d'un composant - guides SimuCraft</title>
+<meta content="Un composant peut avoir plusieurs implémentations : les mêmes mathématiques en Python, Julia, Rust ou C (voir Écrire des composants en Python, Écrire des composants en Julia, Écrire des composants en Rust et Écrire des…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/cross-language-validation" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/cross-language-validation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/cross-language-validation" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/cross-language-validation" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/cross-language-validation" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/cross-language-validation" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/cross-language-validation" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="Comparer les implémentations d'un composant - guides SimuCraft" property="og:title"/>
+<meta content="Un composant peut avoir plusieurs implémentations : les mêmes mathématiques en Python, Julia, Rust ou C (voir Écrire des composants en Python, Écrire des composants en Julia, Écrire des composants en Rust et Écrire des…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/cross-language-validation" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le logo de SimuCraft, un S dessiné comme un fil de signal qui relie un bloc bleu à un bloc orange, sur une grille de diagramme." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principale">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Exemples</a>
+
+<a href="../../../languages/">Langages</a>
+<a aria-current="true" href="../../">Documentation</a>
+<a href="../../../about/">À propos</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Fil d'Ariane" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentation</a></li>
+<li><a href="../../#group-extending-simucraft">Étendre SimuCraft</a></li>
+<li aria-current="page" lang="fr">Comparer les implémentations d'un composant</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="fr">Comparer les implémentations d'un composant</h1>
+<p class="lead" lang="fr">Un composant peut avoir plusieurs implémentations : les mêmes mathématiques en Python, Julia, Rust ou C (voir Écrire des composants en Python, Écrire des composants en Julia, Écrire des composants en Rust et Écrire des…</p></header>
+<nav aria-label="Langue de la page" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/cross-language-validation/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/cross-language-validation/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/cross-language-validation/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/cross-language-validation/" hreflang="es" lang="es">Español</a></li><li><span aria-current="page" class="chip" lang="fr">Français</span></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>Sur cette page</summary>
+<ul lang="fr">
+<li class="toc-2"><a href="#ce-qui-est-comparé">Ce qui est comparé</a></li>
+<li class="toc-2"><a href="#quand-deux-nombres-concordent">Quand deux nombres concordent</a></li>
+<li class="toc-2"><a href="#les-métriques">Les métriques</a></li>
+<li class="toc-2"><a href="#lire-un-rapport">Lire un rapport</a></li>
+<li class="toc-3"><a href="#le-rapport-json">Le rapport JSON</a></li>
+<li class="toc-2"><a href="#options">Options</a></li>
+<li class="toc-2"><a href="#sorties-écrites-ailleurs">Sorties écrites ailleurs</a></li>
+<li class="toc-2"><a href="#ajouter-un-runner-pour-c-rust-ou-autre-chose">Ajouter un runner pour C++, Rust ou autre chose</a></li>
+<li class="toc-2"><a href="#en-intégration-continue">En intégration continue</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="fr">
+<p>Un composant peut avoir plusieurs implémentations : les mêmes mathématiques en Python, Julia, Rust ou C (voir <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Écrire des composants en Python</a>, <a href="../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">Écrire des composants en Julia</a>, <a href="../rust-component-sdk/" rel="nofollow ugc noopener noreferrer">Écrire des composants en Rust</a> et <a href="../c-component-sdk/" rel="nofollow ugc noopener noreferrer">Écrire des composants en C</a>). <code>simucraft component compare</code> décide si elles sont <strong>équivalentes</strong> : chaque implémentation exécute les mêmes jeux de données de référence, et ses sorties doivent correspondre aux valeurs attendues stockées, dans les tolérances de la spécification du composant. La commande n'exige jamais des résultats identiques bit à bit.</p>
+<pre tabindex="0"><code class="language-bash">cd python
+uv run python -m simucraft component compare ../components/pid ../components/pid-jl
+</code></pre>
+<p>La commande exécute le code des composants (Julia doit être installé, Rust et C ont besoin de leur chaîne de compilation). Comme <code>component test</code>, elle valide d'abord chaque dossier et n'exécute rien à partir d'un manifeste invalide.</p>
+<h2 id="ce-qui-est-comparé">Ce qui est comparé</h2>
+<ul>
+<li><strong>La référence est le premier dossier.</strong> Son manifeste possède les jeux de données de référence (<code>validation.references</code>, les colonnes <code>y:</code> sont les sorties attendues, versionnées) et les tolérances. Chaque implémentation, y compris la première, est comparée à ces valeurs stockées. Comparer deux implémentations seulement entre elles laisserait passer deux implémentations également fausses ; la différence deux à deux n'est donc donnée qu'à titre d'information.</li>
+<li><strong>Quelles implémentations.</strong> Un dossier apporte chaque implémentation dont SimuCraft connaît le langage (<code>python</code>, <code>julia</code>, <code>rust</code>, <code>c</code>) ; <code>--language L</code> (répétable) ne garde que celles-ci. Un jumeau Julia comme <code>components/pid-jl</code> est un second dossier avec le même contrat. Au moins deux implémentations sont nécessaires (sinon le code de sortie vaut 2). Avec <code>--baseline LABEL</code>, le dossier de cette implémentation possède les jeux de données à la place du premier.</li>
+<li><strong>Le contrat.</strong> Lorsqu'il y a plusieurs dossiers, l'interface, les dimensions, les paramètres (noms, ordre, types, valeurs par défaut, plages, choix) et l'exécution de leurs manifestes doivent être identiques, et un jeu de données de même nom doit avoir les mêmes cellules <code>t</code> et <code>u:</code>, écrites de la même façon. Une différence fait échouer la comparaison avant même que les nombres soient examinés (<code>compare.contract_differs</code>, <code>compare.inputs_differ</code>).</li>
+</ul>
+<h2 id="quand-deux-nombres-concordent">Quand deux nombres concordent</h2>
+<p>Le critère est celui de la spécification du composant (section 8), vérifié élément par élément :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Cas</th>
+<th>Règle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>valeurs finies</td>
+<td><code>abs(actual - expected) &lt;= abs + rel * abs(expected)</code></td>
+</tr>
+<tr>
+<td>NaN</td>
+<td>ne concorde qu'avec NaN ; un NaN face à un nombre est une divergence (genre <code>nonfinite</code>)</td>
+</tr>
+<tr>
+<td>infini</td>
+<td>ne concorde qu'avec le même infini (<code>+inf</code> face à <code>-inf</code> est une divergence)</td>
+</tr>
+<tr>
+<td><code>-0.0</code> et <code>0.0</code></td>
+<td>égaux ; le signe et la charge utile d'un NaN sont ignorés</td>
+</tr>
+<tr>
+<td>valeurs complexes</td>
+<td>les colonnes séparées <code>.re</code> et <code>.im</code> de la spécification, chacune vérifiée seule (pas de module)</td>
+</tr>
+<tr>
+<td>forme</td>
+<td>une sortie doit avoir le rang qu'exigent les colonnes du jeu de données, et chaque indice qu'elles nomment doit exister (un jeu de données peut ne lister que certains éléments d'une sortie plus grande) ; sinon chaque élément de cette sortie échoue (<code>compare.shape_mismatch</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Les tolérances</strong> viennent du manifeste de référence : la surcharge par sortie (<code>validation.outputs</code>), sinon <code>validation.tolerance</code>, sinon <code>1e-9</code> pour les deux. Un candidat ne peut pas élargir sa propre bande, et la plus lâche des deux tolérances n'est pas utilisée. <code>--tolerance ABS,REL</code> les remplace, uniquement pour l'exploration locale ; le rapport enregistre alors <code>"source": "cli"</code>. Certaines tolérances sont absolues : le <code>1e-9</code> de la FFT est bien au-dessus de l'arrondi d'entrées de l'ordre de 1, mais des entrées de grandeur 1e6 et plus peuvent le dépasser à cause de simples différences du dernier bit, ce que dit la spécification et ce qui est signalé.</p>
+<p><strong>Séries temporelles.</strong> Un composant discret est évalué comme le fait le moteur : sa sortie est calculée, et son état avancé, seulement aux instants d'échantillonnage, et la sortie est maintenue entre-temps. Un composant continu avec état a besoin d'un solveur et est signalé comme <code>runner.unavailable</code> (code de sortie 3).</p>
+<p><strong>La grille.</strong> Chaque implémentation qui passe par le banc de test utilise les lignes propres du jeu de données. Les sorties écrites ailleurs (<code>--outputs</code>, ci-dessous) sont ramenées sur la grille de référence avec <code>--resample</code> :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Ce qu'elle fait</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exact</code> (par défaut)</td>
+<td>même nombre de lignes, et chaque instant à moins de <code>1e-9 * max(1, abs(t))</code> de l'instant de référence</td>
+</tr>
+<tr>
+<td><code>zoh</code></td>
+<td>le dernier échantillon à l'instant de référence ou avant ; adapté aux sorties discrètes et maintenues</td>
+</tr>
+<tr>
+<td><code>linear</code></td>
+<td>un échantillon qui tombe sur l'instant est utilisé tel quel, sinon interpolation linéaire ; NaN lorsqu'un voisin n'est pas fini ; pas d'extrapolation</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le rééchantillonnage peut masquer un décalage d'un échantillon dans les instants d'échantillonnage ; <code>exact</code> est donc la valeur par défaut, et la seule méthode qu'un service de confiance doit utiliser.</p>
+<h2 id="les-métriques">Les métriques</h2>
+<p>Pour chaque sortie, et pour chaque couple (jeu de données, implémentation) ainsi que pour la comparaison complète :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Métrique</th>
+<th>Définition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_abs_error</code></td>
+<td>plus grand <code>abs(actual - expected)</code> sur les paires finies</td>
+</tr>
+<tr>
+<td><code>max_rel_error</code></td>
+<td>plus grand <code>abs(actual - expected) / abs(expected)</code> sur les paires finies avec <code>expected != 0</code> ; <code>null</code> lorsqu'il n'y en a aucune ; les paires à référence nulle sont comptées dans <code>rel_excluded_zero</code></td>
+</tr>
+<tr>
+<td><code>mean_error</code></td>
+<td>erreur absolue moyenne sur les paires finies</td>
+</tr>
+<tr>
+<td><code>max_tol_ratio</code></td>
+<td>plus grand <code>abs(actual - expected) / (abs + rel * abs(expected))</code> ; au plus 1 réussit ; une erreur admise de 0 donne l'infini, sauf si les valeurs sont égales</td>
+</tr>
+<tr>
+<td><code>nonfinite_matched</code></td>
+<td>paires NaN et infini qui concordent (elles ne sont pas dans les autres métriques)</td>
+</tr>
+<tr>
+<td><code>nonfinite_mismatched</code></td>
+<td>paires en désaccord lorsqu'un NaN ou un infini est en jeu (également comptées dans <code>mismatches</code>)</td>
+</tr>
+<tr>
+<td><code>elements</code>, <code>mismatches</code></td>
+<td>valeurs comparées et valeurs hors tolérance</td>
+</tr>
+</tbody>
+</table></div>
+<p>L'<strong>erreur au cours du temps</strong> est, pour chaque ligne, la plus grande erreur sur les sorties (en absolu et en unités de tolérance ; une divergence de valeur non finie vaut <code>inf</code>), en fonction de <code>t</code>, ou du numéro de ligne pour les jeux de données sans temps. Le rapport contient au plus 200 points : des paquets contigus de <code>bucket</code> lignes, le <strong>maximum</strong> de chaque paquet (jamais la moyenne, pour qu'un pic subsiste). <code>--series-dir DIR</code> écrit la série complète de chaque exécution sous la forme <code>DIR/&lt;dataset&gt;__&lt;label&gt;.csv</code>.</p>
+<h2 id="lire-un-rapport">Lire un rapport</h2>
+<p>Une réussite (les nombres mesurés des composants Python et Julia de la collection, depuis ce dépôt) :</p>
+<pre tabindex="0"><code class="language-text">simucraft/fft 1.0.0: PASSED (compare.passed) python, julia agree with the reference within the tolerance on 3 dataset(s)
+  python: python 3.14.2 [harness, package] (baseline)
+  julia: julia 1.13.4 [harness, package]
+  ...
+  PASSED sine_8 / julia: max abs 0, max rel 0, mean 0, tol ratio 0
+  PASSED random_12 / julia: max abs 1.78e-15, max rel 11.2, mean 3.11e-16, tol ratio 1.28e-06
+  PASSED step_5 / julia: max abs 6.66e-16, max rel 3.58, mean 2.07e-16, tol ratio 6.66e-07
+  summary: max abs 1.78e-15, max rel 11.2, mean 9.54e-17, tol ratio 1.28e-06, 0 mismatches in 6000 values
+</code></pre>
+<p>Le jumeau de la FFT n'est pas égal bit à bit (le sinus et le cosinus des facteurs de rotation diffèrent du dernier bit), et il est à un millionième de la tolérance. L'erreur relative est grande seulement là où la valeur attendue est proche de zéro. Les jumeaux <code>pid</code> et <code>matmul</code> sont exactement égaux sur leurs jeux de données (le jeu <code>nonfinite</code> de <code>matmul</code> fait passer NaN et infini dans les deux langages : <code>inf * 0</code> et <code>inf + (-inf)</code> donnent NaN, un nombre fini multiplié par l'infini donne un infini, et les positions concordent).</p>
+<p>Une implémentation <strong>volontairement fausse</strong> échoue avec un rapport clair. Ici le dossier <code>pid-bad</code> est une copie de <code>components/pid</code> où le signe du terme dérivé est inversé (<code>p.P * e + p.I * x[0] - p.D * d</code>). Une copie doit aussi recevoir un autre nom de type de bloc, car deux blocs d'un même type ne peuvent pas être chargés ensemble : remplacez <code>(Collection)</code> par <code>(Collection bad)</code> dans <code>python/pid.py</code>, sans quoi la copie échoue avec <code>runner.exception</code> ("block type 'PID (Collection)' already exists").</p>
+<pre tabindex="0"><code class="language-text">$ simucraft component compare components/pid pid-bad --reference sine_limited
+simucraft/pid 1.0.0: FAILED (compare.mismatch) 1 of 2 runs did not agree
+  pid:python: python 3.14.2 [harness, package] (baseline)
+  pid-bad:python: python 3.14.2 [harness, package]
+  dataset sine_limited version 1 (200 rows, sha256 26f7d8e7f4f5)
+  PASSED sine_limited / pid:python: max abs 0, max rel 0, mean 0, tol ratio 0
+  FAILED sine_limited / pid-bad:python: max abs 8, max rel 9.32, mean 3.32, tol ratio 3.03e+12; first: row 1 (t=0.0), y:u: got -1.5, expected 3.5
+         160 of 200 values differ (compare.mismatch)
+  summary: max abs 8, max rel 9.32, mean 1.66, tol ratio 3.03e+12, 160 mismatches in 400 values
+</code></pre>
+<p>Sur le jeu de données <code>step</code>, la même copie réussit : ce jeu utilise la valeur par défaut <code>D = 0</code>, où le signe de <code>D</code> ne peut pas jouer. Une comparaison n'est aussi précise que ses jeux de données, c'est pourquoi les jeux de la collection utilisent aussi des paramètres, des limites, des NaN et des entrées mal conditionnées.</p>
+<p>Les codes, du plus grave au moins grave (le code d'un rapport est le pire code de ses résultats) :</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Statut</th>
+<th>Code</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>error</code></td>
+<td><code>runner.unavailable</code></td>
+<td>ne peut pas s'exécuter ici : pas de Julia ni de compilateur, composant continu avec état, dossier de sorties manquant</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td><code>runner.exception</code>, <code>runner.timeout</code></td>
+<td>l'implémentation, ou son fichier de sorties, a échoué</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.shape_mismatch</code></td>
+<td>une sortie a une autre forme (ou une colonne manque ou est en trop)</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.nonfinite_mismatch</code></td>
+<td>un NaN ou un infini se trouve là où un nombre est attendu, ou l'inverse</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.mismatch</code></td>
+<td>une valeur est hors tolérance</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.contract_differs</code>, <code>compare.inputs_differ</code>, <code>compare.grid_mismatch</code></td>
+<td>les manifestes, les entrées ou la grille temporelle ne correspondent pas</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>compare.no_reference</code></td>
+<td>la référence n'a pas de jeu de données de référence : l'équivalence ne peut pas être démontrée, donc cela ne réussit jamais</td>
+</tr>
+<tr>
+<td><code>passed</code></td>
+<td><code>compare.passed</code></td>
+<td>toutes les implémentations concordent sur tous les jeux de données</td>
+</tr>
+</tbody>
+</table></div>
+<p>Codes de sortie : <code>0</code> réussite, <code>1</code> échec, <code>2</code> arguments incorrects (par exemple moins de deux implémentations), <code>3</code> statut <code>error</code> : un runner n'a pas pu s'exécuter ou a planté. Un runner qui ne peut pas s'exécuter n'est jamais ignoré en silence.</p>
+<h3 id="le-rapport-json">Le rapport JSON</h3>
+<p><code>--json</code> affiche le rapport (<code>simucraft.comparison-report</code>, <code>report_version</code> 1 ; le schéma est <code>python/src/simucraft/component/schema/comparison-report-v1.json</code>). Les clés sont triées ; les nombres non finis sont les chaînes <code>"nan"</code>, <code>"inf"</code> et <code>"-inf"</code>, et une métrique inconnue vaut <code>null</code>. Outre les métriques, il contient les <strong>métadonnées de reproductibilité</strong> : les jeux de données de référence avec leur version, leur fichier et leur <code>sha256</code>, la tolérance et son origine, et pour chaque implémentation l'identifiant et la version du composant, l'entrée, <code>language_version</code>, le fichier de verrouillage et son <code>sha256</code>, ainsi que l'environnement d'exécution (<code>{"name": "julia", "version": "1.13.4"}</code> ; Rust et C indiquent le compilateur avec lequel le runner a été construit). Un extrait du rapport de l'exemple en échec (les listes sont tronquées) :</p>
+<pre tabindex="0"><code class="language-json">{
+  "report_version": 1,
+  "kind": "simucraft.comparison-report",
+  "status": "failed",
+  "code": "compare.mismatch",
+  "baseline": "pid:python",
+  "tolerance": {"default": {"abs": 1e-12, "rel": 1e-12}, "outputs": {}, "source": "manifest"},
+  "reference_datasets": [{"file": "references/sine_limited.csv", "kind": "time_series", "name": "sine_limited", "rows": 200,
+                          "sha256": "26f7d8e7f4f55d3852e49709f7cdd56e5e20b019b0b8ef906003b04da250af27", "version": "1"}],
+  "summary": {"elements": 400, "max_abs_error": 8.0, "max_rel_error": 9.320538012378403, "max_tol_ratio": 3026016559671.044,
+              "mean_error": 1.66143809093698, "mismatches": 160, "nonfinite_matched": 0, "nonfinite_mismatched": 0,
+              "rel_excluded_zero": 0},
+  "results": [{
+    "dataset": "sine_limited", "implementation": "pid-bad:python", "status": "failed", "code": "compare.mismatch",
+    "grid": {"method": "exact", "rows": 200},
+    "error_over_time": {"bucket": 1, "x": "t", "x_values": [0.0, 0.05, 0.1, "..."],
+                        "max_abs_error": [5.0, 5.632910185363, 5.15942929180145, "..."]},
+    "mismatches": [{"abs_error": 5.0, "actual": -1.5, "allowed": 4.5e-12, "column": "y:u", "expected": 3.5, "kind": "value",
+                    "row": 1, "t": 0.0}],
+    "n_mismatches": 160
+  }]
+}
+</code></pre>
+<p>La liste des divergences contient au plus 20 entrées (<code>n_mismatches</code> est le total). <code>to_validation_check()</code> de l'objet rapport donne les mêmes données que le contrôle <code>cross_language</code> du rapport de validation de la place de marché, réduites à une taille limite.</p>
+<h2 id="options">Options</h2>
+<pre tabindex="0"><code class="language-text">simucraft component compare PATH [PATH ...] [--language L]... [--outputs LABEL=DIR]... [--baseline LABEL]
+        [--reference NAME]... [--tolerance ABS,REL] [--resample exact|zoh|linear] [--series-dir DIR] [--json]
+simucraft component compute PATH [--language L] [--reference NAME]... --out DIR [--json]
+simucraft component test PATH [--language L]
+</code></pre>
+<p><code>--reference NAME</code> limite la comparaison à certains jeux de données. <code>component test --language L</code> exécute les jeux de données et les tests de cette implémentation d'un composant qui en a plusieurs, au lieu de la première parmi Python, Julia, Rust et C (il ne peut pas être combiné avec <code>--update</code>).</p>
+<h2 id="sorties-écrites-ailleurs">Sorties écrites ailleurs</h2>
+<p><code>component compute</code> exécute une implémentation sur les jeux de données de référence et écrit ce qu'elle calcule dans le même format CSV que les références : <code>DIR/&lt;dataset&gt;.csv</code> (les cellules <code>t</code> et <code>u:</code> telles qu'elles ont été lues, les valeurs <code>y:</code> sous la forme du texte le plus court qui redonne le même nombre, avec <code>nan</code>, <code>inf</code> et <code>-inf</code>) et <code>DIR/run.json</code> (l'implémentation, son environnement d'exécution et les versions et empreintes des jeux de données) :</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component compute ../components/matmul --reference nonfinite --out /tmp/mm-out
+</code></pre>
+<pre tabindex="0"><code class="language-text">"u:A[0,0]","u:A[0,1]","u:A[1,0]","u:A[1,1]","u:B[0,0]","u:B[0,1]","u:B[1,0]","u:B[1,1]","y:C[0,0]","y:C[0,1]","y:C[1,0]","y:C[1,1]"
+inf,1,2,3,0,1,1,1,nan,inf,3.0,5.0
+inf,-inf,1,1,1,1,1,1,nan,nan,2.0,2.0
+2,0.5,-1,3,inf,1,0,1,inf,2.5,-inf,2.0
+nan,1,1,1,1,0,0,1,nan,nan,1.0,1.0
+1,2,3,4,5,6,7,8,19.0,22.0,43.0,50.0
+</code></pre>
+<p><code>compare --outputs LABEL=DIR</code> lit un tel dossier comme une implémentation de plus, sans exécuter aucun code de composant. Le fichier est lu avec prudence : 64 Mio au maximum, et la lecture s'arrête à la première ligne qui dépasse le nombre de lignes de la référence (avec <code>zoh</code> et <code>linear</code>, au-delà d'un plafond fixe) ; les colonnes <code>y:</code> doivent être exactement celles de la référence (une colonne manquante ou en trop est une divergence de forme), les colonnes <code>u:</code>, lorsqu'elles existent, doivent être égales à la référence cellule par cellule (<code>compare.inputs_differ</code>), et une cellule doit être un nombre décimal ou à exposant, <code>nan</code>, <code>inf</code> ou <code>-inf</code>, sinon l'exécution est une erreur. Un jeu de données sans colonne <code>t</code> n'a pas de temps sur lesquels rééchantillonner : ses lignes doivent donc correspondre exactement, quelle que soit la valeur de <code>--resample</code>. Les nombres lus dans des fichiers ont toujours la provenance <code>external</code>, et le contenu de <code>run.json</code> n'est que ce que déclare le producteur. C'est ce qu'utilise un service sur des fichiers venus d'un bac à sable, et ce que vous utilisez pour un outil qui n'est pas un langage de SimuCraft :</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component compare ../components/pid --outputs octave=/tmp/pid-octave --reference step
+</code></pre>
+<h2 id="ajouter-un-runner-pour-c-rust-ou-autre-chose">Ajouter un runner pour C++, Rust ou autre chose</h2>
+<p>Il existe deux voies, et un langage qui est déjà un langage de SimuCraft (Python, Julia, Rust, C) n'en a besoin d'aucune.</p>
+<ol>
+<li><strong>Écrire le CSV.</strong> Tout outil capable de lire un jeu de données de référence et d'écrire <code>&lt;dataset&gt;.csv</code> dans le format de référence est un runner : un script numérique, un programme C++, un modèle de schéma-blocs. Exécutez-le, puis <code>compare --outputs octave=DIR</code>. Ajoutez un <code>run.json</code> avec <code>{"implementation": {"language": "octave", "runtime": {"name": "octave", "version": "9.2"}}}</code> si vous voulez que les versions figurent dans le rapport. Rien d'autre n'est nécessaire, et rien de SimuCraft n'exécute votre code.</li>
+<li><strong>Écrire un plugin de langage.</strong> Un module dans <code>python/src/simucraft/component/languages/</code> (une sous-classe de <code>Language</code> dont <code>implementation()</code> parle le protocole JSON-lines de <code>rpc.py</code> : <code>load</code>, <code>init</code>, <code>output</code>, <code>step</code>, <code>quit</code>), une entrée dans <code>_MODULES</code> et <code>ORDER</code> de <code>languages/__init__.py</code>, et une dans la liste <code>LANGUAGES</code> de Rust, comme le font Julia, Rust et C. Le composant s'exécute alors par le banc de test comme les autres, et <code>compare</code>, <code>compute</code> et <code>test --language</code> fonctionnent pour lui sans changement. Le C++ par l'ABI d'en-tête des composants C est un plugin ultérieur de ce type.</li>
+</ol>
+<p>Dans le code, le point d'extension est le protocole <code>Runner</code> de <code>simucraft.component.compare.runners</code> : un <code>label</code>, un <code>language</code>, <code>info()</code> (les métadonnées ci-dessus), <code>run(dataset, reference)</code> (les valeurs <code>y:</code> par ligne, et les problèmes de forme) et <code>close()</code>. <code>HarnessRunner</code> et <code>CsvRunner</code> sont les deux implémentations ; <code>compare(runners, Source(root, manifest))</code> accepte n'importe quelle liste de ces runners.</p>
+<h2 id="en-intégration-continue">En intégration continue</h2>
+<p>Le code de sortie est le verdict, et <code>--json</code> est l'artefact :</p>
+<pre tabindex="0"><code class="language-yaml">- run: uv run python -m simucraft component compare ../components/pid ../components/pid-jl --json &gt; compare.json
+  working-directory: python
+</code></pre>
+<p>Les jobs Julia et natif de <code>.github/workflows/ci.yml</code> exécutent <code>python/tests/test_component_compare.py</code> : les quatre composants de départ (PID, multiplication de matrices, FFT et filtre de Kalman) face à leurs jumeaux Julia, le jeu <code>nonfinite</code>, des copies volontairement fausses qui doivent échouer (un signe de dérivée inversé, une mauvaise forme, un NaN et un infini cachés, des erreurs de 1e-6 et de 1e-13 dans la FFT), et l'exemple <code>low-pass</code> en Python, Julia, Rust et C. Le test est ignoré pour un langage dont la chaîne d'outils n'est pas installée, et ses vérifications purement Python s'exécutent toujours.</p>
+</div>
+<nav aria-label="Autres guides dans Étendre SimuCraft" class="pager">
+<a class="button button-secondary" href="../component-validation/" rel="prev">Précédent : Valider des composants</a><a class="button button-secondary" href="../component-collection/" rel="next">Suivant : La collection officielle de composants</a></nav>
+<p class="hint">Ce guide fait partie de la documentation du commit 6462bda de SimuCraft. L'application contient les mêmes guides dans Aide, puis Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Les résultats de validation et les comparaisons sont affichés tels que la plateforme les a enregistrés ; il n'y a pas de notes.</p>
+<nav aria-label="Pied de page">
+
+
+
+</nav>
+<nav aria-label="Langue" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/cross-language-validation/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/cross-language-validation/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/cross-language-validation/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/cross-language-validation/" hreflang="es" lang="es">Español</a></li>
+<li><span aria-current="true" lang="fr">Français</span></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

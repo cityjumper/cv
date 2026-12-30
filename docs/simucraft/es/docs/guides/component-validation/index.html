@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Validar componentes - guías de SimuCraft</title>
+<meta content="Un componente es un bloque de ingeniería reutilizable, como un controlador, un filtro o un estimador, descrito por un manifest.yaml e implementado en Python, Julia u otro lenguaje." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/component-validation" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-validation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/component-validation" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/component-validation" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/component-validation" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/component-validation" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/component-validation" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Validar componentes - guías de SimuCraft" property="og:title"/>
+<meta content="Un componente es un bloque de ingeniería reutilizable, como un controlador, un filtro o un estimador, descrito por un manifest.yaml e implementado en Python, Julia u otro lenguaje." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/component-validation" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-extending-simucraft">Ampliar SimuCraft</a></li>
+<li aria-current="page" lang="es">Validar componentes</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Validar componentes</h1>
+<p class="lead" lang="es">Un componente es un bloque de ingeniería reutilizable, como un controlador, un filtro o un estimador, descrito por un manifest.yaml e implementado en Python, Julia u otro lenguaje.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/component-validation/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/component-validation/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/component-validation/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/component-validation/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#comprobar-un-componente-desde-la-línea-de-comandos">Comprobar un componente desde la línea de comandos</a></li>
+<li class="toc-2"><a href="#qué-se-comprueba">Qué se comprueba</a></li>
+<li class="toc-2"><a href="#salida-json">Salida JSON</a></li>
+<li class="toc-2"><a href="#uso-desde-python">Uso desde Python</a></li>
+<li class="toc-2"><a href="#códigos-de-error">Códigos de error</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>Un <strong>componente</strong> es un bloque de ingeniería reutilizable, como un controlador, un filtro o un estimador, descrito por un
+<code>manifest.yaml</code> e implementado en Python, Julia u otro lenguaje. Las reglas están en la especificación de componentes
+(<code>docs/marketplace/COMPONENT_SPEC.md</code>). El validador comprueba un componente con ellas antes de usarlo, compartirlo o
+publicarlo. Funciona sin conexión y nunca importa ni ejecuta el código del componente.
+Para escribir un componente en Python y probarlo y publicarlo, consulte <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Escribir componentes en Python</a>. Para Julia, consulte <a href="../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">Escribir componentes en Julia</a>.</p>
+<h2 id="comprobar-un-componente-desde-la-línea-de-comandos">Comprobar un componente desde la línea de comandos</h2>
+<p>En la carpeta del componente:</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component validate
+</code></pre>
+<p>o indique la carpeta o el archivo de manifiesto:</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component validate path/to/pid-controller
+uv run python -m simucraft component validate path/to/pid-controller/manifest.yaml
+</code></pre>
+<p>Un componente válido muestra una sola línea:</p>
+<pre tabindex="0"><code class="language-text">simucraft/pid-controller 1.0.0: valid (spec 1.0, validator 1.0; 0 errors, 0 warnings)
+</code></pre>
+<p>Uno no válido enumera cada problema con su código, su ubicación en el manifiesto y cómo corregirlo:</p>
+<pre tabindex="0"><code class="language-text">acme/params 1.0.0: INVALID (spec 1.0, validator 1.0; 9 errors, 1 warning)
+  error   C601  parameters/1/name: parameter 'a' is defined twice
+                fix: give every parameter a unique name
+  error   C604  parameters/4/default: 'z' is not one of the options
+                fix: use one of: x, y
+</code></pre>
+<p>La ruta (<code>parameters/4/default</code>) cuenta los elementos de la lista desde 0. La primera línea también indica qué versión de
+la especificación declara el manifiesto y cuál implementa el validador.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td>Muestra el informe como JSON (véase más abajo) en lugar de texto</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>Trata las advertencias como errores, como hace el registro al publicar (las advertencias consultivas C981 y C997 siguen siendo advertencias)</td>
+</tr>
+<tr>
+<td><code>--manifest-only</code></td>
+<td>Comprueba solo el manifiesto, no los archivos a los que apunta (carpetas de implementación, archivos de bloqueo, documentación, conjuntos de datos de referencia)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Códigos de salida: <code>0</code> válido, <code>1</code> no válido, <code>2</code> argumentos de línea de comandos incorrectos.</p>
+<h2 id="qué-se-comprueba">Qué se comprueba</h2>
+<ul>
+<li><strong>Formato:</strong> el archivo existe, es YAML (solo <code>true</code>/<code>false</code> son booleanos, sin claves duplicadas) y declara una versión
+de la especificación que este validador admite.</li>
+<li><strong>Estructura y tipos:</strong> cada campo según el JSON Schema de la especificación: campos obligatorios, tipos, valores permitidos.</li>
+<li><strong>Identidad y versión:</strong> identificadores <code>org/name</code> y versiones semánticas.</li>
+<li><strong>Entradas y salidas:</strong> nombres de puerto únicos; al menos una salida.</li>
+<li><strong>Unidades:</strong> las unidades de puertos y parámetros deben ser texto de unidades de SimuCraft, igual que las de las señales. Son
+nombres como <code>m</code>, <code>km/h</code>, <code>degC</code> y <code>rpm</code>, combinados con <code>*</code>, <code>/</code>, potencias enteras y paréntesis (<code>kg*m/s^2</code>, <code>J/(kg*K)</code>).
+También se permite una unidad de etiqueta: <code>dB</code>, <code>dBFS</code>, <code>px</code>, <code>samples</code>, <code>voxels</code>, <code>HU</code>.</li>
+<li><strong>Dimensiones:</strong> cada tamaño simbólico (<code>[n, n]</code>) está declarado; los enlaces nombran parámetros enteros; los tamaños de
+estado usan tamaños declarados.</li>
+<li><strong>Parámetros:</strong> los valores por defecto son valores literales, nunca expresiones. Cada valor por defecto coincide con su tipo,
+está dentro de <code>min</code>/<code>max</code>, es una de las opciones de un enumerado y tiene la forma declarada. <code>enabled_if</code> nombra un
+parámetro booleano.</li>
+<li><strong>Ejecución:</strong> el parámetro de tiempo de muestreo existe y es positivo; los componentes con estado declaran un tamaño de estado.</li>
+<li><strong>Implementaciones:</strong> una por lenguaje; en el mismo proceso solo para Python; dependencias fijadas en un archivo de bloqueo.
+Las carpetas y los archivos existen.</li>
+<li><strong>Datos de validación:</strong> los conjuntos de datos de referencia existen y tienen una cabecera válida (<code>t</code>, <code>u:&lt;input&gt;</code>,
+<code>y:&lt;output&gt;</code>), valores numéricos y tiempo creciente; las tolerancias y los parámetros de referencia nombran salidas y
+parámetros reales.</li>
+<li><strong>Dependencias:</strong> rangos de versión semánticos válidos, como <code>^1.2</code> o <code>&gt;=1.0.0 &lt;2.0.0</code>; ningún componente depende de sí mismo.</li>
+<li><strong>Licencia:</strong> una expresión SPDX válida (<code>MIT</code>, <code>Apache-2.0 OR MIT</code>, <code>GPL-2.0-or-later WITH Classpath-exception-2.0</code>,
+<code>LicenseRef-&lt;name&gt;</code>). Los identificadores se comprueban con la lista de licencias SPDX incluida en SimuCraft.</li>
+<li><strong>Iconos:</strong> el icono del paquete (<code>icon</code> de nivel superior) y el icono del bloque (<code>simucraft.icon</code>) cumplen <code>icon-policy-1</code>: el archivo está dentro del paquete, un SVG usa solo los elementos y atributos permitidos, y el tamaño, el formato y el viewBox están dentro del rango. Véase <a href="../component-sdk/#iconos" rel="nofollow ugc noopener noreferrer">Iconos</a>.</li>
+</ul>
+<h2 id="salida-json">Salida JSON</h2>
+<p><code>--json</code> muestra un único objeto. Sus campos y los códigos de error son estables: los códigos nunca se renumeran ni se reutilizan
+dentro de una versión principal de la especificación, para que el registro, el servicio de validación y SimuCraft muestren los
+mismos mensajes.</p>
+<pre tabindex="0"><code class="language-json">{
+  "valid": false,
+  "path": "components/acme-units/manifest.yaml",
+  "id": "acme/units",
+  "version": "1.0.0",
+  "spec_version": "1.0",
+  "validator": {"spec_version": "1.0", "spdx_license_list": "4103e93"},
+  "errors": [
+    {"code": "C401", "severity": "error", "path": "interface/inputs/0/unit",
+     "message": "unknown unit 'furlongs/fortnight'", "hint": "use SimuCraft unit text: ..."}
+  ],
+  "warnings": []
+}
+</code></pre>
+<h2 id="uso-desde-python">Uso desde Python</h2>
+<pre tabindex="0"><code class="language-python">from simucraft.component import validate, format_report
+
+report = validate("path/to/pid-controller")      # folder, manifest file, or a dict
+if not report.valid:
+    print(format_report(report))
+for issue in report.errors + report.warnings:     # Issue(code, severity, path, message, hint)
+    print(issue.code, issue.path, issue.message)
+data = report.to_dict()                           # the --json object
+</code></pre>
+<p><code>validate(source, base_dir=None, strict=False, check_files=True)</code>:</p>
+<ul>
+<li><code>source</code> es una carpeta de componente, un archivo de manifiesto o un <code>dict</code> con el manifiesto.</li>
+<li>Para un <code>dict</code>, pase <code>base_dir</code> para comprobar también los archivos a los que apunta.</li>
+<li><code>strict=True</code> convierte las advertencias en errores, salvo las advertencias consultivas C981 y C997, que siguen siendo advertencias.</li>
+<li><code>check_files=False</code> equivale a <code>--manifest-only</code>.</li>
+</ul>
+<p><code>simucraft.component.CODES</code> asocia cada código con su gravedad por defecto y su título.</p>
+<h2 id="códigos-de-error">Códigos de error</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Gravedad</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C001</code></td>
+<td>error</td>
+<td>no se encontró el manifiesto</td>
+</tr>
+<tr>
+<td><code>C002</code></td>
+<td>error</td>
+<td>el manifiesto no es YAML ni JSON válido</td>
+</tr>
+<tr>
+<td><code>C003</code></td>
+<td>error</td>
+<td>el manifiesto no es un mapa</td>
+</tr>
+<tr>
+<td><code>C004</code></td>
+<td>error</td>
+<td>versión principal de la especificación no admitida</td>
+</tr>
+<tr>
+<td><code>C005</code></td>
+<td>advertencia</td>
+<td>manifiesto escrito para una versión secundaria más nueva de la especificación</td>
+</tr>
+<tr>
+<td><code>C006</code></td>
+<td>advertencia</td>
+<td>campo de nivel superior desconocido</td>
+</tr>
+<tr>
+<td><code>C007</code></td>
+<td>error</td>
+<td>error interno del validador</td>
+</tr>
+<tr>
+<td><code>C100</code></td>
+<td>error</td>
+<td>incumplimiento del schema</td>
+</tr>
+<tr>
+<td><code>C101</code></td>
+<td>error</td>
+<td>falta un campo obligatorio</td>
+</tr>
+<tr>
+<td><code>C102</code></td>
+<td>error</td>
+<td>tipo incorrecto</td>
+</tr>
+<tr>
+<td><code>C103</code></td>
+<td>error</td>
+<td>valor no permitido</td>
+</tr>
+<tr>
+<td><code>C104</code></td>
+<td>error</td>
+<td>campo desconocido</td>
+</tr>
+<tr>
+<td><code>C105</code></td>
+<td>error</td>
+<td>valor fuera de rango</td>
+</tr>
+<tr>
+<td><code>C201</code></td>
+<td>error</td>
+<td>identificador de componente no válido</td>
+</tr>
+<tr>
+<td><code>C202</code></td>
+<td>error</td>
+<td>versión no válida</td>
+</tr>
+<tr>
+<td><code>C301</code></td>
+<td>error</td>
+<td>nombre de puerto duplicado</td>
+</tr>
+<tr>
+<td><code>C302</code></td>
+<td>advertencia</td>
+<td>el componente no tiene salidas</td>
+</tr>
+<tr>
+<td><code>C401</code></td>
+<td>error</td>
+<td>unidad de puerto desconocida</td>
+</tr>
+<tr>
+<td><code>C402</code></td>
+<td>error</td>
+<td>unidad de parámetro desconocida</td>
+</tr>
+<tr>
+<td><code>C501</code></td>
+<td>error</td>
+<td>dimensión no declarada</td>
+</tr>
+<tr>
+<td><code>C502</code></td>
+<td>error</td>
+<td>dimensión enlazada a un parámetro inexistente</td>
+</tr>
+<tr>
+<td><code>C503</code></td>
+<td>error</td>
+<td>dimensión enlazada a un parámetro no entero</td>
+</tr>
+<tr>
+<td><code>C504</code></td>
+<td>error</td>
+<td>el mínimo de la dimensión es mayor que el máximo</td>
+</tr>
+<tr>
+<td><code>C505</code></td>
+<td>advertencia</td>
+<td>dimensión declarada pero no usada</td>
+</tr>
+<tr>
+<td><code>C506</code></td>
+<td>error</td>
+<td>tamaño de estado no válido</td>
+</tr>
+<tr>
+<td><code>C601</code></td>
+<td>error</td>
+<td>nombre de parámetro duplicado</td>
+</tr>
+<tr>
+<td><code>C602</code></td>
+<td>error</td>
+<td>el valor por defecto no es un literal</td>
+</tr>
+<tr>
+<td><code>C603</code></td>
+<td>error</td>
+<td>el valor por defecto no coincide con el tipo del parámetro</td>
+</tr>
+<tr>
+<td><code>C604</code></td>
+<td>error</td>
+<td>valor por defecto de enumerado fuera de las opciones</td>
+</tr>
+<tr>
+<td><code>C605</code></td>
+<td>error</td>
+<td>valor por defecto fuera de min/max</td>
+</tr>
+<tr>
+<td><code>C606</code></td>
+<td>error</td>
+<td>enabled_if no nombra un parámetro booleano</td>
+</tr>
+<tr>
+<td><code>C607</code></td>
+<td>error</td>
+<td>el valor por defecto de un array no coincide con su forma</td>
+</tr>
+<tr>
+<td><code>C608</code></td>
+<td>error</td>
+<td>el mínimo del parámetro es mayor que el máximo</td>
+</tr>
+<tr>
+<td><code>C609</code></td>
+<td>advertencia</td>
+<td>opciones en un parámetro que no es un enumerado</td>
+</tr>
+<tr>
+<td><code>C701</code></td>
+<td>error</td>
+<td>falta el parámetro de tiempo de muestreo</td>
+</tr>
+<tr>
+<td><code>C702</code></td>
+<td>error</td>
+<td>tiempo de muestreo no válido</td>
+</tr>
+<tr>
+<td><code>C703</code></td>
+<td>advertencia</td>
+<td>componente con estado sin tamaño de estado</td>
+</tr>
+<tr>
+<td><code>C704</code></td>
+<td>advertencia</td>
+<td>transporte de co-simulación con alimentación directa</td>
+</tr>
+<tr>
+<td><code>C801</code></td>
+<td>error</td>
+<td>lenguaje de implementación duplicado</td>
+</tr>
+<tr>
+<td><code>C802</code></td>
+<td>error</td>
+<td>transporte no disponible para el lenguaje</td>
+</tr>
+<tr>
+<td><code>C803</code></td>
+<td>error</td>
+<td>falta la carpeta de implementación</td>
+</tr>
+<tr>
+<td><code>C804</code></td>
+<td>advertencia</td>
+<td>dependencias sin archivo de bloqueo</td>
+</tr>
+<tr>
+<td><code>C805</code></td>
+<td>error</td>
+<td>falta el archivo de bloqueo</td>
+</tr>
+<tr>
+<td><code>C806</code></td>
+<td>error</td>
+<td>falta el archivo de documentación</td>
+</tr>
+<tr>
+<td><code>C807</code></td>
+<td>error</td>
+<td>requires no coincide con las dependencias del archivo de proyecto</td>
+</tr>
+<tr>
+<td><code>C808</code></td>
+<td>advertencia</td>
+<td>requires definido pero falta el archivo de proyecto</td>
+</tr>
+<tr>
+<td><code>C809</code></td>
+<td>advertencia</td>
+<td>language_version difiere de la versión del archivo de proyecto (Rust: <code>rust-version</code> en <code>Cargo.toml</code>)</td>
+</tr>
+<tr>
+<td><code>C851</code></td>
+<td>error</td>
+<td>falta el conjunto de datos de referencia</td>
+</tr>
+<tr>
+<td><code>C852</code></td>
+<td>error</td>
+<td>cabecera del conjunto de datos de referencia no válida</td>
+</tr>
+<tr>
+<td><code>C853</code></td>
+<td>error</td>
+<td>valores del conjunto de datos de referencia no válidos</td>
+</tr>
+<tr>
+<td><code>C854</code></td>
+<td>error</td>
+<td>parámetros de referencia no válidos</td>
+</tr>
+<tr>
+<td><code>C855</code></td>
+<td>error</td>
+<td>tolerancia para una salida desconocida</td>
+</tr>
+<tr>
+<td><code>C856</code></td>
+<td>error</td>
+<td>falta la carpeta de pruebas</td>
+</tr>
+<tr>
+<td><code>C857</code></td>
+<td>advertencia</td>
+<td>no se declaran pruebas</td>
+</tr>
+<tr>
+<td><code>C858</code></td>
+<td>error</td>
+<td>la ruta de referencia o de pruebas sale de la carpeta del componente</td>
+</tr>
+<tr>
+<td><code>C901</code></td>
+<td>error</td>
+<td>rango de versión de dependencia no válido</td>
+</tr>
+<tr>
+<td><code>C902</code></td>
+<td>error</td>
+<td>el componente depende de sí mismo</td>
+</tr>
+<tr>
+<td><code>C951</code></td>
+<td>error</td>
+<td>expresión de licencia no válida</td>
+</tr>
+<tr>
+<td><code>C952</code></td>
+<td>error</td>
+<td>identificador de licencia desconocido</td>
+</tr>
+<tr>
+<td><code>C953</code></td>
+<td>error</td>
+<td>excepción de licencia desconocida</td>
+</tr>
+<tr>
+<td><code>C954</code></td>
+<td>advertencia</td>
+<td>identificador de licencia obsoleto</td>
+</tr>
+<tr>
+<td><code>C970</code></td>
+<td>error</td>
+<td>archivo de icono ausente o fuera del paquete</td>
+</tr>
+<tr>
+<td><code>C971</code></td>
+<td>error</td>
+<td>el formato del icono no coincide con su extensión de archivo</td>
+</tr>
+<tr>
+<td><code>C972</code></td>
+<td>error</td>
+<td>archivo de icono demasiado grande</td>
+</tr>
+<tr>
+<td><code>C973</code></td>
+<td>error</td>
+<td>el icono no está bien formado, no es UTF-8, está comprimido (svgz) o declara una codificación distinta de UTF-8</td>
+</tr>
+<tr>
+<td><code>C974</code></td>
+<td>error</td>
+<td>el icono tiene una declaración DOCTYPE o ENTITY</td>
+</tr>
+<tr>
+<td><code>C975</code></td>
+<td>error</td>
+<td>el icono tiene un elemento o una instrucción de procesamiento no permitidos</td>
+</tr>
+<tr>
+<td><code>C976</code></td>
+<td>error</td>
+<td>el icono tiene un atributo o una referencia no permitidos, o un <code>stroke-dasharray</code></td>
+</tr>
+<tr>
+<td><code>C977</code></td>
+<td>error</td>
+<td>el icono es demasiado complejo: más de 2000 elementos, más de 32 niveles de anidamiento, más de 64 referencias, más de 50000 números de trazado, un <code>stroke-width</code> superior a 100 o más ancho que el dibujo, con una unidad distinta de <code>px</code> o que no es un número, un <code>stroke-miterlimit</code> superior a 20, más de 64 <code>stop</code> de degradado, un comentario o escape en <code>style</code>, un <code>&lt;svg&gt;</code> anidado, o un <code>transform</code> que no se entiende o amplía más de 16 veces; o una cadena de <code>href</code>, o un <code>mask</code>, <code>clip-path</code> o <code>filter</code> dentro de un <code>mask</code> o <code>clipPath</code></td>
+</tr>
+<tr>
+<td><code>C978</code></td>
+<td>error</td>
+<td>el icono PNG tiene un tamaño incorrecto o no es cuadrado</td>
+</tr>
+<tr>
+<td><code>C979</code></td>
+<td>error</td>
+<td>el icono SVG no tiene viewBox o su viewBox no son cuatro números simples, o el icono del paquete no es cuadrado</td>
+</tr>
+<tr>
+<td><code>C980</code></td>
+<td>error</td>
+<td>el icono del bloque es un PNG o no es un nombre integrado válido</td>
+</tr>
+<tr>
+<td><code>C981</code></td>
+<td>advertencia</td>
+<td>el icono del paquete sigue siendo el marcador de posición generado; al ser consultiva, sigue siendo una advertencia al publicar</td>
+</tr>
+<tr>
+<td><code>C997</code></td>
+<td>advertencia</td>
+<td>un icono de bloque <code>dark</code> o <code>light</code> se ve mal en su tema (contraste inferior a 3:1) o no dibuja nada; al ser consultiva, sigue siendo una advertencia al publicar</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>C973</code> también cubre un icono PNG de paquete cuyo fragmento IHDR está dañado; un archivo <code>.png</code> que no es un PNG en absoluto es <code>C971</code>. Los códigos de icono (<code>C970</code> a <code>C981</code> y <code>C997</code>) proceden de la misma política que usan el IDE y el marketplace, así que un archivo recibe el mismo veredicto en cada uno. Cada mensaje indica el archivo y la regla incumplida, y la sugerencia que sigue explica cómo corregirlo. En un SVG, normalmente basta con exportarlo como Plain SVG, convertir el texto en trazados y ejecutar svgo.</p>
+</div>
+<nav aria-label="Más guías en Ampliar SimuCraft" class="pager">
+<a class="button button-secondary" href="../c-component-sdk/" rel="prev">Anterior: Escribir componentes en C</a><a class="button button-secondary" href="../cross-language-validation/" rel="next">Siguiente: Comparar implementaciones de un componente</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/component-validation/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/component-validation/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/component-validation/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/component-validation/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

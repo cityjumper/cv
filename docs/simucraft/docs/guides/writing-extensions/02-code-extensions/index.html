@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Writing code extensions - Writing extensions - SimuCraft guides</title>
+<meta content="A code extension is a WebAssembly component with extensionspec: '2' in its manifest." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/02-code-extensions" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/02-code-extensions" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/writing-extensions/02-code-extensions" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/writing-extensions/02-code-extensions" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/writing-extensions/02-code-extensions" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/writing-extensions/02-code-extensions" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/02-code-extensions" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Writing code extensions - Writing extensions - SimuCraft guides" property="og:title"/>
+<meta content="A code extension is a WebAssembly component with extensionspec: '2' in its manifest." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/writing-extensions/02-code-extensions" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">Examples</a>
+
+<a href="../../../../languages/">Languages</a>
+<a aria-current="true" href="../../../">Docs</a>
+<a href="../../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../../">Docs</a></li>
+<li><a href="../../../#group-extending-simucraft">Extending SimuCraft</a></li>
+<li><a href="../">Writing extensions</a></li>
+<li aria-current="page" lang="en">Writing code extensions</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Writing code extensions</h1>
+<p class="lead" lang="en">A code extension is a WebAssembly component with extensionspec: '2' in its manifest.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../../zh/docs/guides/writing-extensions/02-code-extensions/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/writing-extensions/02-code-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/writing-extensions/02-code-extensions/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/writing-extensions/02-code-extensions/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="Chapters" class="guide-chapters">
+<h2 class="guide-side-h">Chapters</h2>
+<ol>
+<li><a href="../">Writing extensions</a></li>
+<li><a href="../01-manifest-and-contributions/">Manifest and contributions</a></li>
+<li><span aria-current="page" lang="en">Writing code extensions</span></li>
+<li><a href="../03-views-model-api-network/">Views, model API and network</a></li>
+<li><a href="../04-testing-and-checking/">Testing and checking</a></li>
+<li><a href="../05-sample-and-reference/">Sample and reference</a></li>
+<li><a href="../06-importers-codegen-hooks-mcp/">Importers, code generation, hooks and MCP tools</a></li>
+</ol>
+</nav>
+<details class="guide-toc">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#code-extensions">Code extensions</a></li>
+<li class="toc-3"><a href="#which-language">Which language?</a></li>
+<li class="toc-3"><a href="#a-minimal-manifest">A minimal manifest</a></li>
+<li class="toc-3"><a href="#activation-events">Activation events</a></li>
+<li class="toc-3"><a href="#commands">Commands</a></li>
+<li class="toc-3"><a href="#context-menus">Context menus</a></li>
+<li class="toc-3"><a href="#permissions">Permissions</a></li>
+<li class="toc-3"><a href="#git-history-and-copies">Git history and copies</a></li>
+<li class="toc-3"><a href="#the-component">The component</a></li>
+<li class="toc-3"><a href="#json-rpc-methods-api-10">JSON-RPC methods (API 1.0)</a></li>
+<li class="toc-3"><a href="#git-image-and-copy-methods">Git, image and copy methods</a></li>
+<li class="toc-3"><a href="#file-pickers-the-image-clipboard-and-git-graph-reveal-api-13">File pickers, the image clipboard and Git Graph reveal (API 1.3)</a></li>
+<li class="toc-3"><a href="#two-commits-gitdiffnames-and-settingschanged-api-14">Two commits, git/diffNames and settings/changed (API 1.4)</a></li>
+<li class="toc-3"><a href="#limits">Limits</a></li>
+<li class="toc-3"><a href="#check-it">Check it</a></li>
+<li class="toc-2"><a href="#writing-a-code-extension-in-rust">Writing a code extension in Rust</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<h2 id="code-extensions">Code extensions</h2>
+<p>A code extension is a WebAssembly component with <code>extension_spec: '2'</code> in its manifest. It runs in its own sandbox
+process, so a crash or a loop that never ends stops that extension, not SimuCraft. The component is built against the
+WIT world <code>simucraft:extension@1.0.0</code> in <code>python/src/simucraft/extension/schema/wit/extension.wit</code>. The validator suggests
+<code>wit-bindgen</code> and <code>cargo build --target wasm32-wasip2</code>.</p>
+<p>This page describes extension API 1.0 as built. <code>ext new --lang rust</code> writes a starting project, see
+<a href="#writing-a-code-extension-in-rust" rel="nofollow ugc noopener noreferrer">Writing a code extension in Rust</a>. The rest of the API has its own sections:
+<a href="../03-views-model-api-network/#views" rel="nofollow ugc noopener noreferrer">Views</a> (panels and side bar views), <a href="../03-views-model-api-network/#model-api" rel="nofollow ugc noopener noreferrer">Model API</a> (read and edit the open model),
+<a href="../03-views-model-api-network/#lint-rules" rel="nofollow ugc noopener noreferrer">Lint rules</a>, <a href="../03-views-model-api-network/#network" rel="nofollow ugc noopener noreferrer">Network</a>, <a href="../04-testing-and-checking/#tests" rel="nofollow ugc noopener noreferrer">Tests</a> and
+<a href="../04-testing-and-checking/#the-extension-development-host" rel="nofollow ugc noopener noreferrer">The Extension Development Host</a>.
+API 1.3 adds file pickers, the image clipboard and reveal in the Git Graph, see "File pickers, the image clipboard and Git Graph reveal (API 1.3)" below.
+API 1.4 adds two selected commits in the Git Graph, <code>git/diffNames</code> and the <code>settings/changed</code> notification, see "Two commits, <code>git/diffNames</code> and <code>settings/changed</code> (API 1.4)" below.</p>
+<h3 id="which-language">Which language?</h3>
+<p>Code extensions are written in <strong>Rust</strong> today. Python is not practical yet.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Rust</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Status</td>
+<td>Available: <code>ext new --lang rust</code> and the <a href="../../rust-extensions/" rel="nofollow ugc noopener noreferrer">Image Compare sample</a></td>
+<td>Not available: <code>ext new --lang python</code> is refused</td>
+</tr>
+<tr>
+<td>Size of a <code>.wasm</code></td>
+<td>295,462 bytes (the Image Compare sample)</td>
+<td>18,419,347 bytes (17.57 MiB), a minimal component</td>
+</tr>
+<tr>
+<td>Size cap</td>
+<td>16 MiB (<code>MAX_WASM</code>)</td>
+<td>16 MiB (<code>MAX_WASM</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rust code can use the standard library and crates that build for <code>wasm32-wasip2</code>.</p>
+<p>The Python route is <a href="https://github.com/bytecodealliance/componentize-py" rel="nofollow ugc noopener noreferrer">componentize-py</a>, which packs CPython into a
+WebAssembly component. We measured it in December 2026 with componentize-py 0.25.1 and Python 3.14.2. The guest was a
+minimal component: one <code>handle</code> function that parses the JSON-RPC message with <code>json</code> and answers through <code>host.send</code>.</p>
+<ul>
+<li>
+<p><strong>Size.</strong> The component is 18,419,347 bytes (17.57 MiB). SimuCraft compiles at most 16 MiB. <code>simucraft ext test</code>
+refuses the file with this message:</p>
+<blockquote>
+<p>the extension is 17 MiB, more than the 16 MiB SimuCraft compiles</p>
+</blockquote>
+</li>
+<li>
+<p><strong>Imports.</strong> The default build also contains the names of the WASI socket interfaces (<code>wasi:sockets/tcp</code>, <code>udp</code>,
+<code>ip-name-lookup</code> and others). A scan of the file found them. The host does not link them, but it has not checked the
+imports, because it refuses on size first. So this point is from the scan and is <strong>not verified by the host</strong>.</p>
+</li>
+<li>
+<p><strong>Scaffold.</strong> <code>simucraft ext new --lang python</code> refuses with this message:</p>
+<blockquote>
+<p>--lang python: only rust code extensions exist so far (Python ones are planned)</p>
+</blockquote>
+</li>
+</ul>
+<p>What you can do with Python today:</p>
+<ul>
+<li><strong>Declarative extensions</strong> need no code. Themes, settings, key bindings, templates, snippets, guides and block packs
+are all in this guide, see <a href="../01-manifest-and-contributions/#contribution-kinds" rel="nofollow ugc noopener noreferrer">Contribution kinds</a>.</li>
+<li><strong>Python components and blocks</strong> are not extensions. They are your own blocks, written in Python with the
+<a href="../../component-sdk/" rel="nofollow ugc noopener noreferrer">component SDK</a>. Their code runs with the same trust as a model, not in the extension sandbox.</li>
+<li><strong>Code extensions</strong> are written in Rust, see <a href="#writing-a-code-extension-in-rust" rel="nofollow ugc noopener noreferrer">Writing a code extension in Rust</a>.</li>
+</ul>
+<p>Progress on Python code extensions is tracked in issue #510.</p>
+<h3 id="a-minimal-manifest">A minimal manifest</h3>
+<pre tabindex="0"><code class="language-yaml">extension_spec: '2'
+id: acme.hello
+version: 0.1.0
+engines:
+  simucraft: '&gt;=0.1'
+title: Hello
+main: main.wasm
+activationEvents:
+  - onCommand:acme.hello.greet
+permissions:
+  - files.read:project
+contributes:
+  commands:
+    - id: acme.hello.greet
+      title: Say hello
+      category: Hello
+  keybindings:
+    - command: acme.hello.greet
+      key: Mod+Alt+H
+</code></pre>
+<h3 id="activation-events">Activation events</h3>
+<p><code>activationEvents</code> says when SimuCraft starts the extension.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>When it starts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onStartup</code></td>
+<td>as soon as it is active: turned on, allowed, and SimuCraft is not in safe mode</td>
+</tr>
+<tr>
+<td><code>onCommand:&lt;id&gt;</code></td>
+<td>when you run one of its commands, from the Command Palette, a key binding or a status bar item</td>
+</tr>
+<tr>
+<td><code>onView:&lt;id&gt;</code></td>
+<td>when the view is shown for the first time: its side bar icon is opened, or its panel tab is chosen</td>
+</tr>
+<tr>
+<td><code>onLint</code></td>
+<td>when a model is compiled, so that the lint rules can run. See <a href="../03-views-model-api-network/#lint-rules" rel="nofollow ugc noopener noreferrer">Lint rules</a></td>
+</tr>
+<tr>
+<td><code>onModelOpen</code></td>
+<td>when a model file is opened. It starts the extension once per SimuCraft session, not for every model</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>onCommand:&lt;id&gt;</code> must name a command in <code>contributes.commands</code> (X308). <code>onView:&lt;id&gt;</code> must name a view in
+<code>contributes.views</code> (X311). Any other event is X308.</p>
+<p>Once an extension runs, it gets the <strong>model notifications</strong> too, if it may read the model (see
+<a href="../03-views-model-api-network/#model-api" rel="nofollow ugc noopener noreferrer">Model API</a>): <code>model/didOpen</code> when a model opens, <code>model/didSave</code> when it is saved and <code>model/didChange</code> when
+it changes. These do not start an extension.</p>
+<h3 id="commands">Commands</h3>
+<p><code>contributes.commands</code> lists the commands the Command Palette offers. Each command has:</p>
+<ul>
+<li><code>id</code>, which starts with the extension id and a dot, as in <code>acme.hello.greet</code> (X309);</li>
+<li><code>title</code>, 1 to 80 characters (required);</li>
+<li><code>category</code>, up to 40 characters (optional).</li>
+</ul>
+<p>A command can be bound to a key with <code>keybindings</code>. An extension may list at most 100 commands.</p>
+<h3 id="context-menus">Context menus</h3>
+<p><code>contributes.menus</code> adds items to four context menus. Each item runs one of the extension's own commands, and it is
+listed under the menu key that names where it appears:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Where</th>
+<th>Needs</th>
+<th><code>arguments[0]</code> the command gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files/context</code></td>
+<td>the Files view, on one file or on two marked files</td>
+<td><code>files.read:project</code> (X320)</td>
+<td><code>{kind: "files", paths}</code>: 1 to 50 project paths</td>
+</tr>
+<tr>
+<td><code>scm/context</code></td>
+<td>Source Control, on changed files</td>
+<td><code>git:read</code> (X319)</td>
+<td><code>{kind: "scm", files}</code>: 1 to 50 entries, each <code>{path, status, staged}</code></td>
+</tr>
+<tr>
+<td><code>gitGraph/commit</code></td>
+<td>the Git Graph, on a commit</td>
+<td><code>git:read</code> (X319)</td>
+<td><code>{kind: "commits", hashes}</code>: one or two full commit ids. Two arrive when the user selected two commits (API 1.4), in the order they were selected</td>
+</tr>
+<tr>
+<td><code>gitGraph/file</code></td>
+<td>the Git Graph, on a file of a commit</td>
+<td><code>git:read</code> (X319)</td>
+<td><code>{kind: "commitFile", commit, parents, path, oldPath, status}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>status</code> is the first letter git prints for the change (<code>M</code>, <code>A</code>, <code>D</code> ...). <code>oldPath</code> is <code>null</code> unless the file was renamed.
+The arguments are the same in the IDE and in the test harness.</p>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:project
+  - files.write:project:screenshots/*.png
+contributes:
+  commands:
+    - id: acme.hello.compare
+      title: Compare images
+  menus:
+    files/context:
+      - command: acme.hello.compare
+        when:
+          selection: pair          # single, pair or any (the default)
+          extensions: [.png]       # optional: every selected file must end so
+</code></pre>
+<p>Each item has a <code>command</code> (one of the extension's commands, X318) and an optional <code>when</code>:</p>
+<ul>
+<li><code>selection</code>: <code>single</code> (one file or commit), <code>pair</code> (two) or <code>any</code> (one or two). The default is <code>any</code>. A <code>pair</code> selection
+exists in the Files view only, where two files are marked.</li>
+<li><code>extensions</code>: up to 20 file endings, lowercase, with the dot, such as <code>.png</code>. The item is shown only when every selected file
+ends in one of them. Leave it out to match every file.</li>
+</ul>
+<p>A menu holds at most 5 items. The item is shown only when the extension is active, the permission of the menu is granted
+(a menu without its permission stays hidden), and the selection fits <code>when</code>. The items are listed in a submenu named after the
+extension (its title, or its id when it has none, cut to 60 characters), after the built-in items, so they cannot pass for
+built-in items. Each label is the command's title, cut to 40 characters.</p>
+<p>Paths are relative to the project folder. Source Control and the Git Graph print paths relative to the top of the repository,
+and SimuCraft converts them. A file outside the project gets no item. The Git Graph items act on the one commit or file under
+the pointer.</p>
+<p>A menu item runs its command like any other, so the command must be listed in <code>onCommand:&lt;id&gt;</code> to start the extension. The
+run gives a gesture token (see <a href="#git-history-and-copies" rel="nofollow ugc noopener noreferrer">Git history and copies</a> and <a href="#git-image-and-copy-methods" rel="nofollow ugc noopener noreferrer">Methods</a>).</p>
+<p>The validator checks the menus: X318 for a command the extension does not declare, X319 for <code>scm/context</code> and <code>gitGraph/*</code>
+without <code>git:read</code>, X320 for <code>files/context</code> without <code>files.read:project</code>, and X321 for one command listed twice in the same
+menu. The schema refuses more than 5 items, and an <code>extensions</code> entry that is not a lowercase <code>.ext</code> (1 to 10 letters or digits).</p>
+<h3 id="permissions">Permissions</h3>
+<p>A permission says what the extension may touch. You grant them in a dialog before the extension runs, see
+<a href="../../installing-extensions/#allowing-a-code-extension" rel="nofollow ugc noopener noreferrer">Allowing a code extension</a>. <strong>Strong</strong> permissions are marked
+in that dialog. API 1.0 has these:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Lets the extension</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files.read:project</code></td>
+<td>read files in the open project folder, with <code>workspace/readFile</code></td>
+</tr>
+<tr>
+<td><code>files.write:project</code></td>
+<td>create and change files in the project folder, and see them at <code>/project</code> in the sandbox. This is a <strong>strong</strong> permission: the files can include components and scripts that SimuCraft runs</td>
+</tr>
+<tr>
+<td><code>files.write:project:&lt;glob&gt;</code></td>
+<td>create or replace the project files whose path matches <code>&lt;glob&gt;</code>, with <code>workspace/copyFile</code>. You can list several globs. This is a <strong>strong</strong> permission. Each copy is first confirmed by you. See <a href="#git-history-and-copies" rel="nofollow ugc noopener noreferrer">Git history and copies</a></td>
+</tr>
+<tr>
+<td><code>git:read</code></td>
+<td>read the git history of the project folder: <code>git/log</code>, <code>git/readBlob</code>, and the git sources of the image methods. This is a <strong>strong</strong> permission. See <a href="#git-history-and-copies" rel="nofollow ugc noopener noreferrer">Git history and copies</a></td>
+</tr>
+<tr>
+<td><code>files.read:model</code></td>
+<td>read the model you have open (<code>model/get</code>, the model given to lint rules, the model notifications) and the files in its folder, with <code>workspace/readFile</code>. An unsaved model has no path</td>
+</tr>
+<tr>
+<td><code>model.edit</code></td>
+<td>everything <code>files.read:model</code> does, and change the open model with <code>model/applyEdit</code>. This is a <strong>strong</strong> permission: block parameters are expressions that run when the model is simulated</td>
+</tr>
+<tr>
+<td><code>files.read:picked</code></td>
+<td>ask you to choose files in a dialog (<code>window/pickFiles</code>) and read only the files you chose, as sources of the image methods. Available since API 1.3. See <a href="#file-pickers-the-image-clipboard-and-git-graph-reveal-api-13" rel="nofollow ugc noopener noreferrer">File pickers</a></td>
+</tr>
+<tr>
+<td><code>files.write:picked</code></td>
+<td>write one file you choose in a Save dialog, only while an export of the extension runs (<code>files/writePicked</code>). It never gets a path. Available since API 1.5</td>
+</tr>
+<tr>
+<td><code>simulation.hooks</code></td>
+<td>look at the model before each run and stop the run with a message (you can still run it), and read the results after each run to add signals of its own and a report. It cannot change the model or the results. Available since API 1.7. See <a href="../06-importers-codegen-hooks-mcp/#simulation-hooks-api-17" rel="nofollow ugc noopener noreferrer">Simulation hooks</a></td>
+</tr>
+<tr>
+<td><code>mcp.tools</code></td>
+<td>offer the tools of <code>contributes.mcpTools</code> to AI agents that connect to SimuCraft (MCP). The agent decides when to call them, and it reads what they answer. This is a <strong>strong</strong> permission. Available since API 1.8. See <a href="../06-importers-codegen-hooks-mcp/#mcp-tools-api-18" rel="nofollow ugc noopener noreferrer">MCP tools</a></td>
+</tr>
+<tr>
+<td><code>clipboard.write:image</code></td>
+<td>put the difference picture of two images on the clipboard (<code>clipboard/writeDiffImage</code>), replacing what you copied. Available since API 1.3. The extension cannot put anything else there</td>
+</tr>
+<tr>
+<td><code>network:&lt;host-glob&gt;</code></td>
+<td>call <code>http-fetch</code> for the hosts the glob names, over HTTPS. This is a <strong>strong</strong> permission. See <a href="../03-views-model-api-network/#network" rel="nofollow ugc noopener noreferrer">Network</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Writing to <code>/project</code> needs <code>files.write:project</code>. Reading through <code>workspace/readFile</code> needs a read permission for the
+folder it names. A lint rule (<code>contributes.lintRules</code>) needs <code>files.read:model</code> or <code>model.edit</code> (X313).</p>
+<p>These are in the vocabulary but refused with X305 in API 1.0: <code>files.write:model</code>, <code>process.launch</code>, <code>clipboard.read</code> and <code>clipboard.write</code>. A permission that is not in the
+vocabulary is X303. A <code>network:</code> glob must be a host name or a <code>*.</code> wildcard, as in <code>network:api.example.com</code> or
+<code>network:*.example.com</code> (X304).</p>
+<h3 id="git-history-and-copies">Git history and copies</h3>
+<p>Two permissions were added to API 1.0 for git history and for copying files into the project.</p>
+<p><strong><code>git:read</code></strong> is <strong>strong</strong>. It lets the extension read every commit on all branches and stashes, old versions of files,
+and the names and email addresses of all authors. The consent dialog says:</p>
+<blockquote>
+<p>Read this project's git history: every commit on all branches and stashes, old versions of files (also deleted ones, which can contain secrets), and the names and email addresses of all authors.</p>
+</blockquote>
+<p>Deleted files and old versions are included, so a secret that was removed from a file can still be read. The git reads never
+write to the repository. They run no hooks, no external programs and no signature checks.</p>
+<p><strong><code>files.write:project:&lt;glob&gt;</code></strong> is <strong>strong</strong>. An extension may list several. It lets <code>workspace/copyFile</code> create or replace
+the files whose project path matches the glob:</p>
+<pre tabindex="0"><code class="language-yaml">permissions:
+  - files.read:project                  # needed too: workspace/copyFile reads `from`
+  - files.write:project:screenshots/*.png
+</code></pre>
+<p>The consent dialog shows the pattern in monospace, after the sentence "Create or replace project files that match:". The
+dialog then says: "SimuCraft asks you before each change. Folders starting with a dot, .git and .solidcraft files are never
+changed." A grant alone never writes a file. Every copy asks you first (see <a href="#git-image-and-copy-methods" rel="nofollow ugc noopener noreferrer">Methods</a>).</p>
+<p>The glob is checked by the validator (X317) and again by SimuCraft, which refuses an invalid one as "not available":</p>
+<ul>
+<li>Only <code>*</code> and <code>?</code> are wildcards. <code>*</code> never crosses a <code>/</code>. There is no <code>**</code> and no character class.</li>
+<li>Only ASCII letters, digits, <code>_ . + @ , = ~ -</code>, the space and <code>/</code>. At most 160 characters.</li>
+<li>The first folder is a literal name, and there is at least one folder. <code>screenshots/*.png</code> is allowed; <code>*.png</code> and <code>*/a.png</code>
+are not, so no pattern reaches the project root.</li>
+<li>No segment starts with a dot, or ends with a dot or a space. Nothing matches <code>*.solidcraft</code>.</li>
+<li>Matching is per path segment. Letters match in any case on macOS and Windows, and exactly on Linux.</li>
+</ul>
+<p>Some paths are never written or copied, whatever the glob says: any name that starts with a dot (<code>.git</code>, <code>.github</code>,
+<code>.env</code>), a <code>.solidcraft</code> design, the Windows device names (<code>CON</code>, <code>NUL</code>, <code>COM1</code> ...), a name that ends in a dot or a space,
+and a name with a <code>:</code>. Symbolic links on the way are refused too.</p>
+<h3 id="the-component">The component</h3>
+<p><code>main</code> is the relative path of one <code>.wasm</code> file inside the folder (X306). The file must be a WebAssembly <strong>component</strong>.
+A plain core module is refused (X307). The package holds exactly one <code>.wasm</code> file, and SimuCraft compiles one up to 16 MiB.</p>
+<p>The component imports <code>host</code> and exports <code>guest</code>:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>host.send(msg)</code></td>
+<td>sends one JSON-RPC notification, request or response to SimuCraft. At most 1 MiB, and at most 1000 sends in one call</td>
+</tr>
+<tr>
+<td><code>host.call(msg)</code></td>
+<td>sends a request and returns the answer. The wait is at most 2 s, or 15 s for <code>git/*</code> and <code>image/metrics</code>, and 90 s for <code>workspace/copyFile</code></td>
+</tr>
+<tr>
+<td><code>host.http-fetch(request)</code></td>
+<td>sends one HTTP request, as JSON, and returns the answer as JSON. It needs a <code>network:</code> permission. See <a href="../03-views-model-api-network/#network" rel="nofollow ugc noopener noreferrer">Network</a></td>
+</tr>
+<tr>
+<td><code>guest.handle(msg)</code></td>
+<td>called by SimuCraft with each JSON-RPC message for the extension</td>
+</tr>
+</tbody>
+</table></div>
+<p>If <code>handle</code> returns and the extension has not answered a request, SimuCraft answers it with <code>null</code>.</p>
+<h3 id="json-rpc-methods-api-10">JSON-RPC methods (API 1.0)</h3>
+<p>Messages are JSON-RPC 2.0. These methods work in API 1.0:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Direction</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialize</code></td>
+<td>SimuCraft to extension</td>
+<td>sent once, when the extension loads</td>
+</tr>
+<tr>
+<td><code>command/execute</code></td>
+<td>SimuCraft to extension</td>
+<td>runs one of its commands. <code>arguments</code> is an empty list, or <code>[selection]</code> for a menu item (see <a href="#context-menus" rel="nofollow ugc noopener noreferrer">Context menus</a>)</td>
+</tr>
+<tr>
+<td><code>view/resolve</code></td>
+<td>SimuCraft to extension</td>
+<td>asks for the tree of one of its views, <code>{view}</code>. Answers <code>{root}</code>, or <code>null</code>. See <a href="../03-views-model-api-network/#views" rel="nofollow ugc noopener noreferrer">Views</a></td>
+</tr>
+<tr>
+<td><code>view/event</code></td>
+<td>SimuCraft to extension</td>
+<td>a user action in one of its views (<code>select</code>, <code>toggle</code>, <code>change</code>, <code>click</code>, <code>submit</code>). Answers <code>null</code></td>
+</tr>
+<tr>
+<td><code>lint/run</code></td>
+<td>SimuCraft to extension</td>
+<td>runs its lint rules on the model. See <a href="../03-views-model-api-network/#lint-rules" rel="nofollow ugc noopener noreferrer">Lint rules</a></td>
+</tr>
+<tr>
+<td><code>model/didOpen</code>, <code>model/didSave</code>, <code>model/didChange</code></td>
+<td>SimuCraft to extension</td>
+<td>model notifications, see <a href="#activation-events" rel="nofollow ugc noopener noreferrer">Activation events</a></td>
+</tr>
+<tr>
+<td><code>window/showMessage</code></td>
+<td>extension to SimuCraft</td>
+<td>shows a note. <code>{message}</code>: longer text is cut at 500 characters. At most 5 notes a minute</td>
+</tr>
+<tr>
+<td><code>output/append</code></td>
+<td>extension to SimuCraft</td>
+<td>adds <code>{text}</code> to its Output channel. Longer text is cut at 64 KiB</td>
+</tr>
+<tr>
+<td><code>statusBar/set</code></td>
+<td>extension to SimuCraft</td>
+<td>shows a status bar item: <code>{id, text, tooltip, command}</code>. Up to 3 items per extension. An empty <code>text</code> removes the item. <code>command</code> must be one of its own commands</td>
+</tr>
+<tr>
+<td><code>settings/changed</code></td>
+<td>SimuCraft to extension</td>
+<td>a notification: the user changed some of its own settings, <code>{keys, settings}</code> (API 1.4), see <a href="#two-commits-gitdiffnames-and-settingschanged-api-14" rel="nofollow ugc noopener noreferrer">Two commits, <code>git/diffNames</code> and <code>settings/changed</code></a></td>
+</tr>
+<tr>
+<td><code>settings/get</code></td>
+<td>extension to SimuCraft</td>
+<td>reads <code>{key}</code>, one of its own settings (keys that start with its id). Other keys: -32001</td>
+</tr>
+<tr>
+<td><code>workspace/readFile</code></td>
+<td>extension to SimuCraft</td>
+<td>reads <code>{root, path}</code>, <code>root</code> being <code>project</code> or <code>model</code>. The file must be UTF-8 text of at most 4 MiB</td>
+</tr>
+<tr>
+<td><code>git/log</code></td>
+<td>extension to SimuCraft</td>
+<td>lists commits, optionally those that touched a path. Needs <code>git:read</code>. See <a href="#git-image-and-copy-methods" rel="nofollow ugc noopener noreferrer">Git, image and copy methods</a></td>
+</tr>
+<tr>
+<td><code>git/readBlob</code></td>
+<td>extension to SimuCraft</td>
+<td>returns a file at a revision, as base64. Needs <code>git:read</code></td>
+</tr>
+<tr>
+<td><code>git/diffNames</code></td>
+<td>extension to SimuCraft</td>
+<td>lists the files that differ between two commits. Needs <code>git:read</code> (API 1.4)</td>
+</tr>
+<tr>
+<td><code>image/metrics</code></td>
+<td>extension to SimuCraft</td>
+<td>compares two pictures and returns the numbers. Needs the permission of each source</td>
+</tr>
+<tr>
+<td><code>window/openImageCompare</code></td>
+<td>extension to SimuCraft</td>
+<td>opens a compare tab for two or three pictures (expected, actual and optionally previous), drawn by SimuCraft. Needs a user gesture and the permission of each source</td>
+</tr>
+<tr>
+<td><code>workspace/copyFile</code></td>
+<td>extension to SimuCraft</td>
+<td>copies a project file to a matching path, after the user says yes. Needs a user gesture, <code>files.read:project</code> and a <code>files.write:project:&lt;glob&gt;</code> grant</td>
+</tr>
+<tr>
+<td><code>window/pickFiles</code></td>
+<td>extension to SimuCraft</td>
+<td>opens a file dialog for 1 to 4 files and returns a handle, name and size of each, never a path. Needs <code>files.read:picked</code> and a user gesture (API 1.3)</td>
+</tr>
+<tr>
+<td><code>window/revealInGitGraph</code></td>
+<td>extension to SimuCraft</td>
+<td>shows the Git Graph with a commit selected and a file marked. Needs <code>git:read</code> and a user gesture (API 1.3)</td>
+</tr>
+<tr>
+<td><code>clipboard/writeDiffImage</code></td>
+<td>extension to SimuCraft</td>
+<td>puts the difference picture of two pictures on the clipboard. Needs <code>clipboard.write:image</code>, the permission of each source and a user gesture (API 1.3)</td>
+</tr>
+<tr>
+<td><code>model/get</code></td>
+<td>extension to SimuCraft</td>
+<td>returns the open model. Needs <code>files.read:model</code> or <code>model.edit</code>. See <a href="../03-views-model-api-network/#model-api" rel="nofollow ugc noopener noreferrer">Model API</a></td>
+</tr>
+<tr>
+<td><code>model/applyEdit</code></td>
+<td>extension to SimuCraft</td>
+<td>changes the open model, in one undo step. Needs <code>model.edit</code>. See <a href="../03-views-model-api-network/#model-api" rel="nofollow ugc noopener noreferrer">Model API</a></td>
+</tr>
+<tr>
+<td><code>view/update</code></td>
+<td>extension to SimuCraft</td>
+<td>a notification with the new tree of one of its views, <code>{view, root}</code>. See <a href="../03-views-model-api-network/#views" rel="nofollow ugc noopener noreferrer">Views</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Errors use the JSON-RPC codes:</p>
+<ul>
+<li>-32001 <strong>PermissionDenied</strong>: the grant does not allow the method, or the source or path it names. A method that the grant
+does not allow answers -32001, not -32601.</li>
+<li>-32002 <strong>NotFound</strong>: for example no model is open, or a file at a revision is not there.</li>
+<li>-32601 <strong>MethodNotFound</strong>: only for a method that does not exist.</li>
+<li>-32602 <strong>InvalidParams</strong>, -32603 <strong>Internal</strong> (also a rate limit or too many calls running at once).</li>
+<li>-32005 <strong>ModelChanged</strong>: the model changed since the extension read it, see <a href="../03-views-model-api-network/#model-api" rel="nofollow ugc noopener noreferrer">Model API</a>.</li>
+<li>-32007 <strong>NoGesture</strong>: the call did not follow a user action. Only <code>window/openImageCompare</code> and <code>workspace/copyFile</code> need one. The three methods of API 1.3 need one too.</li>
+<li>-32008 <strong>Cancelled</strong>: the user said no to the question of <code>workspace/copyFile</code>, or the question expired.</li>
+</ul>
+<h3 id="git-image-and-copy-methods">Git, image and copy methods</h3>
+<p>These five methods run the same checks in the IDE and in the test harness, so a test passes exactly when the IDE would
+allow the call. A <strong>source</strong> names one picture or file, and is one of:</p>
+<ul>
+<li><code>{"file": "shots/a.png"}</code>: a file of the project. Needs <code>files.read:project</code>.</li>
+<li><code>{"git": {"rev": "HEAD~1", "path": "shots/a.png"}}</code>: the file at a revision. Needs <code>git:read</code>. <code>rev</code> is <code>HEAD</code> or a full
+commit id, each with optional <code>^</code> or <code>~</code> steps.</li>
+<li><code>{"missing": true}</code>: nothing on this side, such as an added or a deleted file. Needs no permission.</li>
+<li><code>{"picked": "p1"}</code>: a file the user chose with <code>window/pickFiles</code> (API 1.3). Needs <code>files.read:picked</code>.</li>
+</ul>
+<p>A method that needs a permission answers -32001 when the grant does not have it. A missing or unreadable project file is
+also -32001.</p>
+<p><strong>Gesture.</strong> <code>window/openImageCompare</code> and <code>workspace/copyFile</code> work only after the user asked for something. SimuCraft
+gives an extension a single-use token when the user runs one of its commands (from the Command Palette, a key binding, the
+status bar or a menu item) or clicks in one of its views. A token lives 10 seconds, and at most 8 are held per extension.
+The extension's own start-up and timers never make one. A call without a token answers -32007. The token is taken only
+when nothing else refuses the call, so a refused call keeps it.</p>
+<p><strong>Git limits.</strong> Each extension may make 4 git calls a second and 2 at once. Git runs with hooks, external programs, pagers,
+config files and lazy fetches turned off, and is killed after 15 s. A git call that breaks a limit answers -32603.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Params</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git/log</code></td>
+<td><code>path</code> (optional, a project path: only the commits that touched it), <code>max</code> (optional, 1 to 200, default 50)</td>
+<td>a list of <code>{hash, parents, author, date, subject}</code>, newest first. Author is cut to 100 characters, date to 40 and subject to 300</td>
+</tr>
+<tr>
+<td><code>git/readBlob</code></td>
+<td><code>rev</code> and <code>path</code> (both required)</td>
+<td><code>{base64, size}</code>: the file at <code>rev</code>, at most 2 MiB. A file that is not there is -32002; a larger one is -32602</td>
+</tr>
+<tr>
+<td><code>image/metrics</code></td>
+<td><code>a</code> and <code>b</code> (both required sources), <code>threshold</code> (optional, 0 to 255, default 0)</td>
+<td>the numbers of the comparison, below. A pixel differs when a channel differs by more than <code>threshold</code></td>
+</tr>
+<tr>
+<td><code>window/openImageCompare</code></td>
+<td><code>title</code> (required, cut to 80 characters), <code>panes</code> (2 or 3, each <code>{label, source}</code>, the label cut to 40 characters: expected, actual, and optionally previous as the third), <code>mode</code> (optional: <code>sideBySide</code> (the default), <code>slider</code>, <code>onion</code>, <code>expected</code>, <code>actual</code> or <code>diff</code>), <code>threshold</code> (optional, 0 to 255, default 0)</td>
+<td><code>null</code>. The tab is titled with the title, cut to 40 characters, and the extension's name in brackets</td>
+</tr>
+<tr>
+<td><code>workspace/copyFile</code></td>
+<td><code>from</code> (required, a project file of at most 64 MiB), <code>to</code> (required, a project path that matches a granted glob)</td>
+<td><code>null</code>, once the user has said yes and the copy is written</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>image/metrics</code> result.</strong> <code>{same_size, scaled, w, h, a_size, b_size, differing, ignored_aa, total, percent, max_delta, mean_delta, bbox}</code>. <code>scaled</code> is <code>true</code> only when the second picture was stretched to the first one's size. <code>ignored_aa</code> counts the pixels left out as anti-aliasing. <code>image/metrics</code> takes no options for either: it has only <code>a</code>, <code>b</code> and <code>threshold</code>, aligns the pictures at the top-left corner and counts every differing pixel. So from an extension <code>scaled</code> is always <code>false</code> and <code>ignored_aa</code> is always <code>0</code>. The user can change both in the compare tab. The
+<code>bbox</code> is <code>[x0, y0, x1, y1]</code> around the differing pixels, with <code>x1</code> and <code>y1</code> exclusive, or <code>null</code> when none differ. When a
+source is <code>{"missing": true}</code>, the answer is <code>{"missing": "a"}</code>, <code>{"missing": "b"}</code> or <code>{"missing": "both"}</code> instead.</p>
+<p><strong>Pictures.</strong> A picture must be a png, jpeg, webp, gif (its first frame) or bmp, or an SVG without linked files or embedded
+pictures. SimuCraft reads the header first and refuses a picture that is more than 16384 pixels a side or 40 megapixels. A
+picture that cannot be decoded is -32602. Pictures are decoded in a child process of the same user, with a 15 s timeout
+and a 1 GiB memory cap, at most 2 at a time in the whole app. The child contains crashes and runaway memory use. <strong>It is not
+a sandbox</strong>: it can read the same files and use the same network as SimuCraft.</p>
+<p><strong><code>window/openImageCompare</code> limits.</strong> At most 4 compare tabs per extension. The fifth answers -32602. A picture that cannot be read or decoded shows in the tab itself.</p>
+<p><strong><code>workspace/copyFile</code> flow.</strong> SimuCraft checks the paths, the globs and the source, and reads and hashes <code>from</code> at once.
+Then it asks you: "Replace {to} with {from}?" or "Create {to} from {from}?", with "Requested by" and the extension's name,
+the full paths, the size, and a note when the folder will be created. The buttons are <strong>Cancel</strong> and <strong>Replace</strong> or
+<strong>Create</strong>. They do nothing for the first 300 ms, so a click cannot land by accident. The question closes 55 s after the
+extension asked, and nothing is written after that. When you answer yes, SimuCraft checks the grant again and writes the
+file through a temporary file in the target folder.</p>
+<p>After you refuse a copy, the extension may not ask again for 60 s. After the third refusal it may not ask until SimuCraft is
+restarted. A question that expired counts as a refusal. A copy also fails with -32603 when another copy of the same
+extension is already waiting for your answer.</p>
+<h3 id="file-pickers-the-image-clipboard-and-git-graph-reveal-api-13">File pickers, the image clipboard and Git Graph reveal (API 1.3)</h3>
+<p>API 1.3 adds three methods and two permissions (<code>files.read:picked</code> and <code>clipboard.write:image</code>). Each method needs a user
+gesture (see <strong>Gesture</strong> above) and answers -32007 without one. The token is taken last, so a call that is refused for another
+reason keeps it.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Permission</th>
+<th>Params</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>window/pickFiles</code></td>
+<td><code>files.read:picked</code></td>
+<td><code>title</code> (optional, cut to 60 characters), <code>min</code> and <code>max</code> (optional, 1 to 4, default 1, <code>max</code> at least <code>min</code>), <code>extensions</code> (optional, up to 10 file name endings without a dot, such as <code>["png", "jpg"]</code>)</td>
+<td><code>{files: [{handle, name, size}]}</code></td>
+</tr>
+<tr>
+<td><code>window/revealInGitGraph</code></td>
+<td><code>git:read</code></td>
+<td><code>commit</code> (required, a full commit id of 40 or 64 lowercase hex digits), <code>path</code> (optional, a project path)</td>
+<td><code>{ok: true}</code></td>
+</tr>
+<tr>
+<td><code>clipboard/writeDiffImage</code></td>
+<td><code>clipboard.write:image</code> and the permission of each source</td>
+<td><code>a</code> and <code>b</code> (required sources, neither <code>missing</code>), <code>threshold</code> (optional, 0 to 255)</td>
+<td><code>{ok, width, height}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>window/pickFiles</code>.</strong> SimuCraft opens its own file dialog, titled with the name of the extension, and you choose between
+<code>min</code> and <code>max</code> files. The extension gets a <code>handle</code> (<code>p1</code>, <code>p2</code> and so on), the file name and the size of each file, <strong>never
+the path</strong>. It uses <code>{"picked": "&lt;handle&gt;"}</code> as a source in <code>image/metrics</code>, <code>window/openImageCompare</code> and
+<code>clipboard/writeDiffImage</code>. The grant covers exactly the files you chose, for that extension only, and lasts until the
+extension stops, crashes or is turned off, or SimuCraft quits. It is never saved, at most 8 handles are kept (the oldest is
+dropped), and the handle of another extension answers -32002. If you close the dialog, or choose a different number of
+files, the answer is -32008 (Cancelled). A file that was replaced by a link after you chose it is not read. The call waits
+up to 90 s for you. A completed dialog gives the extension one new token, because choosing the files is a user action: the extension can open a compare tab with them at once. A closed dialog gives none.</p>
+<p><strong><code>window/revealInGitGraph</code>.</strong> SimuCraft shows the Git Graph, selects the commit, scrolls to it and marks <code>path</code> in its list of
+files. It only changes what you see: nothing is read or written. Anything but a full commit id (<code>HEAD</code>, a short id, a range)
+answers -32602, and a commit that is not in the Git Graph answers -32002.</p>
+<p><strong><code>clipboard/writeDiffImage</code>.</strong> SimuCraft decodes both pictures under the usual limits, draws their difference itself (the
+picture of the Diff mode of the compare tab) and puts it on the clipboard. The extension never supplies pixels, and the
+picture has at most 16 megapixels. A picture that cannot be decoded answers -32602.</p>
+<p>The Rust SDK has <code>pick_files</code>, <code>reveal_in_git_graph</code> and <code>copy_diff_image</code>, and <code>Source::Picked</code>. In a test, the step key
+<code>expect.pick</code> says what the fake user chooses, see <a href="../04-testing-and-checking/#tests" rel="nofollow ugc noopener noreferrer">Tests</a>.</p>
+<h3 id="two-commits-gitdiffnames-and-settingschanged-api-14">Two commits, <code>git/diffNames</code> and <code>settings/changed</code> (API 1.4)</h3>
+<p>API 1.4 adds one method, one notification and no permission.</p>
+<p><strong>Two commits in the Git Graph.</strong> Click a commit and then Ctrl/Cmd-click or Shift-click a second one. Both are marked, and the
+menu of the right-click shows their short ids, the item "Compare the two commits" and the items of extensions whose <code>when</code>
+has <code>selection: pair</code> (or no <code>selection</code>). The command gets <code>{kind: "commits", hashes: [first, second]}</code> in the order the user
+selected them. A plain click goes back to one commit. An item with <code>selection: single</code> is shown for one commit only.</p>
+<p><strong><code>git/diffNames</code></strong> needs <code>git:read</code> and has the same git limits as <code>git/log</code>.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Params</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git/diffNames</code></td>
+<td><code>from</code> and <code>to</code> (both required: <code>HEAD</code>, or a full commit id, each with <code>^</code> or <code>~</code> steps)</td>
+<td><code>{files: [{status, path}], truncated}</code>: the files that differ between the two commits, from the git history only. <code>status</code> is <code>A</code>, <code>M</code>, <code>D</code> or <code>T</code>. A moved file is a deletion and an addition</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only files below the project folder are listed, with a path an extension may use in <code>git/readBlob</code> and in the sources of the image
+methods. At most 2000 files are returned, and <code>truncated</code> says that the list was cut. A branch name, a range or an option is
+-32602, a commit git does not know is -32002.</p>
+<p><strong><code>settings/changed</code></strong> is sent to an extension when the user changes one of its own settings (keys that start with its id). The
+parameters are <code>{keys, settings}</code>: the changed keys and their new values. Other keys are never sent. At most 4 are sent a second:
+changes made during the pause arrive together afterwards. The extension reads the other settings with <code>settings/get</code>, as before.
+The Rust sample reads its rules again when it gets one. In a test, the step <code>setSetting</code> sends it, see <a href="../04-testing-and-checking/#tests" rel="nofollow ugc noopener noreferrer">Tests</a>.</p>
+<h3 id="limits">Limits</h3>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialize</code> and <code>lint/run</code></td>
+<td>5 s</td>
+</tr>
+<tr>
+<td><code>command/execute</code></td>
+<td>10 s</td>
+</tr>
+<tr>
+<td><code>view/resolve</code> and <code>view/event</code></td>
+<td>2 s for the whole message, including any work done after the answer (the Rust SDK's <code>view_resolved</code> hook)</td>
+</tr>
+<tr>
+<td>notifications and other methods (such as <code>model/didOpen</code>)</td>
+<td>1 s</td>
+</tr>
+<tr>
+<td>a <code>call</code> waiting for SimuCraft</td>
+<td>2 s</td>
+</tr>
+<tr>
+<td><code>git/log</code>, <code>git/readBlob</code>, <code>git/diffNames</code>, <code>image/metrics</code></td>
+<td>15 s (the wait may be extended, up to 90 s in all for one guest call)</td>
+</tr>
+<tr>
+<td><code>workspace/copyFile</code></td>
+<td>90 s to answer; the question closes after 55 s</td>
+</tr>
+<tr>
+<td><code>window/pickFiles</code></td>
+<td>90 s to answer (the user is choosing files)</td>
+</tr>
+<tr>
+<td><code>window/openImageCompare</code></td>
+<td>4 compare tabs per extension</td>
+</tr>
+<tr>
+<td>pictures</td>
+<td>64 MiB a file, 16384 pixels a side, 40 megapixels</td>
+</tr>
+<tr>
+<td>memory, in total for one extension</td>
+<td>64 MiB</td>
+</tr>
+<tr>
+<td>messages an extension may send</td>
+<td>200 a second</td>
+</tr>
+<tr>
+<td><code>.wasm</code> file</td>
+<td>16 MiB</td>
+</tr>
+<tr>
+<td>files</td>
+<td>only <code>/storage</code> (read and write, private to the extension) and <code>/project</code> (with a project permission)</td>
+</tr>
+<tr>
+<td>disk</td>
+<td><code>/storage</code> may hold 100 MiB and 10,000 files and folders per extension. The project folder may grow by 256 MiB per session under an extension that may write there. Both are set in Settings &gt; Extensions. An extension that goes over is stopped (crash reason <em>quota</em>) and the IDE shows a notification. <code>/storage</code> is shown, and cleared, on the details page</td>
+</tr>
+<tr>
+<td>network</td>
+<td>only with a <code>network:</code> permission, and only to the hosts it names, over HTTPS. See <a href="../03-views-model-api-network/#network" rel="nofollow ugc noopener noreferrer">Network</a></td>
+</tr>
+<tr>
+<td>views</td>
+<td>see <a href="../03-views-model-api-network/#views" rel="nofollow ugc noopener noreferrer">Views</a>: 5000 elements, nesting 8 deep</td>
+</tr>
+<tr>
+<td>model</td>
+<td>20 000 blocks and 2 MiB of JSON for <code>model/get</code>. At most 500 operations in one <code>model/applyEdit</code></td>
+</tr>
+<tr>
+<td>lint rules</td>
+<td>500 findings per run, each message 500 characters</td>
+</tr>
+</tbody>
+</table></div>
+<p>An extension that goes past a limit, traps or stops is <strong>crashed</strong>. SimuCraft tells you and restarts it, and after
+three crashes it stays off. See <a href="../../installing-extensions/#crashes" rel="nofollow ugc noopener noreferrer">Crashes</a>.</p>
+<h3 id="check-it">Check it</h3>
+<p><code>ext validate --strict</code> checks the manifest, the permissions, the activation events, the command ids, the views, the
+lint rules, the menus, the test files (X310 to X321) and the <code>.wasm</code> file: its header, its size against the 16 MiB cap (X316) and its imports
+against the interfaces SimuCraft links (X322, for example <code>wasi:sockets</code>). It does not run the component.
+<code>ext test</code> runs the tests of a code extension, see <a href="../04-testing-and-checking/#tests" rel="nofollow ugc noopener noreferrer">Tests</a>.</p>
+<h2 id="writing-a-code-extension-in-rust">Writing a code extension in Rust</h2>
+<p><code>simucraft ext new --lang rust</code> writes a Rust project for a code extension. Its SDK is one file, <code>src/simucraft_ext.rs</code>,
+which the command copies into your project, so your code in <code>src/lib.rs</code> calls methods and not raw JSON-RPC. <code>--code</code>
+still works and means the same as <code>--lang rust</code>.</p>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft ext new ../hello --lang rust --id acme.hello --title "Hello"
+</code></pre>
+<ul>
+<li><code>&lt;dir&gt;</code> is the folder to create. It must be new or empty.</li>
+<li><code>--id</code> is <code>publisher.name</code>, as in <a href="../01-manifest-and-contributions/#start-a-new-extension" rel="nofollow ugc noopener noreferrer">Start a new extension</a>.</li>
+<li><code>--title</code> is the name people see. It defaults to the id.</li>
+</ul>
+<p>The folder holds the Cargo project: <code>Cargo.toml</code>, <code>src/lib.rs</code> (the code), <code>src/simucraft_ext.rs</code> (the SDK, yours to read
+and change) and <code>wit/extension.wit</code> (the interface, do not edit it). The <code>extension/</code> folder is the package SimuCraft loads:
+<code>extension.yaml</code>, <code>README.md</code>, <code>icon.svg</code>, <code>tests/hello.test.json</code> and <code>tests/fixtures/model.json</code>.</p>
+<p>The template's manifest asks for <code>files.read:model</code>. Its activation events are <code>onCommand:acme.hello.hello</code>,
+<code>onView:acme.hello.blocks</code> and <code>onLint</code>. The template's view lists the blocks of the open model, and its lint rule
+<code>default-name</code> flags a block that still has its default name, such as <code>Gain1</code>.</p>
+<p>The walkthrough of a real extension, with the SDK, the manifest, views, menus, tests, the Development Host and packaging,
+is <a href="../../rust-extensions/" rel="nofollow ugc noopener noreferrer">Writing a code extension in Rust</a>. It uses the Image Compare sample. Its build steps
+(<code>rustup target add wasm32-wasip2</code>, <code>cargo build --release --target wasm32-wasip2</code>, then copy the <code>.wasm</code> to
+<code>extension/main.wasm</code>) are the same for your project. Until <code>extension/main.wasm</code> exists, <code>ext validate</code> reports only
+X306 (main is missing).</p>
+<hr/>
+<p><a href="../01-manifest-and-contributions/" rel="nofollow ugc noopener noreferrer">&lt;- Previous: Manifest and contributions</a> · <a href="../" rel="nofollow ugc noopener noreferrer">Overview</a> · <a href="../03-views-model-api-network/" rel="nofollow ugc noopener noreferrer">Next: Views, model API and network -&gt;</a></p>
+</div>
+<nav aria-label="Chapters" class="pager">
+<a class="button button-secondary" href="../01-manifest-and-contributions/" rel="prev">Previous: Manifest and contributions</a><a class="button button-secondary" href="../03-views-model-api-network/" rel="next">Next: Views, model API and network</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../../zh/docs/guides/writing-extensions/02-code-extensions/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/writing-extensions/02-code-extensions/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/writing-extensions/02-code-extensions/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/writing-extensions/02-code-extensions/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

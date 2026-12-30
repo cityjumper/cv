@@ -1,0 +1,324 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "840",
+  "step": "1",
+  "solver": "ode1"
+ },
+ "workspace": "# Electric bus depot overnight, 18:00 to 08:00 (time in minutes from 18:00)\nfleet = 40           # buses returning from service\nchargers = 5         # charging points\npower = 150          # kW per charger\nbattery = 350        # kWh per bus\ntarget = 0.9         # charge buses to 90 %\n# charging strategy: 'fifo' (arrival order), 'soc' (lowest charge first),\n# 'due' (earliest departure first, EDF) or 'laxity' (least slack first, LLF)\nstrategy = 'fifo'\ndes_seed = 2         # a typical night (des_bus_depot_optimize.py runs many)\n",
+ "description": "An electric bus depot overnight. Forty buses return from service between 18:00 and 01:00 with 15–55 % charge, each due out again between 04:00 and 07:00. They queue for the chargers, charge to 90 % (the time follows from the battery, the charge and the charger power), park until their departure, or leave late. The charging order is a strategy (FIFO, lowest charge first, earliest departure first, least slack first); des_bus_depot_optimize.py compares the strategies and optimises the number and power of the chargers.",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Function of Time",
+   "name": "Returning buses per minute",
+   "pos": [
+    40,
+    40
+   ],
+   "params": {
+    "expr": "0.4 * exp(-0.5 * ((t - 150) / 60)**2)"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Entity Generator",
+   "name": "Buses return",
+   "pos": [
+    40,
+    160
+   ],
+   "params": {
+    "rate_input": "true",
+    "limit": "fleet",
+    "etype": "Bus",
+    "icon": "🚌",
+    "attributes": "soc = uniform(0.15, 0.55)\ndue = 600 + uniform(0, 180)\nband = 'low' if soc < 0.25 else 'medium' if soc < 0.4 else 'high'\nneed = (target - soc) * battery / power * 60"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Set Attribute",
+   "name": "Charging strategy",
+   "pos": [
+    190,
+    160
+   ],
+   "params": {
+    "code": "prio = 0 if strategy == 'fifo' else soc if strategy == 'soc' else due if strategy == 'due' else due - t - need"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Entity Queue",
+   "name": "Waiting lane",
+   "pos": [
+    340,
+    160
+   ],
+   "params": {
+    "discipline": "Priority",
+    "priority": "prio",
+    "outputs": "n, w"
+   }
+  },
+  {
+   "id": 5,
+   "type": "Entity Server",
+   "name": "Chargers",
+   "pos": [
+    490,
+    160
+   ],
+   "params": {
+    "capacity": "chargers",
+    "service": "need",
+    "outputs": "busy, util"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Set Attribute",
+   "name": "Charged",
+   "pos": [
+    640,
+    160
+   ],
+   "params": {
+    "code": "late = t > due\nlateness = max(0, t - due)\ncolor = '#ef5350' if late else color"
+   }
+  },
+  {
+   "id": 7,
+   "type": "Entity Server",
+   "name": "Parking",
+   "pos": [
+    790,
+    160
+   ],
+   "params": {
+    "capacity": "inf",
+    "service": "max(0, due - t)",
+    "outputs": "n"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Entity Output Switch",
+   "name": "On time?",
+   "pos": [
+    940,
+    160
+   ],
+   "params": {
+    "n": "2",
+    "criterion": "By expression",
+    "route": "2 if late else 1"
+   }
+  },
+  {
+   "id": 9,
+   "type": "Entity Terminator",
+   "name": "Departed on time",
+   "pos": [
+    1090,
+    100
+   ],
+   "params": {
+    "outputs": "count"
+   }
+  },
+  {
+   "id": 10,
+   "type": "Entity Terminator",
+   "name": "Departed late",
+   "pos": [
+    1090,
+    230
+   ],
+   "params": {
+    "outputs": "count, tis"
+   }
+  },
+  {
+   "id": 11,
+   "type": "Scope",
+   "name": "Depot",
+   "pos": [
+    640,
+    320
+   ],
+   "params": {
+    "num_inputs": "3",
+    "title": "Buses waiting, chargers busy, buses parked"
+   }
+  },
+  {
+   "id": 12,
+   "type": "Display",
+   "name": "Late buses",
+   "pos": [
+    1090,
+    340
+   ],
+   "params": {}
+  },
+  {
+   "id": 13,
+   "type": "Entity Animation",
+   "name": "Animation",
+   "pos": [
+    40,
+    320
+   ],
+   "params": {
+    "scene": "scenes/bus_depot.scene.json",
+    "speed": "8",
+    "time_unit": "min",
+    "title": "Electric bus depot: one night"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    2,
+    1000
+   ],
+   "dst": [
+    3,
+    1000
+   ]
+  },
+  {
+   "src": [
+    3,
+    1001
+   ],
+   "dst": [
+    4,
+    1000
+   ]
+  },
+  {
+   "src": [
+    4,
+    1001
+   ],
+   "dst": [
+    5,
+    1000
+   ]
+  },
+  {
+   "src": [
+    5,
+    1001
+   ],
+   "dst": [
+    6,
+    1000
+   ]
+  },
+  {
+   "src": [
+    6,
+    1001
+   ],
+   "dst": [
+    7,
+    1000
+   ]
+  },
+  {
+   "src": [
+    7,
+    1001
+   ],
+   "dst": [
+    8,
+    1000
+   ]
+  },
+  {
+   "src": [
+    8,
+    1001
+   ],
+   "dst": [
+    9,
+    1000
+   ]
+  },
+  {
+   "src": [
+    8,
+    1002
+   ],
+   "dst": [
+    10,
+    1000
+   ]
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "return rate",
+   "log": true
+  },
+  {
+   "src": [
+    4,
+    0
+   ],
+   "dst": [
+    11,
+    0
+   ],
+   "name": "waiting",
+   "log": true
+  },
+  {
+   "src": [
+    5,
+    0
+   ],
+   "dst": [
+    11,
+    1
+   ],
+   "name": "charging",
+   "log": true
+  },
+  {
+   "src": [
+    7,
+    0
+   ],
+   "dst": [
+    11,
+    2
+   ],
+   "name": "parked",
+   "log": true
+  },
+  {
+   "src": [
+    10,
+    0
+   ],
+   "dst": [
+    12,
+    0
+   ],
+   "name": "late",
+   "log": true
+  }
+ ]
+}

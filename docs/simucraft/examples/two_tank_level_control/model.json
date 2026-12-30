@@ -1,0 +1,401 @@
+{
+  "version": 1,
+  "description": "Two-tank level control: a centrifugal pump fills tank 1, which drains through a valve into tank 2 and on through an outlet valve. A PI controller sets the pump speed to hold the level of tank 2. At t = 400 s the outlet valve opens further (a disturbance). Process time scales: minutes.",
+  "sim": {
+    "stop_time": "900",
+    "step": "0.5",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Level reference",
+      "pos": [
+        30,
+        40
+      ],
+      "params": {
+        "step_time": "30",
+        "initial_value": "0.6",
+        "final_value": "level_ref"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Error",
+      "pos": [
+        150,
+        50
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Auto-Tuned PID Controller",
+      "name": "Level PI",
+      "pos": [
+        220,
+        35
+      ],
+      "params": {
+        "controller": "PI",
+        "P": "2",
+        "I": "0.02",
+        "D": "0",
+        "limit_output": "true",
+        "upper": "1",
+        "lower": "0",
+        "t_op": "300"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Centrifugal Pump",
+      "name": "Pump",
+      "pos": [
+        360,
+        200
+      ],
+      "params": {
+        "H0": "10",
+        "q_max": "400"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Hydraulic Reference",
+      "name": "Reservoir",
+      "pos": [
+        360,
+        330
+      ],
+      "params": {}
+    },
+    {
+      "id": 6,
+      "type": "Pipe",
+      "name": "Supply pipe",
+      "pos": [
+        460,
+        160
+      ],
+      "params": {
+        "length": "10",
+        "diameter": "0.04"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Open Tank",
+      "name": "Tank 1",
+      "pos": [
+        600,
+        60
+      ],
+      "params": {
+        "area": "0.5",
+        "height": "2.5",
+        "h0": "0.9"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Control Valve",
+      "name": "Valve 1-2",
+      "pos": [
+        700,
+        230
+      ],
+      "params": {
+        "Kv": "30"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Constant",
+      "name": "Valve 1-2 opening",
+      "pos": [
+        600,
+        300
+      ],
+      "params": {
+        "value": "0.7"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Open Tank",
+      "name": "Tank 2",
+      "pos": [
+        820,
+        60
+      ],
+      "params": {
+        "area": "0.5",
+        "height": "2.0",
+        "h0": "0.6"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Control Valve",
+      "name": "Outlet valve",
+      "pos": [
+        920,
+        230
+      ],
+      "params": {
+        "Kv": "20"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Step",
+      "name": "Outlet opening",
+      "pos": [
+        820,
+        300
+      ],
+      "params": {
+        "step_time": "400",
+        "initial_value": "0.35",
+        "final_value": "0.5"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Hydraulic Reference",
+      "name": "Drain",
+      "pos": [
+        1040,
+        260
+      ],
+      "params": {}
+    },
+    {
+      "id": 14,
+      "type": "Scope",
+      "name": "Levels",
+      "pos": [
+        1100,
+        20
+      ],
+      "params": {
+        "num_inputs": "3",
+        "title": "Levels (m)"
+      }
+    },
+    {
+      "id": 15,
+      "type": "Scope",
+      "name": "Pump speed",
+      "pos": [
+        1100,
+        130
+      ],
+      "params": {
+        "title": "Pump speed (0..1)"
+      }
+    },
+    {
+      "id": 16,
+      "type": "3D Scene",
+      "name": "3D view",
+      "pos": [
+        1100,
+        240
+      ],
+      "params": {
+        "title": "Two tanks",
+        "view": "3D",
+        "orientation": "as drawn"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "level_ref"
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        14,
+        2
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "error"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "pump speed",
+      "log": true
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        15,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        1001
+      ],
+      "dst": [
+        5,
+        1000
+      ]
+    },
+    {
+      "src": [
+        4,
+        1000
+      ],
+      "dst": [
+        6,
+        1000
+      ]
+    },
+    {
+      "src": [
+        6,
+        1001
+      ],
+      "dst": [
+        7,
+        1000
+      ]
+    },
+    {
+      "src": [
+        7,
+        1000
+      ],
+      "dst": [
+        8,
+        1000
+      ]
+    },
+    {
+      "src": [
+        8,
+        1001
+      ],
+      "dst": [
+        10,
+        1000
+      ]
+    },
+    {
+      "src": [
+        10,
+        1000
+      ],
+      "dst": [
+        11,
+        1000
+      ]
+    },
+    {
+      "src": [
+        11,
+        1001
+      ],
+      "dst": [
+        13,
+        1000
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        12,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ],
+      "name": "outlet opening"
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "level 2",
+      "log": true
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        14,
+        0
+      ],
+      "name": "level 1",
+      "log": true
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        14,
+        1
+      ]
+    }
+  ],
+  "workspace": "level_ref = 0.8  # m"
+}

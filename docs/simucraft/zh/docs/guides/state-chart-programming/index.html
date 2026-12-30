@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>状态图编程 - SimuCraft 指南</title>
+<meta content="本指南讨论状态图的设计：如何把需求转化为状态和转移、反复出现的模式、如何测试状态图，以及应避免的错误。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/state-chart-programming" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/state-chart-programming" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/state-chart-programming" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/state-chart-programming" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/state-chart-programming" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/state-chart-programming" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/state-chart-programming" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="状态图编程 - SimuCraft 指南" property="og:title"/>
+<meta content="本指南讨论状态图的设计：如何把需求转化为状态和转移、反复出现的模式、如何测试状态图，以及应避免的错误。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/state-chart-programming" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-modelling">建模</a></li>
+<li aria-current="page" lang="zh">状态图编程</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">状态图编程</h1>
+<p class="lead" lang="zh">本指南讨论状态图的设计：如何把需求转化为状态和转移、反复出现的模式、如何测试状态图，以及应避免的错误。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/state-chart-programming/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/state-chart-programming/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/state-chart-programming/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/state-chart-programming/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#从需求到状态图">从需求到状态图</a></li>
+<li class="toc-2"><a href="#模式">模式</a></li>
+<li class="toc-3"><a href="#滞环开关控制">滞环（开关控制）</a></li>
+<li class="toc-3"><a href="#定时器与超时">定时器与超时</a></li>
+<li class="toc-3"><a href="#输入消抖">输入消抖</a></li>
+<li class="toc-3"><a href="#锁存请求">锁存请求</a></li>
+<li class="toc-3"><a href="#顺序流程">顺序流程</a></li>
+<li class="toc-3"><a href="#暂停与继续">暂停与继续</a></li>
+<li class="toc-3"><a href="#决策">决策</a></li>
+<li class="toc-3"><a href="#监督与故障处理">监督与故障处理</a></li>
+<li class="toc-3"><a href="#把计算放进函数">把计算放进函数</a></li>
+<li class="toc-3"><a href="#用数据计数和记模式">用数据计数和记模式</a></li>
+<li class="toc-2"><a href="#把状态图与模型的其余部分结合">把状态图与模型的其余部分结合</a></li>
+<li class="toc-2"><a href="#测试状态图">测试状态图</a></li>
+<li class="toc-2"><a href="#常见陷阱">常见陷阱</a></li>
+<li class="toc-2"><a href="#参考资料">参考资料</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>本指南讨论状态图的<strong>设计</strong>：如何把需求转化为状态和转移、反复出现的模式、如何测试状态图，以及应避免的错误。编辑器的用法和精
+确的运行规则见<a href="../state-charts/" rel="nofollow ugc noopener noreferrer">状态图</a>。</p>
+<h2 id="从需求到状态图">从需求到状态图</h2>
+<ol>
+<li><strong>列出模式。</strong> 模式是系统行为相同并等待某件事发生的情形：<em>关闭</em>、<em>加热</em>、<em>门开</em>、<em>故障</em>。每个模式成为一个<strong>状态</strong>。如果两
+个"模式"只差一个数值，它们很可能是带局部数据的同一个状态。</li>
+<li><strong>列出改变模式的事件</strong>——越过阈值、按下按钮、超时——并把它们画成带条件的<strong>转移</strong>。对每个状态问："什么让它离开？""如果两件事
+同时发生会怎样？"（这决定了优先级）。</li>
+<li><strong>把输出放在它们改变的地方。</strong> 在 <strong>entry</strong> 动作中设置的输出会保持，直到另一个状态改变它；每次唤醒都要计算的输出放在
+<strong>during</strong> 动作中。保持动作简短：它们描述<em>改变了什么</em>，而不是长计算。</li>
+<li>把行为相同（共同的输出、共同的离开方式）的状态<strong>归组</strong>到一个<strong>超状态</strong>中，把相互独立的状态机作为<strong>并行</strong>状态并排运行。</li>
+<li>用读者易懂的名词或形容词<strong>命名</strong>状态（<code>Precharge</code>、<code>DoorOpen</code>），并在 <em>Local data</em> 或工作区的注释中写明数据单位。</li>
+</ol>
+<h2 id="模式">模式</h2>
+<h3 id="滞环开关控制">滞环（开关控制）</h3>
+<p>两个状态和相隔一个<em>带宽</em>的两个阈值，使输出不会在单一阈值附近抖动：</p>
+<pre tabindex="0"><code>Off  --[T &lt; setpoint - band]--&gt;  On
+On   --[T &gt; setpoint + band]--&gt;  Off
+</code></pre>
+<p>示例：<a href="../../../../examples/state_chart_thermostat/zh/" rel="nofollow ugc noopener noreferrer">恒温器</a>。</p>
+<h3 id="定时器与超时">定时器与超时</h3>
+<p><code>after(n, sec)</code> 测量自进入转移的<strong>源</strong>状态以来的时间，因此每个状态就是它自己的定时器：</p>
+<pre tabindex="0"><code>Boost --[after(1200, sec)]--&gt; Eco          # 全功率最多 20 分钟
+Wait  --[after(5, sec)]--&gt;    Fault        # 超时
+Wait  --[ack]--&gt;              Ready        # 除非应答先到（给它优先级 1）
+</code></pre>
+<p>重新进入状态（自环）会重启其定时器。需要在子状态变化时仍继续计时的定时器，把 <code>after</code> 放在<strong>超状态</strong>的转移上。</p>
+<h3 id="输入消抖">输入消抖</h3>
+<p>只有在变化持续一段时间后才接受：</p>
+<pre tabindex="0"><code>Released --[button]--&gt;                 Bouncing
+Bouncing --[!button]--&gt;                Released
+Bouncing --[after(3, tick)]--&gt;         Pressed     # 连续 3 次唤醒保持稳定
+Pressed  --[!button]--&gt;                Released
+</code></pre>
+<h3 id="锁存请求">锁存请求</h3>
+<p>主状态机忙碌时短脉冲不能丢失：一个小的<strong>并行</strong>区域把它记在局部数据中，由主区域消费：</p>
+<pre tabindex="0"><code>Button 区域：  Idle --[button]--&gt; Pressed {entry: pending = 1}；  Pressed --[!button]--&gt; Idle
+Lights 区域：  Green --[after(min_green, sec)]--&gt; (结点) --[pending == 1]--&gt; Yellow
+Red 的 entry： walk = 1 if pending else 0；  pending = 0
+</code></pre>
+<p>示例：<a href="../../../../examples/state_chart_traffic_light/zh/" rel="nofollow ugc noopener noreferrer">交通信号灯</a>。</p>
+<h3 id="顺序流程">顺序流程</h3>
+<p>固定的步骤序列就是一串带定时转移的状态——即顺序功能图。把它放进<strong>子图</strong>，使外层只显示 <em>Running</em>。示例：
+<a href="../../../../examples/state_chart_washing_machine/zh/" rel="nofollow ugc noopener noreferrer">洗衣机</a>的程序。</p>
+<h3 id="暂停与继续">暂停与继续</h3>
+<p><em>暂停</em>时离开超状态，并通过<strong>历史结点</strong>返回：它从原来所在的步骤继续，而不是重新开始。注意再次进入时该步骤自身的定时器会重新开
+始；若已用时间需要延续，请把它保存在局部数据中。</p>
+<h3 id="决策">决策</h3>
+<p>一个<strong>连接结点</strong>，每种情况一条转移、按优先级排列，最后一条无条件分支作为<em>否则</em>，就构成在一次唤醒内求值的决策树：</p>
+<pre tabindex="0"><code>Idle --[after(10, sec)]--&gt; (J)
+(J) --[v &lt; v_deep]--&gt; Precharge      优先级 1
+(J) --[v &lt; v_cv]--&gt;   CC             优先级 2
+(J) --&gt;               Float          优先级 3（否则）
+</code></pre>
+<p>示例：<a href="../../../../examples/state_chart_battery_charger/zh/" rel="nofollow ugc noopener noreferrer">电池充电器</a>。</p>
+<h3 id="监督与故障处理">监督与故障处理</h3>
+<p>把正常运行的状态包在超状态 <code>Operating</code> 中，并用一条转移通向 <code>Fault</code>：一个箭头覆盖所有内部状态，<code>Operating</code> 的 exit 动作把输
+出置于安全状态。给故障转移优先级 1，使它胜过超状态的其他任何转移。</p>
+<h3 id="把计算放进函数">把计算放进函数</h3>
+<p>在多处使用的计算——由负载算时间、限幅的调节步骤、查表——应放进接口清晰的<strong>函数</strong>（<code>i_new = cv_current(v, i)</code>），而不是复制到
+各个动作中。函数在 View Code 中易读，也易于手工测试。函数就是状态图中的一个 <code>def</code>，因此其首次运行会要求你批准该状态图的代码（参见<a href="../state-charts/#代码与审批" rel="nofollow ugc noopener noreferrer">状态图</a>）。只使用普通语句的动作和条件无需询问即可运行。</p>
+<h3 id="用数据计数和记模式">用数据计数和记模式</h3>
+<p>局部数据保存计数和记忆：entry 动作中的 <code>cycles += 1</code> 统计进入某状态的次数；<code>mode = 2</code> 为后续条件记住一个选择。<em>行为</em>用状态，
+<em>数量</em>用数据。</p>
+<h2 id="把状态图与模型的其余部分结合">把状态图与模型的其余部分结合</h2>
+<ul>
+<li><strong>状态图保持离散，对象保持连续。</strong> 状态图每个 <em>Sample time</em> 唤醒一次并在其间保持输出；对象（Transfer Fcn、Integrator、物理
+模块）连续运行。采样时间应远小于对象的时间常数和所需的定时器。</li>
+<li><strong>代数环。</strong> 状态图的输出在同一次唤醒中依赖于其输入。如果某个输入直接依赖于某个输出（包含状态图所设电流的端电压），模型就存
+在代数环：像真实控制器的 ADC 那样，通过 <strong>Unit Delay</strong> 或 Zero-Order Hold 测量该输入。</li>
+<li><strong>输入在唤醒期间保持不变</strong>：一次唤醒中的所有条件看到相同的值。</li>
+</ul>
+<h2 id="测试状态图">测试状态图</h2>
+<ul>
+<li>打开 <strong>Active state output</strong> 并记录它，或在模型运行时观察打开的状态图；用观察时刻回看已完成的运行。</li>
+<li>对输出编写<strong>需求</strong>（Check Step Response、断言），并在测试框架中运行。</li>
+<li><strong>Check</strong>（Update Diagram）在运行前报告永远无法变为活动的状态以及条件和动作中的错误。</li>
+<li><strong>View Code</strong> 把状态图生成 Python 代码和 <code>test_matches_engine</code> 测试；生成的类也是精确了解状态图行为的好地方。</li>
+<li>有意测试边界情况：两个条件同时为真（优先级）、定时期间输入变化、在每个步骤中暂停。</li>
+</ul>
+<h2 id="常见陷阱">常见陷阱</h2>
+<ul>
+<li><strong>第一次唤醒</strong>除了进入默认状态外<strong>什么也不做</strong>：条件一开始就为真的转移在第二次唤醒时触发。</li>
+<li>在互斥层次中<strong>每次唤醒只触发一个转移</strong>：A → B → C 的链需要两次唤醒。需要立即决策时使用结点。</li>
+<li><strong>并行顺序很重要</strong>：顺序靠后的区域在同一次唤醒中能看到靠前区域写入的数据。位置决定顺序；请检查角上的编号。</li>
+<li><strong>定时器分辨率</strong>：采样时间 0.1 s 时，<code>after(0.25, sec)</code> 在 0.3 s 后才为真。</li>
+<li>没有优先级的<strong>重叠条件</strong>会让读者困惑：给一个状态的每条转移不同的优先级，并让最后一条作为一般情况。</li>
+<li><strong>不可达状态</strong>通常意味着缺少转移或默认状态有误；Check 会列出它们。</li>
+</ul>
+<h2 id="参考资料">参考资料</h2>
+<ul>
+<li>D. Harel, "Statecharts: a visual formalism for complex systems", <em>Science of Computer Programming</em> 8(3), 231–274, 1987</li>
+<li>D. Harel, M. Politi, <em>Modeling Reactive Systems with Statecharts: The STATEMATE Approach</em>, McGraw-Hill, 1998</li>
+<li>E. A. Lee, S. A. Seshia, <em>Introduction to Embedded Systems: A Cyber-Physical Systems Approach</em>, 2nd ed., MIT Press,
+2017 —— 第 3 至 6 章（有限状态机、组合、层次、并发）</li>
+<li>M. Samek, <em>Practical UML Statecharts in C/C++</em>, 2nd ed., Newnes, 2008</li>
+<li>Object Management Group, <em>Unified Modeling Language</em> 2.5.1, 2017 —— 状态机（第 14 章）</li>
+<li>W3C, <a href="https://www.w3.org/TR/scxml/" rel="nofollow ugc noopener noreferrer">State Chart XML (SCXML)</a>, 2015</li>
+<li>IEC 61131-3, <em>Programmable controllers — Part 3: Programming languages</em>（Sequential Function Chart）</li>
+</ul>
+</div>
+<nav aria-label="建模中的更多指南" class="pager">
+<a class="button button-secondary" href="../state-charts/" rel="prev">上一篇：状态图</a><a class="button button-secondary" href="../physical-modeling/" rel="next">下一篇：物理建模</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/state-chart-programming/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/state-chart-programming/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/state-chart-programming/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/state-chart-programming/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

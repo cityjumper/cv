@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>小车位置的 LQR 控制 - SimuCraft 示例</title>
+<meta content="A cart of mass $m = 1$ kg with viscous friction $b = 0.5$ N s/m is moved to a position by a force. An LQR Controller feeds back both states, position and velocity, with gains from the Riccati equation, and a precompensator makes the position follow the reference." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/lqr_cart_position/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/lqr_cart_position" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/lqr_cart_position/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/lqr_cart_position/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/lqr_cart_position/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/lqr_cart_position/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/lqr_cart_position" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="小车位置的 LQR 控制 - SimuCraft 示例" property="og:title"/>
+<meta content="A cart of mass $m = 1$ kg with viscous friction $b = 0.5$ N s/m is moved to a position by a force. An LQR Controller feeds back both states, position and velocity, with gains from the Riccati equation, and a precompensator makes the position follow the reference." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/lqr_cart_position/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-control-design">控制设计</a></li>
+<li aria-current="page" lang="en">LQR position control of a cart</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">小车位置的 LQR 控制</h1>
+<div class="lead" lang="zh"><p>一辆质量 <math display="inline"><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow></math> kg、粘性摩擦 <math display="inline"><mrow><mi>b</mi><mo>=</mo><mn>0.5</mn></mrow></math> N s/m 的小车在力的作用下移动到指定位置。<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">LQR Controller</a>
+以 Riccati 方程求得的增益反馈位置和速度两个状态，前置补偿器使位置跟随参考值。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-control-design">控制设计</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">Signal Routing</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="lqr_cart_position.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=lqr_cart_position">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/lqr_cart_position.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/lqr_cart_position-diagram-dark.webp"/> <img alt="模型的模块图：LQR position control of a cart" decoding="async" fetchpriority="high" height="233" loading="eager" src="../../../static/gallery/lqr_cart_position-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/lqr_cart_position-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/lqr_cart_position-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">数学基础</h2>
+<p><strong>被控对象。</strong> 取状态 <math display="inline"><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">(</mo><mi>p</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math>（位置和速度），输入为力 <math display="inline"><mrow><mi>u</mi></mrow></math>：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mover><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mo>−</mo><mi>b</mi><mo>/</mo><mi>m</mi></mtd></mtr></mtable><mo>]</mo><mi>x</mi><mo>+</mo><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>1</mn><mo>/</mo><mi>m</mi></mtd></mtr></mtable><mo>]</mo><mi>u</mi></mrow></math></div>
+<p><strong>代价函数。</strong> LQR 选择 <math display="inline"><mrow><mi>u</mi><mo>=</mo><mo>−</mo><mi>K</mi><mi>x</mi></mrow></math> 使
+<math display="inline"><mrow><mi>J</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mo>∞</mo></msubsup><mo stretchy="false">(</mo><msub><mi>q</mi><mi>p</mi></msub><mspace></mspace><msup><mi>p</mi><mn>2</mn></msup><mo>+</mo><msub><mi>q</mi><mi>v</mi></msub><mspace></mspace><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo><msub><mi>r</mi><mi>u</mi></msub><mspace></mspace><msup><mi>u</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow></math> 最小，这里 <math display="inline"><mrow><mi>Q</mi><mo>=</mo><mtext>diag</mtext><mo stretchy="false">(</mo><msub><mi>q</mi><mi>p</mi></msub><mo>,</mo><msub><mi>q</mi><mi>v</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mtext>diag</mtext><mo stretchy="false">(</mo><mn>10</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>，
+<math display="inline"><mrow><mi>R</mi><mo>=</mo><msub><mi>r</mi><mi>u</mi></msub><mo>=</mo><mn>1</mn></mrow></math>。解来自代数 Riccati 方程 <math display="inline"><mrow><msup><mi>A</mi><mi>T</mi></msup><mi>P</mi><mo>+</mo><mi>P</mi><mi>A</mi><mo>−</mo><mi>P</mi><mi>B</mi><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>B</mi><mi>T</mi></msup><mi>P</mi><mo>+</mo><mi>Q</mi><mo>=</mo><mn>0</mn></mrow></math> 以及 <math display="inline"><mrow><mi>K</mi><mo>=</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>B</mi><mi>T</mi></msup><mi>P</mi></mrow></math>。对这些取值</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>K</mi><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>3.16</mn></mtd><mtd><mn>2.25</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<p>因此闭环极点（<math display="inline"><mrow><mi>A</mi><mo>−</mo><mi>B</mi><mi>K</mi></mrow></math> 的特征值）为 <math display="inline"><mrow><mo>−</mo><mn>1.38</mn><mi>±</mi><mn>1.13</mn><mi>j</mi></mrow></math>：阻尼比约 0.77，超调只有百分之几。对这个被控对象，位置增益恰好是
+<math display="inline"><mrow><msqrt><mrow><msub><mi>q</mi><mi>p</mi></msub><mo>/</mo><msub><mi>r</mi><mi>u</mi></msub></mrow></msqrt></mrow></math>：决定回路的是权重之比，而不是权重的大小。</p>
+<p><strong>跟踪。</strong> 仅有状态反馈会把 <math display="inline"><mrow><mi>x</mi></mrow></math> 驱动到零。为了到达 <math display="inline"><mrow><mi>r</mi></mrow></math>，控制器加上 <math display="inline"><mrow><mover><mi>N</mi><mo stretchy="true">¯</mo></mover><mi>r</mi></mrow></math>，其中
+<math display="inline"><mrow><mover><mi>N</mi><mo stretchy="true">¯</mo></mover><mo>=</mo><msup><mrow><mo fence="true" stretchy="true">(</mo><mi>C</mi><mo stretchy="false">(</mo><mo>−</mo><mi>A</mi><mo>+</mo><mi>B</mi><mi>K</mi><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>B</mi><mo fence="true" stretchy="true">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>，<math display="inline"><mrow><mi>C</mi><mo>=</mo><mo stretchy="false">[</mo><mn>1</mn><mtext> </mtext><mn>0</mn><mo stretchy="false">]</mo></mrow></math>，使位置的直流增益为 1。这里 <math display="inline"><mrow><mover><mi>N</mi><mo stretchy="true">¯</mo></mover><mo>=</mo><msub><mi>K</mi><mn>1</mn></msub><mo>=</mo><mn>3.16</mn></mrow></math>，
+所以阶跃时刻的力为 <math display="inline"><mrow><mn>3.16</mn></mrow></math> N，稳态力为零：摩擦只阻碍运动，静止的小车不需要力。</p>
+<p><strong>权衡。</strong> 把 <math display="inline"><mrow><msub><mi>q</mi><mi>p</mi></msub></mrow></math> 提高到 100 得到 <math display="inline"><mrow><msub><mi>K</mi><mn>1</mn></msub><mo>=</mo><mn>10</mn></mrow></math>：小车约 1.9 s 就稳定下来，而不是 3 s，但阶跃时刻的力从 3.2 N 增加到
+10 N。LQR 把“多快”与“多大代价”的取舍变成两个权重，而不是极点位置。</p>
+</section>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">动手试试</h2>
+<ol>
+<li>运行模型并打开示波器：位置上升到 1 m，超调约 2 %；力在阶跃时跳到 3.16 N，然后衰减到零。</li>
+<li>在模型工作区中设置 <code>q_pos = 100</code> 并再次运行：响应更快，力为 10 N。</li>
+<li>改为设置 <code>r_u = 10</code>：输入代价更低，响应更慢。</li>
+<li>模型失配：只修改 <strong>Cart</strong> 模块，不改 LQR 中的模型。摩擦更大时（<code>A = [0 1; 0 -2]</code>），小车仍然恰好停在 1 m：
+静止时速度为零，力为 <math display="inline"><mrow><msub><mi>K</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>r</mi><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></math>，只有 <math display="inline"><mrow><mi>p</mi><mo>=</mo><mi>r</mi></mrow></math> 时才平衡，与摩擦无关。再加一个控制器不知道的弹簧
+（<code>A = [0 1; -1 -0.5]</code>）：小车稳定在约 0.76 m。与位置有关的力会移动平衡点，而 <math display="inline"><mrow><mover><mi>N</mi><mo stretchy="true">¯</mo></mover></mrow></math> 是按错误的模型算出的。
+积分作用可以消除这类偏差。</li>
+<li>把 LQR 的 <em>Sample time</em> 设为 <code>0.1</code>：增益会略有变化，以适应每 0.1 s 更新一次的控制器。</li>
+</ol>
+<p><strong>测试：</strong> <code>examples/tests/test_lqr_cart_position.py</code> 和
+lqr_cart_position_harness.json（位置阶跃指标和 5 N 的力限制）。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">仿真运行的结果</h2>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/lqr_cart_position-plot-dark.webp"/> <img alt="LQR position control of a cart仿真运行的信号图" decoding="async" height="756" loading="lazy" src="../../../static/gallery/lqr_cart_position-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（1.46 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">position</th><td>1</td><td>0</td><td>1.022</td></tr>
+<tr><th scope="row">velocity</th><td>-7.672e-06</td><td>-0.01656</td><td>0.7692</td></tr>
+<tr><th scope="row">u</th><td>-3.282e-06</td><td>-0.3612</td><td>3.161</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">参考资料</h2>
+<ul>
+<li>K. J. Åström 和 R. M. Murray，<em>Feedback Systems</em>，第 2 版，第 7 章（状态反馈）和第 8 章（LQR），可在
+<a href="https://fbswiki.org" rel="nofollow ugc noopener noreferrer">fbswiki.org</a> 免费获取</li>
+<li>B. D. O. Anderson 和 J. B. Moore，<em>Optimal Control: Linear Quadratic Methods</em>，Prentice Hall，1990</li>
+<li><a href="https://ctms.engin.umich.edu/CTMS/index.php?example=InvertedPendulum&amp;section=ControlStateSpace" rel="nofollow ugc noopener noreferrer">Control Tutorials: inverted pendulum, state-space design</a>，
+密歇根大学</li>
+<li><a href="https://en.wikipedia.org/wiki/Linear%E2%80%93quadratic_regulator" rel="nofollow ugc noopener noreferrer">Linear-quadratic regulator（Wikipedia，英文）</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Algebraic_Riccati_equation" rel="nofollow ugc noopener noreferrer">Algebraic Riccati equation（Wikipedia，英文）</a></li>
+<li><a href="https://python-control.readthedocs.io/en/latest/generated/control.lqr.html" rel="nofollow ugc noopener noreferrer">Python Control Systems Library：control.lqr</a></li>
+</ul>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">视频</h2>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=1_UobILf3cc" rel="nofollow ugc noopener noreferrer">Linear quadratic regulator (LQR) control for the inverted pendulum on a cart (Control Bootcamp)</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Demux</a></li><li><a class="chip" href="../../../zh/docs/#blocks">LQR Controller</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">State-Space</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Step</a></li> </ul>
+</section>
+<nav aria-label="控制设计中的更多示例" class="pager">
+<a class="button button-secondary" href="../../auto_tuned_pid/zh/" rel="prev">上一个：Auto-Tuned PID on a third-order process</a><a class="button button-secondary" href="../../discretize_controller/zh/" rel="next">下一个：Discretising a controller</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

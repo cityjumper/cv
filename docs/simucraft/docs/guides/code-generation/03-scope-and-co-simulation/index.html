@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Scope and co-simulation - Code generation: C, C++, Python, Rust and Julia - SimuCraft guides</title>
+<meta content="Often you need code for one part of a model, such as a controller that will run on a target, while the plant stays in the simulator." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation/03-scope-and-co-simulation" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation/03-scope-and-co-simulation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/code-generation/03-scope-and-co-simulation" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/code-generation/03-scope-and-co-simulation" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/code-generation/03-scope-and-co-simulation" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/code-generation/03-scope-and-co-simulation" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation/03-scope-and-co-simulation" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Scope and co-simulation - Code generation: C, C++, Python, Rust and Julia - SimuCraft guides" property="og:title"/>
+<meta content="Often you need code for one part of a model, such as a controller that will run on a target, while the plant stays in the simulator." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/code-generation/03-scope-and-co-simulation" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">Examples</a>
+
+<a href="../../../../languages/">Languages</a>
+<a aria-current="true" href="../../../">Docs</a>
+<a href="../../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../../">Docs</a></li>
+<li><a href="../../../#group-integration">Integration</a></li>
+<li><a href="../">Code generation: C, C++, Python, Rust and Julia</a></li>
+<li aria-current="page" lang="en">Scope and co-simulation</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Scope and co-simulation</h1>
+<p class="lead" lang="en">Often you need code for one part of a model, such as a controller that will run on a target, while the plant stays in the simulator.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../../zh/docs/guides/code-generation/03-scope-and-co-simulation/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/code-generation/03-scope-and-co-simulation/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/code-generation/03-scope-and-co-simulation/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/code-generation/03-scope-and-co-simulation/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="Chapters" class="guide-chapters">
+<h2 class="guide-side-h">Chapters</h2>
+<ol>
+<li><a href="../">Code generation: C, C++, Python, Rust and Julia</a></li>
+<li><a href="../01-generating/">Generating code</a></li>
+<li><a href="../02-settings-and-program/">Settings and the generated program</a></li>
+<li><span aria-current="page" lang="en">Scope and co-simulation</span></li>
+<li><a href="../04-supported-blocks/">Block support</a></li>
+<li><a href="../05-verification-and-limits/">Verification and limits</a></li>
+</ol>
+</nav>
+<div class="prose guide-prose" lang="en">
+<h2 id="generating-part-of-a-model-scope">Generating part of a model (scope)</h2>
+<p>Often you need code for one part of a model, such as a controller that will run on a target, while the plant stays
+in the simulator. Set the scope to the part's block path:</p>
+<pre tabindex="0"><code class="language-json">"codegen": {"languages": ["c", "rust"], "scope": "Controller"}
+</code></pre>
+<p>or pass <code>--scope Controller</code> on the command line, or <code>scope</code> to the MCP tool. The default <code>model</code> is the whole model.
+<code>--list-scopes</code> lists the parts that can be generated, with their sample time and port counts:</p>
+<pre tabindex="0"><code class="language-text">Controller    subsystem    Ts=0.01    2 in, 1 out
+</code></pre>
+<p><strong>What can be a scope.</strong></p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Generated as</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Atomic Subsystem (with or without a sample time)</td>
+<td>one unit of code, run as the engine runs it</td>
+<td>the usual choice for a controller</td>
+</tr>
+<tr>
+<td>Virtual Subsystem</td>
+<td>the same code as an atomic one</td>
+<td>the report warns: the code runs as one unit, not as separate blocks</td>
+</tr>
+<tr>
+<td>Model Reference, Execution <em>Inline</em></td>
+<td>the referenced model, inline</td>
+<td>a Model Reference with Co-simulation execution is refused: set it to Inline first</td>
+</tr>
+</tbody>
+</table></div>
+<p>Enable and trigger ports, a Model Reference with Co-simulation execution, and a path that goes through a referenced
+model (<code>A/B</code> where <code>A</code> is a Model Reference) are refused for now. A name is matched only against block names, never
+against files. A <code>/</code> inside a block name is written <code>\/</code> in the path (<code>Outer/A\/B</code>; <code>--list-scopes</code> prints paths that
+way). A name that matches two blocks of one level is listed with <code>"ambiguous": true</code> and refused until one of them is
+renamed. A Model Reference whose file is not a model (not a JSON object, or malformed blocks) is an error, and is left
+out of <code>--list-scopes</code> with a note.</p>
+<p><strong>The part's ports.</strong> The Inports of the part are the program's inputs and its Outports are its outputs. For the PID
+example, the controller's Inports <code>r</code> and <code>y</code> are the inputs and its Outport <code>u</code> is the output labelled <code>u:1</code>. The
+interface is exported with the program as shown in <a href="../02-settings-and-program/#inputs" rel="nofollow ugc noopener noreferrer">Inputs</a>.</p>
+<p><strong>The step.</strong> A sampled part is generated with a step equal to its sample time, so the controller at <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.01</mn></mrow></math> s
+runs with <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>0.01</mn></mrow></math> s. The report says so, because the model's own step may be smaller (for the example, <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></mrow></math> s).
+A part without a sample time of its own uses the parent's fixed step, except inside an atomic subsystem that has a sample
+time: the engine runs every block in such a subsystem at that rate with its inputs sampled and held, so the part takes the
+nearest enclosing sample time (its own wins) and the report says which subsystem it comes from. A Model Reference inside
+such a subsystem is refused, because a scope on its own cannot reproduce that rate: scope the subsystem instead. The step
+is fixed when the code is generated: to change it, regenerate with <code>--step</code>.</p>
+<p><strong>Port types.</strong> The generator asks the compiled model for the type and width of each port. It runs the part and
+what feeds its inputs, not the whole model, so unrelated Co-Simulation blocks are not started; if that reduced model does
+not compile, it falls back to the whole model, which starts every block. Boolean and int32 ports are kept as such in the
+generated program.</p>
+<p><strong>The limitation.</strong> A continuous part (no sample time) holds its inputs over each solver step, as the engine does. In a
+closed loop with other continuous blocks, its result therefore agrees with the full model only to solver accuracy. It
+matches the full model exactly only when its inputs are sample-held, which is what a discrete controller gives you.</p>
+<p><strong>The IR</strong> records the part, for example (real values from the PID controller example, sorted keys):</p>
+<pre tabindex="0"><code class="language-json">"scope": {"atomic": true, "kind": "subsystem", "n_in": 2, "n_out": 1, "path": "Controller", "ts": 0.01}
+</code></pre>
+<h2 id="co-simulation-component-and-comparison-model">Co-simulation component and comparison model</h2>
+<p>A generated part is only useful if it behaves like the blocks it replaces. The co-simulation option makes the
+generated code a component that runs inside the original model, and writes a comparison model that runs the original
+blocks and the component side by side and checks them.</p>
+<p>Turn it on with <code>--cosim</code> on the command line, the target tab's checkbox, the <code>cosim</code> argument of MCP, or the <code>cosim</code>
+section of the model:</p>
+<pre tabindex="0"><code class="language-json">"codegen": {"languages": ["c", "rust"], "scope": "Controller",
+            "cosim": {"enabled": true, "protocol": "Text", "tolerance": 1e-9}}
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled</code></td>
+<td><code>true</code> writes the wrappers and the comparison model. Needs a scope other than <code>model</code></td>
+</tr>
+<tr>
+<td><code>protocol</code></td>
+<td><code>Binary</code> (the default for a new configuration) or <code>Text</code>: the <a href="../../co-simulation/" rel="nofollow ugc noopener noreferrer">co-simulation protocol</a> of the wrappers. A <code>cosim</code> object stored without it means <code>Text</code>. See <a href="#the-protocol-text-or-binary" rel="nofollow ugc noopener noreferrer">The protocol: Text or Binary</a></td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>the largest difference the comparison accepts, <math display="inline"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math> by default</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The wrappers.</strong> For each of C, Rust and Python among the languages, the generator writes a wrapper that serves the
+generated model through the existing co-simulation helpers: <code>&lt;prefix&gt;_cosim.c</code> (which includes the generated <code>&lt;prefix&gt;.c</code>,
+so the block compiles one source), <code>&lt;prefix&gt;_cosim.rs</code> (which includes the generated module) and <code>&lt;prefix&gt;_cosim.py</code>
+(which needs <code>simucraft</code> importable). The wrappers speak the Text or Binary protocol of the
+<a href="../../co-simulation/" rel="nofollow ugc noopener noreferrer">co-simulation guide</a>.</p>
+<p>The wrapper is <em>aligned</em>. Its first <code>step</code> (with <math display="inline"><mrow><mi>d</mi><mi>t</mi><mo>=</mo><mn>0</mn></mrow></math>) replies zeros. Each later <code>step</code> at time <math display="inline"><mrow><mi>t</mi></mrow></math> with input <math display="inline"><mrow><mi>u</mi></mrow></math>
+replies the generated model's output of that step, which is <math display="inline"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>h</mi><mo stretchy="false">)</mo></mrow></math> computed from <math display="inline"><mrow><mi>u</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>h</mi><mo stretchy="false">)</mo></mrow></math>. So the component has one
+step of delay between input and output, and it requires the communication step to equal the generated step <math display="inline"><mrow><mi>h</mi></mrow></math>; any
+other step is an error, replied already by <code>init</code>. This is exactly what a Zero-Order Hold on the part's inputs and a Unit
+Delay on its outputs do in the original, which is why the comparison is exact. For the same reason the component is
+<strong>not interchangeable with a normal co-simulation component</strong> (one that replies its initial outputs on the first step and
+then <math display="inline"><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> from <math display="inline"><mrow><mi>u</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math>): it is meant for the comparison, so add the delay to your own loop if you use it elsewhere.</p>
+<p><strong>The comparison model</strong> is written to <code>&lt;out_dir&gt;/&lt;prefix&gt;_compare.json</code>, in the output folder, next to the generated
+files (<code>codegen/</code> by default; the example writes <code>examples/codegen/</code>, which is git-ignored). It is generated, not
+committed, and it is never a hand-edited file. It holds:</p>
+<ul>
+<li>a <strong>Step</strong> stimulus from 0 to 1 at a tenth of the stop time, when the model has root Inports (it drives them in both
+paths);</li>
+<li>the rest of the parent model's settings (workspace, parameter overrides, CAD parameter files, data dictionary), with the
+simulation step set to <math display="inline"><mrow><mi>h</mi></mrow></math> (the component integrates and talks at exactly <math display="inline"><mrow><mi>h</mi></mrow></math>, so <code>--step</code> may differ from the model's
+step). File paths of the parent's blocks (Model Reference, Variant Model, file readers and writers, Co-Simulation source
+and environment) are rewritten to resolve from the output folder; a path outside the model's folder, or a Co-Simulation
+block that runs a command, is refused;</li>
+<li>one virtual Subsystem called <strong>Original</strong>: the parent model, with a Zero-Order Hold at the step <math display="inline"><mrow><mi>h</mi></mrow></math> on each input of the
+part and a Unit Delay with initial value 0 and step <math display="inline"><mrow><mi>h</mi></mrow></math> on each output;</li>
+<li>one virtual Subsystem per language, <strong>Generated (C)</strong>, <strong>Generated (Rust)</strong> and so on: the same parent model, with the part
+replaced by a Co-Simulation block that runs the wrapper, with communication step <math display="inline"><mrow><mi>h</mi></mrow></math>;</li>
+<li>for each language, a Sum <strong>Original - Generated (C)</strong> (the difference), a Scope <strong>Difference (C)</strong> and a Check Tracking
+<strong>Agreement (C)</strong> with <code>max_error</code> = the tolerance.</li>
+</ul>
+<p>The file carries <code>"generated_by": "simucraft irgen"</code>. A file without that marker is never overwritten, so a model you wrote
+yourself at that path is safe.</p>
+<p><strong>Open and run it.</strong> Open <code>codegen/&lt;prefix&gt;_compare.json</code> in the app, as for any model, and press Run (Ctrl+T). The Check
+Tracking blocks report whether each language agrees with the original within the tolerance. The same run is available
+to Claude through the MCP <code>simulate</code> tool, which returns the verification results. The Co-Simulation blocks build their
+wrapper with the local C compiler (<code>cc</code>) or Rust compiler (<code>rustc</code>).</p>
+<h3 id="the-protocol-text-or-binary">The protocol: Text or Binary</h3>
+<p>The wrappers and the comparison's Co-Simulation blocks talk over one of the two modes of the
+<a href="../../co-simulation/" rel="nofollow ugc noopener noreferrer">co-simulation protocol</a>: <strong>Text</strong> (a line of decimal numbers per message) or <strong>Binary</strong>
+(little-endian IEEE 754 doubles in frames). Choose it in the target tab (<em>Protocol</em>, next to the co-simulation checkbox), with
+<code>--cosim-protocol text|binary</code>, with the <code>cosim_protocol</code> argument of the MCP <code>generate_code</code> tool, or with
+<code>codegen.cosim.protocol</code> in the model. All four write the same value, which ends up in the <code>protocol</code> parameter of every
+Co-Simulation block of the comparison model, in the <code>cosim</code> part of the result and in the code generation report
+(<em>Comparison</em>, <em>Protocol</em>).</p>
+<ul>
+<li><strong>Binary</strong> is the default of a new configuration. It carries every bit of every double (a NaN's payload too), has no
+decimal formatting or parsing, so no locale or language runtime can change a number, and is faster.</li>
+<li><strong>Text</strong> stays for debugging: a log of the exchange can be read. It is exact too: every number is written as the
+shortest decimal that reads back as the same double.</li>
+<li>A model that stored a <code>cosim</code> object keeps its value. One written before the choice existed has no <code>protocol</code> key and
+stays <code>Text</code>; nothing changes silently. Choosing Binary is one click, or <code>"protocol": "Binary"</code>.</li>
+</ul>
+<p><strong>Both give the same numbers.</strong> The tests run a part that outputs 0.1-type decimals (0.1, 0.30000000000000004, 1/3), the
+largest and smallest doubles (1.7976931348623157e308, 1e-300, the smallest normal number), a subnormal (5e-324), -0.0, +inf, -inf and NaN, and passes the same values through its
+inputs. For C, Rust and Python the comparison model's outputs over Text and over Binary are identical bit for bit, and
+equal to the values that went in. Only a NaN's payload is not carried by Text (both ends still see a NaN).</p>
+<p><strong>Binary is not slower.</strong> The table is from a real run of <code>scripts/codegen_protocol_timing.py</code> on the development machine
+(median of 3 runs, the <code>pid_controller_codegen</code> example, scope <em>Controller</em>, 100 Hz; the build is not counted). <em>Comparison
+run</em> is the whole comparison model (original blocks, component and checks) at the example's own stop time of 10 s (1000
+exchanges) and at 200 s (20000 exchanges); <em>component alone</em> is 100000 exchanges with the generated component and nothing
+else. The figures are this machine's; the ratios are what to look at.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Comparison run, 1000 exchanges (Text / Binary)</th>
+<th>Comparison run, 20000 exchanges (Text / Binary)</th>
+<th>Component alone, 100000 exchanges (Text / Binary)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td>0.367 s / 0.328 s</td>
+<td>6.952 s / 6.734 s</td>
+<td>1.467 s / 1.205 s</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td>0.357 s / 0.324 s</td>
+<td>6.688 s / 6.521 s</td>
+<td>1.418 s / 1.157 s</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>0.453 s / 0.424 s</td>
+<td>7.424 s / 6.989 s</td>
+<td>1.920 s / 1.486 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The comparison run is dominated by the engine that evaluates the original blocks, so the whole run gains 2 to 11 percent; the
+exchange itself is 18 to 23 percent faster with Binary in every language.</p>
+<p><strong>What the comparison proves.</strong> For the same inputs, the generated part and the original blocks give the same outputs at
+every step, with the same one-step delay on both paths. So it shows that the generated part is block-for-block equal to
+the part it replaces, within the tolerance. It does not prove the closed loop <em>without</em> the delay: the comparison model
+adds the same delay to both paths, and that is not the loop you would run on the target. It also checks only the
+stimulus you run, so try a second stimulus (change the Step) before you trust the result.</p>
+<p><strong>Restrictions.</strong></p>
+<ul>
+<li>The scope must be at the top level of the model (<code>Controller</code>, not <code>Outer/Inner</code>), because the comparison model puts
+the part's Co-Simulation block at the top level.</li>
+<li>The ports must be scalar doubles: every input and output is one double signal (a Co-Simulation block has scalar double
+ports). Boolean and integer ports are refused: convert them inside the scope.</li>
+<li>The harness keeps a full copy of the parent model in each loop, so the whole parent runs; a parent with slow or
+side-effect blocks (other Co-Simulation components, file writers) runs them in every loop.</li>
+<li>The comparison needs a language with a wrapper (C, Rust or Python) among the generated languages; the C and Rust
+wrappers need <code>cc</code> and <code>rustc</code> to run.</li>
+<li>Co-simulation without a scope is refused: the error asks you to name a Subsystem or Model Reference.</li>
+</ul>
+<p><strong>FMU as a later target.</strong> The generated C is the basis for an FMI 3.0 FMU of the part, which other tools could run as a
+component. The FMU is not written in this version: it is planned as a later deployment target that uses the same generated
+code and the same comparison.</p>
+<hr/>
+<p><a href="../02-settings-and-program/" rel="nofollow ugc noopener noreferrer">&lt;- Previous: Settings and the generated program</a> · <a href="../" rel="nofollow ugc noopener noreferrer">Overview</a> · <a href="../04-supported-blocks/" rel="nofollow ugc noopener noreferrer">Next: Block support -&gt;</a></p>
+</div>
+<nav aria-label="Chapters" class="pager">
+<a class="button button-secondary" href="../02-settings-and-program/" rel="prev">Previous: Settings and the generated program</a><a class="button button-secondary" href="../04-supported-blocks/" rel="next">Next: Block support</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../../zh/docs/guides/code-generation/03-scope-and-co-simulation/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/code-generation/03-scope-and-co-simulation/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/code-generation/03-scope-and-co-simulation/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/code-generation/03-scope-and-co-simulation/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

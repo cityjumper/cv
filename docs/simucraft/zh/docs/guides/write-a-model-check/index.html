@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>编写模型检查 - SimuCraft 指南</title>
+<meta content="SimuCraft 的模型 linter 用来检查模型的结构问题。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/write-a-model-check" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/write-a-model-check" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/write-a-model-check" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/write-a-model-check" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/write-a-model-check" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/write-a-model-check" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/write-a-model-check" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="编写模型检查 - SimuCraft 指南" property="og:title"/>
+<meta content="SimuCraft 的模型 linter 用来检查模型的结构问题。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/write-a-model-check" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-verification">验证</a></li>
+<li aria-current="page" lang="zh">编写模型检查</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">编写模型检查</h1>
+<p class="lead" lang="zh">SimuCraft 的模型 linter 用来检查模型的结构问题。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/write-a-model-check/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/write-a-model-check/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/write-a-model-check/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/write-a-model-check/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#创建检查包">创建检查包</a></li>
+<li class="toc-2"><a href="#编写规则">编写规则</a></li>
+<li class="toc-3"><a href="#模型提供了什么">模型提供了什么</a></li>
+<li class="toc-3"><a href="#发现">发现</a></li>
+<li class="toc-3"><a href="#选项">选项</a></li>
+<li class="toc-2"><a href="#测试规则">测试规则</a></li>
+<li class="toc-2"><a href="#id-与前缀">id 与前缀</a></li>
+<li class="toc-2"><a href="#批准">批准</a></li>
+<li class="toc-2"><a href="#限制">限制</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>SimuCraft 的<a href="../model-linter/" rel="nofollow ugc noopener noreferrer">模型 linter</a> 用来检查模型的结构问题。你的团队有自己的规则：模块名要符合某种模式、没人该再使用的模块、增益必须来自有名字的变量。你只需用几行 Python 写出这样的规则，把它放在模型旁边的<strong>检查包</strong>里，它就会像内置规则一样在 Problems 面板、<code>simucraft lint</code> 和 CI 中运行。</p>
+<p>本指南介绍如何创建检查包、编写并测试规则，以及批准检查包。示例<a href="../../#example-model_checks_demo" rel="nofollow ugc noopener noreferrer">模型检查演示</a>带有一个包含五条规则的完整检查包。</p>
+<h2 id="创建检查包">创建检查包</h2>
+<pre tabindex="0"><code class="language-bash">simucraft checks new-pack checks/house-style --prefix EX --name house-style
+</code></pre>
+<p>这会创建一个尚不存在（或为空）的文件夹，并且绝不覆盖任何内容：</p>
+<pre tabindex="0"><code class="language-text">checks/house-style/
+  simucraft-pack.json               the manifest: name, prefix, rules, their levels and options
+  README.md                         what the pack is and how to use it
+  rules/block_name_length.py        a first rule, EX001
+  tests/test_block_name_length.py   its tests
+</code></pre>
+<p>第一条规则是可以直接运行的起点：它会对超过 32 个字符的模块名给出警告。你可以修改或删除它。</p>
+<p>接着，把该文件夹加入模型旁边的 <code>simucraft-lint.json</code>，然后审阅并批准检查包：</p>
+<pre tabindex="0"><code class="language-json">{"packs": ["checks/house-style"]}
+</code></pre>
+<pre tabindex="0"><code class="language-bash">simucraft checks approve house-style
+simucraft lint model.json
+</code></pre>
+<p>随时都可以再添加规则。规则 id 是该检查包前缀的下一个空闲编号，规则及其测试由同一个模板生成：</p>
+<pre tabindex="0"><code class="language-bash">simucraft checks new checks/house-style no-gain-literals
+</code></pre>
+<p><code>checks new</code> 接受检查包的文件夹，或在项目的 <code>simucraft-lint.json</code> 已列出它时接受它的名称。它会写出 <code>rules/no_gain_literals.py</code> 和 <code>tests/test_no_gain_literals.py</code>，并把规则加入清单。它从不覆盖文件。</p>
+<h2 id="编写规则">编写规则</h2>
+<p>规则是一个接收模型并返回发现列表的函数，用 <code>@rule(id, name, level, summary)</code> 注册：</p>
+<pre tabindex="0"><code class="language-python">from simucraft.lint import Finding, rule
+
+@rule("EX002", "forbidden-blocks", "warning", "No block of a forbidden or deprecated type is used.")
+def forbidden_blocks(m):
+    forbidden = set(m.options.get("blocks", []))
+    return [Finding("EX002", f"'{b['name']}' is a {b['type']} block, which the house style does not allow", path)
+            for path, b, _system in m.blocks() if b.get("type") in forbidden]
+</code></pre>
+<ul>
+<li><code>id</code> 是检查包的前缀加 3 或 4 位数字。<code>name</code> 为 1 到 64 个小写字母、数字和 <code>-</code>。<code>level</code> 是 <code>info</code>、<code>warning</code> 或 <code>error</code>：即默认级别，项目可以在 <code>simucraft-lint.json</code> 中更改。<code>summary</code> 是一句话。</li>
+<li>文件中的每条规则也必须列在 <code>simucraft-pack.json</code> 中，id 和名称相同。已注册但未列出、或已列出但未注册的规则，会使整个检查包出现 <code>SC802</code>。</li>
+<li>检查包只能导入自己的文件和 Python 标准库。<code>from simucraft.lint import Finding, rule, LintModel</code> 就是它从 SimuCraft 得到的全部内容。</li>
+</ul>
+<h3 id="模型提供了什么">模型提供了什么</h3>
+<p>参数是一个 <code>LintModel</code>。它读取模型的原始 JSON 并且从不编译，所以即使引擎会拒绝该模型，规则仍然可以运行。模型中格式错误的部分会被跳过，由内置规则 <code>SC001</code> 报告，而不是由你的规则报告。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>成员</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m.blocks()</code></td>
+<td>模型及其子系统中的每个模块，形式为 <code>(path, block, system)</code>。<code>path</code> 是模块的路径键：<code>"5"</code> 表示模块 5，<code>"5/2"</code> 表示子系统 5 内的模块 2。<code>block</code> 是模块的字典（<code>id</code>、<code>type</code>、<code>name</code>、<code>params</code>、<code>pos</code>，子系统还有 <code>subsystem</code>）。<code>system</code> 是包含它的 <code>{"blocks", "lines"}</code> 字典。</td>
+</tr>
+<tr>
+<td><code>m.walk()</code></td>
+<td>模型本身（<code>""</code>）和每个嵌套子系统（<code>"5/"</code>、<code>"5/2/"</code>）的 <code>(prefix, system)</code>。</td>
+</tr>
+<tr>
+<td><code>m.top_blocks</code></td>
+<td>仅顶层的模块。</td>
+</tr>
+<tr>
+<td><code>m.model</code></td>
+<td>读取到的模型字典：<code>sim</code>、<code>workspace</code>（工作区脚本的文本）、<code>data_dictionary</code> 等。</td>
+</tr>
+<tr>
+<td><code>m.options</code></td>
+<td>本规则的选项（见下文）。<code>m.option("name", default)</code> 读取其中一个。</td>
+</tr>
+<tr>
+<td><code>m.inputs_connected(system, block)</code>、<code>m.outputs_connected(system, block)</code>、<code>m.has_any_line(system, block)</code></td>
+<td>模块的哪些端口有连线。</td>
+</tr>
+<tr>
+<td><code>m.problems</code>、<code>m.loops</code></td>
+<td>被跳过的格式错误部分，以及代数环（除非调用方计算了它们，否则为 <code>None</code>）。</td>
+</tr>
+</tbody>
+</table></div>
+<p>模块参数和模型文件中一样是文本：增益的 <code>K</code> 是 <code>"Kp"</code> 或 <code>"2.5"</code>，复选框是 <code>"true"</code>。linter 不知道工作区变量的值，所以规则能看出增益用了 <code>Kp</code>，却不知道 <code>Kp</code> 是多少。如果需要表达式中的名称，请用 <code>ast.parse</code> 读取（示例就是这样做的）；切勿使用 <code>eval</code>。</p>
+<p>内置规则使用的 <code>m.cls(block)</code> 和 <code>m.ports(block)</code> 对检查包不可用，因为检查包不能导入应用程序。请改为读取模块的 <code>type</code> 和 <code>params</code>。</p>
+<h3 id="发现">发现</h3>
+<pre tabindex="0"><code class="language-python">Finding("EX002", "the message", "5/2")
+</code></pre>
+<ul>
+<li>第一个参数是规则的 id。<code>rule</code> 和 <code>source</code>（<code>pack:&lt;name&gt;</code>）由 SimuCraft 根据注册信息自行设置，所以一个发现永远不能冒充另一条规则。</li>
+<li>消息是纯文本。它会显示在 Problems 面板中，也由 <code>simucraft lint</code> 打印，所以要说明哪里不对以及该怎么做。</li>
+<li>第三个参数是<strong>模块路径</strong>（<code>"5/2"</code>）：Problems 面板用它来指向该模块，包括子系统内的模块。针对整个模型的发现可以省略它。</li>
+<li>发现可以设置 <code>level="info"</code> 或 <code>"warning"</code>，使其低于规则的级别，但不能更高。检查包不能提供修复。</li>
+<li>模型没有问题时返回空列表。一个检查包最多保留 5000 条发现。</li>
+</ul>
+<h3 id="选项">选项</h3>
+<p>有设置项的规则在清单中声明它及其默认值：</p>
+<pre tabindex="0"><code class="language-json">{"id": "EX001", "name": "block-name-pattern", "level": "warning", "file": "rules/naming.py",
+ "summary": "Block names match a naming pattern.",
+ "options": {"pattern": "^[A-Z][A-Za-z0-9 ]*$"}}
+</code></pre>
+<p>并从 <code>m.options</code> 读取：</p>
+<pre tabindex="0"><code class="language-python">pattern = re.compile(m.options.get("pattern", "^[A-Z]"))
+</code></pre>
+<p>项目在 <code>simucraft-lint.json</code> 的 <code>options</code> 映射中覆盖它，键可以是规则 id、<code>&lt;pack&gt;/&lt;rule name&gt;</code> 或规则名称：</p>
+<pre tabindex="0"><code class="language-json">{"options": {"EX001": {"pattern": "^[A-Z][a-z]+$"}}}
+</code></pre>
+<p><code>m.options</code> 只包含本规则已声明的选项，默认值和项目的值已合并：已声明的选项始终存在。清单中未声明的键不会传给规则，并产生警告 <code>SC804</code>。值可以是任何 JSON 值（数字、列表、字符串），所以请检查你拿到的是什么。</p>
+<h2 id="测试规则">测试规则</h2>
+<p><code>simucraft.lint.testing</code> 在模型上运行规则并检查发现。<code>new-pack</code> 和 <code>new</code> 写出的测试就使用它：</p>
+<pre tabindex="0"><code class="language-python">from pathlib import Path
+from simucraft.lint.testing import Pack, assert_blocks, assert_silent, block, model, subsystem
+
+PACK = Pack(Path(__file__).resolve().parent.parent)    # the folder with simucraft-pack.json
+
+def test_fires_on_a_forbidden_block():
+    found = PACK.run("EX002", model([block(1, "Derivative", "Rate"), block(2, "Gain", "Amp")]))
+    assert_blocks(found, "1")                           # exactly one finding, on block 1
+
+def test_reads_the_blocks_option():
+    m = model([block(1, "Scope", "Output Scope")])
+    assert_blocks(PACK.run("EX002", m, blocks=["Scope"]), "1")
+    assert_silent(PACK.run("EX002", m, blocks=[]))
+</code></pre>
+<ul>
+<li><code>model(blocks, lines)</code>、<code>block(id, type, name, **params)</code>、<code>subsystem(id, name, blocks, lines)</code> 和 <code>line((id, port), (id, port))</code> 用来构造模型。<code>load_model(path)</code> 读取模型文件。</li>
+<li><code>PACK.run(rule, model, **options)</code> 按 id 或名称运行一条规则，清单中的默认选项会被关键字参数改写。<code>PACK.run_all(model)</code> 运行所有规则。清单中未声明的选项在这里是错误。</li>
+<li>结果是一个 <code>Found</code>，包含 <code>rule</code>、<code>level</code>、<code>message</code> 和 <code>block</code>。</li>
+<li><code>assert_blocks(found, "1", "5/2")</code> 检查发现恰好位于这些模块上。<code>assert_silent(found)</code> 检查没有任何发现。</li>
+</ul>
+<p>该辅助模块使用与真实 lint 运行相同的运行器，在单独的 Python 进程中、基于文件副本运行规则，所以在这里通过的规则在 IDE 中表现相同。它还会报告抛出错误的规则，以及已注册但未列入清单的规则。</p>
+<p>在你自己的终端中用 pytest 运行测试：</p>
+<pre tabindex="0"><code class="language-bash">python -B -m pytest -p no:cacheprovider checks/house-style/tests
+</code></pre>
+<p><strong>这会绕过批准。</strong> <code>simucraft.lint.testing</code> 会立即运行检查包的代码，就像运行你自己的测试文件一样。只用于你自己写的或读过的检查包；绝不要对别人的、你没有审阅过的检查包使用。IDE、<code>simucraft lint</code> 和 MCP 服务器从不使用它。<code>-B</code> 和 <code>-p no:cacheprovider</code> 可以让 <code>__pycache__</code> 和 <code>.pytest_cache</code> 不出现在检查包文件夹里，而真实的 lint 运行会拒绝它们（<code>SC802</code>）；该辅助模块会忽略这些文件夹，使你的测试照常运行，但提交之前请删除它们。</p>
+<p>要像 SimuCraft 那样运行检查包的测试，请使用 <code>checks test</code>：</p>
+<pre tabindex="0"><code class="language-bash">simucraft checks test house-style
+</code></pre>
+<p>它要求检查包已列入 <code>simucraft-lint.json</code> 并已获批准，因为它会运行检查包的代码。它在已批准文件的校验副本上运行 pytest，<code>--confcutdir</code> 指向检查包，不使用配置文件和缓存，所以不会读取检查包以外的任何内容，也不会向其中写入任何内容。测试通过时退出码为 0，测试失败或检查包未获批准时为 1。测试是清单中 <code>tests</code> 所列的文件（默认为 <code>tests/test_*.py</code>）。运行 <code>simucraft</code> 的 Python 中必须已安装 pytest。</p>
+<h2 id="id-与前缀">id 与前缀</h2>
+<p>每个检查包都有一个由 2 到 6 个大写字母组成的<strong>前缀</strong>（<code>EX</code>、<code>ACME</code>），其规则 id 是前缀加 3 或 4 位数字（<code>EX001</code>）。<code>SC</code>、<code>MC</code> 和 <code>RT</code> 属于 SimuCraft，检查包不能使用，已是 SimuCraft 检查的规则 id 会被拒绝。同一项目中的两个检查包不能共用一个前缀。前缀只是单个项目内的命名空间；检查包的身份是它的名称和内容。</p>
+<p>选择一个能让团队看出发现来自何处的前缀，并为每个主题保留一个范围（<code>EX001</code> 到 <code>EX009</code> 用于命名，<code>EX010</code> 到 <code>EX019</code> 用于结构），这样 id 的含义就不会改变。</p>
+<h2 id="批准">批准</h2>
+<p>检查包是代码，所以只有在你批准了这些确切的字节之后，SimuCraft 才会运行它：</p>
+<pre tabindex="0"><code class="language-bash">simucraft checks list              # the packs of the project and whether each is approved
+simucraft checks approve house-style
+simucraft checks revoke house-style
+</code></pre>
+<p><code>checks approve</code> 会在你的终端显示代码和文件，并要求你输入一个随机码。脚本或助手没有终端，无法批准。任何文件改动一个字节、增加或删除一个文件，检查包都会再次询问，所以应当先编辑、测试，然后只批准一次。在此之前，检查包会给出 <code>SC801</code>（错误）且不会运行；你只是打开的项目绝不会运行它的检查包。</p>
+<p>SimuCraft 自带 <code>examples</code> 文件夹中的检查包（其摘要列在 SimuCraft 的清单里）无需批准。该文件夹位于源码检出和应用程序包中，不在 pip wheel 里。你自己的检查包始终需要批准。检查包如何运行、退出码，以及 CI 任务如何运行已批准的检查包，请见<a href="../model-linter/#check-packs-and-trust" rel="nofollow ugc noopener noreferrer">检查包与信任</a>。<code>SC801</code> 到 <code>SC807</code> 的含义见<a href="../model-checks-reference/" rel="nofollow ugc noopener noreferrer">模型检查参考</a>。</p>
+<h2 id="限制">限制</h2>
+<ul>
+<li>检查包最多运行 10 秒，包含 Python 启动时间。更慢的规则会使检查包以 <code>SC805</code> 停止；请让规则只遍历一次模块。</li>
+<li>规则看到的是模型的 JSON，而不是编译后的模型：没有端口尺寸、数据类型或采样时间，也没有工作区变量的值。</li>
+<li>检查包包含 <code>.py</code>、<code>.json</code>、<code>.md</code> 和 <code>.txt</code> 文件，最多 2000 个文件和 16 MB，且没有符号链接。</li>
+<li>批准是授权同意，不是沙箱。已批准的检查包以你的权限运行，所以只批准你读过的代码。</li>
+</ul>
+</div>
+<nav aria-label="验证中的更多指南" class="pager">
+<a class="button button-secondary" href="../model-linter/" rel="prev">上一篇：模型 linter</a><a class="button button-secondary" href="../code-checks/" rel="next">下一篇：代码检查</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/write-a-model-check/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/write-a-model-check/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/write-a-model-check/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/write-a-model-check/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

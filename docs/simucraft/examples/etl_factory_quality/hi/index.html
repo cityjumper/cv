@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>फ़ैक्टरी सेंसर डेटा: गुणवत्ता जाँच, जोड़ और सारांश - SimuCraft उदाहरण</title>
+<meta content="Three machines on a factory floor log their load, temperature and vibration every 10 s into the SQLite file data/factory.db: 1083 measurement rows in all. Some temperature readings are missing. This pipeline reads the rows with a Query Table, rejects the rows without a temperature, adds each machine's name, summarises every machine and writes the result to CSV. The rejects go to a second CSV, so nothing is dropped silently." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/hi" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="फ़ैक्टरी सेंसर डेटा: गुणवत्ता जाँच, जोड़ और सारांश - SimuCraft उदाहरण" property="og:title"/>
+<meta content="Three machines on a factory floor log their load, temperature and vibration every 10 s into the SQLite file data/factory.db: 1083 measurement rows in all. Some temperature readings are missing. This pipeline reads the rows with a Query Table, rejects the rows without a temperature, adds each machine's name, summarises every machine and writes the result to CSV. The rejects go to a second CSV, so nothing is dropped silently." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/etl_factory_quality/hi" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../hi/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../hi/ide/">IDE</a>
+<a aria-current="true" href="../../../hi/examples/">उदाहरण</a>
+
+<a href="../../../hi/languages/">भाषाएँ</a>
+<a href="../../../hi/docs/">दस्तावेज़</a>
+<a href="../../../hi/about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रंब" class="breadcrumb">
+<ol>
+<li><a href="../../../hi/examples/">उदाहरण</a></li>
+<li><a href="../../../hi/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Factory sensor data: quality check, join and summary</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">फ़ैक्टरी सेंसर डेटा: गुणवत्ता जाँच, जोड़ और सारांश</h1>
+<div class="lead" lang="hi"><p>फ़ैक्टरी फ़्लोर पर तीन मशीनें हर 10 s पर अपना लोड, तापमान और कंपन <code>data/factory.db</code> नाम की SQLite फ़ाइल में दर्ज करती हैं: कुल 1083 माप पंक्तियाँ। कुछ तापमान रीडिंग गायब हैं। यह पाइपलाइन <a href="../../../hi/docs/#blocks" rel="nofollow ugc noopener noreferrer">Query Table</a> से पंक्तियाँ पढ़ती है, बिना तापमान वाली पंक्तियाँ अस्वीकार करती है, हर मशीन का नाम जोड़ती है, हर मशीन का सारांश बनाती है और परिणाम CSV में लिखती है। अस्वीकृत पंक्तियाँ दूसरी CSV में जाती हैं, ताकि कुछ भी चुपचाप न छूटे।</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>मध्यम</span>
+</p>
+<dl class="field-list">
+<div><dt>समूह</dt><dd><a href="../../../hi/examples/#g-etl">ETL</a></dd></div>
+<div><dt>डोमेन</dt><dd class="chips" lang="en"><span class="chip">ETL</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="etl_factory_quality.json" href="../model.json">मॉडल JSON डाउनलोड करें</a>
+<a class="button button-secondary" href="simucraft://example/open?name=etl_factory_quality">SimuCraft में खोलें</a>
+<span class="hint">SimuCraft इंस्टॉल होना चाहिए; उदाहरण खोलने से पहले वह पूछता है। SimuCraft में: सहायता &gt; उदाहरण, या फ़ाइल &gt; खोलें <code>examples/etl_factory_quality.json</code>।</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_factory_quality-diagram-dark.webp"/> <img alt="मॉडल का ब्लॉक डायग्राम: Factory sensor data: quality check, join and summary" decoding="async" fetchpriority="high" height="362" loading="eager" src="../../../static/gallery/etl_factory_quality-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    मॉडल का ब्लॉक डायग्राम, जैसा SimuCraft उसे बनाता है (कमिट 8ef9658)।
+    <a class="only-light" href="../../../static/gallery/etl_factory_quality-diagram-light.webp">पूरे आकार का डायग्राम खोलें</a><a class="only-dark" href="../../../static/gallery/etl_factory_quality-diagram-dark.webp">पूरे आकार का डायग्राम खोलें</a> </figcaption>
+</figure>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="hi">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>ब्लॉक</th>
+<th>मॉडल</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Measurements</em> (Query Table)</td>
+<td><code>SELECT machine_id, t, load_kw, temperature_c, vibration_mm_s FROM measurements ORDER BY machine_id, t</code></td>
+</tr>
+<tr>
+<td><em>Check temperature</em> (Data Quality)</td>
+<td>नियम <code>not_null(temperature_c)</code>; आउटपुट 1 = पास हुई पंक्तियाँ, आउटपुट 2 = अस्वीकृत पंक्तियाँ जिनमें <code>_rule</code> कॉलम है, आउटपुट 3 = गिनती <code>[passed, rejected]</code></td>
+</tr>
+<tr>
+<td><em>Machines</em> (Query Table)</td>
+<td><code>SELECT id, name, kind FROM machines</code></td>
+</tr>
+<tr>
+<td><em>Add machine</em> (Join)</td>
+<td><code>machine_id = id</code>, left join: हर माप अपनी पंक्ति रखता है, भले ही मशीन सूची में न हो</td>
+</tr>
+<tr>
+<td><em>Per machine</em> (Aggregate)</td>
+<td><code>name</code> के अनुसार समूह; <code>samples = count(*)</code>, <code>mean_temperature_c = round(avg(temperature_c), 2)</code>, <code>max_temperature_c</code>, <code>max_vibration_mm_s</code></td>
+</tr>
+<tr>
+<td><em>Summary CSV</em>, <em>Rejects CSV</em> (Write Table)</td>
+<td><code>out/factory_quality_summary.csv</code> और <code>out/factory_quality_rejects.csv</code></td>
+</tr>
+<tr>
+<td><em>Passed / rejected</em> (Display)</td>
+<td>आउटपुट 3 से गिनती</td>
+</tr>
+</tbody>
+</table></div>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">गणितीय पृष्ठभूमि</h2>
+<p>डेटा गुणवत्ता नियम हर पंक्ति <math display="inline"><mrow><mi>r</mi></mrow></math> पर एक विधेय (predicate) <math display="inline"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo></mrow></math> है। कोई पंक्ति तब पास होती है जब हर नियम सत्य हो। यहाँ एक ही नियम है, "तापमान मौजूद है": <math display="inline"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">[</mo><mspace></mspace><msub><mtext>temperature</mtext><mi>r</mi></msub><mo>≠</mo><mtext>NULL</mtext><mspace></mspace><mo stretchy="false">]</mo></mrow></math>। SQL के तीन-मानी तर्क (three-valued logic) में गायब मान न सत्य होता है न असत्य, इसलिए नियम उसे विफलता मानता है, और पंक्ति अस्वीकृत आउटपुट में जाती है।</p>
+<p>सारांश एक group-by एग्रीगेट है। मशीन <math display="inline"><mrow><mi>m</mi></mrow></math> के लिए, पास हुए नमूनों <math display="inline"><mrow><mi>i</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub></mrow></math> के साथ:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mover><mi>T</mi><mo stretchy="true">¯</mo></mover><mi>m</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mo stretchy="false">|</mo><msub><mi>S</mi><mi>m</mi></msub><mo stretchy="false">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub></mrow></munder><msub><mi>T</mi><mrow><mi>m</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><mspace></mspace><msubsup><mi>T</mi><mi>m</mi><mrow><mo>max</mo></mrow></msubsup><mo>=</mo><msub><mo>max</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub></mrow></msub><msub><mi>T</mi><mrow><mi>m</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow></math></div>
+<p>जाँच के दो आउटपुट इनपुट को विभाजित करते हैं: हर पंक्ति इनमें से ठीक एक में जाती है, इसलिए <math display="inline"><mrow><mn>1071</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>1083</mn></mrow></math>।</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">परिणाम</h2>
+<p>मॉडल चलाने पर प्रति मशीन सारांश यह है:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>मशीन</th>
+<th>नमूने</th>
+<th>औसत तापमान (degC)</th>
+<th>अधिकतम तापमान (degC)</th>
+<th>अधिकतम कंपन (mm/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compressor C-301</td>
+<td>357</td>
+<td>40.05</td>
+<td>49.381</td>
+<td>5.711</td>
+</tr>
+<tr>
+<td>Fan F-201</td>
+<td>357</td>
+<td>34.63</td>
+<td>40.984</td>
+<td>2.456</td>
+</tr>
+<tr>
+<td>Pump P-101</td>
+<td>357</td>
+<td>38.41</td>
+<td>47.024</td>
+<td>2.996</td>
+</tr>
+</tbody>
+</table></div>
+<p>Display पर <strong>1071 passed</strong> और <strong>12 rejected</strong> दिखता है। 12 अस्वीकृत पंक्तियाँ प्रति मशीन चार हैं (मशीन आईडी 1, 2 और 3)। उदाहरण के लिए, मशीन 1 का तापमान 440 s, 2980 s और 3040 s पर गायब है।</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_factory_quality-plot-dark.webp"/> <img alt="Factory sensor data: quality check, join and summary के सिमुलेशन रन के सिग्नलों का प्लॉट" decoding="async" height="300" loading="lazy" src="../../../static/gallery/etl_factory_quality-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">एक वास्तविक रन का प्लॉट (0.29 सेकंड), कमिट 8ef9658 पर SimuCraft से बनाया गया।</figcaption>
+</figure>
+<h3 id="run-values-h">सिमुलेशन रन के मान (स्वतः बने)</h3>
+<div aria-label="सिमुलेशन रन के मान" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">सिग्नल</th><th scope="col">अंतिम</th><th scope="col">न्यूनतम</th><th scope="col">अधिकतम</th></tr></thead>
+<tbody>
+<tr><th scope="row">counts[0]</th><td>1071</td><td>1071</td><td>1071</td></tr>
+<tr><th scope="row">counts[1]</th><td>12</td><td>12</td><td>12</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">आज़माएँ</h2>
+<ol>
+<li>मॉडल चलाएँ। <code>out/factory_quality_summary.csv</code> और <code>out/factory_quality_rejects.csv</code> खोलें (<code>out/</code> फ़ोल्डर मॉडल के फ़ोल्डर में बनता है)।</li>
+<li>अस्वीकृत पंक्तियों वाली फ़ाइल खोलें। हर पंक्ति का <code>_rule</code> कॉलम <code>not_null(temperature_c)</code> पर सेट होगा।</li>
+<li><em>Check temperature</em> में नई लाइन पर दूसरा नियम जोड़ें: <code>range(vibration_mm_s, 0, 5)</code>। फिर से चलाएँ और Display पर नई गिनती पढ़ें। जो पंक्ति दोनों नियम फ़ेल करे, उसे उस पहले नियम के अंतर्गत दर्ज किया जाता है जिस पर वह फ़ेल हुई।</li>
+<li><em>Machines</em> में <code>machines</code> क्वेरी खोलें और तीनों नाम पढ़ें। जॉइन हर पंक्ति में <code>name</code> जोड़ता है, और सारांश में हर नाम के लिए एक पंक्ति होती है। <em>Add machine</em> को inner join (<em>How</em> = <code>inner</code>) में बदलें, ताकि दिखे कि सूची में न होने वाली मशीन की पंक्तियाँ रखे जाने की बजाय बाहर हो जाती हैं।</li>
+<li>सारांश की तुलना सीधी क्वेरी से करें, उदाहरण के लिए <code>sqlite3 data/factory.db</code> में वही <code>GROUP BY</code> जो टेस्ट इस्तेमाल करता है (<code>examples/tests/test_etl_examples.py</code>)। टेस्ट CSV की तुलना उसी क्वेरी से करता है।</li>
+</ol>
+<p><strong>टेस्ट:</strong> <code>examples/tests/test_etl_examples.py</code>।</p>
+<p>ब्लॉक और उनके पीछे की विक्रेता अवधारणाओं के लिए <a href="../../../hi/docs/guides/etl/" rel="nofollow ugc noopener noreferrer">ETL गाइड</a> देखें।</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">संदर्भ</h2>
+<ul>
+<li>R. Kimball और J. Caserta, <em>The Data Warehouse ETL Toolkit</em>, Wiley, 2004: सफ़ाई और एकीकरण के चरण</li>
+<li><a href="https://www.sqlite.org/lang_select.html" rel="nofollow ugc noopener noreferrer">SQLite query language: SELECT</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Three-valued_logic" rel="nofollow ugc noopener noreferrer">Three-valued logic (Wikipedia)</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">उपयोग किए गए ब्लॉक</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../hi/docs/#blocks">Aggregate</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Data Quality</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Display</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Join</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Query Table</a></li><li><a class="chip" href="../../../hi/docs/#blocks">Write Table</a></li> </ul>
+</section>
+<nav aria-label="ETL में और उदाहरण" class="pager">
+<a class="button button-secondary" href="../../etl_heater_measured_vs_model/hi/" rel="next">अगला: Heater step test: measured data against a first-order model</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

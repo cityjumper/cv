@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Rust में कंपोनेंट लिखना - SimuCraft गाइड</title>
+<meta content="Rust कंपोनेंट एक Cargo पैकेज है जो crate simucraft-component इस्तेमाल करता है, cargo test से टेस्ट होता है, और उसी simucraft component कमांड से सत्यापित, चलाया और प्रकाशित होता है जिनसे Python या Julia कंपोनेंट।" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/rust-component-sdk" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-component-sdk" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/rust-component-sdk" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/rust-component-sdk" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/rust-component-sdk" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/rust-component-sdk" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/rust-component-sdk" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="hi_IN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Rust में कंपोनेंट लिखना - SimuCraft गाइड" property="og:title"/>
+<meta content="Rust कंपोनेंट एक Cargo पैकेज है जो crate simucraft-component इस्तेमाल करता है, cargo test से टेस्ट होता है, और उसी simucraft component कमांड से सत्यापित, चलाया और प्रकाशित होता है जिनसे Python या Julia कंपोनेंट।" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/rust-component-sdk" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft का लोगो: सिग्नल वायर से बना अक्षर S, जो नीले ब्लॉक से नारंगी ब्लॉक तक जाता है, डायग्राम ग्रिड की पृष्ठभूमि पर।" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="मुख्य नेविगेशन">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">उदाहरण</a>
+
+<a href="../../../languages/">भाषाएँ</a>
+<a aria-current="true" href="../../">दस्तावेज़</a>
+<a href="../../../about/">परिचय</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="ब्रेडक्रम्ब" class="breadcrumb">
+<ol>
+<li><a href="../../">दस्तावेज़</a></li>
+<li><a href="../../#group-extending-simucraft">SimuCraft का विस्तार</a></li>
+<li aria-current="page" lang="hi">Rust में कंपोनेंट लिखना</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="hi">Rust में कंपोनेंट लिखना</h1>
+<p class="lead" lang="hi">Rust कंपोनेंट एक Cargo पैकेज है जो crate simucraft-component इस्तेमाल करता है, cargo test से टेस्ट होता है, और उसी simucraft component कमांड से सत्यापित, चलाया और प्रकाशित होता है जिनसे Python या Julia कंपोनेंट।</p></header>
+<nav aria-label="पेज की भाषा" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/rust-component-sdk/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/rust-component-sdk/" hreflang="zh" lang="zh">中文</a></li><li><span aria-current="page" class="chip" lang="hi">हिन्दी</span></li><li><a class="chip" href="../../../../es/docs/guides/rust-component-sdk/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/rust-component-sdk/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>इस पेज पर</summary>
+<ul lang="hi">
+<li class="toc-2"><a href="#एक-कंपोनेंट-शुरू-करें">एक कंपोनेंट शुरू करें</a></li>
+<li class="toc-2"><a href="#एक-स्टेटलेस-कंपोनेंट">एक स्टेटलेस कंपोनेंट</a></li>
+<li class="toc-2"><a href="#एक-डिस्क्रीट-कंपोनेंट">एक डिस्क्रीट कंपोनेंट</a></li>
+<li class="toc-2"><a href="#choices-groups-और-hooks">Choices, groups और hooks</a></li>
+<li class="toc-3"><a href="#choices-enumerations">Choices (enumerations)</a></li>
+<li class="toc-3"><a href="#groups-enabled_if-और-widget">Groups, enabled_if और widget</a></li>
+<li class="toc-3"><a href="#the-check-hook">The check hook</a></li>
+<li class="toc-3"><a href="#the-states-hook">The states hook</a></li>
+<li class="toc-3"><a href="#आधिकारिक-rust-जुड़वाँ-टेम्पलेट-के-रूप-में">आधिकारिक Rust जुड़वाँ टेम्पलेट के रूप में</a></li>
+<li class="toc-2"><a href="#प्रिंटिंग">प्रिंटिंग</a></li>
+<li class="toc-2"><a href="#कंपोनेंट-कैसे-टेस्ट-होते-हैं">कंपोनेंट कैसे टेस्ट होते हैं</a></li>
+<li class="toc-2"><a href="#dependencies-और-cargo">Dependencies और Cargo</a></li>
+<li class="toc-2"><a href="#मॉडल-में-कंपोनेंट-का-इस्तेमाल">मॉडल में कंपोनेंट का इस्तेमाल</a></li>
+<li class="toc-2"><a href="#विज़ार्ड-और-एडिटर">विज़ार्ड और एडिटर</a></li>
+<li class="toc-2"><a href="#कमांड">कमांड</a></li>
+<li class="toc-2"><a href="#सुरक्षा">सुरक्षा</a></li>
+<li class="toc-2"><a href="#समस्याएँ">समस्याएँ</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="hi">
+<p>Rust कंपोनेंट एक Cargo पैकेज है जो crate <code>simucraft-component</code> इस्तेमाल करता है, <code>cargo test</code> से टेस्ट होता है, और उसी <code>simucraft component</code> कमांड से सत्यापित, चलाया और प्रकाशित होता है जिनसे Python या Julia कंपोनेंट। Rust <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python कंपोनेंट SDK</a> की तीसरी भाषा है: मेनिफ़ेस्ट, वैलिडेटर, रेफ़रेंस डेटासेट और रजिस्ट्री वही हैं। वैलिडेटर एक ही है (Python), इसलिए Rust कंपोनेंट को वही फ़ैसला मिलता है जो <a href="../component-validation/" rel="nofollow ugc noopener noreferrer">कंपोनेंट सत्यापित करना</a> में बताया गया है।</p>
+<p>आपको <code>cargo</code> वाला Rust टूलचेन चाहिए, 1.74 या बाद का (<a href="https://rustup.rs" rel="nofollow ugc noopener noreferrer">https://rustup.rs</a>)। SimuCraft वही <code>cargo</code> इस्तेमाल करता है जो उसे मिलता है (या <code>SIMUCRAFT_CARGO</code>)। वह आपके लिए टूलचेन नहीं चुनता: कंपोनेंट को जो वर्शन चाहिए वह <em>न्यूनतम</em> Rust वर्शन है (<code>Cargo.toml</code> में <code>rust-version</code>, जो मेनिफ़ेस्ट में <code>language_version</code> के रूप में दर्शाया जाता है), और कोई भी नया टूलचेन उसे बना सकता है। गायब टूलचेन Environments टैब (<strong>Tools &gt; Environments…</strong>) में उसके <code>rustup toolchain install</code> कमांड के साथ दिखता है, या <code>simucraft env doctor</code> से; देखें <a href="../environments/" rel="nofollow ugc noopener noreferrer">Julia, Rust और C के लिए एनवायरनमेंट</a>।</p>
+<p>कंपोनेंट लिखने और टेस्ट करने के लिए केवल Cargo (<code>cargo test</code>) चाहिए। फ़ोल्डर बनाना, सत्यापित करना, लॉक करना और प्रकाशित करना <code>simucraft component</code> कमांड या IDE से होता है।</p>
+<p>बाकी भाषाओं की तरह यहाँ भी दो रूप हैं:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>रूप</th>
+<th>किसके लिए</th>
+<th>उदाहरण</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>स्टेटलेस</td>
+<td>बिना स्मृति वाला सूत्र: आउटपुट केवल वर्तमान इनपुट पर निर्भर करता है</td>
+<td><code>examples/components/wind-chill-rs</code></td>
+</tr>
+<tr>
+<td>डिस्क्रीट</td>
+<td>स्टेट वाला फ़िल्टर, कंट्रोलर या एस्टिमेटर, जो हर sample time पर एक बार आगे बढ़ता है</td>
+<td><code>examples/components/low-pass-rs</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="एक-कंपोनेंट-शुरू-करें">एक कंपोनेंट शुरू करें</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component init my-gain --language rust
+uv run python -m simucraft component validate my-gain
+uv run python -m simucraft component test my-gain
+</code></pre>
+<p><code>init</code> एक ऐसा फ़ोल्डर बनाता है जो दोनों जाँच तुरंत पास कर लेता है:</p>
+<pre tabindex="0"><code class="language-text">my-gain/
+  manifest.yaml
+  rust/Cargo.toml            # the package my_gain, its dependencies and the path of the SDK crate
+  rust/Cargo.lock            # the dependencies, pinned by Cargo
+  rust/src/lib.rs            # the component
+  rust/src/main.rs           # two lines: the entry point of the program SimuCraft runs
+  rust/tests/component.rs    # the component's own tests (cargo test)
+  references/cases.csv       # the expected outputs, written by running the code
+  docs/README.md             # generated from the manifest
+  .gitignore
+</code></pre>
+<p><code>component test</code> रेफ़रेंस डेटासेट चलाता है, फिर पैकेज का <code>cargo test --locked</code>:</p>
+<pre tabindex="0"><code class="language-text">  PASS cases (4 rows, version 1)
+  PASS rust/tests/example_call
+local/my-gain 0.1.0: tests passed (1 reference dataset, 1 test)
+</code></pre>
+<p>स्टेट वाले डिस्क्रीट कंपोनेंट के लिए <code>--kind class</code> और कंपोनेंट id चुनने के लिए <code>--id org/name</code> इस्तेमाल करें। आप IDE में <strong>New Component</strong> विज़ार्ड भी इस्तेमाल कर सकते हैं और <em>Language</em> को Rust पर सेट कर सकते हैं (देखें "The wizard and the editor")।</p>
+<p>पहली बार चलाने पर SDK crate और आपका कोड compile होते हैं। इसमें 10 से 20 सेकंड लगते हैं। बाद के रन नतीजा दोबारा इस्तेमाल करते हैं। सब कुछ एक cache फ़ोल्डर में बनता है (<code>~/.cache/simucraft/components/...</code>, या मॉडल के लिए उसका <code>.simucraft/build</code> फ़ोल्डर), कभी कंपोनेंट के भीतर नहीं, इसलिए फ़ोल्डर साफ़ रहता है और केवल-पढ़ने योग्य (read-only) हो सकता है।</p>
+<h2 id="एक-स्टेटलेस-कंपोनेंट">एक स्टेटलेस कंपोनेंट</h2>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::prelude::*;
+
+pub struct WindChill;
+
+impl Component for WindChill {
+    const SPEC: Spec = Spec {
+        type_name: "Wind Chill (Rust)",
+        category: "Weather",
+        description: "Perceived temperature of cold air that moves (Environment Canada formula, ...)",
+        inputs: &amp;[Port::new("T", "degC", "Air temperature"), Port::new("v", "km/h", "Wind speed")],
+        outputs: &amp;[Port::new("y", "degC", "Perceived temperature")],
+        params: &amp;[ParamSpec::real("k", 0.3965).help("Model coefficient of the T*v^0.16 term").min(0.0)],
+        execution: Execution::Stateless,
+    };
+
+    fn output(p: &amp;Params, _x: &amp;[f64], u: &amp;[f64], _t: f64) -&gt; Vec&lt;f64&gt; {
+        let w = u[1].powf(0.16);
+        vec![13.12 + 0.6215 * u[0] - 11.37 * w + p["k"] * u[0] * w]
+    }
+}
+</code></pre>
+<p>और <code>rust/src/main.rs</code>:</p>
+<pre tabindex="0"><code class="language-rust">simucraft_component::main!(wind_chill_rs::WindChill);
+</code></pre>
+<ul>
+<li>कंपोनेंट एक ऐसा type है जो <code>Component</code> लागू करता है। <code>SPEC</code> एक constant है: पोर्ट, पैरामीटर और कंपोनेंट कैसे चलता है। यहाँ कोई macro जादू या code generation नहीं है: विवरण एक डेटा है जिसे आप पढ़ सकते हैं।</li>
+<li><code>Port::new(name, unit, description)</code>। unit सादा टेक्स्ट है (<code>"degC"</code>, <code>"km/h"</code>, कोई न होने पर <code>""</code>); validator उसे SimuCraft की unit शब्दावली से मिलाता है (<code>C401</code>, <code>C402</code>)।</li>
+<li>पैरामीटर संख्याएँ, पूर्णांक या बूलियन हैं, जो <code>ParamSpec::real(name, default)</code>, <code>::integer(name, default)</code> और <code>::boolean(name, default)</code> से बनते हैं, फिर <code>.help(..)</code> (हर पैरामीटर को एक चाहिए), <code>.unit(..)</code>, <code>.min(..)</code>, <code>.max(..)</code>, <code>.step(..)</code> और <code>.label(..)</code>।</li>
+<li><code>output(p, x, u, t)</code> हर आउटपुट पोर्ट के लिए एक संख्या, क्रम में, लौटाता है। <code>p["k"]</code> एक पैरामीटर को संख्या के रूप में, <code>p.int("n")</code> एक पूर्णांक और <code>p.bool("on")</code> एक flag देता है। कोई ऐसा नाम माँगना जिसे कंपोनेंट घोषित नहीं करता, panic करता है: टाइपो पहले टेस्ट में दिख जाता है।</li>
+<li><code>u</code> इनपुट का slice है, <code>inputs</code> के क्रम में। <code>x</code> स्टेट है (यहाँ खाली) और <code>t</code> समय।</li>
+<li><code>main!</code> में crate का नाम <code>Cargo.toml</code> का package नाम है। वही path मेनिफ़ेस्ट के <code>entry</code> के रूप में दर्ज होता है, <code>crate:Type</code> रूप में (<code>wind_chill_rs:WindChill</code>)।</li>
+</ul>
+<h2 id="एक-डिस्क्रीट-कंपोनेंट">एक डिस्क्रीट कंपोनेंट</h2>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::prelude::*;
+
+pub struct LowPass;
+
+impl Component for LowPass {
+    const SPEC: Spec = Spec {
+        type_name: "Low Pass (Rust)",
+        category: "Filters",
+        description: "First-order discrete low-pass filter: y[k+1] = y[k] + alpha*(u[k] - y[k]).",
+        inputs: &amp;[Port::new("u", "m", "Signal to smooth")],
+        outputs: &amp;[Port::new("y", "m", "Smoothed signal")],
+        params: &amp;[
+            ParamSpec::real("alpha", 0.2).help("Smoothing factor: 1 passes the input on, 0 holds the output").min(0.0).max(1.0),
+            ParamSpec::real("x0", 0.0).unit("m").help("Initial output"),
+        ],
+        execution: Execution::Discrete { sample_time: 0.1, states: 1, feedthrough: false },
+    };
+
+    fn init(p: &amp;Params) -&gt; Vec&lt;f64&gt; { vec![p["x0"]] }
+    fn output(_p: &amp;Params, x: &amp;[f64], _u: &amp;[f64], _t: f64) -&gt; Vec&lt;f64&gt; { vec![x[0]] }
+    fn step(p: &amp;Params, x: &amp;[f64], u: &amp;[f64], _t: f64) -&gt; Vec&lt;f64&gt; { vec![x[0] + p["alpha"] * (u[0] - x[0])] }
+}
+</code></pre>
+<ul>
+<li>स्टेट एक <code>Vec&lt;f64&gt;</code> है। <code>init(p)</code> प्रारंभिक स्टेट लौटाता है, <code>step(p, x, u, t)</code> समय <code>t</code> पर sample के बाद की स्टेट (हर sample time पर एक बार बुलाया जाता है), <code>output(p, x, u, t)</code> आउटपुट।</li>
+<li><code>Execution::Discrete { sample_time, states, feedthrough }</code> पैरामीटर <code>sample_time</code> जोड़ता है (इसे खुद घोषित न करें)। <code>states</code> स्टेट का आकार है: जब <code>init</code> कोई दूसरा आकार लौटाए, तो विवरण अस्वीकार होता है। <code>feedthrough: false</code> बताता है कि <code>output</code>, <code>u</code> नहीं पढ़ता।</li>
+<li><code>Execution::Continuous { states, feedthrough }</code> के साथ <code>derivative(p, x, u, t)</code> विवरण और टेस्ट में आता है, पर मॉडल में अभी नहीं चल सकता (दूसरी भाषाओं की तरह)।</li>
+<li><code>init</code>, <code>step</code> और <code>derivative</code> के डिफ़ॉल्ट हैं (<code>init</code> खाली स्टेट लौटाता है, <code>step</code> <code>x</code> को बिना बदले लौटाता है)।</li>
+</ul>
+<p>केवल स्केलर पोर्ट समर्थित हैं (वे प्रकार जो Model Reference वैसे भी पास कर सकता है)। पैरामीटर संख्याएँ, पूर्णांक, बूलियन और choices (नीचे) हैं। टेक्स्ट और ऐरे पैरामीटर और vector पोर्ट अभी समर्थित नहीं हैं; वे बाद में आएँगे।</p>
+<h2 id="choices-groups-और-hooks">Choices, groups और hooks</h2>
+<h3 id="choices-enumerations">Choices (enumerations)</h3>
+<p>Choice एक ऐसा पैरामीटर है जो नामित विकल्पों की सूची में से एक लेता है:</p>
+<pre tabindex="0"><code class="language-rust">const ANTI_WINDUP: &amp;[&amp;str] = &amp;["conditional", "clamp"];
+
+params: &amp;[
+    ParamSpec::choice("anti_windup", ANTI_WINDUP, 0)     // the default is an index: 0, "conditional"
+        .help("What the integrator does while the output is saturated")
+        .group("Output saturation")
+        .enabled_if("limit_output"),
+],
+</code></pre>
+<ul>
+<li><code>ParamSpec::choice(name, options, default)</code>। डिफ़ॉल्ट सूची में एक <strong>इंडेक्स</strong> है। मेनिफ़ेस्ट नाम (<code>default: conditional</code>) और सूची (<code>options</code>) दिखाता है।</li>
+<li>कंपोनेंट <strong>0-आधारित इंडेक्स</strong> को एक संख्या के रूप में देखता है। उसे <code>p.index("anti_windup")</code> (एक <code>usize</code>) से पढ़ें और उसी पर शाखा बनाएँ: <code>if p.index("anti_windup") == 1 { /* clamp */ }</code>। नाम गणित तक कभी नहीं पहुँचता।</li>
+<li>मान दो जगहों में से एक से आता है, और दोनों का अर्थ एक ही है:
+<ul>
+<li>JSON-lines RPC (<code>component test</code> harness और एडिटर का पूर्वावलोकन) विकल्प का <strong>नाम</strong> (<code>"clamp"</code>) या सीमा के भीतर एक पूरा <strong>इंडेक्स</strong> (<code>1</code>) लेता है। और कुछ भी एक त्रुटि उत्तर है जो विकल्प गिनाता है: <code>parameter anti_windup must be one of conditional, clamp, got "x"</code>;</li>
+<li>एक Model Reference (co-simulation) <strong>इंडेक्स</strong> भेजता है। टेक्स्ट protocol केवल संख्याएँ ले जाता है, इसलिए SimuCraft <em>Component parameters</em> में नाम (<code>anti_windup = "clamp"</code>) को प्रोग्राम शुरू होने से पहले उसके इंडेक्स में बदल देता है। सूची के बाहर की संख्या एक त्रुटि के साथ रन रोक देती है।</li>
+</ul>
+</li>
+<li><code>describe</code> ऐसी choice को अस्वीकार करता है जिसके कोई विकल्प नहीं, जिसका कोई विकल्प दो बार आता है, या जिसका डिफ़ॉल्ट सूची से बाहर है।</li>
+</ul>
+<h3 id="groups-enabled_if-और-widget">Groups, enabled_if और widget</h3>
+<p>तीन वैकल्पिक संकेत बताते हैं कि एक पैरामीटर Properties पैनल में कहाँ दिखे। हर एक खाली रहता है जब तक आप उसे न दें:</p>
+<ul>
+<li><code>.group("Gains")</code>: वह सेक्शन जिसके अंतर्गत पैरामीटर सूचीबद्ध होता है।</li>
+<li><code>.enabled_if("limit_output")</code>: कंपोनेंट के एक बूलियन पैरामीटर का नाम। फ़ील्ड केवल तब संपादित होता है जब वह चालू हो।</li>
+<li><code>.widget("slider")</code>: संपादन का widget। न दिए जाने पर डिफ़ॉल्ट widget इस्तेमाल होता है।</li>
+</ul>
+<p>वे मेनिफ़ेस्ट की पैरामीटर प्रविष्टियों में (<code>group</code>, <code>enabled_if</code>, <code>widget</code>) लिखे जाते हैं, और ड्रिफ़्ट जाँच उन्हें विवरण के बाकी हिस्से की तरह मिलाती है।</p>
+<h3 id="the-check-hook">The check hook</h3>
+<p><code>check</code> उन पैरामीटर मानों को अस्वीकार करता है जिनके साथ गणित नहीं चल सकता। उसका डिफ़ॉल्ट सब कुछ स्वीकार करता है।</p>
+<pre tabindex="0"><code class="language-rust">fn check(p: &amp;Params) -&gt; Result&lt;(), String&gt; {
+    if p["N"] &lt; 1.0 {
+        return Err("N must be at least 1".to_string());
+    }
+    Ok(())
+}
+</code></pre>
+<p>इसे <code>init</code>, <code>output</code>, <code>step</code> और <code>derivative</code> से <strong>पहले</strong> पैरामीटरों के साथ बुलाया जाता है। RPC उत्तर में संदेश ही त्रुटि है; मॉडल में प्रोग्राम शुरू नहीं होता और संदेश दिखता है। इसे उन नियमों के लिए इस्तेमाल करें जिन्हें <code>min</code> या <code>max</code> नहीं बता सकते, जैसे <code>lower</code> का <code>upper</code> से बड़ा न होना, या Nyquist आवृत्ति से नीचे का cutoff।</p>
+<h3 id="the-states-hook">The states hook</h3>
+<p>जब स्टेट की संख्या किसी पैरामीटर पर निर्भर करती है, तो <code>states</code> लिखें। उसका डिफ़ॉल्ट घोषित <code>states</code> है।</p>
+<pre tabindex="0"><code class="language-rust">fn states(p: &amp;Params) -&gt; usize {
+    let order = p["order"] as usize;     // a value check refuses gives a size too, so the function is total
+    2 * order.div_ceil(2)                // two delays per second-order section
+}
+</code></pre>
+<p><code>init</code> को उतनी ही संख्याएँ लौटानी चाहिए जितनी <code>states(p)</code> उन पैरामीटरों के लिए देता है जिनके साथ वह बुलाया गया, और <code>step</code> व <code>derivative</code> उतनी ही संख्याएँ पाते हैं। मेनिफ़ेस्ट अब भी डिफ़ॉल्ट पैरामीटरों पर आकार घोषित करता है (<code>Execution::Discrete</code> में <code>states: 4</code>)।</p>
+<h3 id="आधिकारिक-rust-जुड़वाँ-टेम्पलेट-के-रूप-में">आधिकारिक Rust जुड़वाँ टेम्पलेट के रूप में</h3>
+<p><a href="../component-collection/" rel="nofollow ugc noopener noreferrer">संग्रह</a> के दो कंपोनेंट Rust में लिखे हैं, इस सेक्शन की सुविधाओं के साथ:</p>
+<ul>
+<li><code>components/pid-rs</code>: <code>anti_windup</code> choice, <code>group</code>, <code>enabled_if</code>, sliders, और एक <code>check</code> जो एक गैर-finite gain, <code>N</code> 1 से कम, और <code>lower</code> का <code>upper</code> से बड़ा होना अस्वीकार करता है।</li>
+<li><code>components/butterworth-rs</code>: एक डिस्क्रीट Butterworth low-pass फ़िल्टर, जिसका <code>states</code> <code>order</code> का अनुसरण करता है, और <code>order</code> (1 से 10 तक एक पूर्ण संख्या) और Nyquist आवृत्ति से नीचे के cutoff के लिए <code>check</code>।</li>
+</ul>
+<p>दोनों में <code>unsafe</code> कोड नहीं है। किसी कंट्रोलर या स्टेट वाले फ़िल्टर के लिए इन्हें शुरुआती बिंदु के रूप में कॉपी करें।</p>
+<h2 id="प्रिंटिंग">प्रिंटिंग</h2>
+<p>मॉडल में प्रोग्राम का standard output co-simulation protocol <strong>ही</strong> है, इसलिए कंपोनेंट में <code>println!</code> उसे खराब कर देता है। <code>log!</code> से छापें, जो standard error पर लिखता है:</p>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::log;
+log!("alpha = {}, state = {:?}", p["alpha"], x);
+</code></pre>
+<p>SimuCraft वह दिखाता है जो कंपोनेंट standard error पर लिखता है। (<code>component test</code> के तहत एक भटका <code>println!</code> हानिरहित है, क्योंकि हर उत्तर में एक marker होता है, पर उस पर भरोसा न करें।)</p>
+<h2 id="कंपोनेंट-कैसे-टेस्ट-होते-हैं">कंपोनेंट कैसे टेस्ट होते हैं</h2>
+<p><code>component test</code> फ़ोल्डर को सत्यापित करता है, प्रोग्राम एक बार बनाता है (<code>cargo build --release --locked</code>), उसे उसके <code>--rpc</code> मोड में शुरू करता है, जाँचता है कि मेनिफ़ेस्ट वही है जो कोड बताता है, हर रेफ़रेंस डेटासेट चलाता है, और फिर <code>cargo test --locked</code>।</p>
+<p>रेफ़रेंस डेटासेट सीधे गणित को बुलाते हैं: <code>output</code> और, हर sample hit पर, <code>step</code>, बिना co-simulation देरी के। इसलिए डेटासेट का अर्थ Rust, Julia और Python कंपोनेंट में एक ही है, और <code>component test --update</code> <code>y:</code> कॉलम को उसी तरह कोड से दोबारा लिखता है। नियम स्पेसिफ़िकेशन के हैं (<code>docs/marketplace/COMPONENT_SPEC.md</code>, सेक्शन 8)। फ़ोल्डर के टेस्ट <code>rust/tests</code> की फ़ाइलें हैं (<code>validation.tests: rust/tests</code>)।</p>
+<p><code>rust/tests/component.rs</code> का उदाहरण टेस्ट कंपोनेंट को स्पष्ट इनपुट के साथ बुलाता है। अपेक्षित संख्याएँ वही हैं जो फ़ाइल लिखते समय कोड ने गणना की थी। जब आप कोड बदलें, तो उन्हें संपादित करें। <code>simucraft_component::testing</code> में सहायक फ़ंक्शन हैं:</p>
+<pre tabindex="0"><code class="language-rust">use simucraft_component::{assert_close, testing};
+
+let p = testing::params::&lt;LowPass&gt;(&amp;[("alpha", 0.5)]);       // the others keep their defaults
+let x = testing::step::&lt;LowPass&gt;(&amp;p, &amp;testing::init::&lt;LowPass&gt;(&amp;p), &amp;[1.0], 0.0);
+assert_close!(x, [0.5]);                                       // numbers or slices; the tolerance defaults to 1e-9
+</code></pre>
+<p>विफल टेस्ट <code>FAIL rust/tests/&lt;name&gt;</code> के रूप में panic संदेश के साथ दिखता है; compile त्रुटि cargo के संदेश वाला एक विफल केस है। SDK के अपने टेस्ट हैं (<code>cd python/src/simucraft/component/rust/simucraft-component &amp;&amp; cargo test</code>)।</p>
+<h2 id="dependencies-और-cargo">Dependencies और Cargo</h2>
+<p>Rust कंपोनेंट एक Cargo पैकेज है। उसकी निर्भरताएँ <code>rust/Cargo.toml</code> (<code>[dependencies]</code>) में हैं और <code>rust/Cargo.lock</code> में पिन हैं। मेनिफ़ेस्ट का <code>requires</code> उन्हें <code>name</code> या <code>name@version</code> के रूप में दर्शाता है, <code>simucraft-component</code> को छोड़कर (अंतर <code>C807</code> है; <code>Cargo.toml</code> के बिना सूची <code>C808</code> है)। केवल crates.io निर्भरताएँ सूचीबद्ध की जा सकती हैं: <code>path</code>, <code>git</code> या कोई दूसरी registry निर्भरता <code>C807</code> है, ताकि प्रकाशित कंपोनेंट कहीं भी बने। <code>language_version</code> न्यूनतम Rust वर्शन है और <code>Cargo.toml</code> के <code>rust-version</code> को दर्शाता है; अगर वे अलग हैं तो validator चेतावनी देता है (<code>C809</code>)।</p>
+<p>एडिटर से, <code>component set-deps</code> से, या <code>cargo add</code> से crate जोड़ें और फिर उसे <code>requires</code> में कॉपी करें। <code>component lock</code> <code>cargo generate-lockfile</code> चलाता है (या <code>cargo update --workspace</code>, जो पहले से पिन वर्शन रखता है), और हर build <code>--locked</code> इस्तेमाल करता है, इसलिए कंपोनेंट चलते समय कुछ भी resolve या लिखा नहीं जाता: पुरानी <code>Cargo.lock</code> एक त्रुटि है जो यह कहती है।</p>
+<p>SDK crate SimuCraft के साथ आता है। <code>Cargo.toml</code> उस तक एक path dependency के ज़रिए पहुँचता है:</p>
+<pre tabindex="0"><code class="language-toml">[dependencies]
+simucraft-component = { path = "../../../../python/src/simucraft/component/rust/simucraft-component" }
+</code></pre>
+<p>यह path मशीन और उस SimuCraft का है जिसने फ़ोल्डर बनाया। अगर आप फ़ोल्डर हटाते हैं या किसी दूसरे SimuCraft से खोलते हैं, तो build यह बताता है और <code>simucraft component lock</code> path को उस SimuCraft पर इंगित करता है जिसे आप चलाते हैं। crate अभी crates.io पर नहीं है।</p>
+<h2 id="मॉडल-में-कंपोनेंट-का-इस्तेमाल">मॉडल में कंपोनेंट का इस्तेमाल</h2>
+<p>Rust कंपोनेंट एक मॉडल में <strong>Model Reference</strong> ब्लॉक के रूप में चलता है, <em>Execution</em> = <strong>Co-simulation</strong> के साथ। उसकी <em>Model file</em> कंपोनेंट फ़ोल्डर है।</p>
+<ul>
+<li>Library से कंपोनेंट खींचें। SimuCraft एक Model Reference रखता है, जिसमें फ़ोल्डर, पोर्ट की संख्या और communication step (कंपोनेंट का sample time) पहले से सेट होते हैं। <em>Component parameters</em> <code>name = value</code> पंक्तियाँ हैं जो डिफ़ॉल्ट की जगह लेती हैं, जिनमें workspace variables की अनुमति है: <code>alpha = alpha_f</code>।</li>
+<li>कंपोनेंट अपने आप में एक प्रोग्राम के रूप में चलता है, जिसे Cargo मॉडल के <code>.simucraft/build</code> फ़ोल्डर में बनाता है, SimuCraft के Rust co-simulation bridge के ज़रिए। मॉडल अब भी SimuCraft चलाता है: कोई नया ब्लॉक या नया runtime नहीं। यह केवल इसी मशीन पर चलता है (Docker या रिमोट होस्ट पर नहीं), क्योंकि SDK एक path dependency है।</li>
+<li>प्रोग्राम के तीन मोड हैं: <code>--rpc</code> के साथ यह वह JSON-lines protocol देता है जिसका SimuCraft के टूल उपयोग करते हैं; बिना किसी आर्गुमेंट के यह co-simulation टेक्स्ट protocol बोलता है (और <code>SIMUCRAFT_DCP_PORT</code> सेट होने पर DCP); <code>main!</code> बस यही करता है।</li>
+<li>उसके आउटपुट उसके इनपुट से एक communication step पीछे रहते हैं, जैसा हर co-simulated ब्लॉक के लिए होता है। एक डिस्क्रीट कंपोनेंट उन sample steps को लेता है जो पिछले communication step में आए, फिर अपना आउटपुट लौटाता है; बिना स्टेट वाला कंपोनेंट इनपुट से तुरंत गणना करता है, इसलिए वह <code>f(u(t - h))</code> आउटपुट करता है। बिना feedthrough वाला डिस्क्रीट कंपोनेंट, जिसकी communication step उसके sample time के बराबर है, अपने रेफ़रेंस डेटासेट की संख्याएँ ठीक वैसी ही देता है। देखें <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">को-सिमुलेशन</a>।</li>
+</ul>
+<p>उदाहरण मॉडल <a href="../../../../examples/rust_components/hi/" rel="nofollow ugc noopener noreferrer">rust_components.json</a> है।</p>
+<p>Model Reference choice पैरामीटर उनके विकल्प इंडेक्स के रूप में भेजता है (ऊपर "Choices" देखें)। जो अभी नहीं करता: इनलाइन execution (कंपोनेंट कोई मॉडल फ़ाइल नहीं है), ऐसे पोर्ट जो स्केलर नहीं हैं, टेक्स्ट और ऐरे पैरामीटर, complex values, और निरंतर-समय कंपोनेंट।</p>
+<h2 id="विज़ार्ड-और-एडिटर">विज़ार्ड और एडिटर</h2>
+<p><strong>New Component</strong> विज़ार्ड के Kind सेक्शन में <em>Language</em> का विकल्प है। Rust के साथ वह Rust कोड, <code>Cargo.toml</code> और <code>tests/component.rs</code> लिखता है, और उसका पूर्वावलोकन उन्हें दिखाता है। टेस्ट के पूर्वावलोकन की संख्याएँ फ़ोल्डर बनने के समय गणना होती हैं, क्योंकि पूर्वावलोकन Cargo शुरू नहीं करता। vector पोर्ट या टेक्स्ट पैरामीटर को एक संदेश के साथ अस्वीकार किया जाता है जो यह कहता है।</p>
+<p>कंपोनेंट एडिटर वही दिखाता है जो स्टेटस एक Rust कंपोनेंट के लिए कहता है: <em>Dependencies (cargo)</em>, लॉक की पंक्ति (<code>in Cargo.toml / resolved in Cargo.lock</code>), <em>Edit in code</em> (<code>impl Component</code> पर <code>lib.rs</code> खोलता है), नई टेस्ट फ़ाइलें (<code>rust/tests/&lt;name&gt;.rs</code>, जिन्हें cargo अपने आप पाता है), और वही रेफ़रेंस पंक्तियाँ जो Python के लिए हैं।</p>
+<h2 id="कमांड">कमांड</h2>
+<p>कमांड वही हैं जो <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python में कंपोनेंट लिखना</a> में हैं। अंतर:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>कमांड</th>
+<th>Rust के लिए</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component init DIR --language rust</code></td>
+<td>एक Rust कंपोनेंट (cargo चाहिए)। यह हमेशा लॉक होता है, इसलिए <code>--no-lock</code> अनदेखा होता है</td>
+</tr>
+<tr>
+<td><code>component lock [PATH]</code></td>
+<td>SDK path को इस SimuCraft पर इंगित करता है, फिर <code>cargo generate-lockfile</code> या <code>cargo update --workspace</code></td>
+</tr>
+<tr>
+<td><code>component set-deps PATH --spec FILE|-</code></td>
+<td><code>cargo add</code> और <code>cargo remove</code>, फिर <code>requires</code></td>
+</tr>
+<tr>
+<td><code>component add-test PATH [--name N]</code></td>
+<td><code>rust/tests/&lt;name&gt;.rs</code> एक <code>#[test]</code> ढाँचे के साथ</td>
+</tr>
+<tr>
+<td><code>component test PATH</code></td>
+<td>रेफ़रेंस डेटासेट, फिर <code>cargo test --locked</code></td>
+</tr>
+<tr>
+<td><code>component publish PATH --registry DIR</code></td>
+<td>फ़ोल्डर को, <code>Cargo.toml</code> और <code>Cargo.lock</code> सहित, पैक करता है (<code>target/</code> फ़ोल्डर छोड़ दिया जाता है)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="सुरक्षा">सुरक्षा</h2>
+<p>Rust कंपोनेंट कोड है, और उसकी हर crate निर्भरता भी। <code>validate</code>, <code>inspect</code> और <code>docs</code> उसे कभी build या चलाते नहीं। <code>test</code>, <code>publish</code>, एडिटर का स्टेटस और कंपोनेंट इस्तेमाल करने वाला मॉडल <code>cargo build</code> चलाते हैं, और <strong>निर्भरताओं के <code>build.rs</code> स्क्रिप्ट और procedural macros build के समय चलते हैं</strong>; फिर प्रोग्राम चलता है। वह एक अलग प्रोग्राम है, जो component isolation (ADR 0016) की ओर एक कदम है, पर यह sandbox नहीं है: वह आपकी फ़ाइलें पढ़ और लिख सकता है। केवल उन कंपोनेंट को चलाएँ जिन पर आप भरोसा करते हैं, और जिसका आप नहीं जानते उसका <code>Cargo.lock</code> देखें।</p>
+<h2 id="समस्याएँ">समस्याएँ</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>संदेश</th>
+<th>कारण और क्या करें</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rust components needs `cargo`, which was not found</code></td>
+<td>Rust इंस्टॉल करें (<a href="https://rustup.rs" rel="nofollow ugc noopener noreferrer">https://rustup.rs</a>) या <code>SIMUCRAFT_CARGO</code> सेट करें</td>
+</tr>
+<tr>
+<td><code>has no Cargo.lock</code></td>
+<td><code>simucraft component lock</code> चलाएँ</td>
+</tr>
+<tr>
+<td><code>the lock file ... needs to be updated but --locked was passed</code></td>
+<td>लॉक के बाद <code>Cargo.toml</code> बदला है। <code>simucraft component lock</code> चलाएँ</td>
+</tr>
+<tr>
+<td><code>the path of simucraft-component in Cargo.toml ... is not this SimuCraft's SDK</code></td>
+<td>फ़ोल्डर कहीं और ले जाया गया या बनाया गया। <code>simucraft component lock</code> चलाएँ</td>
+</tr>
+<tr>
+<td><code>the execution declares 2 state(s) but init returned 1</code></td>
+<td><code>Execution::Discrete</code> में <code>states</code> और <code>init</code> के vector की लंबाई एक ही होनी चाहिए</td>
+</tr>
+<tr>
+<td><code>the component has no parameter "alpa"</code></td>
+<td><code>p["..."]</code> या <code>testing::params</code> में एक नाम जिसे <code>SPEC</code> घोषित नहीं करता</td>
+</tr>
+<tr>
+<td><code>parameter anti_windup must be one of conditional, clamp, got "x"</code></td>
+<td>एक choice को ऐसा नाम दिया गया जो उसकी सूची में नहीं है (या इंडेक्स सीमा से बाहर)। विकल्पों में से एक इस्तेमाल करें</td>
+</tr>
+<tr>
+<td><code>the choice "mode" lists "a" twice</code> / <code>the default of the choice "mode" is index 2 but there are 2 option(s)</code></td>
+<td><code>options</code> सूची या <code>ParamSpec::choice</code> का डिफ़ॉल्ट इंडेक्स ठीक करें</td>
+</tr>
+<tr>
+<td><code>C807 requires disagrees with the project file's dependencies</code></td>
+<td><code>requires</code> और <code>Cargo.toml</code> अलग हैं, या कोई निर्भरता crates.io से नहीं है। उन्हें एक ही सूची बनाएँ</td>
+</tr>
+<tr>
+<td><code>C809 language_version differs ...</code></td>
+<td><code>language_version</code> को <code>Cargo.toml</code> के <code>rust-version</code> जैसा बनाएँ</td>
+</tr>
+<tr>
+<td><code>a Model Reference passes scalar signals</code></td>
+<td>एक पोर्ट vector है। कंपोनेंट को मॉडल में रखने के लिए स्केलर पोर्ट इस्तेमाल करें</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<nav aria-label="SimuCraft का विस्तार में और गाइड" class="pager">
+<a class="button button-secondary" href="../julia-component-sdk/" rel="prev">पिछला: Julia में कंपोनेंट लिखना</a><a class="button button-secondary" href="../c-component-sdk/" rel="next">अगला: C में कंपोनेंट लिखना</a></nav>
+<p class="hint">यह गाइड SimuCraft के कमिट 6462bda के दस्तावेज़ीकरण का हिस्सा है। ऐप में यही गाइड सहायता, फिर दस्तावेज़ीकरण में मिलते हैं।</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft मार्केटप्लेस। सत्यापन के नतीजे और तुलनाएँ वैसे ही दिखाई जाती हैं जैसे प्लेटफ़ॉर्म ने दर्ज किए; कोई रेटिंग नहीं है।</p>
+<nav aria-label="फ़ुटर">
+
+
+
+</nav>
+<nav aria-label="भाषा" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/rust-component-sdk/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/rust-component-sdk/" hreflang="zh" lang="zh">中文</a></li>
+<li><span aria-current="true" lang="hi">हिन्दी</span></li>
+<li><a href="../../../../es/docs/guides/rust-component-sdk/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/rust-component-sdk/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

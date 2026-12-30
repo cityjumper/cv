@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Registro de un ciclo de conducción: de Excel a un lazo de velocidad y de vuelta a una base de datos - ejemplos de SimuCraft</title>
+<meta content="A drive cycle is kept in the Excel file data/drive_cycle.xlsx (sheet cycle): a speed reference speed_ref and a load torque load against time, 10 rows in all. A speed loop follows the reference. The run is logged back into a table, the tracking error is derived and summarised, and one row per run is written to a DuckDB file. The run summaries are kept in the table runs of out/drive_cycle_runs.duckdb, keyed by run." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/es" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Registro de un ciclo de conducción: de Excel a un lazo de velocidad y de vuelta a una base de datos - ejemplos de SimuCraft" property="og:title"/>
+<meta content="A drive cycle is kept in the Excel file data/drive_cycle.xlsx (sheet cycle): a speed reference speed_ref and a load torque load against time, 10 rows in all. A speed loop follows the reference. The run is logged back into a table, the tracking error is derived and summarised, and one row per run is written to a DuckDB file. The run summaries are kept in the table runs of out/drive_cycle_runs.duckdb, keyed by run." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/etl_drive_cycle_log/es" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../es/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../es/ide/">IDE</a>
+<a aria-current="true" href="../../../es/examples/">Ejemplos</a>
+
+<a href="../../../es/languages/">Lenguajes</a>
+<a href="../../../es/docs/">Documentación</a>
+<a href="../../../es/about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../../es/examples/">Ejemplos</a></li>
+<li><a href="../../../es/examples/#g-etl">ETL</a></li>
+<li aria-current="page" lang="en">Drive cycle log: from Excel to a speed loop and back to a database</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Registro de un ciclo de conducción: de Excel a un lazo de velocidad y de vuelta a una base de datos</h1>
+<div class="lead" lang="es"><p>Un ciclo de conducción se guarda en el archivo de Excel <code>data/drive_cycle.xlsx</code> (hoja <code>cycle</code>): una referencia de velocidad
+<code>speed_ref</code> y un par de carga <code>load</code> frente a <code>time</code>, 10 filas en total. Un lazo de velocidad sigue la referencia. La
+ejecución se registra de nuevo en una tabla, se calcula y resume el error de seguimiento, y se escribe una fila por
+ejecución en un archivo DuckDB. Los resúmenes de las ejecuciones se guardan en la tabla <code>runs</code> de
+<code>out/drive_cycle_runs.duckdb</code>, con clave <code>run</code>.</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>Intermedio</span>
+</p>
+<dl class="field-list">
+<div><dt>Grupo</dt><dd><a href="../../../es/examples/#g-etl">ETL</a></dd></div>
+<div><dt>Dominios</dt><dd class="chips" lang="en"><span class="chip">Continuous</span><span class="chip">ETL</span><span class="chip">Math Operations</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="etl_drive_cycle_log.json" href="../model.json">Descargar el modelo en JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=etl_drive_cycle_log">Abrir en SimuCraft</a>
+<span class="hint">Requiere tener SimuCraft instalado; le pregunta antes de abrir el ejemplo. En SimuCraft: Ayuda &gt; Ejemplos, o Archivo &gt; Abrir <code>examples/etl_drive_cycle_log.json</code>.</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_drive_cycle_log-diagram-dark.webp"/> <img alt="Diagrama de bloques del modelo: Drive cycle log: from Excel to a speed loop and back to a database" decoding="async" fetchpriority="high" height="242" loading="eager" src="../../../static/gallery/etl_drive_cycle_log-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    El diagrama de bloques del modelo, tal como lo dibuja SimuCraft (commit 8ef9658).
+    <a class="only-light" href="../../../static/gallery/etl_drive_cycle_log-diagram-light.webp">Abrir el diagrama a tamaño completo</a><a class="only-dark" href="../../../static/gallery/etl_drive_cycle_log-diagram-dark.webp">Abrir el diagrama a tamaño completo</a> </figcaption>
+</figure>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../zh/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="es">
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Modelo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Drive cycle</em> (Read Table)</td>
+<td><code>data/drive_cycle.xlsx</code>, hoja <code>cycle</code></td>
+</tr>
+<tr>
+<td><em>Cycle signals</em> (Table To Signals)</td>
+<td>columna de tiempo <code>time</code>; columnas <code>speed_ref</code> y <code>load</code>, interpoladas en cada paso</td>
+</tr>
+<tr>
+<td><em>Error</em> (Sum)</td>
+<td><code>speed_ref - speed</code></td>
+</tr>
+<tr>
+<td><em>Speed PI</em> (PID Controller)</td>
+<td><math display="inline"><mrow><mi>P</mi><mo>=</mo><mn>2</mn></mrow></math>, <math display="inline"><mrow><mi>I</mi><mo>=</mo><mn>4</mn></mrow></math>, <math display="inline"><mrow><mi>D</mi><mo>=</mo><mn>0</mn></mrow></math></td>
+</tr>
+<tr>
+<td><em>Torque</em> (Sum)</td>
+<td>salida del PI menos <code>load</code></td>
+</tr>
+<tr>
+<td><em>Motor</em> (Transfer Fcn)</td>
+<td><math display="inline"><mrow><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mstyle></mrow></math>, con <code>tau = 0.6</code> s</td>
+</tr>
+<tr>
+<td><em>Run log</em> (Signals To Table)</td>
+<td>columnas <code>speed_ref</code> y <code>speed</code>, columna de tiempo <code>time</code>, tiempo de muestreo 0.1 s</td>
+</tr>
+<tr>
+<td><em>Tracking error</em> (Derived Column)</td>
+<td><code>error = speed_ref - speed</code> y <code>run = $run_id</code></td>
+</tr>
+<tr>
+<td><em>Run summary</em> (Aggregate)</td>
+<td>agrupar por <code>run</code>; <code>samples = count(*)</code>, <code>rms_error = sqrt(avg(error * error))</code>, <code>max_abs_error = max(abs(error))</code></td>
+</tr>
+<tr>
+<td><em>Run database</em> (Write Table)</td>
+<td><code>out/drive_cycle_runs.duckdb</code>, tabla <code>runs</code>, <em>If it exists</em> = <code>upsert</code>, clave <code>run</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>La ejecución llega a 25 s con un paso de 0.01 s. El espacio de trabajo contiene <code>run_id = 1</code> (la clave de la ejecución) y
+<code>tau = 0.6</code> (la constante de tiempo del motor). <code>$run_id</code> en la Derived Column se enlaza como parámetro de consulta. Un
+<code>run_id</code> sin más se leería como nombre de columna, y la ejecución se detendría con un error de binder.</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">Fundamento matemático</h2>
+<p>El motor es un retardo de primer orden desde el par hasta la velocidad: <math display="inline"><mrow><mi>τ</mi><mover><mi>ω</mi><mo>˙</mo></mover><mo>+</mo><mi>ω</mi><mo>=</mo><mi>T</mi></mrow></math>, siendo <math display="inline"><mrow><mi>T</mi></mrow></math> el par
+después de restar la carga. El lazo de velocidad es un controlador PI sobre el error <math display="inline"><mrow><mi>e</mi><mo>=</mo><mi>r</mi><mo>−</mo><mi>ω</mi></mrow></math>:</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mspace></mspace><mi>e</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>I</mi><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>e</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>τ</mi></mrow></math></div>
+<p>El registro mide la calidad del seguimiento durante la ejecución. Con <math display="inline"><mrow><mi>N</mi></mrow></math> muestras <math display="inline"><mrow><msub><mi>e</mi><mi>k</mi></msub></mrow></math> (una cada 0.1 s):</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>rms\_error</mtext><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msub><mo>∑</mo><mi>k</mi></msub><msubsup><mi>e</mi><mi>k</mi><mn>2</mn></msubsup></mrow></msqrt><mo>,</mo><mspace></mspace><mtext>max\_abs\_error</mtext><mo>=</mo><msub><mo>max</mo><mi>k</mi></msub><mo stretchy="false">|</mo><msub><mi>e</mi><mi>k</mi></msub><mo stretchy="false">|</mo></mrow></math></div>
+<p>El bloque <code>Aggregate</code> calcula ambas con SQL, como <code>sqrt(avg(error * error))</code> y <code>max(abs(error))</code>.</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">Resultados</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Ejecución</th>
+<th><code>tau</code></th>
+<th>Muestras</th>
+<th>rms_error (rad/s)</th>
+<th>max_abs_error (rad/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.6 s</td>
+<td>251</td>
+<td>1.1516</td>
+<td>3.1490</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.8 s</td>
+<td>251</td>
+<td>1.2555</td>
+<td>3.4547</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los valores coinciden con un cálculo directo en NumPy sobre las señales de la ejecución, muestreadas cada 0.1 s. Tras las
+ejecuciones 1, 2 y de nuevo 1, la tabla <code>runs</code> contiene exactamente dos filas: la segunda ejecución 1 reemplazó a la primera.</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/etl_drive_cycle_log-plot-dark.webp"/> <img alt="Gráfica de las señales de la ejecución de la simulación de Drive cycle log: from Excel to a speed loop and back to a database" decoding="async" height="1440" loading="lazy" src="../../../static/gallery/etl_drive_cycle_log-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">La gráfica de una ejecución real (1,02 s), generada por SimuCraft en el commit 8ef9658.</figcaption>
+</figure>
+<h3 id="run-values-h">Valores de la ejecución de la simulación (generados)</h3>
+<div aria-label="Valores de la ejecución de la simulación" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">Señal</th><th scope="col">Final</th><th scope="col">Mín</th><th scope="col">Máx</th></tr></thead>
+<tbody>
+<tr><th scope="row">speed_ref</th><td>10</td><td>0</td><td>30</td></tr>
+<tr><th scope="row">load</th><td>0</td><td>0</td><td>5</td></tr>
+<tr><th scope="row">speed</th><td>10</td><td>0</td><td>30.06</td></tr>
+<tr><th scope="row">Error:1</th><td>1.059e-05</td><td>-3.149</td><td>2.623</td></tr>
+<tr><th scope="row">Speed PI:1</th><td>10</td><td>0</td><td>36.75</td></tr>
+<tr><th scope="row">Torque:1</th><td>10</td><td>0</td><td>31.75</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">Pruébelo</h2>
+<ol>
+<li>Ejecute el modelo y abra el osciloscopio. Muestra la referencia y la velocidad del lazo frente al tiempo.</li>
+<li>Abra <code>out/drive_cycle_runs.duckdb</code> con DuckDB (o con el Database Explorer) y lea la tabla <code>runs</code>. Tras una primera ejecución tiene una fila, la de la ejecución 1.</li>
+<li>Ponga <code>run_id = 2</code> y <code>tau = 0.8</code> en el espacio de trabajo (un motor más lento) y ejecute de nuevo. La tabla tiene ahora dos filas, y la ejecución 2 tiene un <code>rms_error</code> mayor.</li>
+<li>Ejecute de nuevo con <code>run_id = 1</code> y el <code>tau</code> por defecto. La fila de la ejecución 1 se reemplaza, no se añade: la clave de <code>upsert</code> es <code>run</code>.</li>
+<li>Cambie las ganancias del PI de velocidad (por ejemplo <math display="inline"><mrow><mi>I</mi><mo>=</mo><mn>8</mn></mrow></math>) y ejecute con <code>run_id = 3</code>. Aparece una tercera fila. Ejecutar de nuevo con <code>run_id = 1</code> reemplazaría la fila 1, porque la clave es la ejecución.</li>
+<li>Cambie <em>If it exists</em> de <em>Run database</em> a <code>append</code> y ejecute dos veces. La tabla crece una fila cada vez. Después vuelva a ponerlo en <code>upsert</code>.</li>
+</ol>
+<p><strong>Pruebas:</strong> <code>examples/tests/test_etl_examples.py</code>. La prueba compara los valores de DuckDB con NumPy y comprueba el
+comportamiento de upsert descrito arriba.</p>
+<p>Véase también <a href="../../data_import_export/es/" rel="nofollow ugc noopener noreferrer">Importación y exportación de datos</a>, que usa el mismo ciclo de conducción con un conjunto de datos de banco de pruebas.</p>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">Referencias</h2>
+<ul>
+<li>K. J. Åström y R. M. Murray, <em>Feedback Systems: An Introduction for Scientists and Engineers</em>, Princeton University Press, 2008: control PI y lazo de velocidad</li>
+<li>R. Kimball y J. Caserta, <em>The Data Warehouse ETL Toolkit</em>, Wiley, 2004: el paso de carga y los upserts</li>
+<li><a href="https://duckdb.org/docs/" rel="nofollow ugc noopener noreferrer">DuckDB documentation</a></li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">Bloques usados</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../es/docs/#blocks">Aggregate</a></li><li><a class="chip" href="../../../es/docs/#blocks">Derived Column</a></li><li><a class="chip" href="../../../es/docs/#blocks">PID Controller</a></li><li><a class="chip" href="../../../es/docs/#blocks">Read Table</a></li><li><a class="chip" href="../../../es/docs/#blocks">Signals To Table</a></li><li><a class="chip" href="../../../es/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../es/docs/#blocks">Table To Signals</a></li><li><a class="chip" href="../../../es/docs/#blocks">Transfer Fcn</a></li><li><a class="chip" href="../../../es/docs/#blocks">Write Table</a></li> </ul>
+</section>
+<nav aria-label="Más ejemplos en ETL" class="pager">
+<a class="button button-secondary" href="../../etl_heater_measured_vs_model/es/" rel="prev">Anterior: Heater step test: measured data against a first-order model</a><a class="button button-secondary" href="../../etl_streaming_kpis/es/" rel="next">Siguiente: Streaming sensor KPIs: windows, watermarks and a live database</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><a href="../zh/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>用变分量子本征求解器求 H2 基态 - SimuCraft 示例</title>
+<meta content="Quantum chemistry on a qubit simulator: the hydrogen molecule at a bond length of 0.735 angstrom, mapped to two qubits. A one-parameter Quantum Circuit prepares a trial state, a Quantum Measurement computes the energy $\langle H\rangle$, and a Variational Optimizer (SPSA) adjusts the angle $\theta$ every 0.2 s to lower it. The loop closes through the circuit's $\theta$ input." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_h2_vqe/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_h2_vqe" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_h2_vqe/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_h2_vqe/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_h2_vqe/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_h2_vqe/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/quantum_h2_vqe" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="用变分量子本征求解器求 H2 基态 - SimuCraft 示例" property="og:title"/>
+<meta content="Quantum chemistry on a qubit simulator: the hydrogen molecule at a bond length of 0.735 angstrom, mapped to two qubits. A one-parameter Quantum Circuit prepares a trial state, a Quantum Measurement computes the energy $\langle H\rangle$, and a Variational Optimizer (SPSA) adjusts the angle $\theta$ every 0.2 s to lower it. The loop closes through the circuit's $\theta$ input." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/quantum_h2_vqe/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-quantum-computing">量子计算</a></li>
+<li aria-current="page" lang="en">H2 ground state with a variational quantum eigensolver</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">用变分量子本征求解器求 H2 基态</h1>
+<div class="lead" lang="zh"><p>在量子比特仿真器上进行量子化学计算：键长为 0.735 埃、映射到两个量子比特的氢分子。一个单参数 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Quantum Circuit</a> 制备试探态，一个 <a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Quantum Measurement</a> 计算能量 <math display="inline"><mrow><mi>⟨</mi><mi>H</mi><mi>⟩</mi></mrow></math>，<a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Variational Optimizer</a>（SPSA）每 0.2 s 调整角度 <math display="inline"><mrow><mi>θ</mi></mrow></math> 以降低能量。该闭环通过电路的 <math display="inline"><mrow><mi>θ</mi></mrow></math> 输入端完成。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>高级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-quantum-computing">量子计算</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Quantum Computing</span><span class="chip">Sinks</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="quantum_h2_vqe.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=quantum_h2_vqe">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/quantum_h2_vqe.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/quantum_h2_vqe-diagram-dark.webp"/> <img alt="模型的模块图：H2 ground state with a variational quantum eigensolver" decoding="async" fetchpriority="high" height="696" loading="eager" src="../../../static/gallery/quantum_h2_vqe-diagram-light.webp" width="1042"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/quantum_h2_vqe-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/quantum_h2_vqe-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<section aria-labelledby="section-1-h" id="section-1">
+<h2 id="section-1-h">数学背景</h2>
+<p>电子哈密顿量（单位为 Hartree，不含核排斥能）是一组 Pauli 串之和：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>H</mi><mo>=</mo><mo>−</mo><mn>1.0524</mn><mspace></mspace><mi>I</mi><mi>I</mi><mo>+</mo><mn>0.3979</mn><mspace></mspace><mi>I</mi><mi>Z</mi><mo>−</mo><mn>0.3979</mn><mspace></mspace><mi>Z</mi><mi>I</mi><mo>−</mo><mn>0.0113</mn><mspace></mspace><mi>Z</mi><mi>Z</mi><mo>+</mo><mn>0.1809</mn><mspace></mspace><mi>X</mi><mi>X</mi></mrow></math></div>
+<p>（模型中系数精确到 16 位有效数字。）通过精确对角化得到其最低本征值 <math display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub><mo>=</mo><mo>−</mo><mn>1.857275</mn></mrow></math>。拟设 <code>RY 0 theta[0]; X 1; CNOT 0 1</code> 把 <math display="inline"><mrow><mo stretchy="false">|</mo><mn>00</mn><mi>⟩</mi></mrow></math> 变为 <math display="inline"><mrow><mi>cos</mi><mstyle displaystyle="false" scriptlevel="0"><mfrac><mi>θ</mi><mn>2</mn></mfrac></mstyle><mspace></mspace><mo stretchy="false">|</mo><mn>01</mn><mi>⟩</mi><mo>+</mo><mi>sin</mi><mstyle displaystyle="false" scriptlevel="0"><mfrac><mi>θ</mi><mn>2</mn></mfrac></mstyle><mspace></mspace><mo stretchy="false">|</mo><mn>10</mn><mi>⟩</mi></mrow></math>。在 <math display="inline"><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow></math> 时它就是 Hartree-Fock 态，能量为 <math display="inline"><mrow><mo>−</mo><mn>1.836968</mn></mrow></math>；混入第二个组态即可恢复相关能。由于基态位于该子空间内，能量作为 <math display="inline"><mrow><mi>θ</mi></mrow></math> 的函数在 <math display="inline"><mrow><mi>θ</mi><mo>=</mo><mo>−</mo><mn>0.2235</mn></mrow></math> rad 处取极小值，<math display="inline"><mrow><mi>E</mi><mo>=</mo><mo>−</mo><mn>1.857275</mn></mrow></math>，即精确基态能量。</p>
+<p>SPSA 由 <math display="inline"><mrow><mi>θ</mi><mi>±</mi><mi>c</mi><mspace></mspace><mi>δ</mi></mrow></math> 处的两次能量计算估计梯度（此处 <math display="inline"><mrow><mi>c</mi><mo>=</mo><mn>0.02</mn></mrow></math>，<math display="inline"><mrow><mi>δ</mi><mo>=</mo><mi>±</mi><mn>1</mn></mrow></math>），并以 <math display="inline"><mrow><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>−</mo><mi>a</mi><mspace></mspace><mi>g</mi></mrow></math> 迈步，其中 <math display="inline"><mrow><mi>a</mi><mo>=</mo><mn>0.4</mn></mrow></math>。记录的能量和 <math display="inline"><mrow><mi>θ</mi></mrow></math> 是探测值 <math display="inline"><mrow><mi>θ</mi><mi>±</mi><mi>c</mi></mrow></math>，因此它们略高于极小值。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><math display="inline"><mrow><mi>t</mi></mrow></math> (s)</th>
+<th><math display="inline"><mrow><mi>E</mi></mrow></math> (Hartree)</th>
+<th><math display="inline"><mrow><mi>θ</mi></mrow></math> (rad)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>-1.83319</td>
+<td>0.02</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>-1.84043</td>
+<td>-0.02</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>-1.85453</td>
+<td>-0.1415</td>
+</tr>
+<tr>
+<td>1</td>
+<td>-1.85722</td>
+<td>-0.2123</td>
+</tr>
+<tr>
+<td>5</td>
+<td>-1.85711</td>
+<td>-0.2035</td>
+</tr>
+<tr>
+<td>20</td>
+<td>-1.85711</td>
+<td>-0.2435</td>
+</tr>
+</tbody>
+</table></div>
+<p>最终能量为 -1.85711，精确值为 -1.857275：相差 1.6e-4 Hartree，原因是 <math display="inline"><mrow><mi>±</mi><mi>c</mi></mrow></math> 探测；而 Hartree-Fock 的差值为 0.0203 Hartree。收敛后的 <math display="inline"><mrow><mi>θ</mi></mrow></math> 与精确极小点的距离在 <math display="inline"><mrow><mi>c</mi></mrow></math> 之内。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/quantum_h2_vqe-plot-dark.webp"/> <img alt="H2 ground state with a variational quantum eigensolver仿真运行的信号图" decoding="async" height="528" loading="lazy" src="../../../static/gallery/quantum_h2_vqe-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.09 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">energy</th><td>-1.857</td><td>-1.857</td><td>-1.833</td></tr>
+<tr><th scope="row">theta</th><td>-0.2435</td><td>-0.2435</td><td>0.02</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-3-h" id="section-3">
+<h2 id="section-3-h">动手试试</h2>
+<ol>
+<li>运行模型并打开 Energy 示波器：能量在约一秒内下降，随后保持平稳。</li>
+<li>把优化器的 theta0 改为 <code>[2]</code>：能量从 -0.53 Hartree 开始，约 5 s 后仍可达到 -1.857。</li>
+<li>把步长 <math display="inline"><mrow><mi>a</mi></mrow></math> 降到 0.05：能量需要约 20 s 而不是 1 s 才能稳定。提高到 2：仍然收敛，因为在极小值附近能量近似为二次型。</li>
+<li>把优化方法设为 <em>Coordinate finite difference</em>：只有一个参数时，它与 SPSA 使用相同的两个探测点 <math display="inline"><mrow><mi>θ</mi><mi>±</mi><mi>c</mi></mrow></math>，因此结果完全一致；只有参数多于一个时两种方法才不同（此时每个参数需要两次计算，而 SPSA 总共只需两次）。</li>
+<li>把测量改为 1000 次采样并设置随机种子：能量变得有噪声，与在硬件上运行时的情况相似。</li>
+</ol>
+</section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">参考资料</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Variational_quantum_eigensolver" rel="nofollow ugc noopener noreferrer">Variational quantum eigensolver (Wikipedia)</a></li>
+<li>A. Peruzzo et al., <em>A variational eigenvalue solver on a photonic quantum processor</em>, Nature Communications 5, 4213 (2014)</li>
+<li>P. J. J. O'Malley et al., <em>Scalable quantum simulation of molecular energies</em>, Physical Review X 6, 031007 (2016)</li>
+<li>J. C. Spall, <em>Multivariate stochastic approximation using a simultaneous perturbation gradient approximation</em>, IEEE Transactions on Automatic Control 37 (1992)</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Quantum Circuit</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Quantum Measurement</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Qubit State</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Variational Optimizer</a></li> </ul>
+</section>
+<nav aria-label="量子计算中的更多示例" class="pager">
+<a class="button button-secondary" href="../../quantum_rabi_oscillation/zh/" rel="prev">上一个：Rabi oscillation: quantum dynamics</a><a class="button button-secondary" href="../../quantum_variational_classifier/zh/" rel="next">下一个：Variational quantum classifier</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

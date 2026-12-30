@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Git：源代码管理与 Git Graph - SimuCraft 指南</title>
+<meta content="SimuCraft 内置 Git 支持。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/git" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/git" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/git" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/git" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/git" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/git" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/git" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Git：源代码管理与 Git Graph - SimuCraft 指南" property="og:title"/>
+<meta content="SimuCraft 内置 Git 支持。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/git" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-getting-started">入门</a></li>
+<li aria-current="page" lang="zh">Git：源代码管理与 Git Graph</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">Git：源代码管理与 Git Graph</h1>
+<p class="lead" lang="zh">SimuCraft 内置 Git 支持。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/git/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/git/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/git/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/git/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#打开源代码管理">打开源代码管理</a></li>
+<li class="toc-2"><a href="#提交">提交</a></li>
+<li class="toc-2"><a href="#查看更改">查看更改</a></li>
+<li class="toc-2"><a href="#图像对比">图像对比</a></li>
+<li class="toc-2"><a href="#git-graph">Git Graph</a></li>
+<li class="toc-3"><a href="#提交详情">提交详情</a></li>
+<li class="toc-3"><a href="#右键菜单">右键菜单</a></li>
+<li class="toc-2"><a href="#分支标签暂存与远程">分支、标签、暂存与远程</a></li>
+<li class="toc-2"><a href="#合并变基与冲突">合并、变基与冲突</a></li>
+<li class="toc-3"><a href="#合并冲突编辑器">合并冲突编辑器</a></li>
+<li class="toc-2"><a href="#撤销操作">撤销操作</a></li>
+<li class="toc-2"><a href="#提示与限制">提示与限制</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>SimuCraft 内置 Git 支持。你可以暂存文件、提交、用并排对比和图像对比查看更改，并以提交图的形式阅读历史。在图上，你可以创建、检出、合并、变基、打标签、暂存（stash）、拣选（cherry-pick）、还原（revert）和重置（reset）。当合并因冲突而停止时，冲突编辑器可以让你为每个冲突选择任一侧的内容。</p>
+<p>这一切都使用你电脑上安装的 <code>git</code>，在你的工作区文件夹中运行，并使用你自己的 git 配置。无需单独登录，也不需要其他 Git 客户端。</p>
+<h2 id="打开源代码管理">打开源代码管理</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>要打开</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source Control 视图</td>
+<td>点击活动栏中的分支图标。徽章显示已更改文件的数量</td>
+</tr>
+<tr>
+<td>键盘</td>
+<td><strong>Ctrl+Shift+G</strong>（macOS 上为 Cmd+Shift+G）</td>
+</tr>
+<tr>
+<td>状态栏</td>
+<td>点击 <code>git: &lt;branch&gt;</code>。分支名后的 <code>*</code> 表示有未提交的更改</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个 Git 命令都在后台运行。命令会以 <code>&gt; git ...</code> 的形式回显在 Output 面板中。状态栏随后显示 <code>git: &lt;op&gt; done</code>，或 <code>git: &lt;op&gt; failed — see Output</code>。若失败，Output 面板会打开，方便你阅读错误信息。这些行会写入 OUTPUT 面板的 <strong>Git</strong> 频道。</p>
+<p><strong>Push、Push tag 和 Pull</strong> 也会以通知报告，运行时显示进度行（<em>Pushing to origin</em>、<em>Pulling</em>）：</p>
+<ul>
+<li><strong>Pushed to origin</strong>（远程名称），并附带分支作为详细信息；或 <strong>Pulled</strong>，并附带 <em>Already up to date.</em> 或 <em>N files changed</em>。</li>
+<li><strong>Couldn't push</strong> 或 <strong>Couldn't pull</strong>，附带原因以及两个按钮：<strong>Retry</strong> 和 <strong>Show log</strong>。<strong>Retry</strong> 会再次运行相同的命令，并替换失败通知。</li>
+<li><strong>Push rejected</strong>，附带 <em>The remote has new commits</em>：当远程因为你没有的提交而拒绝推送时出现。按钮为 <strong>Pull</strong> 而不是 <strong>Retry</strong>。它运行 <code>git pull --ff-only</code>；完成后再次推送。</li>
+<li><strong>Couldn't fetch</strong>：fetch 失败时出现，并附带 <strong>Show log</strong>。成功的 fetch 不会显示任何内容。</li>
+</ul>
+<p>原因为 git 自身的消息，经过整理：<em>Can't reach</em> 主机、<em>The remote refused the sign-in</em>、<em>This branch has no upstream branch yet</em>，或 git 打印的 <code>fatal:</code> 或 <code>error:</code> 行。Commit、暂存、checkout 和 merge 成功时不显示通知。</p>
+<p>如果工作区文件夹不是一个仓库，视图会提示这一点，并显示 <strong>Initialize Repository</strong> 按钮（执行 <code>git init</code>）。</p>
+<h2 id="提交">提交</h2>
+<p><img alt="包含已暂存、已修改和未跟踪文件以及一个差异的 Source Control" decoding="async" height="900" loading="lazy" src="../../../../static/guides/git-source-control.webp" width="1440"/></p>
+<p>Source Control 侧边栏顶部有两个按钮，<strong>Refresh</strong> 和 <strong>Git Graph</strong>。其下方：</p>
+<ol>
+<li>在输入框中键入提交信息。其提示文字为 <em>Message (Ctrl+Enter to commit on 'main')</em>，其中包含你的分支名。</li>
+<li>暂存你想要的文件。点击文件上的 <strong>+</strong> 可暂存，点击 <strong>−</strong> 可取消暂存。<strong>Stage all</strong> 和 <strong>Unstage all</strong> 作用于整个列表。</li>
+<li>按 <strong>Ctrl+Enter</strong>（macOS 上为 Cmd+Enter），或点击 <strong>Commit</strong> 按钮。</li>
+</ol>
+<p>提交需要非空的提交信息。如果没有暂存任何内容但存在更改，按钮会显示 <strong>Commit All</strong>。它会暂存全部内容（<code>git add -A</code>），然后提交。</p>
+<p>侧边栏包含以下几个部分：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>显示内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Staged Changes N</strong></td>
+<td>将进入下一次提交的文件</td>
+</tr>
+<tr>
+<td><strong>Changes N</strong></td>
+<td>已修改、新增和已删除但尚未暂存的文件</td>
+</tr>
+<tr>
+<td><strong>Recent commits</strong></td>
+<td>最近 8 次提交：短哈希和标题</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个文件行显示文件名（其文件夹以灰色显示）、暂存按钮和一个状态字母：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>字母</th>
+<th>含义</th>
+<th>颜色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M</td>
+<td>已修改</td>
+<td>琥珀色</td>
+</tr>
+<tr>
+<td>A</td>
+<td>已添加</td>
+<td>绿色</td>
+</tr>
+<tr>
+<td>U</td>
+<td>未跟踪（新文件，尚未添加）</td>
+<td>绿色</td>
+</tr>
+<tr>
+<td>D</td>
+<td>已删除</td>
+<td>红色</td>
+</tr>
+<tr>
+<td>R</td>
+<td>已重命名</td>
+<td>蓝色</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="查看更改">查看更改</h2>
+<p>点击文件名可在标签页中打开其差异：</p>
+<ul>
+<li><strong>已暂存</strong>的文件比较 HEAD 与暂存版本；</li>
+<li><strong>未暂存</strong>的文件比较索引与工作副本；</li>
+<li><strong>未跟踪</strong>的文件将整个文件显示为新增。</li>
+</ul>
+<p>差异为并排显示。被删除的行在左侧以红色显示，新增的行在右侧以绿色显示，修改的行成对排列。两侧都有行号。页眉显示标题以及计数 <code>+added −removed</code>。每个差异都显示整个文件，因此你可以看到上下文。在右侧，概览标尺标出每一处更改：左半部分为红色，右半部分为绿色。点击或拖动它即可跳转到相应更改。</p>
+<p>按 <strong>Unified</strong> 可切换到带差异高亮的原始统一差异视图。</p>
+<p><strong>图像文件</strong>（PNG、JPEG 和 SVG）则会改为在图像对比视图中打开。它比较 HEAD 与暂存或工作副本版本。详见下文的<a href="#图像对比" rel="nofollow ugc noopener noreferrer">图像对比</a>。</p>
+<p>在资源管理器中，你也可以右键单击任意文件并选择 <strong>Compare with HEAD</strong>。</p>
+<h2 id="图像对比">图像对比</h2>
+<p>图像对比标签页显示同一文件的两张图片：<em>expected</em>（HEAD 或父提交）和 <em>actual</em>（暂存或工作副本版本，或该提交）。</p>
+<p><strong>模式。</strong> 在工具栏中选择一种：</p>
+<ul>
+<li><strong>Side by side</strong>：expected 与 actual 图片并排显示。</li>
+<li><strong>Slider</strong>：expected 在左，actual 在右，中间有一条可拖动的分隔线。</li>
+<li><strong>Onion skin</strong>：两张图片相互叠放。<strong>Opacity</strong> 用于混合二者：0 % 显示 Expected，100 % 显示 Actual。</li>
+<li><strong>Expected</strong> 和 <strong>Actual</strong>：仅显示一张图片。</li>
+<li><strong>Diff</strong>：更改的像素以纯色显示在 actual 图片的淡化副本上。<strong>Threshold</strong>（0 到 255）设定通道差异必须达到多大才计为更改。<strong>Ignore anti-aliasing</strong> 会忽略看起来像平滑边缘的像素，并将其计入指标栏。</li>
+</ul>
+<p><strong>缩放与平移。</strong> 所有窗格同步移动。在窗格上滚动可缩放，拖动可平移，双击则适应窗口。按钮 <strong>Fit</strong>（整张图片适应窗格）、<strong>1:1</strong>（每个图片像素对应一个屏幕像素）和 <strong>Zoom to changes</strong>（框定更改像素所在的区域）效果相同。每个窗格中都会在更改像素周围绘制一个框。</p>
+<p><strong>指标栏。</strong> 它汇总了比较结果：</p>
+<ul>
+<li><strong>N px changed (P %)</strong>，附带占比区域的比例；无像素不同时显示 <strong>Identical</strong>。设置了阈值时，则显示 <strong>No pixels differ by more than N</strong>。</li>
+<li><strong>Max diff</strong> 为最大通道差异（0 到 255）。<strong>Mean diff</strong> 为每个像素最大通道差异的平均值。</li>
+<li><strong>Changed area</strong> 给出框的左上角和尺寸，格式为 <code>x</code>、<code>y</code> 和 <code>w×h</code>。</li>
+<li><strong>Size</strong> 显示像素尺寸；两者不同时显示两个尺寸。</li>
+</ul>
+<p><strong>尺寸不同。</strong> 会出现警告并列出尺寸。选择 <strong>Align top-left</strong>（默认）：图片从左上角对齐，仅比较共有区域。或选择 <strong>Stretch to fit</strong>：actual 图片被缩放到 expected 的尺寸，且不保持宽高比。</p>
+<p>图片在后台读取和解码，因此标签页立即打开，并在每个窗格中显示 <em>Loading…</em>，直到准备就绪。</p>
+<h2 id="git-graph">Git Graph</h2>
+<p>点击 Source Control 侧边栏中的 <strong>Git Graph</strong>，即可在标签页中打开提交图。该标签页只会打开一次，之后再点击会显示同一个标签页。</p>
+<p><img alt="带有分支、标签和详情面板的 Git Graph 标签页" decoding="async" height="900" loading="lazy" src="../../../../static/guides/git-graph.webp" width="1440"/></p>
+<p>提交图显示所有分支中最近的至多 400 次提交。每个分支都有自己的彩色通道。HEAD 所在节点周围有一个圆环标记。分支名为彩色徽章：当前分支使用其通道颜色，标签有各自的颜色，远程分支颜色较淡。各列为 <em>Graph</em>、<em>Description</em>、<em>Date</em>、<em>Author</em> 和 <em>Commit</em>（哈希的前 8 个字符）。</p>
+<p>存在未提交的更改时，顶部会有一行显示 <strong>Uncommitted Changes (N)</strong>，并带有一个空心节点。</p>
+<p>工具栏显示 <strong>on <code>&lt;branch&gt;</code></strong>；当合并、变基或类似操作正在进行时，还会显示 <code>&lt;operation&gt; in progress</code>。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>按钮</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fetch</strong></td>
+<td><code>git fetch --all --prune</code></td>
+</tr>
+<tr>
+<td><strong>Pull</strong></td>
+<td><code>git pull --ff-only</code></td>
+</tr>
+<tr>
+<td><strong>Push</strong></td>
+<td><code>git push -u &lt;first remote&gt; HEAD</code></td>
+</tr>
+<tr>
+<td><strong>New branch…</strong></td>
+<td>在 HEAD 处创建分支</td>
+</tr>
+<tr>
+<td><strong>Stash</strong></td>
+<td><code>git stash push --include-untracked</code>。存在更改时可用</td>
+</tr>
+<tr>
+<td><strong>Pop stash (N)</strong></td>
+<td>应用最新的暂存并将其移除</td>
+</tr>
+</tbody>
+</table></div>
+<p>当仓库没有远程时，Fetch、Pull 和 Push 会被禁用，工具栏显示 <em>no remote configured</em>。</p>
+<h3 id="提交详情">提交详情</h3>
+<p>点击某次提交，会在底部打开其详情面板。面板显示哈希、标题、作者和日期，以及更改的文件数量。点击列表中的文件，可查看该提交中该文件的差异。对于图像，你会看到该提交的父提交与该提交的图像对比（见<a href="#图像对比" rel="nofollow ugc noopener noreferrer">图像对比</a>）。<strong>Full diff</strong> 显示整个提交（<code>git show --stat --patch</code>）。用 <strong>✕</strong> 关闭面板，或再次点击已选中的提交即可关闭。<strong>双击</strong>某次提交，可在标签页中打开其完整差异。</p>
+<h3 id="右键菜单">右键菜单</h3>
+<p>右键单击某一行可查看其操作。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>未提交的更改</strong></td>
+<td>Show changes；Open Source Control；Stash all changes；Discard all changes…</td>
+</tr>
+<tr>
+<td><strong>某次提交</strong></td>
+<td>Show changes；Compare with working tree；Create branch here…；Create tag here…；Checkout（分离 HEAD）。对于非 HEAD 的提交还有：Merge into current branch、Rebase current branch onto this、Cherry-pick、Revert。Reset current branch to here ▸ Soft、Mixed 或 Hard；Copy commit hash；Copy subject</td>
+</tr>
+<tr>
+<td><strong>某个分支</strong>（本地）</td>
+<td>Checkout；将 <code>&lt;b&gt;</code> 合并到 <code>&lt;current&gt;</code>；将 <code>&lt;current&gt;</code> 变基到 <code>&lt;b&gt;</code>；Rename…；Push to <code>&lt;remote&gt;</code>；Delete…；Force delete…</td>
+</tr>
+<tr>
+<td><strong>当前分支</strong></td>
+<td>Rename…；Push to <code>&lt;remote&gt;</code></td>
+</tr>
+<tr>
+<td><strong>某个远程分支</strong></td>
+<td>Checkout as local branch（跟踪）；Merge into <code>&lt;current&gt;</code></td>
+</tr>
+<tr>
+<td><strong>某个标签</strong></td>
+<td>Checkout tag（分离）；Push tag to <code>&lt;remote&gt;</code>；Delete tag…</td>
+</tr>
+</tbody>
+</table></div>
+<p>提交的菜单会在子菜单中列出该提交上的分支和标签，例如 <strong>local tuning</strong>。截图显示的是 <code>tuning</code> 分支顶端的该子菜单已展开。</p>
+<p><img alt="提交上的右键菜单，其中 local tuning 子菜单已展开" decoding="async" height="900" loading="lazy" src="../../../../static/guides/git-graph-menu.webp" width="1440"/></p>
+<p>分支名在使用前会被检查。不是有效 git 引用的名称会被拒绝，并提示 <em>Not a valid git reference name</em>。</p>
+<h2 id="分支标签暂存与远程">分支、标签、暂存与远程</h2>
+<ul>
+<li><strong>New branch</strong> 和 <strong>Create branch here…</strong> 用于创建分支。勾选 <em>Check out the new branch</em> 可立即切换到该分支。<strong>Create tag here…</strong> 用于创建标签；如需附注标签，请添加消息。</li>
+<li><strong>Delete…</strong> 使用 <code>git branch -d</code>，它会拒绝删除未合并的分支。<strong>Force delete…</strong> 使用 <code>-D</code>。</li>
+<li><strong>Stash</strong> 会保存你的更改，包括未跟踪的文件。<strong>Pop stash</strong> 则将它们恢复。</li>
+<li>远程命令使用你的 git 凭据助手或 SSH 代理。SimuCraft 不会要求输入密码。</li>
+</ul>
+<h2 id="合并变基与冲突">合并、变基与冲突</h2>
+<p>当合并、变基、拣选或还原因冲突而停止时，状态栏显示 <em>git: <code>&lt;op&gt;</code> stopped with merge conflicts — resolve them in Source Control</em>。Source Control 视图随之打开。如果你是在 SimuCraft 之外（例如在终端中）开始的合并或变基，Source Control 刷新后也会显示相同的横幅和列表。</p>
+<p><img alt="正在进行的合并，带有横幅和合并冲突编辑器" decoding="async" height="900" loading="lazy" src="../../../../static/guides/git-conflict.webp" width="1440"/></p>
+<p>随后视图会显示：</p>
+<ul>
+<li>一个横幅，内容为 <strong>merge in progress</strong>（或 rebase、cherry-pick、revert），以及存在冲突的文件数量，或 <em>All conflicts resolved — continue to finish</em>；</li>
+<li><strong>Continue</strong>（例如 <em>Continue merge</em>），在不再有冲突时可用。合并会执行 <code>git commit --no-edit</code> 来生成一次提交。变基、拣选或还原则使用 <code>--continue</code> 继续；</li>
+<li><strong>Abort</strong>（例如 <em>Abort merge</em>），会先询问，然后执行 <code>git &lt;op&gt; --abort</code>；</li>
+<li><strong>Merge Changes</strong> 列表，其中每个存在冲突的文件以红色显示，并带有其状态，例如 <code>UU</code>。</li>
+</ul>
+<p>对于列表中的每个文件，你可以：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>按钮</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Resolve</strong>（或点击文件名）</td>
+<td>打开合并冲突编辑器</td>
+</tr>
+<tr>
+<td><strong>ours</strong></td>
+<td>保留整个文件的当前版本（<code>git checkout --ours</code>，然后添加）</td>
+</tr>
+<tr>
+<td><strong>theirs</strong></td>
+<td>采用整个文件的传入版本</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="合并冲突编辑器">合并冲突编辑器</h3>
+<p>标签页名为 <em>Merge: <code>&lt;file&gt;</code></em>。其页眉显示 <em>Merge conflicts <code>&lt;path&gt;</code> k of n resolved</em>。工具栏包括：</p>
+<ul>
+<li><strong>Accept all current</strong> 和 <strong>Accept all incoming</strong>，作用于所有冲突；</li>
+<li><strong>Reset choices</strong>，清除所有选择；</li>
+<li><strong>Edit whole result</strong>，将文件变为纯文本编辑器。开启时，各冲突的选择将被忽略；</li>
+<li><strong>Save</strong> 和 <strong>Mark as resolved</strong>。在没有剩余冲突标记之前，Mark as resolved 处于禁用状态。它会保存文件并将其暂存（<code>git add</code>）。</li>
+</ul>
+<p>每个冲突是一张标题为 <em>Conflict k</em> 的卡片，并带有状态，例如 <em>unresolved</em>、<em>current accepted</em>、<em>incoming accepted</em>、<em>both accepted</em>、<em>base accepted</em> 或 <em>edited</em>。卡片显示冲突之前最多三行上下文。随后并排显示 <strong>Current</strong> 一侧（HEAD，带分支标签）和 <strong>Incoming</strong> 一侧（正在被合并的分支）。当文件带有 diff3 或 zdiff3 标记时，还会出现一个可折叠的 <strong>Common ancestor (base)</strong> 部分。</p>
+<p>卡片上的按钮包括：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>按钮</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accept current / Accept incoming</td>
+<td>采用该一侧</td>
+</tr>
+<tr>
+<td>Accept both (current first) / Accept both (incoming first)</td>
+<td>两侧都采用，顺序按名称所示</td>
+</tr>
+<tr>
+<td>Accept base</td>
+<td>采用共同祖先（仅当文件有祖先时）</td>
+</tr>
+<tr>
+<td>Edit…</td>
+<td>编辑该冲突的结果，从当前选择开始</td>
+</tr>
+<tr>
+<td>Undo</td>
+<td>将该冲突恢复为未解决</td>
+</tr>
+</tbody>
+</table></div>
+<p>按钮下方的 <strong>Result</strong> 预览显示你所选的文本。底部的 <strong>Merged file preview</strong> 显示整个文件。在保存之前，该标签页被视为有未保存的更改。</p>
+<p><strong>演示步骤。</strong> 截图展示的是将分支 <code>tuning</code> 合并到 <code>main</code>。<code>gains.py</code> 有两处冲突。在冲突 1 中，当前一侧为 <code>Kp = 8</code>、<code>Ki = 8</code>、<code>Kd = 1.0</code>，传入一侧为 <code>Kp = 12</code>、<code>Ki = 8</code>、<code>Kd = 2.0</code>。Accept incoming 采用传入的行，卡片显示 <em>incoming accepted</em>。冲突 2（<code>u_max</code>）仍未解决，因此编辑器页眉显示 <em>1 of 2 resolved</em>，而横幅仍列出 1 个存在冲突的文件。所有文件解决后，点击横幅中的 <strong>Continue merge</strong>，或直接提交。</p>
+<h2 id="撤销操作">撤销操作</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>保留</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Revert</strong>（对提交）</td>
+<td>历史，以及一个撤销该更改的新提交</td>
+<td>撤销已经共享的提交（<code>git revert --no-edit</code>）</td>
+</tr>
+<tr>
+<td><strong>Reset … Soft</strong></td>
+<td>该提交的更改，已暂存</td>
+<td>取消提交，然后编辑并重新提交</td>
+</tr>
+<tr>
+<td><strong>Reset … Mixed</strong></td>
+<td>该提交的更改，未暂存</td>
+<td>取消提交并选择要暂存的内容</td>
+</tr>
+<tr>
+<td><strong>Reset … Hard</strong></td>
+<td>不保留任何内容：更改被丢弃</td>
+<td>丢弃该提交及其更改。会先询问</td>
+</tr>
+<tr>
+<td><strong>Discard all changes…</strong></td>
+<td>不保留任何内容：<code>git reset --hard HEAD</code> 和 <code>git clean -fd</code></td>
+<td>丢弃所有未提交的更改和未跟踪文件。无法撤销</td>
+</tr>
+</tbody>
+</table></div>
+<p>重置会移动当前分支。Soft 和 Mixed 立即执行。硬重置和丢弃会丢失未提交的工作，因此 SimuCraft 会先询问。按 <strong>Enter</strong> 确认，或按 <strong>Esc</strong> 取消。破坏性按钮以红色显示。</p>
+<h2 id="提示与限制">提示与限制</h2>
+<ul>
+<li>SimuCraft 运行你安装的 <code>git</code>，因此你按配置设定的用户名、签名密钥、远程和凭据均会生效。</li>
+<li>提交图显示最近的 400 次提交。如需查看更早的历史，请在终端中使用 <code>git log</code>。</li>
+<li>Push 和 Pull 使用 <code>git remote</code> 列出的第一个远程。</li>
+<li>Pull 仅支持快进。失败时说明分支已分叉：请在图中进行合并或变基。</li>
+<li>合并使用 <code>--no-ff</code>，因此每次合并都会在图中保留其提交。</li>
+<li>Commit All 会暂存全部内容。如果只想提交部分文件，请先单独暂存这些文件。</li>
+</ul>
+</div>
+<nav aria-label="入门中的更多指南" class="pager">
+<a class="button button-secondary" href="../sample-times-and-checks/" rel="prev">上一篇：采样时间与模型检查</a><a class="button button-secondary" href="../settings/" rel="next">下一篇：设置</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/git/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/git/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/git/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/git/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

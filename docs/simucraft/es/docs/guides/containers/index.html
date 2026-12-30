@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Contenedores (OCI): Docker, Podman y nerdctl - guías de SimuCraft</title>
+<meta content="Un contenedor OCI (Open Container Initiative: las especificaciones de imagen, distribución y runtime) es un sistema empaquetado y reproducible." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/containers" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/containers" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/containers" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/containers" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/containers" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/containers" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/containers" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Contenedores (OCI): Docker, Podman y nerdctl - guías de SimuCraft" property="og:title"/>
+<meta content="Un contenedor OCI (Open Container Initiative: las especificaciones de imagen, distribución y runtime) es un sistema empaquetado y reproducible." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/containers" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-integration">Integración</a></li>
+<li aria-current="page" lang="es">Contenedores (OCI): Docker, Podman y nerdctl</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">Contenedores (OCI): Docker, Podman y nerdctl</h1>
+<p class="lead" lang="es">Un contenedor OCI (Open Container Initiative: las especificaciones de imagen, distribución y runtime) es un sistema empaquetado y reproducible.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/containers/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/containers/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/containers/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/containers/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#motores">Motores</a></li>
+<li class="toc-2"><a href="#runs-in-container">Runs in: Container</a></li>
+<li class="toc-3"><a href="#lo-que-recibe-el-contenedor">Lo que recibe el contenedor</a></li>
+<li class="toc-2"><a href="#fijar-una-imagen-a-un-digest">Fijar una imagen a un digest</a></li>
+<li class="toc-2"><a href="#exportar-un-modelo-como-imagen-oci">Exportar un modelo como imagen OCI</a></li>
+<li class="toc-2"><a href="#ejecutar-una-imagen-language-image">Ejecutar una imagen: Language Image</a></li>
+<li class="toc-2"><a href="#aprobación">Aprobación</a></li>
+<li class="toc-2"><a href="#seguridad">Seguridad</a></li>
+<li class="toc-2"><a href="#límites">Límites</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>Un <strong>contenedor OCI</strong> (Open Container Initiative: las especificaciones de imagen, distribución y runtime) es un sistema
+empaquetado y reproducible. OCI es un formato de empaquetado y de ejecución, no un protocolo de comunicación: SimuCraft no
+inventa una nueva forma de hablar con un contenedor. Un contenedor ejecuta un componente de <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">co-simulación</a>;
+el master (el motor de SimuCraft) se comunica con él mediante los protocolos que ya tiene (Text y Binary por la entrada y
+salida estándar, DCP sobre UDP, FMI 3.0 a través del puente), y <strong>Docker, Podman y nerdctl</strong> son formas intercambiables de
+arrancarlo.</p>
+<p>Esta guía cubre los motores, lo que recibe un contenedor, la fijación de una imagen a un digest, la exportación de un modelo
+como imagen, la ejecución de una imagen como bloque, quién se comunica con quién y los límites de seguridad.</p>
+<h2 id="motores">Motores</h2>
+<p>SimuCraft usa el primero de <strong>docker, podman y nerdctl</strong> que responda a <code>version</code>. Para elegir, establezca
+<code>SIMUCRAFT_CONTAINER_ENGINE</code> con un nombre (<code>podman</code>) o con la ruta del programa. El motor es una propiedad de la máquina, no
+del modelo, de modo que un modelo que funciona con Docker en el trabajo funciona con Podman en casa. <em>Runs in</em> del bloque
+muestra el motor encontrado y su versión; si no se encuentra ninguno, indica cómo instalar uno.</p>
+<p>La elección también puede hacerse en <strong>Settings &gt; Python &amp; environments &gt; Container engine</strong>: <strong>Automatic</strong> (el valor por defecto),
+<strong>Docker</strong> o <strong>Podman</strong>. La variable de entorno sigue teniendo prioridad sobre el ajuste. El ajuste no ofrece nerdctl, así que
+elija nerdctl con la variable. La pestaña Environments muestra el motor encontrado y, si no se encontró ninguno, qué instalar:
+véase <a href="../environments/" rel="nofollow ugc noopener noreferrer">Entornos para Julia, Rust y C</a>.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Plataforma</th>
+<th>Qué instalar</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td>Docker Desktop, o Podman (<code>brew install podman</code>, luego <code>podman machine init</code> y <code>podman machine start</code>)</td>
+<td>los contenedores se ejecutan en una máquina virtual Linux; la carpeta del modelo debe estar dentro de una carpeta que la máquina comparta (su carpeta de inicio lo está)</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>Docker Desktop, o Podman (<code>winget install RedHat.Podman</code>, <code>podman machine init</code>, <code>podman machine start</code>)</td>
+<td>los bind mounts usan el estilo de rutas de la máquina; mantenga el modelo bajo su carpeta de usuario</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Docker Engine, o Podman de su distribución</td>
+<td>Podman funciona sin root (sin demonio, sin privilegios de root): SimuCraft muestra <code>(rootless)</code> junto a la versión. En hosts con SELinux, los bind mounts de Podman reciben <code>:z</code> para que el contenedor pueda leer la carpeta del modelo</td>
+</tr>
+</tbody>
+</table></div>
+<p>SimuCraft también encuentra el <code>docker</code> de Docker Desktop en <code>/Applications/Docker.app</code> cuando no está en el PATH, y respeta
+<code>SIMUCRAFT_DOCKER</code> como antes.</p>
+<h2 id="runs-in-container">Runs in: Container</h2>
+<p><em>Runs in</em> del bloque Co-Simulation es <strong>Local</strong> o <strong>Container</strong>. Los modelos creados antes de este cambio dicen <code>Docker</code>: es un
+alias de Container que se acepta para siempre y nunca se reescribe, así que los modelos antiguos siguen funcionando y sus
+archivos no cambian.</p>
+<p>En Properties, un bloque Container tiene:</p>
+<ul>
+<li><strong>Image</strong>: una referencia OCI (<code>python:3.13-slim</code>, <code>ghcr.io/astral-sh/uv:python3.13-bookworm-slim</code>,
+<code>localhost/motor@sha256:…</code>). Vacío significa la imagen por defecto del lenguaje, o la imagen construida desde un <code>Dockerfile</code>
+en la carpeta del entorno. <strong>Pin</strong> junto a él fija la imagen (véase más abajo).</li>
+<li><strong>Network</strong>: la red de usuario a la que se une el contenedor (por defecto <code>simucraft</code>, creada si falta). <code>none</code> no da al
+contenedor ninguna red.</li>
+<li><strong>Memory</strong> y <strong>CPUs</strong>: límites como <code>512m</code>, <code>1g</code>, <code>0.5</code>, <code>2</code>; vacío es el valor por defecto del motor.</li>
+</ul>
+<p>Varios bloques Container en un mismo modelo ya son una ejecución multicontenedor al estilo de compose: cada contenedor se
+comunica con el master, y los componentes DCP también se ven entre sí en la red compartida.</p>
+<h3 id="lo-que-recibe-el-contenedor">Lo que recibe el contenedor</h3>
+<p>Cada contenedor de componente se inicia con las mismas opciones en todos los motores:</p>
+<ul>
+<li><code>--security-opt no-new-privileges</code>: un proceso no puede ganar privilegios, por ejemplo mediante un programa set-uid;</li>
+<li><code>--pids-limit 512</code> (para los pasos de compilación de C y Rust, que arrancan muchos procesos del compilador, 4096): una bomba de
+bifurcaciones se detiene ahí. Defina <code>SIMUCRAFT_PIDS_LIMIT</code> con otro número para cambiar ambos;</li>
+<li><code>--cap-drop ALL</code>, y luego solo se vuelven a añadir <code>CHOWN</code>, <code>DAC_OVERRIDE</code>, <code>FOWNER</code>, <code>SETUID</code> y <code>SETGID</code> (lo que necesita
+un gestor de paquetes o una compilación que escriba en la carpeta del modelo);</li>
+<li><code>--memory</code> y <code>--cpus</code> cuando el bloque los establece;</li>
+<li>en un bloque <strong>Image</strong> no se añade ninguna capacidad (solo <code>--cap-drop ALL</code>), y el sistema de archivos raíz es de solo lectura
+con un <code>/tmp</code> en memoria (<code>--read-only --tmpfs /tmp</code>);</li>
+<li><code>--network none</code> cuando el Network del bloque es <code>none</code>. Text, Binary y FMI 3.0 necesitan solo la entrada y salida estándar,
+así que funcionan sin red. El valor por defecto sigue siendo <code>simucraft</code> porque <code>Pkg.instantiate</code> de Julia y uv descargan
+paquetes en la primera ejecución.</li>
+</ul>
+<p><strong>Migrar modelos antiguos.</strong> Antes de este cambio, un contenedor se ejecutaba con los valores por defecto del motor. Un
+componente que dependía de más capacidades (enlazar un puerto por debajo de 1024, <code>chown</code> sobre archivos de otro usuario,
+sockets raw), de un ayudante set-uid, o de más de 512 procesos, ahora falla con un error de permisos: añada la dependencia a la
+imagen o pase a un equivalente a nivel de usuario. Un componente construido con los ayudantes de SimuCraft no se ve afectado.</p>
+<p><strong>Qué se acepta.</strong> <em>Image</em> debe ser una referencia OCI: letras, dígitos y <code>. _ - / : @</code>, sin empezar por <code>-</code> (de lo contrario
+un motor la leería como una opción); SimuCraft además pasa <code>--</code> antes de ella. <em>Network</em> debe ser <code>none</code>, <code>simucraft</code> o un nombre
+de red de usuario simple (letras minúsculas, dígitos, <code>. _ -</code>); <code>host</code> y <code>container:&lt;id&gt;</code> se rechazan porque comparten la red del
+host o de otro contenedor. <em>Memory</em> y <em>CPUs</em> deben ser números (<code>512m</code>, <code>1g</code>, <code>0.5</code>). Un bloque con un valor no permitido indica el
+motivo en Properties y no se ejecuta.</p>
+<h2 id="fijar-una-imagen-a-un-digest">Fijar una imagen a un digest</h2>
+<p>Una etiqueta como <code>python:3.13-slim</code> es un objetivo móvil: el mismo nombre puede ser otra imagen mañana. Un <strong>digest</strong>
+(<code>@sha256:…</code>) nombra bytes exactos. Seleccione el bloque y haga clic en <strong>Pin</strong> junto a <em>Image</em> (o ejecute
+<code>simucraft cosim pin &lt;model.json&gt; &lt;block&gt;</code>): SimuCraft resuelve la imagen con el motor (descargándola si falta) y escribe
+<code>name:tag@sha256:…</code> en <em>Image</em>. <code>--check</code> imprime el digest sin escribir el modelo. El linter de modelos informa de los bloques
+Container cuya imagen no tiene digest con la regla informativa <code>SC401</code> (<code>cosim-unpinned-image</code>, véase el
+<a href="../model-linter/" rel="nofollow ugc noopener noreferrer">linter de modelos</a>); un bloque construido desde un <code>Dockerfile</code> se fija en el Dockerfile
+(<code>FROM name@sha256:…</code>).</p>
+<p>Una imagen local sin digest de registro (la que usted construyó) se fija por su id de imagen (<code>sha256:…</code>), lo que también cuenta
+como fijada. Fijar registra lo que significaba la etiqueta en el momento de fijarla: una etiqueta que estaba desactualizada en
+esta máquina queda fijada como desactualizada, así que descargue (pull) primero si quiere la imagen más reciente. Las firmas
+(cosign, notation) y las atestaciones de procedencia todavía no se comprueban: en esta versión, el digest es la garantía de
+integridad.</p>
+<p>Fijar la imagen cambia el campo <em>Image</em>, así que un modelo aprobado con una etiqueta vuelve a preguntar una vez después de fijarlo (véase <a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">Aprobar los programas que inicia un modelo</a>).</p>
+<p><strong>Pin</strong> y <strong>Set up</strong> se ejecutan en segundo plano e informan en una notificación. Mientras trabajan, la línea de paso dice <em>Pinning the image to its digest…</em>, o, para una configuración, <em>Pulling the container image…</em> y <em>Checking the container image…</em>. Un pin correcto dice <strong>Image pinned</strong> y el resumen corto (<code>sha256:</code> y 12 caracteres). Una configuración correcta dice <strong>Container image ready</strong> con la referencia de la imagen. Un pin fallido dice <em>Couldn't pin the container image</em>, y una configuración fallida dice <em>Couldn't set up the co-simulation environment</em>; ambos muestran el motivo, <strong>Show block</strong> y <strong>Show log</strong> (<em>Environments</em>).</p>
+<h2 id="exportar-un-modelo-como-imagen-oci">Exportar un modelo como imagen OCI</h2>
+<pre tabindex="0"><code class="language-text">simucraft export-oci &lt;model.json&gt; &lt;out&gt; [--build] [--tag NAME] [--format context|oci-archive] [--base REF] [--step h] [--params a,b]
+</code></pre>
+<p>Los bloques Inport y Outport de nivel superior del modelo se convierten en las entradas y salidas del componente (puertos
+escalares double con nombres únicos, con las mismas reglas que <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">export-fmu</a>), y sus variables numéricas
+del espacio de trabajo se convierten en parámetros.</p>
+<ul>
+<li><strong><code>context</code></strong> (el valor por defecto, no necesita motor) escribe un contexto de construcción en <code>&lt;out&gt;</code>: <code>Containerfile</code>,
+<code>model/</code> (el modelo y los archivos a los que hace referencia), <code>python/simucraft/</code> (una copia de este paquete),
+<code>requirements.txt</code> (numpy con sus hashes, instalado con <code>pip --require-hashes</code>) y <code>.containerignore</code>. Cualquier constructor
+OCI puede construirlo: <code>docker build</code>, <code>podman build</code>, buildah, kaniko, BuildKit. La imagen base es <code>python:&lt;su versión&gt;-slim</code>,
+<strong>fijada por digest</strong>; la imagen se ejecuta como el usuario sin root 65532 y su entrypoint es
+<code>python -m simucraft fmu-slave /model/&lt;model&gt;.json</code>.</li>
+<li><strong><code>--build</code></strong> también construye y etiqueta la imagen con el motor encontrado (<code>--tag</code>, por defecto
+<code>simucraft/&lt;model&gt;:latest</code>).</li>
+<li><strong><code>--format oci-archive</code></strong> construye y guarda <code>&lt;out&gt;/&lt;model&gt;.oci.tar</code>, un diseño de imagen OCI que puede copiar a otra
+máquina (<code>import-oci</code> lo lee).</li>
+</ul>
+<p>Dos exportaciones del mismo modelo son idénticas byte a byte cuando los archivos del modelo, la versión de SimuCraft y la versión
+de Python son las mismas: la fecha de la imagen procede de <code>SOURCE_DATE_EPOCH</code> o de la fecha de modificación del modelo (defina
+<code>SOURCE_DATE_EPOCH</code> para obtener la misma fecha en cada máquina, y tenga en cuenta que un archivo copiado recibe una nueva fecha de
+modificación), y sin <code>--base</code> el digest de la imagen base es el de una tabla incluida con SimuCraft, nunca el del motor. Los hashes
+de <code>requirements.txt</code> proceden de PyPI (<code>--hashes require</code> falla cuando PyPI no es accesible, <code>off</code> los omite; por defecto solo
+escribe la fijación de versión y avisa). Solo los archivos situados bajo la carpeta del modelo entran en la imagen: un modelo que
+referencia un archivo situado en otro lugar se rechaza indicando el nombre de ese archivo, y <code>.containerignore</code> se respeta. El
+comando imprime un resumen en JSON: la imagen, su digest, las entradas, salidas y parámetros, el archivo y cualquier advertencia.</p>
+<p>La imagen lleva <strong>etiquetas</strong>, el contrato que lee la importación (la lista completa está en la sección 7 del protocolo de
+co-simulación, <code>python/src/simucraft/cosim/PROTOCOL.md</code>): las estándar <code>org.opencontainers.image.title</code>, <code>.version</code>, <code>.created</code>
+y <code>.source</code>, y <code>io.simucraft.cosim.version</code>, <code>.protocols</code>, <code>.inputs</code>, <code>.outputs</code>, <code>.step</code> y <code>.parameters</code>. Cualquier cosa que
+escriba esas etiquetas y hable el protocolo por la entrada y salida estándar es un componente.</p>
+<h2 id="ejecutar-una-imagen-language-image">Ejecutar una imagen: Language Image</h2>
+<p>Elija <em>Language</em> = <strong>Image</strong> en un bloque Co-Simulation: el componente es el <code>ENTRYPOINT</code> propio de la imagen. No hay código
+fuente ni paso de construcción, la carpeta del modelo <strong>no</strong> se monta (la superficie de ataque más pequeña), y un componente
+Text o Binary recibe <code>--network none</code> a menos que el bloque nombre una red. <em>Runs in</em> es siempre Container. Una imagen que no
+está presente nunca se descarga implícitamente: <strong>Set up</strong> (o <code>import-oci --pull</code>) la obtiene.</p>
+<pre tabindex="0"><code class="language-text">simucraft import-oci &lt;ref | oci-layout-dir | archive.tar&gt; [--into model.json] [--name NAME] [--pull] [--inputs N --outputs M]
+</code></pre>
+<p><code>import-oci</code> carga un archivo o una carpeta de diseño OCI en el motor (una referencia solo se descarga con <code>--pull</code>),
+<strong>la reetiqueta como <code>localhost/imported/&lt;short id&gt;</code></strong> (los nombres dentro de un archivo no son de confianza, y un archivo cuyo
+nombre ya es una imagen local se rechaza para que no la reemplace), <strong>la fija a su digest</strong>, lee las etiquetas (con comprobaciones:
+los nombres de parámetros deben ser identificadores y los valores, números finitos, con límites en su número y tamaño) e imprime
+los parámetros del bloque: <code>protocol</code> Text, <code>language</code> Image, <code>runtime</code> Container, <code>image</code> <code>name@sha256:…</code>, <code>network</code> none,
+<code>num_inputs</code>, <code>num_outputs</code>, <code>parameters</code> (líneas <code>Kp = 5.0</code>) y <code>comm_step</code>. Con <code>--into model.json</code> añade el bloque
+Co-Simulation a ese modelo. Una imagen sin etiquetas <code>io.simucraft.cosim.*</code> es un error que pide la interfaz: indique <code>--inputs</code>
+y <code>--outputs</code> (las <em>Inputs</em> y <em>Outputs</em> del bloque), y asegúrese de que la imagen habla el protocolo.</p>
+<p>El ejemplo <a href="../../../../examples/oci_dc_motor/es/" rel="nofollow ugc noopener noreferrer">oci_dc_motor</a> recorre todo el proceso: exportar un modelo de motor, construirlo, ejecutarlo
+como bloque Image y obtener los mismos resultados que el mismo modelo referenciado en línea, bit a bit.</p>
+<h2 id="aprobación">Aprobación</h2>
+<p>Un bloque de contenedor inicia un programa, así que SimuCraft pregunta antes de su primera ejecución, como para un bloque local (<code>C866</code>; véase <a href="../co-simulation/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">Aprobar los programas que inicia un modelo</a>). Un bloque <strong>Language Image</strong> pregunta siempre, y nunca se trata como un ejemplo incluido: el contenido de la imagen no forma parte de lo aprobado. La aprobación cubre el nombre de la imagen y los ajustes de red, memoria y CPU del bloque. Una imagen reconstruida con el mismo nombre no vuelve a preguntar; un cambio de nombre, digest o ajuste sí. Un bloque Python, Julia, C o Rust en un contenedor se aprueba igual que uno local, con su carpeta de scripts y su entorno en el digest.</p>
+<h2 id="seguridad">Seguridad</h2>
+<p>Aquí un contenedor <strong>no es un límite de seguridad</strong>. Las opciones anteriores reducen lo que puede hacer un componente, pero la
+carpeta del modelo se monta con escritura (salvo en los bloques Image, que no montan nada), un contenedor se ejecuta como root a
+menos que su imagen indique otra cosa, y los volúmenes de caché los comparten los componentes de un modelo. Ejecute solo
+componentes en los que confíe, y prefiera imágenes fijadas a un digest. Los montajes de solo lectura, un usuario sin root y
+volúmenes por componente están previstos; véanse los ADR 0016 y 0034.</p>
+<h2 id="límites">Límites</h2>
+<ul>
+<li>Las imágenes exportadas son solo para <code>linux/&lt;arquitectura de esta máquina&gt;</code>.</li>
+<li>Un modelo que necesite paquetes distintos de numpy necesita un contexto de construcción editado a mano (edite
+<code>requirements.txt</code>).</li>
+<li>Los contenedores no intercambian nada directamente; el master se sitúa entre ellos.</li>
+<li>El propio master todavía no se ejecuta en un contenedor, y no hay generador de manifiestos de compose ni de Kubernetes.</li>
+</ul>
+</div>
+<nav aria-label="Más guías en Integración" class="pager">
+<a class="button button-secondary" href="../environments/" rel="prev">Anterior: Entornos para Julia, Rust y C</a><a class="button button-secondary" href="../ssp/" rel="next">Siguiente: SSP: Estructura y parametrización de sistemas</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/containers/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/containers/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/containers/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/containers/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

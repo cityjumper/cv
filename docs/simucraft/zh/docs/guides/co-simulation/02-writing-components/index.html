@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>组件的编写与环境 - 联合仿真 - SimuCraft 指南</title>
+<meta content="python/src/simucraft/cosim/lib/ 中的辅助库实现了该协议，因此组件只需两个函数。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation/02-writing-components" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/02-writing-components" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation/02-writing-components" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/co-simulation/02-writing-components" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/co-simulation/02-writing-components" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/co-simulation/02-writing-components" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/02-writing-components" hreflang="x-default" rel="alternate"/>
+<link href="../../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="组件的编写与环境 - 联合仿真 - SimuCraft 指南" property="og:title"/>
+<meta content="python/src/simucraft/cosim/lib/ 中的辅助库实现了该协议，因此组件只需两个函数。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation/02-writing-components" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">示例</a>
+
+<a href="../../../../languages/">语言</a>
+<a aria-current="true" href="../../../">文档</a>
+<a href="../../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../../">文档</a></li>
+<li><a href="../../../#group-integration">集成</a></li>
+<li><a href="../">联合仿真</a></li>
+<li aria-current="page" lang="zh">组件的编写与环境</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">组件的编写与环境</h1>
+<p class="lead" lang="zh">python/src/simucraft/cosim/lib/ 中的辅助库实现了该协议，因此组件只需两个函数。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../../docs/guides/co-simulation/02-writing-components/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../../hi/docs/guides/co-simulation/02-writing-components/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../../es/docs/guides/co-simulation/02-writing-components/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../../fr/docs/guides/co-simulation/02-writing-components/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="章节" class="guide-chapters">
+<h2 class="guide-side-h">章节</h2>
+<ol>
+<li><a href="../">联合仿真</a></li>
+<li><a href="../01-basics-and-protocols/">基础与协议</a></li>
+<li><span aria-current="page" lang="zh">组件的编写与环境</span></li>
+<li><a href="../03-approving-and-testing/">批准与测试</a></li>
+<li><a href="../04-fmu-and-ssp/">FMU 与 SSP</a></li>
+</ol>
+</nav>
+<div class="prose guide-prose" lang="zh">
+<h2 id="编写组件">编写组件</h2>
+<p><code>python/src/simucraft/cosim/lib/</code> 中的辅助库实现了该协议，因此组件只需两个函数：</p>
+<ul>
+<li><strong>init</strong>(parameters, t0, h)：设置状态，按名称读取每个参数并提供默认值；</li>
+<li><strong>step</strong>(t, dt, u) → y：在输入 <code>u</code> 保持不变的情况下，以 <code>dt</code> 推进到 <code>t</code>，并返回 <code>t</code> 时刻的输出。</li>
+</ul>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>语言</th>
+<th>辅助库</th>
+<th>编译 / 运行方式</th>
+<th>需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td><code>#include "simucraft_cosim.h"</code>，<code>sc_run(n_in, n_out, init, step)</code></td>
+<td><code>cc -O2 -std=c99 -I&lt;helpers&gt; … -lm</code></td>
+<td>C 编译器：<code>CC</code>、<code>cc</code>、<code>gcc</code> 或 <code>clang</code></td>
+</tr>
+<tr>
+<td>Rust</td>
+<td><code>include!(…/simucraft_cosim.rs)</code>，<code>impl Component</code>，<code>run(n_in, n_out, &amp;mut c)</code></td>
+<td><code>rustc -O --edition 2021</code></td>
+<td><code>rustc</code>（rustup），或 <code>SIMUCRAFT_RUSTC</code></td>
+</tr>
+<tr>
+<td>Julia</td>
+<td><code>include(…/SimuCraftCosim.jl)</code>，<code>SimuCraftCosim.run(step; n_in, n_out, init)</code></td>
+<td><code>julia --startup-file=no</code></td>
+<td><code>julia</code>（juliaup），或 <code>SIMUCRAFT_JULIA</code></td>
+</tr>
+<tr>
+<td>Python</td>
+<td><code>from simucraft.cosim import run</code>，<code>run(step, n_in, n_out, init)</code></td>
+<td>SimuCraft 的 Python，或 uv 项目（<em>Python environment</em>）</td>
+<td>无需额外内容</td>
+</tr>
+<tr>
+<td>Executable</td>
+<td>你自己实现的协议</td>
+<td>模块的 <em>Command</em></td>
+<td>任何能读写行的东西（Go、Fortran、Java、shell 脚本……）</td>
+</tr>
+</tbody>
+</table></div>
+<p>下面每个模板都是同一个组件：一个增益加一阶惯性环节，<math display="inline"><mrow><mover><mi>y</mi><mo>˙</mo></mover><mo>=</mo><mo stretchy="false">(</mo><mtext>gain</mtext><mo>·</mo><mi>u</mi><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo><mo>/</mo><mi>τ</mi></mrow></math>，有一个输入、一个输出，参数为 <code>gain</code> 和 <code>tau</code>。它们经过测试，给出的结果完全相同。</p>
+<p><strong>C</strong>（<code>component.c</code>）：</p>
+<pre tabindex="0"><code class="language-c">/* A SimuCraft co-simulation component in C: a gain followed by a first-order lag.
+ *   y' = (gain * u - y) / tau
+ * Inputs: u. Outputs: y. Parameters: gain (default 1), tau in seconds (default 0.1).
+ * Use it in a Co-Simulation block with Language = C, Inputs = 1, Outputs = 1.
+ */
+#include &lt;math.h&gt;
+#include "simucraft_cosim.h"
+
+static double gain, tau, y;
+
+static void init(const sc_params *p, double t0, double h) {
+    (void)t0;
+    (void)h;
+    gain = sc_param(p, "gain", 1.0);
+    tau = sc_param(p, "tau", 0.1);
+    y = 0.0; /* the output at t0 */
+}
+
+/* Advance from t - dt to t with the inputs u held; write the outputs at t. dt is 0 on the first call. */
+static void step(double t, double dt, const double *u, double *out) {
+    (void)t;
+    double a = tau &gt; 0 ? exp(-dt / tau) : 0.0; /* exact for an input held over the step */
+    y = a * y + (1.0 - a) * gain * u[0];
+    out[0] = y;
+}
+
+int main(void) { return sc_run(1, 1, init, step); }
+</code></pre>
+<p><strong>Rust</strong>（<code>component.rs</code>，单个文件，仅使用标准库）：</p>
+<pre tabindex="0"><code class="language-rust">// A SimuCraft co-simulation component in Rust: a gain followed by a first-order lag.
+//   y' = (gain * u - y) / tau
+// Inputs: u. Outputs: y. Parameters: gain (default 1), tau in seconds (default 0.1).
+// Use it in a Co-Simulation block with Language = Rust, Inputs = 1, Outputs = 1.
+include!(concat!(env!("SIMUCRAFT_COSIM_LIB"), "/simucraft_cosim.rs"));
+
+struct Lag {
+    gain: f64,
+    tau: f64,
+    y: f64,
+}
+
+impl Component for Lag {
+    fn init(&amp;mut self, p: &amp;Params, _t0: f64, _h: f64) {
+        self.gain = p.get("gain", 1.0);
+        self.tau = p.get("tau", 0.1);
+        self.y = 0.0; // the output at t0
+    }
+
+    // Advance from t - dt to t with the inputs u held; write the outputs at t. dt is 0 on the first call.
+    fn step(&amp;mut self, _t: f64, dt: f64, u: &amp;[f64], out: &amp;mut [f64]) {
+        let a = if self.tau &gt; 0.0 { (-dt / self.tau).exp() } else { 0.0 }; // exact for an input held over the step
+        self.y = a * self.y + (1.0 - a) * self.gain * u[0];
+        out[0] = self.y;
+    }
+}
+
+fn main() {
+    run(1, 1, &amp;mut Lag { gain: 1.0, tau: 0.1, y: 0.0 });
+}
+</code></pre>
+<p><strong>Julia</strong>（<code>component.jl</code>，仅使用 Base，无需包）：</p>
+<pre tabindex="0"><code class="language-julia"># A SimuCraft co-simulation component in Julia: a gain followed by a first-order lag.
+#   y' = (gain * u - y) / tau
+# Inputs: u. Outputs: y. Parameters: gain (default 1), tau in seconds (default 0.1).
+# Use it in a Co-Simulation block with Language = Julia, Inputs = 1, Outputs = 1.
+include(joinpath(ENV["SIMUCRAFT_COSIM_LIB"], "SimuCraftCosim.jl"))
+using .SimuCraftCosim
+
+const s = Dict("gain" =&gt; 1.0, "tau" =&gt; 0.1, "y" =&gt; 0.0)
+
+function init(p, t0, h)
+    s["gain"] = get(p, "gain", 1.0)
+    s["tau"] = get(p, "tau", 0.1)
+    s["y"] = 0.0  # the output at t0
+end
+
+# Advance from t - dt to t with the inputs u held; return the outputs at t. dt is 0 on the first call.
+function step(t, dt, u)
+    a = s["tau"] &gt; 0 ? exp(-dt / s["tau"]) : 0.0  # exact for an input held over the step
+    s["y"] = a * s["y"] + (1 - a) * s["gain"] * u[1]
+    [s["y"]]
+end
+
+SimuCraftCosim.run(step; n_in = 1, n_out = 1, init = init)
+</code></pre>
+<p><strong>Python</strong>（<code>component.py</code>）：</p>
+<pre tabindex="0"><code class="language-python">"""A SimuCraft co-simulation component in Python: a gain followed by a first-order lag.
+
+    y' = (gain * u - y) / tau
+
+Inputs: u. Outputs: y. Parameters: gain (default 1), tau in seconds (default 0.1).
+Use it in a Co-Simulation block with Language = Python, Inputs = 1, Outputs = 1.
+"""
+
+import math
+
+from simucraft.cosim import run
+
+s = {"gain": 1.0, "tau": 0.1, "y": 0.0}
+
+
+def init(p, t0, h):
+    s["gain"] = p.get("gain", 1.0)
+    s["tau"] = p.get("tau", 0.1)
+    s["y"] = 0.0  # the output at t0
+
+
+def step(t, dt, u):
+    """Advance from t - dt to t with the inputs u held; return the outputs at t. dt is 0 on the first call."""
+    a = math.exp(-dt / s["tau"]) if s["tau"] &gt; 0 else 0.0  # exact for an input held over the step
+    s["y"] = a * s["y"] + (1 - a) * s["gain"] * u[0]
+    return [s["y"]]
+
+
+if __name__ == "__main__":
+    run(step, n_in=1, n_out=1, init=init)
+</code></pre>
+<p>要调整模板，请修改顶部的注释（输入、输出和参数是什么，以及单位），修改状态、<code>init</code> 和 <code>step</code>，以及传给辅助库的两个数字（输入数、输出数）。其余保持不变。</p>
+<h2 id="环境版本与容器">环境、版本与容器</h2>
+<p>每个 Co-Simulation 模块都有<strong>自己的环境</strong>，可在 Properties 的 <em>Environment</em> 和 <em>Runs in</em> 下查看和更改：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>设置</th>
+<th>Python</th>
+<th>Julia</th>
+<th>Rust</th>
+<th>C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Environment</strong>：相对于模型的项目文件夹</td>
+<td>uv 项目（<code>pyproject.toml</code>、<code>uv.lock</code>、<code>.python-version</code>）</td>
+<td>Julia 项目（<code>Project.toml</code>、<code>Manifest.toml</code>）</td>
+<td>Cargo 项目（<code>Cargo.toml</code>、<code>Cargo.lock</code>、<code>rust-toolchain.toml</code>）</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Version</strong>：覆盖默认值和项目的固定版本</td>
+<td>由 uv 安装的 Python 版本</td>
+<td>juliaup 通道（<code>1.10</code>、<code>release</code>、<code>lts</code>）</td>
+<td>rustup 工具链（<code>stable</code>、<code>1.84.0</code>、<code>nightly</code>）</td>
+<td>编译器（<code>gcc-14</code>、<code>clang</code>）</td>
+</tr>
+<tr>
+<td><strong>Runs in</strong></td>
+<td>Local 或 Container</td>
+<td>Local 或 Container</td>
+<td>Local 或 Container</td>
+<td>Local 或 Container</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Environment。</strong> 有项目文件夹时，组件可以使用该项目的包：<code>uv run --project</code> 会安装 uv 项目的依赖；Julia 项目在变化时会被实例化（<code>Pkg.instantiate</code>），并以 <code>--project</code> 运行；Cargo 项目使用 <code>cargo build --release</code> 构建（其 <code>[[bin]]</code> 即组件的文件，因此单文件组件也可以使用 crate）。Properties 会列出项目文件（点击即可打开）、每个依赖所请求的版本及锁定的版本，以及项目请求的版本。<strong>Create environment</strong> 会在空文件夹中写入一个最小项目；<strong>Set up</strong> 会安装版本和依赖（<code>uv sync</code>、<code>Pkg.instantiate</code>、<code>cargo</code>），拉取或构建容器镜像，构建组件，并显示日志。</p>
+<p><strong>通知。</strong> <strong>Create environment</strong> 和 <strong>Set up</strong> 在后台运行，并显示一条标题为 <em>Setting up co-simulation</em>（或 <em>Creating the co-simulation environment</em>）的通知，其中包含当前正在进行的步骤，例如 <em>Installing Julia packages (Pkg.instantiate)…</em>、<em>Fetching and building the Rust crate (cargo build)…</em> 或 <em>Pulling the container image…</em>。容器配置还会在镜像上显示其步骤，例如 <em>Checking the container image…</em> 和 <em>Building the image <code>&lt;tag&gt;</code>…</em>。它无法取消。完成后，通知会显示 <em>Co-simulation environment ready</em> 并给出模块名称；已有镜像的容器配置则改为显示 <em>Container image ready</em> 以及镜像引用。如果失败（<em>Couldn't set up the co-simulation environment</em>，或 <em>Couldn't create the co-simulation environment</em>），通知会给出原因，并提供两个按钮：<strong>Show block</strong> 选中该模块，<strong>Show log</strong> 在 <strong>Environments</strong> 频道中打开 OUTPUT 面板。安装的完整输出也在该频道中。如果 SimuCraft 需要你批准才能启动某个程序，则会打开 <strong>Run programs from this model?</strong> 对话框，且不会出现通知。</p>
+<p><strong>Version。</strong> 菜单列出此处已安装的版本，来源包括 juliaup（<code>juliaup status</code>）、rustup（<code>rustup toolchain list</code>）、uv（<code>uv python list</code>）或 PATH 上的编译器；也可以手动输入任何其他版本。徽标和 <em>Runs with</em> 显示将要运行的确切版本。选择 Julia 版本需要 juliaup；选择 Rust 工具链需要 rustup。</p>
+<p><strong>Container。</strong> 当 <em>Runs in</em> = Container 时（旧模型中写作 <code>Docker</code>，此别名予以保留），组件在其自己的 OCI 容器中运行，由 Docker、Podman 或 nerdctl 启动（找到的第一个，或 <code>SIMUCRAFT_CONTAINER_ENGINE</code>），使用模块的 <em>Network</em>（默认为 <code>simucraft</code>，缺失时自动创建；<code>none</code> 表示无网络）：每个组件都获得一个隔离的、可复现的系统。模型的文件夹挂载到 <code>/work</code>（只有其中的文件可见），辅助库挂载到 <code>/opt/simucraft/lib</code>；C 和 Rust 在镜像内编译。<em>Image</em> 可以是你指定的镜像，否则是由环境文件夹中的 <code>Dockerfile</code> 构建的镜像，否则是该语言的默认镜像（<code>python:3.13-slim</code>、uv 项目使用的 uv 镜像、<code>julia:1.11</code>、<code>gcc:14</code>、<code>rust:1-slim</code>；<em>Version</em> 决定标签）。所有协议均可使用：Text 和 Binary 通过容器的标准输入和输出，FMI 3.0 通过桥接器，DCP 通过 UDP 且端口发布到 127.0.0.1。Julia 包、uv 环境和 Cargo crate 缓存在命名卷中，因此只有首次运行会下载它们；镜像的首次运行也会拉取镜像（Set up 会提前完成这一步）。容器以无新权限运行，带有进程数限制和少量能力，并受模块的 <em>Memory</em> 和 <em>CPUs</em> 限制。详情、将镜像固定到摘要以及安全限制见：<a href="../../containers/" rel="nofollow ugc noopener noreferrer">容器</a>。</p>
+<p><strong>拖放文件。</strong> 将文件拖到 Co-Simulation 模块上（来自 Finder、资源管理器或 SimuCraft 自己的 Explorer），或拖到画布上以添加模块：源代码文件会设置语言和源文件；<code>.fmu</code> 文件或 FMU 文件夹会设置 FMI 3.0；<code>pyproject.toml</code>、<code>Project.toml</code> 或 <code>Cargo.toml</code>（或其所在文件夹）会设置环境；<code>Dockerfile</code> 会使模块在使用该镜像的容器中运行；DCP 从站描述会设置 DCP。<em>Run and Debug › Display › Co-simulation protocol</em> 会显示每个模块的协议、数值的传输方式，以及它是否在模块下的容器中运行。</p>
+<p>示例：<a href="../../../../../examples/cosim_envs/zh/" rel="nofollow ugc noopener noreferrer">cosim_envs</a>，一个电机回路，其控制器运行在 Julia 项目中，放大器位于使用 Python 3.12 的 uv 项目中，电机位于 Cargo 项目中，转速计使用 C；同一模型中每个组件都在其自己的容器中运行，通过四种协议实现，结果逐位相同。</p>
+<h2 id="编译器环境与版本">编译器、环境与版本</h2>
+<p>每个模型都会显示在本机上运行其组件的程序：</p>
+<ul>
+<li><strong>在画布上</strong>，开启 <em>Environment badges</em>（Run and Debug › Display）后，每个 Co-Simulation 模块都有一个徽标，显示其编译器或运行时及版本，例如 <code>rustc 1.84.0</code>、<code>clang 17.0.0</code> 或 <code>Julia 1.11.2</code>。如果缺少该工具，徽标显示为红色。</li>
+<li><strong>在 Properties 中</strong>，选中一个 Co-Simulation 模块时会显示 <em>Runs with</em>：语言、程序路径及其完整版本信息。未选中任何内容时，<strong>Languages</strong> 会列出模型使用的所有语言及其版本。</li>
+<li><strong>View Code</strong>（Run and Debug）会在生成的程序顶部列出每个组件：模块、其源代码、语言和版本、通信步长，以及运行它的确切命令。</li>
+</ul>
+<p>SimuCraft 会在 PATH 以及常用安装文件夹（<code>~/.cargo/bin</code>、<code>~/.juliaup/bin</code>、<code>/opt/homebrew/bin</code>、<code>/usr/local/bin</code>）中查找工具，因此即使从 Finder 或开始菜单启动，它也能工作。要选择特定工具，请将 <code>CC</code>（C）、<code>SIMUCRAFT_RUSTC</code>（Rust）或 <code>SIMUCRAFT_JULIA</code>（Julia）设置为该工具的路径。相同的选择也以 <em>Python &amp; environments</em> 下 Settings 中的设置行提供；环境变量仍然优先于它们。Environments 标签页会显示每个模块使用哪个工具以及缺少什么：参见 <a href="../../environments/" rel="nofollow ugc noopener noreferrer">Julia、Rust 和 C 的环境</a>。Python 组件使用 SimuCraft 自带的 Python 运行，或在作为其 <em>Python environment</em> 指定的 uv 项目中运行。</p>
+<p><strong>缺少语言时。</strong> 当你打开一个组件需要本机没有的编译器或运行时的模型时，SimuCraft 会立即提示：图表上方的红色横幅会指出缺少的语言，说明如何安装，并提供 <strong>Check again</strong>（安装后使用）。同样的信息也会出现在 <strong>Problems</strong> 中，模块的徽标为红色。在安装该工具之前，仿真无法运行。<strong>Tools &gt; Environments…</strong> 会一次列出每个模块缺少的工具、安装它的命令，以及一个用于设置已准备好的内容的按钮。参见 <a href="../../environments/" rel="nofollow ugc noopener noreferrer">Julia、Rust 和 C 的环境</a>。</p>
+<p><strong>构建。</strong> 编译后的程序会放在模型旁边的 <code>.simucraft/build/</code> 中（带有 <code>.gitignore</code>，因此不会进入 git）。当其源代码或辅助库较新时，程序会被重新构建。如果编译失败，会显示编译器的消息。</p>
+<hr/>
+<p><a href="../01-basics-and-protocols/" rel="nofollow ugc noopener noreferrer">&lt;- 上一章: 基础与协议</a> · <a href="../" rel="nofollow ugc noopener noreferrer">概览</a> · <a href="../03-approving-and-testing/" rel="nofollow ugc noopener noreferrer">下一章: 批准与测试 -&gt;</a></p>
+</div>
+<nav aria-label="章节" class="pager">
+<a class="button button-secondary" href="../01-basics-and-protocols/" rel="prev">上一篇：基础与协议</a><a class="button button-secondary" href="../03-approving-and-testing/" rel="next">下一篇：批准与测试</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../../docs/guides/co-simulation/02-writing-components/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../../hi/docs/guides/co-simulation/02-writing-components/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../../es/docs/guides/co-simulation/02-writing-components/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../../fr/docs/guides/co-simulation/02-writing-components/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

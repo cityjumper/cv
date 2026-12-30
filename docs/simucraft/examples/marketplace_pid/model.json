@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "description": "The marketplace PID component (simucraft/pid, installed into the project and pinned in components.lock) next to the built-in Discrete PID Controller, each closing a loop around the same plant. With anti_windup = clamp the two laws are the same, so the loops agree to rounding error. Install first: simucraft component install simucraft/pid@1.0.0 (the model test does it from a folder registry).",
+  "sim": {
+    "stop_time": "10",
+    "step": "0.01",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Setpoint",
+      "pos": [
+        60,
+        200
+      ],
+      "params": {
+        "step_time": "1",
+        "initial_value": "0",
+        "final_value": "1"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Error installed",
+      "pos": [
+        260,
+        80
+      ],
+      "params": {
+        "signs": "+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "simucraft/pid",
+      "name": "PID installed",
+      "pos": [
+        460,
+        80
+      ],
+      "params": {
+        "P": "3.0",
+        "I": "2.0",
+        "D": "0.4",
+        "N": "15.0",
+        "limit_output": "true",
+        "upper": "1.5",
+        "lower": "-1.0",
+        "sample_time": "0.05",
+        "anti_windup": "clamp"
+      },
+      "component": "simucraft/pid@1.0.0"
+    },
+    {
+      "id": 4,
+      "type": "Transfer Fcn",
+      "name": "Plant installed",
+      "pos": [
+        700,
+        80
+      ],
+      "params": {
+        "numerator": "[2]",
+        "denominator": "[1 3 2]"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Sum",
+      "name": "Error built-in",
+      "pos": [
+        260,
+        320
+      ],
+      "params": {
+        "signs": "+-"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Discrete PID Controller",
+      "name": "PID built-in",
+      "pos": [
+        460,
+        320
+      ],
+      "params": {
+        "P": "3.0",
+        "I": "2.0",
+        "D": "0.4",
+        "N": "15.0",
+        "limit_output": "true",
+        "upper": "1.5",
+        "lower": "-1.0",
+        "sample_time": "0.05"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Transfer Fcn",
+      "name": "Plant built-in",
+      "pos": [
+        700,
+        320
+      ],
+      "params": {
+        "numerator": "[2]",
+        "denominator": "[1 3 2]"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Scope",
+      "name": "Compare",
+      "pos": [
+        940,
+        200
+      ],
+      "params": {
+        "num_inputs": "3"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "e_installed",
+      "log": true
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "u_installed",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "y_installed",
+      "log": true
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ],
+      "name": "e_builtin",
+      "log": true
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "u_builtin",
+      "log": true
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        5,
+        1
+      ],
+      "name": "y_builtin",
+      "log": true
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ],
+      "name": "setpoint",
+      "log": true
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        8,
+        1
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        2
+      ]
+    }
+  ]
+}

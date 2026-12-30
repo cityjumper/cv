@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "description": "ETL: a drive cycle from an Excel sheet becomes signals (Table To Signals) for a speed loop; the run is turned back into a table (Signals To Table), the tracking error is derived and aggregated, and one row per run is upserted into a DuckDB file.",
+  "sim": {
+    "stop_time": "25",
+    "step": "1e-2"
+  },
+  "workspace": "run_id = 1   # key of this run in out/drive_cycle_runs.duckdb\ntau = 0.6     # motor time constant [s]\n",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Read Table",
+      "name": "Drive cycle",
+      "pos": [
+        60,
+        80
+      ],
+      "params": {
+        "file": "data/drive_cycle.xlsx",
+        "sheet": "cycle"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Table To Signals",
+      "name": "Cycle signals",
+      "pos": [
+        230,
+        80
+      ],
+      "params": {
+        "time_column": "time",
+        "columns": "speed_ref, load"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Sum",
+      "name": "Error",
+      "pos": [
+        740,
+        80
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 4,
+      "type": "PID Controller",
+      "name": "Speed PI",
+      "pos": [
+        60,
+        190
+      ],
+      "params": {
+        "P": "2",
+        "I": "4",
+        "D": "0"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Sum",
+      "name": "Torque",
+      "pos": [
+        400,
+        80
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Transfer Fcn",
+      "name": "Motor",
+      "pos": [
+        570,
+        80
+      ],
+      "params": {
+        "numerator": "[1]",
+        "denominator": "[tau 1]"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Signals To Table",
+      "name": "Run log",
+      "pos": [
+        740,
+        190
+      ],
+      "params": {
+        "columns": "speed_ref, speed",
+        "time_column": "time",
+        "sample_time": "0.1"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Derived Column",
+      "name": "Tracking error",
+      "pos": [
+        910,
+        80
+      ],
+      "params": {
+        "columns": "error = speed_ref - speed\nrun = $run_id"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Aggregate",
+      "name": "Run summary",
+      "pos": [
+        1080,
+        80
+      ],
+      "params": {
+        "group_by": "run",
+        "aggregates": "samples = count(*)\nrms_error = sqrt(avg(error * error))\nmax_abs_error = max(abs(error))"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Write Table",
+      "name": "Run database",
+      "pos": [
+        1250,
+        80
+      ],
+      "params": {
+        "file": "out/drive_cycle_runs.duckdb",
+        "table": "runs",
+        "mode": "upsert",
+        "key": "run"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "speed_ref"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        2,
+        1
+      ],
+      "dst": [
+        5,
+        1
+      ],
+      "name": "load"
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        3,
+        1
+      ],
+      "name": "speed",
+      "log": true
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ]
+    },
+    {
+      "src": [
+        6,
+        0
+      ],
+      "dst": [
+        7,
+        1
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ]
+    }
+  ]
+}

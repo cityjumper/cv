@@ -1,0 +1,182 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "10",
+  "step": "1"
+ },
+ "workspace": "k_al = 200     # W/m K, aluminium\nh_air = 25     # W/m2 K, a gentle draught\nT_air = 25     # °C\nP_low = 5      # W\nP_high = 15    # W\n",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "Step",
+   "name": "Chip power",
+   "pos": [
+    40,
+    120
+   ],
+   "params": {
+    "step_time": "5",
+    "initial_value": "P_low",
+    "final_value": "P_high"
+   }
+  },
+  {
+   "id": 2,
+   "type": "Heat Transfer",
+   "name": "Heat sink",
+   "pos": [
+    220,
+    110
+   ],
+   "params": {
+    "analysis": "steady",
+    "n_inputs": "1",
+    "sample_time": "1",
+    "geometry": "STL(\"cad/heatsink.stl\", scale=0.001)",
+    "mesh_size": "0.002",
+    "order": "linear",
+    "regions": "chip: where z < 1e-6 and abs(x - 0.032) < 0.012 and abs(y - 0.02) < 0.012   # the chip's 24 x 24 mm footprint",
+    "materials": "all: k=k_al",
+    "bcs": "chip: power u1\nall - chip: convection h=h_air T=T_air",
+    "outputs": "T_chip = max(T)\nR_th = (max(T) - T_air)/u1\nP_out = heatrate(all - chip)\nT_fin_tip = T(0.002, 0.02, 0.035)",
+    "image": "true",
+    "image_field": "T",
+    "image_slice": "y",
+    "image_cmap": "thermal",
+    "image_width": "360"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Scope",
+   "name": "Chip temperature",
+   "pos": [
+    500,
+    40
+   ],
+   "params": {
+    "num_inputs": "2",
+    "title": "Hottest point and a fin tip (°C)"
+   }
+  },
+  {
+   "id": 4,
+   "type": "Display",
+   "name": "Thermal resistance (K/W)",
+   "pos": [
+    500,
+    150
+   ],
+   "params": {}
+  },
+  {
+   "id": 5,
+   "type": "Scope",
+   "name": "Power balance",
+   "pos": [
+    500,
+    230
+   ],
+   "params": {
+    "num_inputs": "2",
+    "title": "Chip power and heat to the air (W)"
+   }
+  },
+  {
+   "id": 6,
+   "type": "Image Viewer",
+   "name": "Section",
+   "pos": [
+    500,
+    330
+   ],
+   "params": {
+    "sample_time": "1",
+    "max_frames": "20",
+    "max_width": "360"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    2,
+    0
+   ],
+   "name": "power",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    0
+   ],
+   "dst": [
+    3,
+    0
+   ],
+   "name": "t_chip",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    3
+   ],
+   "dst": [
+    3,
+    1
+   ],
+   "name": "t_fin_tip",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    1
+   ],
+   "dst": [
+    4,
+    0
+   ],
+   "name": "r_th",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    5,
+    0
+   ]
+  },
+  {
+   "src": [
+    2,
+    2
+   ],
+   "dst": [
+    5,
+    1
+   ],
+   "name": "p_out",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    4
+   ],
+   "dst": [
+    6,
+    0
+   ]
+  }
+ ]
+}

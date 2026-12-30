@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>集合组件：基于卡尔曼估计的 PID 控制 - SimuCraft 示例</title>
+<meta content="A lightly damped mass-spring plant is controlled by three components of the official component collection: State-Space Model (Collection) is the plant, Kalman Filter (Collection) estimates its position from a noisy sensor, and PID (Collection) closes the loop around that estimate. They are ordinary blocks: the project's components/ folder provides them." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/examples/collection_control/zh" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/examples/collection_control" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/collection_control/zh" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/collection_control/hi" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/collection_control/es" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/collection_control/fr" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/examples/collection_control" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="集合组件：基于卡尔曼估计的 PID 控制 - SimuCraft 示例" property="og:title"/>
+<meta content="A lightly damped mass-spring plant is controlled by three components of the official component collection: State-Space Model (Collection) is the plant, Kalman Filter (Collection) estimates its position from a noisy sensor, and PID (Collection) closes the loop around that estimate. They are ordinary blocks: the project's components/ folder provides them." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/examples/collection_control/zh" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../zh/"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../zh/ide/">IDE</a>
+<a aria-current="true" href="../../../zh/examples/">示例</a>
+
+<a href="../../../zh/languages/">语言</a>
+<a href="../../../zh/docs/">文档</a>
+<a href="../../../zh/about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="路径导航" class="breadcrumb">
+<ol>
+<li><a href="../../../zh/examples/">示例</a></li>
+<li><a href="../../../zh/examples/#g-component-collection">组件集</a></li>
+<li aria-current="page" lang="en">Collection: PID control from a Kalman estimate</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">集合组件：基于卡尔曼估计的 PID 控制</h1>
+<div class="lead" lang="zh"><p>一个轻阻尼质量-弹簧被控对象由<a href="../../../zh/docs/guides/component-collection/" rel="nofollow ugc noopener noreferrer">官方组件集</a>中的三个组件控制：State-Space Model (Collection) 是被控对象，Kalman Filter (Collection) 通过带噪声的传感器估计其位置，PID (Collection) 围绕这一估计闭合回路。它们都是普通模块：项目的 <code>components/</code> 文件夹提供这些模块。</p>
+</div>
+<p class="badges">
+<span class="badge badge-info"><span aria-hidden="true" class="badge-mark">i</span>中级</span>
+</p>
+<dl class="field-list">
+<div><dt>分组</dt><dd><a href="../../../zh/examples/#g-component-collection">组件集</a></dd></div>
+<div><dt>领域</dt><dd class="chips" lang="en"><span class="chip">Control</span><span class="chip">Discrete</span><span class="chip">Math Operations</span><span class="chip">Signal Routing</span><span class="chip">Sinks</span><span class="chip">Sources</span></dd></div> </dl>
+<p class="cta-row">
+<a class="button" download="collection_control.json" href="../model.json">下载模型 JSON</a>
+<a class="button button-secondary" href="simucraft://example/open?name=collection_control">在 SimuCraft 中打开</a>
+<span class="hint">需要已安装 SimuCraft；打开示例前它会先询问。在 SimuCraft 中：帮助 &gt; 示例，或 文件 &gt; 打开 <code>examples/collection_control.json</code>。</span>
+</p>
+</header>
+<figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/collection_control-diagram-dark.webp"/> <img alt="模型的模块图：Collection: PID control from a Kalman estimate" decoding="async" fetchpriority="high" height="410" loading="eager" src="../../../static/gallery/collection_control-diagram-light.webp" width="1280"/>
+</picture>
+</div>
+<figcaption class="hint">
+    模型的模块图，与 SimuCraft 中的画法一致（提交 8ef9658）。
+    <a class="only-light" href="../../../static/gallery/collection_control-diagram-light.webp">打开完整尺寸的模块图</a><a class="only-dark" href="../../../static/gallery/collection_control-diagram-dark.webp">打开完整尺寸的模块图</a> </figcaption>
+</figure>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../es/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../fr/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<div class="prose gallery-prose" lang="zh">
+<ul>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Step</a> 在 <math display="inline"><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow></math> s 时将位置设定为 1。</li>
+<li>PID 作用于设定值与卡尔曼<em>位置估计</em>之间的误差，而不是原始传感器读数。</li>
+<li>被控对象为离散状态空间模型 <math display="inline"><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>A</mi><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><mi>B</mi><msub><mi>u</mi><mi>k</mi></msub></mrow></math>，<math display="inline"><mrow><msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mi>C</mi><msub><mi>x</mi><mi>k</mi></msub></mrow></math>。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Random Number</a> 将传感器噪声（标准差 <math display="inline"><mrow><msub><mi>σ</mi><mi>v</mi></msub><mo>=</mo><mn>0.05</mn></mrow></math> m）叠加到真实位置上。</li>
+<li>卡尔曼滤波器使用与被控对象相同的 <math display="inline"><mrow><mi>A</mi></mrow></math>、<math display="inline"><mrow><mi>B</mi></mrow></math>、<math display="inline"><mrow><mi>C</mi></mrow></math>、被控对象输入 <math display="inline"><mrow><mi>u</mi></mrow></math> 以及带噪声的测量值。</li>
+<li><a href="../../../zh/docs/#blocks" rel="nofollow ugc noopener noreferrer">Unit Delay</a> 将估计值反馈到求和点。该延迟使控制器晚一个采样（0.05 s）动作，从而打破了由有直接馈通的模块（PID、卡尔曼滤波器、被控对象输出）构成的代数环。</li>
+</ul>
+<p>全部以 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>0.05</mn></mrow></math> s 运行 20 s（401 个采样）。</p>
+<section aria-labelledby="section-2-h" id="section-2">
+<h2 id="section-2-h">数学背景</h2>
+<p><strong>被控对象。</strong> 质量-弹簧-阻尼器为 <math display="inline"><mrow><mover><mi>p</mi><mo>¨</mo></mover><mo>=</mo><mo>−</mo><mn>2</mn><mi>p</mi><mo>−</mo><mn>0.5</mn><mover><mi>p</mi><mo>˙</mo></mover><mo>+</mo><mn>2</mn><mi>u</mi></mrow></math>，以采样时间 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> 进行前向欧拉离散化：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>A</mi><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><msub><mi>T</mi><mi>s</mi></msub></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn><msub><mi>T</mi><mi>s</mi></msub></mtd><mtd><mn>1</mn><mo>−</mo><mn>0.5</mn><msub><mi>T</mi><mi>s</mi></msub></mtd></mtr></mtable><mo>]</mo><mo>,</mo><mspace></mspace><mi>B</mi><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>2</mn><msub><mi>T</mi><mi>s</mi></msub></mtd></mtr></mtable><mo>]</mo><mo>,</mo><mspace></mspace><mi>C</mi><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<p>其直流增益为 1，但阻尼很轻（阻尼比约为 0.18），因此对 <math display="inline"><mrow><mi>u</mi></mrow></math> 施加阶跃后会长时间振荡。</p>
+<p><strong>控制器。</strong> 该组件集的 PID 律为 <math display="inline"><mrow><mi>u</mi><mo>=</mo><mi>P</mi><mi>e</mi><mo>+</mo><mi>I</mi><mo>∫</mo><mi>e</mi><mo>+</mo><mi>D</mi><mspace></mspace><mi>d</mi></mrow></math>，其中微分项经过滤波（滤波系数为 <math display="inline"><mrow><mi>N</mi></mrow></math>），此处 <math display="inline"><mrow><mi>P</mi><mo>=</mo><mn>1.5</mn></mrow></math>、<math display="inline"><mrow><mi>I</mi><mo>=</mo><mn>1</mn></mrow></math>、<math display="inline"><mrow><mi>D</mi><mo>=</mo><mn>0.8</mn></mrow></math>、<math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>20</mn></mrow></math>。</p>
+<p><strong>估计器。</strong> 卡尔曼滤波器用被控对象模型进行预测，并用每次位置读数进行校正。过程噪声 <math display="inline"><mrow><mi>Q</mi><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mi>I</mi></mrow></math> 非常小，因为被控对象不受扰动；<math display="inline"><mrow><mi>R</mi><mo>=</mo><msubsup><mi>σ</mi><mi>v</mi><mn>2</mn></msubsup></mrow></math>。滤波器从 <math display="inline"><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mn>0</mn></mrow></math>、<math display="inline"><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mi>I</mi></mrow></math> 开始。</p>
+</section>
+<section aria-labelledby="results-h" id="results">
+<h2 id="results-h">结果</h2>
+<p>数值来自一次运行；Random Number 模块的种子为 3。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 s 时的位置（设定值 1）</td>
+<td>0.9998</td>
+</tr>
+<tr>
+<td>真实位置的超调量</td>
+<td>16.3 %（峰值 1.165，出现在 1.95 s）</td>
+</tr>
+<tr>
+<td>上升时间（10 % 到 90 %）</td>
+<td>0.45 s</td>
+</tr>
+<tr>
+<td>调节时间（2 %）</td>
+<td>7.55 s</td>
+</tr>
+<tr>
+<td>10 s 之后与设定值的最大偏差</td>
+<td>0.0048</td>
+</tr>
+<tr>
+<td>自 5 s 起的传感器误差，均方根</td>
+<td>0.0478 m</td>
+</tr>
+<tr>
+<td>自 5 s 起的估计误差，均方根</td>
+<td>0.0030 m</td>
+</tr>
+<tr>
+<td>自 5 s 起的最大传感器误差 / 估计误差</td>
+<td>0.126 m / 0.0090 m</td>
+</tr>
+<tr>
+<td>10 s 之后 <math display="inline"><mrow><mi>u</mi></mrow></math> 的最大逐步变化</td>
+<td>0.018</td>
+</tr>
+</tbody>
+</table></div>
+<p>估计值去除了约 94 % 的传感器噪声（误差均方根从 0.048 m 降至 0.003 m），因为模型比任何单次读数都更可信。因此，尽管传感器噪声较大，指令 <math display="inline"><mrow><mi>u</mi></mrow></math> 依然平滑。这是理想情况：滤波器模型与被控对象完全一致，且没有过程噪声。若被控对象与滤波器模型不同，则 <code>Q</code> 必须取得更大（见下面的第 4 步）。</p>
+<div><figure class="gallery-figure">
+<div class="shot-frame"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="../../../static/gallery/collection_control-plot-dark.webp"/> <img alt="Collection: PID control from a Kalman estimate仿真运行的信号图" decoding="async" height="984" loading="lazy" src="../../../static/gallery/collection_control-plot-light.webp" width="960"/>
+</picture>
+</div>
+<figcaption class="hint">一次真实运行的图表（0.12 秒），由 SimuCraft 在提交 8ef9658 上生成。</figcaption>
+</figure>
+<h3 id="run-values-h">仿真运行的数值（自动生成）</h3>
+<div aria-label="仿真运行的数值" class="table-scroll" role="region" tabindex="0">
+<table aria-labelledby="run-values-h" class="data-table values-table">
+<thead><tr><th scope="col">信号</th><th scope="col">最终值</th><th scope="col">最小值</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><th scope="row">setpoint</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">position</th><td>0.9998</td><td>-0.02058</td><td>1.165</td></tr>
+<tr><th scope="row">estimate</th><td>0.9982</td><td>-0.05892</td><td>1.146</td></tr>
+<tr><th scope="row">u</th><td>0.9913</td><td>-0.6776</td><td>9.642</td></tr>
+</tbody>
+</table>
+</div>
+</div> </section>
+<section aria-labelledby="section-4-h" id="section-4">
+<h2 id="section-4-h">动手试试</h2>
+<ol>
+<li>运行模型。在 <em>Position</em> 示波器中，真实位置、估计值和设定值在第一次超调之后重叠。带噪声的测量值仅被记录（线路 <code>measurement</code>），并未绘制。</li>
+<li>选中 <em>PID</em>，将 <code>I</code> 设为 0。回路稳定在 0.5998 而不是 1：只有比例作用时，稳态值为 <math display="inline"><mrow><mi>P</mi><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0.6</mn></mrow></math>。</li>
+<li>将 PID 的 <code>D</code> 设为 0。回路变得不稳定：到运行结束时位置增长到 8.4。微分项正是抑制被控对象共振的部分。</li>
+<li>选中 <em>Kalman</em>，将 <code>Q</code> 设为 <code>1e-3*np.eye(2)</code>。滤波器现在更信任传感器。从 5 s 起的估计误差均方根从 0.0030 m 升至 0.0264 m，指令也变得更粗糙（最大步长 0.93，而非 0.018）。</li>
+<li>在工作区中设置 <code>sigma_v = 0.2</code>。传感器噪声增大为四倍。从 5 s 起的估计误差为 0.0114 m，超调量升至 27.7 %。</li>
+</ol>
+</section>
+<section aria-labelledby="section-5-h" id="section-5">
+<h2 id="section-5-h">参考文献</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Kalman_filter" rel="nofollow ugc noopener noreferrer">卡尔曼滤波（Wikipedia）</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Proportional%E2%80%93integral%E2%80%93derivative_controller" rel="nofollow ugc noopener noreferrer">PID 控制器（Wikipedia）</a></li>
+<li><a href="../../../zh/docs/guides/component-collection/" rel="nofollow ugc noopener noreferrer">官方组件集</a>，以及 <code>components/pid</code>、<code>components/kalman</code> 和 <code>components/state-space</code> 中的组件页面。</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="blocks-h" class="site-section" id="blocks">
+<h2 id="blocks-h">使用的模块</h2>
+<ul class="chips plain">
+<li><a class="chip" href="../../../zh/docs/#blocks">Demux</a></li><li><span class="chip">Kalman Filter (Collection)</span></li><li><span class="chip">PID (Collection)</span></li><li><a class="chip" href="../../../zh/docs/#blocks">Random Number</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Scope</a></li><li><span class="chip">State-Space Model (Collection)</span></li><li><a class="chip" href="../../../zh/docs/#blocks">Step</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Sum</a></li><li><a class="chip" href="../../../zh/docs/#blocks">Unit Delay</a></li> </ul>
+</section>
+<nav aria-label="组件集中的更多示例" class="pager">
+<a class="button button-secondary" href="../../collection_signal/zh/" rel="prev">上一个：Collection: filtering and the spectrum</a><a class="button button-secondary" href="../../collection_numerical/zh/" rel="next">下一个：Collection: RK4, tables and matrix products</a></nav>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,553 @@
+{
+  "version": 1,
+  "description": "A planar two-link arm follows a straight-line Cartesian path P0 -> P1 -> P0: a Joint Trajectory plans the tool motion, Inverse Kinematics turns it into joint positions, velocities and accelerations, Inverse Dynamics computes the feedforward torque (computed torque), and a joint PD loop closes the feedback around the Two-Link Arm.",
+  "workspace": "# two-link arm (the Two-Link Arm block: uniform rods, gravity along -y)\nimport numpy as np\nl1, l2 = 1.0, 0.8          # m, link lengths\nm1, m2 = 2.0, 1.0          # kg, link masses\ng = 9.81\n# Cartesian path: P0 -> P1 -> P0 (x y z, m), rest at each point\nP0 = np.array([1.2, -0.4, 0.0])\nP1 = np.array([0.5, 1.0, 0.0])\n# joint PD gains [q1 q2] around the computed-torque feedforward\nKp = np.array([400.0, 150.0])\nKd = np.array([60.0, 25.0])\n# start pose: closed-form elbow-down inverse kinematics of P0\nc2 = (P0[0]**2 + P0[1]**2 - l1**2 - l2**2) / (2*l1*l2)\nq2s = np.arccos(c2)\nq1s = np.arctan2(P0[1], P0[0]) - np.arctan2(l2*np.sin(q2s), l1 + l2*np.cos(q2s))\nq_start = np.array([q1s, q2s])\n",
+  "sim": {
+    "stop_time": "5",
+    "step": "1e-3",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Joint Trajectory",
+      "name": "Cartesian path",
+      "pos": [
+        0.0,
+        190.0
+      ],
+      "params": {
+        "waypoints": "np.array([P0, P1, P0])",
+        "times": "[0.5 2.5 4.5]",
+        "profile": "Quintic"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Inverse Kinematics",
+      "name": "IK",
+      "pos": [
+        100.0,
+        190.0
+      ],
+      "params": {
+        "source": "DH table",
+        "dh": "[l1 0 0 0; l2 0 0 0]",
+        "mask": "[1 1 0 0 0 0]",
+        "q0": "q_start",
+        "rates": "true"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Inverse Dynamics",
+      "name": "Computed torque",
+      "pos": [
+        215.0,
+        200.0
+      ],
+      "params": {
+        "source": "DH table",
+        "dh": "[l1 0 0 0; l2 0 0 0]",
+        "mass": "[m1 m2]",
+        "com": "[-l1/2 0 0; -l2/2 0 0]",
+        "inertia": "[0 m1*l1**2/12 m1*l1**2/12 0 0 0; 0 m2*l2**2/12 m2*l2**2/12 0 0 0]",
+        "gravity": "[0 -g 0]"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Mux",
+      "name": "Mux q",
+      "pos": [
+        665.0,
+        160.0
+      ],
+      "params": {
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Mux",
+      "name": "Mux dq",
+      "pos": [
+        665.0,
+        250.0
+      ],
+      "params": {
+        "num_inputs": "2"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Demux",
+      "name": "Demux tau",
+      "pos": [
+        480.0,
+        200.0
+      ],
+      "params": {
+        "num_outputs": "2"
+      }
+    },
+    {
+      "id": 8,
+      "type": "Two-Link Arm",
+      "name": "Two-Link Arm",
+      "pos": [
+        540.0,
+        190.0
+      ],
+      "params": {
+        "m1": "m1",
+        "m2": "m2",
+        "l1": "l1",
+        "l2": "l2",
+        "b": "0",
+        "g": "g",
+        "q0": "q_start"
+      }
+    },
+    {
+      "id": 9,
+      "type": "Forward Kinematics",
+      "name": "FK",
+      "pos": [
+        750.0,
+        160.0
+      ],
+      "params": {
+        "source": "DH table",
+        "dh": "[l1 0 0 0; l2 0 0 0]"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Demux",
+      "name": "Demux p",
+      "pos": [
+        845.0,
+        160.0
+      ],
+      "params": {
+        "num_outputs": "2"
+      }
+    },
+    {
+      "id": 11,
+      "type": "XY Graph",
+      "name": "End-effector path",
+      "pos": [
+        940.0,
+        170.0
+      ],
+      "params": {
+        "title": "End-effector path (m)"
+      }
+    },
+    {
+      "id": 12,
+      "type": "Jacobian",
+      "name": "J",
+      "pos": [
+        215.0,
+        60.0
+      ],
+      "params": {
+        "source": "DH table",
+        "dh": "[l1 0 0 0; l2 0 0 0]",
+        "mask": "[1 1 0 0 0 0]"
+      }
+    },
+    {
+      "id": 13,
+      "type": "Scope",
+      "name": "Manipulability",
+      "pos": [
+        320.0,
+        50.0
+      ],
+      "params": {
+        "num_inputs": "1",
+        "title": "Manipulability w (m^2)"
+      }
+    },
+    {
+      "id": 14,
+      "type": "Scope",
+      "name": "Joint torques",
+      "pos": [
+        470.0,
+        110.0
+      ],
+      "params": {
+        "num_inputs": "1",
+        "title": "Joint torques (N m)"
+      }
+    },
+    {
+      "id": 15,
+      "type": "Sum",
+      "name": "Position error",
+      "pos": [
+        230.0,
+        300.0
+      ],
+      "params": {
+        "signs": "+-"
+      }
+    },
+    {
+      "id": 16,
+      "type": "Sum",
+      "name": "Velocity error",
+      "pos": [
+        230.0,
+        370.0
+      ],
+      "params": {
+        "signs": "+-"
+      }
+    },
+    {
+      "id": 17,
+      "type": "Gain",
+      "name": "Kp",
+      "pos": [
+        310.0,
+        300.0
+      ],
+      "params": {
+        "K": "Kp"
+      }
+    },
+    {
+      "id": 18,
+      "type": "Gain",
+      "name": "Kd",
+      "pos": [
+        310.0,
+        370.0
+      ],
+      "params": {
+        "K": "Kd"
+      }
+    },
+    {
+      "id": 19,
+      "type": "Sum",
+      "name": "Torque",
+      "pos": [
+        405.0,
+        215.0
+      ],
+      "params": {
+        "signs": "+++"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "x_ref"
+    },
+    {
+      "src": [
+        1,
+        1
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "xd_ref"
+    },
+    {
+      "src": [
+        1,
+        2
+      ],
+      "dst": [
+        2,
+        2
+      ],
+      "name": "xdd_ref"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "q_ref"
+    },
+    {
+      "src": [
+        2,
+        1
+      ],
+      "dst": [
+        3,
+        1
+      ],
+      "name": "qd_ref"
+    },
+    {
+      "src": [
+        2,
+        2
+      ],
+      "dst": [
+        3,
+        2
+      ],
+      "name": "qdd_ref"
+    },
+    {
+      "src": [
+        8,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        1
+      ],
+      "dst": [
+        4,
+        1
+      ]
+    },
+    {
+      "src": [
+        8,
+        2
+      ],
+      "dst": [
+        5,
+        0
+      ]
+    },
+    {
+      "src": [
+        8,
+        3
+      ],
+      "dst": [
+        5,
+        1
+      ]
+    },
+    {
+      "src": [
+        7,
+        0
+      ],
+      "dst": [
+        8,
+        0
+      ]
+    },
+    {
+      "src": [
+        7,
+        1
+      ],
+      "dst": [
+        8,
+        1
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        9,
+        0
+      ]
+    },
+    {
+      "src": [
+        9,
+        0
+      ],
+      "dst": [
+        10,
+        0
+      ],
+      "name": "p"
+    },
+    {
+      "src": [
+        10,
+        0
+      ],
+      "dst": [
+        11,
+        0
+      ]
+    },
+    {
+      "src": [
+        10,
+        1
+      ],
+      "dst": [
+        11,
+        1
+      ]
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        12,
+        0
+      ]
+    },
+    {
+      "src": [
+        12,
+        1
+      ],
+      "dst": [
+        13,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        19,
+        0
+      ],
+      "name": "tau_ff"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        15,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        15,
+        1
+      ],
+      "name": "q"
+    },
+    {
+      "src": [
+        15,
+        0
+      ],
+      "dst": [
+        17,
+        0
+      ]
+    },
+    {
+      "src": [
+        17,
+        0
+      ],
+      "dst": [
+        19,
+        1
+      ]
+    },
+    {
+      "src": [
+        2,
+        1
+      ],
+      "dst": [
+        16,
+        0
+      ]
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        16,
+        1
+      ],
+      "name": "qd"
+    },
+    {
+      "src": [
+        16,
+        0
+      ],
+      "dst": [
+        18,
+        0
+      ]
+    },
+    {
+      "src": [
+        18,
+        0
+      ],
+      "dst": [
+        19,
+        2
+      ]
+    },
+    {
+      "src": [
+        19,
+        0
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "tau"
+    },
+    {
+      "src": [
+        19,
+        0
+      ],
+      "dst": [
+        14,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "sim": {
+    "stop_time": "3",
+    "step": "1e-3",
+    "solver": "ode4"
+  },
+  "workspace": "# DC motor speed loop with the motor running from an OCI image\nw_ref = 4.0    # rad/s\nT_load = 0.05  # N m, applied at t = 1.5 s\nv_max = 12.0   # V, voltage limit\nKp = 5.0\nKi = 50.0\nh = 1e-3       # communication step (s)\n",
+  "description": "A PI controller drives a DC motor that runs from an OCI container image: the model oci_dc_motor/motor.json packed by `simucraft export-oci` and run by a Co-Simulation block with Language Image (Docker, Podman or nerdctl). Build the image first: simucraft export-oci examples/oci_dc_motor/motor.json out --build --tag localhost/simucraft/oci-dc-motor:latest",
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Speed reference",
+      "pos": [
+        40,
+        100
+      ],
+      "params": {
+        "step_time": "0.2",
+        "initial_value": "0",
+        "final_value": "w_ref"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Sum",
+      "name": "Error",
+      "pos": [
+        150,
+        100
+      ],
+      "params": {
+        "signs": "|+-"
+      }
+    },
+    {
+      "id": 3,
+      "type": "PID Controller",
+      "name": "PI controller",
+      "pos": [
+        260,
+        90
+      ],
+      "params": {
+        "controller": "PI",
+        "P": "Kp",
+        "I": "Ki",
+        "limit_output": "true",
+        "upper": "v_max",
+        "lower": "-v_max"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Co-Simulation",
+      "name": "DC motor (OCI image)",
+      "pos": [
+        420,
+        100
+      ],
+      "params": {
+        "protocol": "Text",
+        "language": "Image",
+        "source": "",
+        "runtime": "Container",
+        "image": "localhost/simucraft/oci-dc-motor:latest",
+        "network": "none",
+        "parameters": "R = 1.0\nL = 0.05\nK = 0.05\nJ = 0.01\nb = 0.1",
+        "comm_step": "h",
+        "num_inputs": "2",
+        "num_outputs": "2"
+      }
+    },
+    {
+      "id": 5,
+      "type": "Step",
+      "name": "Load torque",
+      "pos": [
+        260,
+        200
+      ],
+      "params": {
+        "step_time": "1.5",
+        "initial_value": "0",
+        "final_value": "T_load"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Scope",
+      "name": "Speed",
+      "pos": [
+        600,
+        60
+      ],
+      "params": {
+        "num_inputs": "2",
+        "title": "Speed (rad/s): reference and motor"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Terminator",
+      "name": "Current (logged)",
+      "pos": [
+        600,
+        170
+      ],
+      "params": {}
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "w_ref"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ],
+      "name": "error"
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "voltage",
+      "log": true
+    },
+    {
+      "src": [
+        5,
+        0
+      ],
+      "dst": [
+        4,
+        1
+      ],
+      "name": "load"
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        2,
+        1
+      ],
+      "name": "speed",
+      "log": true
+    },
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        6,
+        0
+      ]
+    },
+    {
+      "src": [
+        4,
+        0
+      ],
+      "dst": [
+        6,
+        1
+      ]
+    },
+    {
+      "src": [
+        4,
+        1
+      ],
+      "dst": [
+        7,
+        0
+      ],
+      "name": "current",
+      "log": true
+    }
+  ]
+}

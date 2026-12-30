@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>控制设计工作流 - SimuCraft 指南</title>
+<meta content="Control Design 活动（活动栏中的反馈回路图标）汇集了控制工程师日常使用的工具，例如 PID 整定和响应优化。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/control-design" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/control-design" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/control-design" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/control-design" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/control-design" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/control-design" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/control-design" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="控制设计工作流 - SimuCraft 指南" property="og:title"/>
+<meta content="Control Design 活动（活动栏中的反馈回路图标）汇集了控制工程师日常使用的工具，例如 PID 整定和响应优化。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/control-design" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-domains">应用领域</a></li>
+<li aria-current="page" lang="zh">控制设计工作流</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">控制设计工作流</h1>
+<p class="lead" lang="zh">Control Design 活动（活动栏中的反馈回路图标）汇集了控制工程师日常使用的工具，例如 PID 整定和响应优化。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/control-design/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/control-design/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/control-design/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/control-design/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#反馈基础">反馈基础</a></li>
+<li class="toc-2"><a href="#pid-整定">PID 整定</a></li>
+<li class="toc-3"><a href="#数学原理">数学原理</a></li>
+<li class="toc-2"><a href="#线性分析">线性分析</a></li>
+<li class="toc-3"><a href="#数学原理-1">数学原理</a></li>
+<li class="toc-2"><a href="#model-discretizer">Model Discretizer</a></li>
+<li class="toc-3"><a href="#数学原理-2">数学原理</a></li>
+<li class="toc-2"><a href="#响应优化">响应优化</a></li>
+<li class="toc-3"><a href="#数学原理-3">数学原理</a></li>
+<li class="toc-2"><a href="#参数估计">参数估计</a></li>
+<li class="toc-3"><a href="#数学原理-4">数学原理</a></li>
+<li class="toc-2"><a href="#灵敏度分析">灵敏度分析</a></li>
+<li class="toc-3"><a href="#数学原理-5">数学原理</a></li>
+<li class="toc-2"><a href="#参数扫描">参数扫描</a></li>
+<li class="toc-2"><a href="#信号处理">信号处理</a></li>
+<li class="toc-2"><a href="#把需求作为测试">把需求作为测试</a></li>
+<li class="toc-2"><a href="#参考文献">参考文献</a></li>
+<li class="toc-2"><a href="#视频">视频</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>Control Design</strong> 活动（活动栏中的反馈回路图标）汇集了控制工程师日常使用的工具，例如 PID 整定和响应优化。它们都作用于当前打开的框图（结果选项卡在前台时也依然如此）。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>回答的问题</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PID Tuning</td>
+<td>哪组 P、I、D 能给出我想要的响应和鲁棒性？</td>
+<td>PID Tuner 选项卡</td>
+</tr>
+<tr>
+<td>Linear Analysis</td>
+<td>任意路径的 Bode 图、Nyquist 图、阶跃、脉冲、零极点、根轨迹</td>
+<td>Linear Analysis 选项卡</td>
+</tr>
+<tr>
+<td>Model Discretizer</td>
+<td>我的连续控制器在采样时间 Ts 下会变成什么？</td>
+<td>Discretize 选项卡，然后替换模块</td>
+</tr>
+<tr>
+<td>Response Optimization</td>
+<td>哪些参数值能满足我的阶跃响应要求？</td>
+<td>Optimization 选项卡，应用到工作区</td>
+</tr>
+<tr>
+<td>Parameter Estimation</td>
+<td>哪些参数值能让模型与测量数据吻合？</td>
+<td>Parameter Estimation 选项卡，应用到工作区</td>
+</tr>
+<tr>
+<td>Sensitivity Analysis</td>
+<td>不确定参数会让响应变化多少？哪个影响最大？</td>
+<td>Sensitivity 选项卡</td>
+</tr>
+<tr>
+<td>Parameter Sweep</td>
+<td>响应如何随一组取值变化？</td>
+<td>在 Data Inspector 中叠加显示各次运行</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个工具都有示例：见<a href="../../../../examples/" rel="nofollow ugc noopener noreferrer">控制设计示例</a>。下面每一节先说明如何使用该工具，再给出它所用的<strong>数学原理</strong>，
+方便你手工核对结果。参考文献和视频在页面末尾。</p>
+<p>其他地方的相关工具：Data Inspector &gt; Compare（在容差内比较运行）、Run and Debug &gt; View Code（实际运行的方程）以及
+Run and Debug &gt; Profile Run（时间花在哪里，附热力图）。</p>
+<h2 id="反馈基础">反馈基础</h2>
+<p>大多数工具都基于标准回路：被控对象 <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math>、控制器 <math display="inline"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math> 和单位反馈。<strong>回路传递函数</strong>为 <math display="inline"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math>，
+闭环由两个之和恒为 1 的函数描述：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>+</mo><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace></mspace><mi>S</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>+</mo><mi>L</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace></mspace><mi>S</mi><mo>+</mo><mi>T</mi><mo>=</mo><mn>1</mn></mrow></math></div>
+<p><math display="inline"><mrow><mi>T</mi></mrow></math>（补灵敏度）把参考输入传到输出；<math display="inline"><mrow><mi>S</mi></mrow></math>（灵敏度）把参考输入传到误差，并把输出扰动传到输出。在 <math display="inline"><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">|</mo><mo>≫</mo><mn>1</mn></mrow></math>
+的频段，输出跟随参考并抑制扰动；在 <math display="inline"><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">|</mo><mo>≪</mo><mn>1</mn></mrow></math> 的频段，反馈不起作用。</p>
+<p><strong>穿越频率与裕度。</strong> 增益穿越频率 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> 是 <math display="inline"><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>=</mo><mn>1</mn></mrow></math> 处的频率。它决定回路的快慢：闭环带宽接近
+<math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math>，按经验上升时间约为 <math display="inline"><mrow><mn>2</mn><mo>/</mo><msub><mi>ω</mi><mi>c</mi></msub></mrow></math>。鲁棒性取决于 <math display="inline"><mrow><mi>L</mi></mrow></math> 离临界点 <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> 有多远：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>PM</mtext><mo>=</mo><mn>180</mn><mi>°</mi><mo>+</mo><mi>\arg</mi><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>,</mo><mspace></mspace><mtext>GM</mtext><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mrow><mn>180</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mfrac><mtext> where </mtext><mi>\arg</mi><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mrow><mn>180</mn></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>180</mn><mi>°</mi></mrow></math></div>
+<p>对于表现得像标准二阶系统的回路，阻尼比约为 <math display="inline"><mrow><mi>ζ</mi><mo>≈</mo><mtext>PM</mtext><mo>/</mo><mn>100</mn></mrow></math>（PM 以度为单位，最多约 60°），
+阶跃响应的超调量为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>M</mi><mi>p</mi></msub><mo>=</mo><mn>100</mn><mi>exp</mi><mrow><mo fence="true" stretchy="true">(</mo><mfrac><mrow><mo>−</mo><mi>π</mi><mi>ζ</mi></mrow><mrow><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>ζ</mi><mn>2</mn></msup></mrow></msqrt></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow><mi>%</mi></mrow></math></div>
+<p>因此 45° 相位裕度约对应 20 % 超调，65° 约对应 5 %。能同时概括两种裕度的单一指标是<strong>灵敏度峰值</strong>
+<math display="inline"><mrow><msub><mi>M</mi><mi>s</mi></msub><mo>=</mo><msub><mo>max</mo><mi>ω</mi></msub><mo stretchy="false">|</mo><mi>S</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math>，即 <math display="inline"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math> 到 <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> 最短距离的倒数。它保证</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>GM</mtext><mo>≥</mo><mfrac><mrow><msub><mi>M</mi><mi>s</mi></msub></mrow><mrow><msub><mi>M</mi><mi>s</mi></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace></mspace><mtext>PM</mtext><mo>≥</mo><mn>2</mn><msup><mi>sin</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mrow><mo fence="true" stretchy="true">(</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn><msub><mi>M</mi><mi>s</mi></msub></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>通常的目标是 <math display="inline"><mrow><msub><mi>M</mi><mi>s</mi></msub><mo>≤</mo><mn>2</mn></mrow></math>（GM 至少为 2，PM 至少为 29°）。</p>
+<p><strong>阶跃响应指标。</strong> 在 SimuCraft 各处（整定器、优化器、Check Step Response、测试中的 <code>step_info</code>），对于在
+<math display="inline"><mrow><msub><mi>t</mi><mi>s</mi></msub></mrow></math> 时刻从 <math display="inline"><mrow><msub><mi>y</mi><mn>0</mn></msub></mrow></math> 到终值 <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math> 的阶跃：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>超调量</td>
+<td><math display="inline"><mrow><mn>100</mn><mspace></mspace><mo stretchy="false">(</mo><msub><mi>y</mi><mrow><mi>p</mi><mi>e</mi><mi>a</mi><mi>k</mi></mrow></msub><mo>−</mo><msub><mi>y</mi><mi>f</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mi>f</mi></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math> %，若响应从未越过 <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math> 则为零</td>
+</tr>
+<tr>
+<td>上升时间</td>
+<td>从 <math display="inline"><mrow><msub><mi>y</mi><mn>0</mn></msub></mrow></math> 到 <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math> 行程的 10 % 到 90 % 所用的时间</td>
+</tr>
+<tr>
+<td>调节时间</td>
+<td><math display="inline"><mrow><msub><mi>t</mi><mi>s</mi></msub></mrow></math> 之后，最后一个偏离 <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub></mrow></math> 超过阶跃幅度 <math display="inline"><mrow><msub><mi>y</mi><mi>f</mi></msub><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub></mrow></math> 的 2 % 的采样点所对应的时间</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pid-整定">PID 整定</h2>
+<p>该工具列出当前层级中的 PID Controller 和 Auto-Tuned PID Controller 模块，每个都带有 <strong>Tune</strong> 按钮。也可以选中模块，
+在 Properties 中按 <strong>Tune…</strong>。SimuCraft 先仿真到工作点（<em>Linearise at time</em>），再测量控制器所看到的被控对象。
+<strong>PID Tuner</strong> 选项卡有两个滑块：</p>
+<ul>
+<li><strong>Response time</strong>（更慢 ↔ 更快）设置回路 <math display="inline"><mrow><mi>L</mi><mo>=</mo><mi>C</mi><mi>G</mi></mrow></math> 的穿越频率 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math>。</li>
+<li><strong>Transient behaviour</strong>（激进 ↔ 鲁棒）设置相位裕度，范围为 35 到 85 度。</li>
+</ul>
+<p>它比较模块现有增益与整定后增益的阶跃响应和 Bode 图（上升时间、调节时间、超调、增益与相位裕度、稳定性）。
+<strong>Update Block</strong> 写入增益。整定器把 PID 的积分零点放在 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>/</mo><mn>4</mn></mrow></math>，并把微分的相位超前限制在 60 度以内。
+当被控对象无法达到所要求的穿越频率时，它会提示并采用最接近的可行值。请在回路正常运行的工作点整定：非线性对象
+（泵、阀门、水箱）在其他工作点表现不同。可从 <a href="../../../../examples/auto_tuned_pid/zh/" rel="nofollow ugc noopener noreferrer">Auto-Tuned PID 示例</a>开始。</p>
+<h3 id="数学原理">数学原理</h3>
+<p>控制器是带滤波微分的并联 PID（默认 <math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>100</mn></mrow></math> rad/s）：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mo>+</mo><mfrac><mrow><msub><mi>K</mi><mi>i</mi></msub></mrow><mrow><mi>s</mi></mrow></mfrac><mo>+</mo><msub><mi>K</mi><mi>d</mi></msub><mfrac><mrow><mi>N</mi><mi>s</mi></mrow><mrow><mi>s</mi><mo>+</mo><mi>N</mi></mrow></mfrac></mrow></math></div>
+<p>忽略滤波器，令 <math display="inline"><mrow><msub><mi>T</mi><mi>i</mi></msub><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mo>/</mo><msub><mi>K</mi><mi>i</mi></msub></mrow></math>、<math display="inline"><mrow><msub><mi>T</mi><mi>d</mi></msub><mo>=</mo><msub><mi>K</mi><mi>d</mi></msub><mo>/</mo><msub><mi>K</mi><mi>p</mi></msub></mrow></math>，其频率响应为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mi>p</mi></msub><mrow><mo fence="true" stretchy="true">[</mo><mn>1</mn><mo>+</mo><mi>j</mi><mrow><mo fence="true" stretchy="true">(</mo><mi>ω</mi><msub><mi>T</mi><mi>d</mi></msub><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>ω</mi><msub><mi>T</mi><mi>i</mi></msub></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow><mo fence="true" stretchy="true">]</mo></mrow></mrow></math></div>
+<p>因此控制器可以提供相位 <math display="inline"><mrow><mi>θ</mi><mo>=</mo><msup><mi>tan</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mi>d</mi></msub><mo>−</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>：为负（滞后，来自积分）或为正（超前，
+来自微分）。整定器采用<strong>回路成形</strong>设计：要求在 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> 处穿越且相位裕度为 PM，得到两个方程：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mo stretchy="false">|</mo><mi>C</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mspace></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>=</mo><mn>1</mn><mo>,</mo><mspace></mspace><mi>\arg</mi><mi>C</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>180</mn><mi>°</mi><mo>+</mo><mtext>PM</mtext></mrow></math></div>
+<p>第二个方程确定控制器必须提供的相位 <math display="inline"><mrow><mi>θ</mi><mo>=</mo><mo>−</mo><mn>180</mn><mi>°</mi><mo>+</mo><mtext>PM</mtext><mo>−</mo><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo></mrow></math>。把积分零点固定在穿越频率的四分之一
+（<math display="inline"><mrow><msub><mi>T</mi><mi>i</mi></msub><mo>=</mo><mn>4</mn><mo>/</mo><msub><mi>ω</mi><mi>c</mi></msub></mrow></math>，积分在 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> 处只损失 <math display="inline"><mrow><msup><mi>tan</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>14</mn><mi>°</mi></mrow></math> 相位）后，每个方程只剩一个未知数：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mfrac><mrow><mi>cos</mi><mi>θ</mi></mrow><mrow><mo stretchy="false">|</mo><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>K</mi><mi>p</mi></msub><mspace></mspace><msub><mi>ω</mi><mi>c</mi></msub></mrow><mrow><mn>4</mn></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>K</mi><mi>d</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>K</mi><mi>p</mi></msub><mrow><mo fence="true" stretchy="true">(</mo><mi>tan</mi><mi>θ</mi><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>4</mn></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></mfrac></mrow></math></div>
+<p>PI 控制器取 <math display="inline"><mrow><msub><mi>T</mi><mi>d</mi></msub><mo>=</mo><mn>0</mn></mrow></math>（于是 <math display="inline"><mrow><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mo>−</mo><msub><mi>K</mi><mi>p</mi></msub><mspace></mspace><msub><mi>ω</mi><mi>c</mi></msub><mi>tan</mi><mi>θ</mi></mrow></math>，要求 <math display="inline"><mrow><mi>θ</mi><mo>&lt;</mo><mn>0</mn></mrow></math>），P 控制器则简单地取
+<math display="inline"><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">|</mo><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math>。控制器能合理提供的相位是有限的：PID 为 −80° 到 +60°，PI 为 −85° 到 0°，PD 为 0° 到
++60°（超前超过约 60° 时，微分项占主导并放大噪声）。当所要求的 <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> 需要更多相位时，整定器在频率网格上搜索
+最近的可行穿越频率并报告。</p>
+<p>滑块与目标的对应关系为</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>=</mo><mn>4</mn><mspace></mspace><msub><mi>ω</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mspace></mspace><msup><mn>10</mn><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>r</mi><mo>−</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow></msup><mo>,</mo><mspace></mspace><mtext>PM</mtext><mo>=</mo><mn>35</mn><mi>°</mi><mo>+</mo><mn>50</mn><mi>°</mi><mi>ρ</mi></mrow></math></div>
+<p>其中 <math display="inline"><mrow><mi>r</mi><mo>,</mo><mi>ρ</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math> 是滑块位置，<math display="inline"><mrow><msub><mi>ω</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow></math> 是被控对象自身的带宽：响应滑块居中时设计出比被控对象快四倍的回路，
+两端分别为 0.4 倍和 40 倍。请用选项卡中的裕度核对结果：它们由整定后的 <math display="inline"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math>（含滤波器）计算得到。</p>
+<h2 id="线性分析">线性分析</h2>
+<p>右键单击一条信号线 &gt; <strong>Linear Analysis Point</strong> &gt; <strong>Input perturbation</strong>，再右键单击另一条线 &gt; <strong>Output measurement</strong>
+（线上会显示 <em>LA in</em> / <em>LA out</em>）。然后按 <strong>Linearize</strong>。结果选项卡有六个视图：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>视图</th>
+<th>显示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bode</td>
+<td>幅值和相位随频率的变化</td>
+</tr>
+<tr>
+<td>Nyquist</td>
+<td>复平面上的 <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math> 及临界点 -1</td>
+</tr>
+<tr>
+<td>Step / Impulse</td>
+<td>线性模型的时间响应，含上升、调节和超调</td>
+</tr>
+<tr>
+<td>Pole-Zero Map</td>
+<td>极点（x）和零点（o），以及模型是否稳定</td>
+</tr>
+<tr>
+<td>Root Locus</td>
+<td>输出以增益 k 反馈到输入时闭环极点的走向</td>
+</tr>
+</tbody>
+</table></div>
+<p>典型选择：被控对象（控制器输出 -&gt; 测量值）、闭环（参考 -&gt; 测量值）、扰动抑制（扰动 -&gt; 测量值）。线性化在真实引擎上
+以数值方式进行（包括物理网络）。离散模块保持不变，传输延迟被忽略；选项卡会对此作出说明。</p>
+<h3 id="数学原理-1">数学原理</h3>
+<p>模型为 <math display="inline"><mrow><mover><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math>、<math display="inline"><mrow><mi>y</mi><mo>=</mo><mi>g</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math>，其中 <math display="inline"><mrow><mi>x</mi></mrow></math> 汇集框图的所有连续状态。SimuCraft 仿真到线性化时刻的工作点
+<math display="inline"><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math>，然后依次扰动每个状态和输入，使用<strong>中心差分</strong>：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>A</mi><mrow><mi>:</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><msub><mi>h</mi><mi>i</mi></msub><msub><mi>e</mi><mi>i</mi></msub><mo>,</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo><msub><mi>h</mi><mi>i</mi></msub><msub><mi>e</mi><mi>i</mi></msub><mo>,</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn><msub><mi>h</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace></mspace><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mo>max</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mo stretchy="false">|</mo><msub><mi>x</mi><mrow><mn>0</mn><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">|</mo><mo stretchy="false">)</mo></mrow></math></div>
+<p><math display="inline"><mrow><mi>B</mi></mrow></math>（扰动 <math display="inline"><mrow><mi>u</mi></mrow></math>）、<math display="inline"><mrow><mi>C</mi></mrow></math> 和 <math display="inline"><mrow><mi>D</mi></mrow></math>（由 <math display="inline"><mrow><mi>g</mi></mrow></math> 得到）同理。中心差分的误差随 <math display="inline"><mrow><msup><mi>h</mi><mn>2</mn></msup></mrow></math> 下降，因此对光滑模型雅可比矩阵可精确到许多位；
+在折点处（饱和边缘、死区、开关），结果取决于工作点位于哪一侧。于是小偏差满足</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>δ</mi><mover><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>A</mi><mspace></mspace><mi>δ</mi><mi>x</mi><mo>+</mo><mi>B</mi><mspace></mspace><mi>δ</mi><mi>u</mi><mo>,</mo><mspace></mspace><mi>δ</mi><mi>y</mi><mo>=</mo><mi>C</mi><mspace></mspace><mi>δ</mi><mi>x</mi><mo>+</mo><mi>D</mi><mspace></mspace><mi>δ</mi><mi>u</mi><mo>,</mo><mspace></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><mi>s</mi><mi>I</mi><mo>−</mo><mi>A</mi><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>B</mi><mo>+</mo><mi>D</mi></mrow></math></div>
+<p>输入无法到达或输出无法观测的状态会在绘图前被剔除。</p>
+<ul>
+<li><strong>极点</strong>是 <math display="inline"><mrow><mi>A</mi></mrow></math> 的特征值 <math display="inline"><mrow><msub><mi>λ</mi><mi>k</mi></msub></mrow></math>；当所有 <math display="inline"><mrow><mtext>Re</mtext><mspace></mspace><msub><mi>λ</mi><mi>k</mi></msub><mo>&lt;</mo><mn>0</mn></mrow></math> 时模型稳定。一对复极点
+<math display="inline"><mrow><mo>−</mo><mi>ζ</mi><msub><mi>ω</mi><mi>n</mi></msub><mi>±</mi><mi>j</mi><msub><mi>ω</mi><mi>n</mi></msub><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>ζ</mi><mn>2</mn></msup></mrow></msqrt></mrow></math> 的自然频率为 <math display="inline"><mrow><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><mo stretchy="false">|</mo><mi>λ</mi><mo stretchy="false">|</mo></mrow></math>，阻尼比为
+<math display="inline"><mrow><mi>ζ</mi><mo>=</mo><mo>−</mo><mtext>Re</mtext><mspace></mspace><mi>λ</mi><mo>/</mo><mo stretchy="false">|</mo><mi>λ</mi><mo stretchy="false">|</mo></mrow></math>。</li>
+<li><strong>Bode</strong> 图以 <math display="inline"><mrow><msub><mi>log</mi><mrow><mn>10</mn></mrow></msub><mi>ω</mi></mrow></math> 为横轴，绘制以 dB 表示的 <math display="inline"><mrow><mn>20</mn><msub><mi>log</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">|</mo><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math> 和（展开后的）<math display="inline"><mrow><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math>。</li>
+<li><strong>Nyquist</strong> 图绘制 <math display="inline"><mrow><mi>ω</mi></mrow></math> 从 <math display="inline"><mrow><mo>−</mo><mo>∞</mo></mrow></math> 到 <math display="inline"><mrow><mo>∞</mo></mrow></math> 时的 <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></math>。<strong>Nyquist 判据</strong>指出：围绕 <math display="inline"><mrow><mi>G</mi></mrow></math> 闭合回路后，
+闭环不稳定极点数为 <math display="inline"><mrow><mi>Z</mi><mo>=</mo><mi>N</mi><mo>+</mo><mi>P</mi></mrow></math>，其中 <math display="inline"><mrow><mi>P</mi></mrow></math> 是开环不稳定极点数，<math display="inline"><mrow><mi>N</mi></mrow></math> 是曲线顺时针包围 <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> 的圈数。对于稳定的
+被控对象，曲线不包围 <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> 时回路稳定，裕度表示曲线离 <math display="inline"><mrow><mo>−</mo><mn>1</mn></mrow></math> 有多近。</li>
+<li><strong>根轨迹</strong>绘制 <math display="inline"><mrow><mi>k</mi></mrow></math> 从 0 增大时闭环特征方程的根：</li>
+</ul>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mn>1</mn><mo>+</mo><mi>k</mi><mspace></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mspace></mspace><mo>⇔</mo><mspace></mspace><mtext>den</mtext><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>+</mo><mi>k</mi><mspace></mspace><mtext>num</mtext><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math></div>
+<p>各分支始于开环极点（<math display="inline"><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow></math>），终于零点或沿渐近线趋于无穷（<math display="inline"><mrow><mi>k</mi><mo>→</mo><mo>∞</mo></mrow></math>）；当 <math display="inline"><mrow><mi>\arg</mi><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mn>180</mn><mi>°</mi><mo stretchy="false">(</mo><mn>2</mn><mi>l</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> 时，
+点 <math display="inline"><mrow><mi>s</mi></mrow></math> 位于根轨迹上。</p>
+<h2 id="model-discretizer">Model Discretizer</h2>
+<p>勾选要转换的连续模块，选择<strong>采样时间</strong>和<strong>方法</strong>，然后按 <strong>Preview and discretize</strong>：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>适用于</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-order hold</td>
+<td>经 DAC 驱动的被控对象（对保持输入是精确的）</td>
+</tr>
+<tr>
+<td>Tustin（双线性）</td>
+<td>控制器：保持稳定性，频率在 <math display="inline"><mrow><mi>π</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math> 附近发生畸变</td>
+</tr>
+<tr>
+<td>带预畸变的 Tustin</td>
+<td>有重要频率的控制器（陷波、穿越频率）：在该频率处精确</td>
+</tr>
+<tr>
+<td>First-order hold</td>
+<td>在采样点之间呈斜坡变化的输入</td>
+</tr>
+<tr>
+<td>Matched pole-zero</td>
+<td>用 <math display="inline"><mrow><mi>z</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>s</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math> 映射极点和零点，保持直流增益</td>
+</tr>
+<tr>
+<td>Impulse invariant</td>
+<td>离散脉冲响应是连续脉冲响应的采样</td>
+</tr>
+<tr>
+<td>前向 / 后向 Euler</td>
+<td>简单的差分方程（前向 Euler 可能变得不稳定）</td>
+</tr>
+</tbody>
+</table></div>
+<p>支持的模块：Transfer Fcn、Zero-Pole、Lead-Lag、Second-Order System 和 Derivative（转为 Discrete Transfer Fcn），
+State-Space（转为 Discrete State-Space），Integrator（转为 Discrete-Time Integrator），以及 PID Controller（转为
+Discrete PID Controller，并采用相应的积分和滤波方法）。预览比较阶跃响应以及直到 Nyquist 频率 <math display="inline"><mrow><mi>π</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math> 的 Bode
+幅值和相位，并列出离散极点。<strong>Replace blocks in the diagram</strong> 替换模块，Ctrl+Z 可撤销。采样频率应为闭环带宽的
+10 到 20 倍：采样会带来约半个采样周期的延迟。见<a href="../../../../examples/discretize_controller/zh/" rel="nofollow ugc noopener noreferrer">离散化示例</a>。</p>
+<h3 id="数学原理-2">数学原理</h3>
+<p>离散系统处理采样值 <math display="inline"><mrow><msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><mi>x</mi><mo stretchy="false">(</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math>，其传递函数使用 <math display="inline"><mrow><mi>z</mi></mrow></math>，即移位一个采样点。每种方法对“用什么替换 <math display="inline"><mrow><mi>s</mi></mrow></math>？”给出不同的答案：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>替换或构造</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-order hold</td>
+<td><math display="inline"><mrow><msub><mi>A</mi><mi>d</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>A</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>，<math display="inline"><mrow><msub><mi>B</mi><mi>d</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></msubsup><msup><mi>e</mi><mrow><mi>A</mi><mi>τ</mi></mrow></msup><mspace></mspace><mi>d</mi><mi>τ</mi><mspace></mspace><mi>B</mi></mrow></math>；传递函数形式为 <math display="inline"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">)</mo><mspace></mspace><mi>𝒵</mi><mo stretchy="false">{</mo><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>/</mo><mi>s</mi><mo stretchy="false">}</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Tustin</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><mn>2</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac><mspace></mspace><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>z</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>带预畸变的 Tustin</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><msub><mi>ω</mi><mn>0</mn></msub></mrow><mrow><mi>tan</mi><mo stretchy="false">(</mo><msub><mi>ω</mi><mn>0</mn></msub><msub><mi>T</mi><mi>s</mi></msub><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></mfrac><mspace></mspace><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>z</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>前向 Euler</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>后向 Euler</td>
+<td><math display="inline"><mrow><mi>s</mi><mo>←</mo><mfrac><mrow><mi>z</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>z</mi><mspace></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>Matched pole-zero</td>
+<td>每个极点和零点 <math display="inline"><mrow><mi>p</mi></mrow></math> 变为 <math display="inline"><mrow><msup><mi>e</mi><mrow><mi>p</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>；增益设定为使 <math display="inline"><mrow><msub><mi>G</mi><mi>d</mi></msub><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></td>
+</tr>
+<tr>
+<td>Impulse invariant</td>
+<td><math display="inline"><mrow><msub><mi>h</mi><mi>d</mi></msub><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo><mo>=</mo><msub><mi>T</mi><mi>s</mi></msub><mspace></mspace><mi>h</mi><mo stretchy="false">(</mo><mi>k</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math>，即连续脉冲响应的采样</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>稳定性。</strong> 连续极点 <math display="inline"><mrow><mi>λ</mi></mrow></math> 在 <math display="inline"><mrow><mtext>Re</mtext><mspace></mspace><mi>λ</mi><mo>&lt;</mo><mn>0</mn></mrow></math> 时稳定；离散极点在 <math display="inline"><mrow><mo stretchy="false">|</mo><mi>z</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mn>1</mn></mrow></math> 时稳定。ZOH 和 matched
+精确映射极点（<math display="inline"><mrow><mi>z</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>λ</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></msup></mrow></math>），Tustin 把整个左半平面映射到单位圆内（稳定的控制器在任何 <math display="inline"><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></math> 下都保持稳定），
+但前向 Euler 给出 <math display="inline"><mrow><mi>z</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>λ</mi><msub><mi>T</mi><mi>s</mi></msub></mrow></math>，只有在 <math display="inline"><mrow><mo stretchy="false">|</mo><mn>1</mn><mo>+</mo><mi>λ</mi><msub><mi>T</mi><mi>s</mi></msub><mo stretchy="false">|</mo><mo>&lt;</mo><mn>1</mn></mrow></math> 时才稳定：快速极点配上较长的采样时间就会变得不稳定。</p>
+<p><strong>频率畸变。</strong> Tustin 把整个频率轴压缩到 <math display="inline"><mrow><mn>0</mn><mi>…</mi><mi>π</mi><mo>/</mo><msub><mi>T</mi><mi>s</mi></msub></mrow></math>。连续频率 <math display="inline"><mrow><msub><mi>ω</mi><mi>a</mi></msub></mrow></math> 出现在离散频率 <math display="inline"><mrow><msub><mi>ω</mi><mi>d</mi></msub></mrow></math> 处，满足</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>ω</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac><mi>tan</mi><mrow><mo fence="true" stretchy="true">(</mo><mfrac><mrow><msub><mi>ω</mi><mi>d</mi></msub><msub><mi>T</mi><mi>s</mi></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>远低于 Nyquist 频率时接近 <math display="inline"><mrow><msub><mi>ω</mi><mi>a</mi></msub><mo>=</mo><msub><mi>ω</mi><mi>d</mi></msub></mrow></math>，接近 Nyquist 频率时偏差很大。预畸变选择尺度，使 <math display="inline"><mrow><msub><mi>ω</mi><mi>d</mi></msub><mo>=</mo><msub><mi>ω</mi><mi>a</mi></msub></mrow></math>
+恰好在 <math display="inline"><mrow><msub><mi>ω</mi><mn>0</mn></msub></mrow></math> 处成立。</p>
+<p><strong>采样的代价。</strong> 零阶保持器相当于半个采样周期的延迟，会在穿越频率处损失相位：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>Δ</mi><mi>φ</mi><mo>≈</mo><mfrac><mrow><msub><mi>ω</mi><mi>c</mi></msub><msub><mi>T</mi><mi>s</mi></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><mi>π</mi><mspace></mspace><mfrac><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow><mrow><msub><mi>ω</mi><mi>s</mi></msub></mrow></mfrac><mtext> rad</mtext><mo>,</mo><mspace></mspace><msub><mi>ω</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mrow><msub><mi>T</mi><mi>s</mi></msub></mrow></mfrac></mrow></math></div>
+<p>以穿越频率的 10 倍采样会损失 18° 相位裕度，20 倍则损失 9°。这就是“带宽的 10 到 20 倍”规则的由来，也解释了
+<a href="../../../../examples/discretize_controller/zh/" rel="nofollow ugc noopener noreferrer">离散化示例</a>中 ZOH 回路的超调为何远大于 Tustin 回路。</p>
+<h2 id="响应优化">响应优化</h2>
+<p>选择一个<strong>信号</strong>、<strong>设计变量</strong>（工作区变量，如增益或时间常数，带初值和上下界；<em>+ workspace variable</em> 可添加一个）
+以及要求：</p>
+<ul>
+<li>**阶跃要求：**终值、最大超调、上升时间和调节时间（留空表示忽略），或</li>
+<li>**跟踪参考：**使与另一个命名信号之间的误差最小。</li>
+</ul>
+<p><strong>Optimize</strong> 反复运行完整的非线性仿真（有界 Nelder-Mead），显示进度和当前最优代价；<strong>Cancel</strong> 停止。结果选项卡显示
+初始响应和优化后响应及要求边界、参数值、指标和收敛过程。<strong>Apply to workspace</strong> 把数值写入模型工作区。见
+<a href="../../../../examples/optimize_step_response/zh/" rel="nofollow ugc noopener noreferrer">优化示例</a>。</p>
+<h3 id="数学原理-3">数学原理</h3>
+<p><strong>代价。</strong> 对于阶跃要求，每个指标 <math display="inline"><mrow><mi>m</mi></mrow></math>（超调、上升时间、调节时间）上的限值 <math display="inline"><mrow><msup><mi>m</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msup></mrow></math> 会增加一项相对违约量，
+满足限值时为零：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>d</mi><mi>m</mi></msub><mo>=</mo><mfrac><mrow><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mtext> </mtext><mi>m</mi><mo>−</mo><msup><mi>m</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msup><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">|</mo><msup><mi>m</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msup><mo stretchy="false">|</mo></mrow></mfrac><mo>,</mo><mspace></mspace><mi>J</mi><mo>=</mo><mn>100</mn><munder><mo>∑</mo><mi>m</mi></munder><msubsup><mi>d</mi><mi>m</mi><mn>2</mn></msubsup><mo>+</mo><mn>0.1</mn><mspace></mspace><mfrac><mrow><msubsup><mo>∫</mo><mrow><msub><mi>t</mi><mi>s</mi></msub></mrow><mrow><msub><mi>t</mi><mi>f</mi></msub></mrow></msubsup><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><msub><mi>y</mi><mi>f</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mspace></mspace><mi>d</mi><mi>t</mi></mrow><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo>−</mo><msub><mi>t</mi><mi>s</mi></msub><mo stretchy="false">)</mo><mspace></mspace><msubsup><mi>y</mi><mi>f</mi><mn>2</mn></msubsup></mrow></mfrac></mrow></math></div>
+<p>终值要求再增加 <math display="inline"><mrow><msub><mi>d</mi><mi>f</mi></msub><mo>=</mo><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mtext> </mtext><mo stretchy="false">|</mo><mi>y</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mi>f</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>y</mi><mi>f</mi></msub><mo stretchy="false">|</mo><mo>/</mo><mo stretchy="false">|</mo><msub><mi>y</mi><mi>f</mi></msub><mo stretchy="false">|</mo><mo>−</mo><mn>2</mn><mspace></mspace><mi>%</mi><mo stretchy="false">)</mo></mrow></math>。第二项是归一化的误差平方积分，用于在满足所有要求
+（<math display="inline"><mrow><mi>J</mi></mrow></math> 接近零）的参数中挑选响应最快的一组。当所有 <math display="inline"><mrow><msub><mi>d</mi><mi>m</mi></msub><mo>=</mo><mn>0</mn></mrow></math> 时，设计是<strong>可行的</strong>。对于 <strong>Track a reference</strong>，
+代价为相对均方误差 <math display="inline"><mrow><mi>J</mi><mo>=</mo><mover><mrow><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mi>r</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mo accent="true">―</mo></mover><mo>/</mo><mover><mrow><msup><mi>r</mi><mn>2</mn></msup></mrow><mo accent="true">―</mo></mover></mrow></math>。</p>
+<p><strong>边界。</strong> 每个变量通过 <math display="inline"><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mrow><mi>l</mi><mi>o</mi></mrow></msub><mo>+</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>h</mi><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>l</mi><mi>o</mi></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>sin</mi><mi>z</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math> 映射为无约束变量，因此无论优化器尝试什么 <math display="inline"><mrow><mi>z</mi></mrow></math>，
+<math display="inline"><mrow><mi>x</mi></mrow></math> 都保持在 <math display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>x</mi><mrow><mi>l</mi><mi>o</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mi>h</mi><mi>i</mi></mrow></msub><mo stretchy="false">]</mo></mrow></math> 内。</p>
+<p><strong>Nelder–Mead</strong> 不需要梯度，这一点很重要，因为 <math display="inline"><mrow><mi>J</mi></mrow></math> 来自完整的非线性仿真且存在折点（饱和、<math display="inline"><mrow><msub><mi>d</mi><mi>m</mi></msub></mrow></math> 中的 max）。
+对 <math display="inline"><mrow><mi>n</mi></mrow></math> 个变量，它维护一个 <math display="inline"><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></math> 个点的单纯形，每一步把最差的点关于其余点的形心 <math display="inline"><mrow><mover><mi>x</mi><mo stretchy="true">¯</mo></mover></mrow></math> 作反射：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>x</mi><mi>r</mi></msub><mo>=</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>+</mo><mo stretchy="false">(</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><msub><mi>x</mi><mrow><mi>w</mi><mi>o</mi><mi>r</mi><mi>s</mi><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+<p>如果这是迄今最好的点则扩展（<math display="inline"><mrow><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>+</mo><mn>2</mn><mo stretchy="false">(</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><msub><mi>x</mi><mrow><mi>w</mi><mi>o</mi><mi>r</mi><mi>s</mi><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math>），如果没有改善则向中点收缩，如果都无济于事则把单纯形
+向最好的点收缩。变量较少时收敛良好；变量很多或代价有多个局部极小时，请从合理的初值出发并收窄边界。</p>
+<h2 id="参数估计">参数估计</h2>
+<p>灰箱辨识：选择仿真的<strong>信号</strong>、一个<strong>测量数据</strong> CSV 文件（第一列为时间，第二列为数值；允许有标题行；路径相对于模型）
+和<strong>要估计的参数</strong>，然后按 <strong>Estimate</strong>。结果显示拟合值、拟合度（归一化 RMS，100 % = 完美）以及与数据叠加的仿真。
+见<a href="../../../../examples/estimate_parameters/zh/" rel="nofollow ugc noopener noreferrer">估计示例</a>。</p>
+<h3 id="数学原理-4">数学原理</h3>
+<p>估计使用同一个优化器，只是代价不同。仿真结果 <math display="inline"><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mi>;</mi><mi>θ</mi><mo stretchy="false">)</mo></mrow></math> 在测量时刻 <math display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub></mrow></math> 处插值，代价为相对于数据方差的
+均方误差（一个非线性最小二乘问题）：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mi>J</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></msubsup><msup><mrow><mo fence="true" stretchy="true">(</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mi>;</mi><mi>θ</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub><mo fence="true" stretchy="true">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mtext>var</mtext><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
+<p>报告的拟合度是<strong>归一化 RMS 拟合度</strong>，与常见系统辨识工具中的做法相同：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><mtext>fit</mtext><mo>=</mo><mn>100</mn><mrow><mo fence="true" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mo>‖</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>−</mo><mi>y</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo stretchy="true">¯</mo></mover><mo>‖</mo></mrow></mfrac><mo fence="true" stretchy="true">)</mo></mrow><mi>%</mi></mrow></math></div>
+<p>100 % 表示完全吻合，0 % 表示不比数据均值更好。若测量噪声的标准差为 <math display="inline"><mrow><mi>σ</mi></mrow></math>，拟合度无法达到 100 %：请把残差 RMS
+与 <math display="inline"><mrow><mi>σ</mi></mrow></math> 比较。</p>
+<p><strong>可辨识性。</strong> 数据必须让每个参数都“看得见”。对一阶系统 <math display="inline"><mrow><mi>K</mi><mo>/</mo><mo stretchy="false">(</mo><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> 施加阶跃，<math display="inline"><mrow><mi>K</mi></mrow></math> 体现在终值中，<math display="inline"><mrow><mi>τ</mi></mrow></math>
+体现在到达 63 % 的时间中，因此两者都能估计；而总是以乘积形式出现的两个参数（例如串联的增益和效率）无论用什么数据
+都无法分开，优化器会沿着直线 <math display="inline"><mrow><mi>K</mi><mi>η</mi><mo>=</mo><mtext>const</mtext></mrow></math> 游走。请激励你想估计的动态（用阶跃估计时间常数，用不同幅值
+估计非线性），并尽量减少自由参数的数量。</p>
+<h2 id="灵敏度分析">灵敏度分析</h2>
+<p>Monte Carlo：为每个不确定变量给出标称值和分散度（±%，均匀分布，或以分散度为 2σ 的正态分布）、样本数和阶跃时间。
+<strong>Run Monte Carlo</strong> 对每个样本进行仿真。选项卡显示所有响应，终值、峰值、超调、上升时间和调节时间的最小值 / 均值 /
+最大值 / 标准差，以及每个变量与每个指标的相关性：条形最长的参数就是需要重点控制的参数。见
+<a href="../../../../examples/monte_carlo_robustness/zh/" rel="nofollow ugc noopener noreferrer">Monte Carlo 示例</a>。</p>
+<h3 id="数学原理-5">数学原理</h3>
+<p>对每个样本 <math display="inline"><mrow><mi>j</mi><mo>=</mo><mn>1</mn><mi>…</mi><mi>N</mi></mrow></math>，每个不确定变量在其标称值 <math display="inline"><mrow><msup><mi>θ</mi><mn>0</mn></msup></mrow></math> 附近抽取，分散度为 <math display="inline"><mrow><mi>s</mi><mo>=</mo><mo stretchy="false">(</mo><mtext>spread</mtext><mo>/</mo><mn>100</mn><mo stretchy="false">)</mo><mspace></mspace><mo stretchy="false">|</mo><msup><mi>θ</mi><mn>0</mn></msup><mo stretchy="false">|</mo></mrow></math>：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mi>~</mi><mi>𝒰</mi><mo stretchy="false">(</mo><msup><mi>θ</mi><mn>0</mn></msup><mo>−</mo><mi>s</mi><mo>,</mo><mtext> </mtext><msup><mi>θ</mi><mn>0</mn></msup><mo>+</mo><mi>s</mi><mo stretchy="false">)</mo><mspace></mspace><mtext>or</mtext><mspace></mspace><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mi>~</mi><mi>𝒩</mi><mrow><mo fence="true" stretchy="true">(</mo><msup><mi>θ</mi><mn>0</mn></msup><mo>,</mo><mo stretchy="false">(</mo><mi>s</mi><mo>/</mo><mn>2</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo fence="true" stretchy="true">)</mo></mrow></mrow></math></div>
+<p>（正态分布的分散度为 2σ，因此约 95 % 的样本落在 ±分散度之内）。每个样本都进行仿真并计算其阶跃指标 <math display="inline"><mrow><msup><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup></mrow></math>。
+选项卡报告这些指标的统计量，以及每个变量与每个指标之间的 <strong>Pearson 相关系数</strong>：</p>
+<div aria-label="Equation" class="math-scroll" role="region" tabindex="0"><math display="block"><mrow><msub><mi>r</mi><mrow><mi>θ</mi><mi>m</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">(</mo><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>θ</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msup><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>m</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow><mrow><msqrt><mrow><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">(</mo><msup><mi>θ</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>θ</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mspace></mspace><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">(</mo><msup><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mover><mi>m</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></mfrac></mrow></math></div>
+<p><math display="inline"><mrow><mi>r</mi></mrow></math> 接近 ±1 表示该指标几乎随该变量线性变化；<math display="inline"><mrow><msup><mi>r</mi><mn>2</mn></msup></mrow></math> 大致是该变量所解释的指标方差的比例（对于近似线性且相互独立的影响）。</p>
+<p><strong>需要多少样本？</strong> Monte Carlo 估计收敛很慢：均值的标准误差为 <math display="inline"><mrow><mi>σ</mi><mo>/</mo><msqrt><mi>N</mi></msqrt></mrow></math>，样本数增加到四倍才能使误差减半。
+相关系数同样有噪声：<math display="inline"><mrow><mi>N</mi><mo>=</mo><mn>30</mn></mrow></math> 个样本时，绝对值小于约 <math display="inline"><mrow><mn>1.96</mn><mo>/</mo><msqrt><mrow><mi>N</mi><mo>−</mo><mn>3</mn></mrow></msqrt><mo>≈</mo><mn>0.37</mn></mrow></math> 的相关系数无法与零区分。
+极值（最坏的超调）比均值需要多得多的样本；要检查硬性限值，请直接仿真最坏的角点，就像
+Monte Carlo 测试线束那样。</p>
+<h2 id="参数扫描">参数扫描</h2>
+<p>输入一个工作区变量和一组取值（例如 <code>b_susp</code> = <code>500, 1500, 4000</code>），然后按 <strong>Run Sweep</strong>。模型对每个取值运行一次，
+各次运行叠加显示在 Data Inspector 中，并以其取值作为标签。请先记录要比较的信号（右键单击线条 &gt; Log Signal Data）。</p>
+<h2 id="信号处理">信号处理</h2>
+<p>Control Design &gt; <strong>Signal processing</strong> 提供信号处理工程师最先用到的工具（常用的信号处理工具箱）：</p>
+<ul>
+<li><strong>Filter Designer</strong>（不需要模型）：低通、高通、带通和带阻数字滤波器，可设计为 Butterworth、Chebyshev I、
+Chebyshev II、椭圆或 Bessel IIR 滤波器，或线性相位 FIR 滤波器（窗函数法，可选 Hamming、Hann、Blackman、Kaiser
+或矩形窗，或最小二乘法）。给定阶数，或留空以使用在通带/阻带边缘满足通带纹波 <math display="inline"><mrow><msub><mi>R</mi><mi>p</mi></msub></mrow></math> 和阻带衰减 <math display="inline"><mrow><msub><mi>R</mi><mi>s</mi></msub></mrow></math> 的<strong>最小阶数</strong>。
+设计随输入实时更新；视图显示带规格模板的幅值、相位、群延迟、脉冲和阶跃响应、z 平面上的零极点以及系数（也以二阶节
+形式给出）。<strong>Insert into model</strong> 把滤波器作为采样时间为 <math display="inline"><mrow><mn>1</mn><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></math> 的 Discrete Transfer Fcn 模块插入；阶数高于 8
+的滤波器作为单个 Discrete SOS Filter 模块插入，它在模块内部串联运行各二阶节，因为高阶多项式会损失精度。
+<strong>Copy as Python</strong> 给出 scipy.signal 代码。</li>
+<li><strong>Spectrum Analyzer</strong>：最近一次运行中某个命名信号的幅值谱（FFT，幅值为 <math display="inline"><mrow><mi>A</mi></mrow></math> 的正弦显示为 <math display="inline"><mrow><mi>A</mi></mrow></math>）或功率谱密度
+（Welch，平均周期图），可选择窗函数、dB 或线性刻度，并列出最大峰值。如果模型尚未运行，会先运行模型。来自变步长
+求解器的信号会先重采样为均匀步长。频率分辨率为 <math display="inline"><mrow><msub><mi>f</mi><mi>s</mi></msub><mo>/</mo><mi>N</mi></mrow></math>（<math display="inline"><mrow><mi>N</mi></mrow></math> 为样本数）：运行时间越长，分辨率越高。</li>
+</ul>
+<p><strong>数学原理。</strong> 数字滤波器为 <math display="inline"><mrow><mi>H</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mi>B</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>/</mo><mi>A</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>b</mi><mi>k</mi></msub><msup><mi>z</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup><mo>/</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>a</mi><mi>k</mi></msub><msup><mi>z</mi><mrow><mo>−</mo><mi>k</mi></mrow></msup></mrow></math>；FIR 滤波器的 <math display="inline"><mrow><mi>A</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow></math>，
+总是稳定的，并且在系数对称时具有线性相位（恒定群延迟为 <math display="inline"><mrow><mi>N</mi><mo>/</mo><mn>2</mn></mrow></math> 个采样）。经典 IIR 设计从模拟原型出发，用双线性变换
+（在频带边缘预畸变）映射到 <math display="inline"><mrow><mi>z</mi></mrow></math> 域：Butterworth 最大平坦，<math display="inline"><mrow><mo stretchy="false">|</mo><mi>H</mi><mo stretchy="false">(</mo><mi>j</mi><mi>Ω</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">|</mo><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false">(</mo><mi>Ω</mi><mo>/</mo><msub><mi>Ω</mi><mi>c</mi></msub><msup><mo stretchy="false">)</mo><mrow><mn>2</mn><mi>n</mi></mrow></msup><mo stretchy="false">)</mo></mrow></math>；
+Chebyshev 和椭圆滤波器以纹波换取更陡的过渡带；Bessel 滤波器使群延迟几乎恒定。群延迟为 <math display="inline"><mrow><mi>τ</mi><mo stretchy="false">(</mo><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>d</mi><mi>φ</mi><mo>/</mo><mi>d</mi><mi>ω</mi></mrow></math>，
+以采样为单位。</p>
+<h2 id="把需求作为测试">把需求作为测试</h2>
+<p>把需求变成在 CI 中运行的测试：使用带 Check Step Response、Check Bounds 和 Check Tracking 模块的测试线束，或使用
+<code>run_model(...)</code> 和 <code>step_info(...)</code> 的 pytest 文件。见<a href="../testing-models/" rel="nofollow ugc noopener noreferrer">测试模型</a>。控制示例都带有可以打开
+并运行的线束：直流电机、
+离散化、
+优化后的增益（使用 <em>Workspace overrides</em>）以及
+Monte Carlo 角点（同一模型的三个 Model Under Test 模块）。
+在测试上使用 <strong>Run with Coverage</strong> 和 <strong>Run with performance profiling</strong>（盾牌和秒表图标）可查看它覆盖了什么、
+时间花在哪里，虫子图标可用断点调试。要把书面需求链接到模块和测试，请参阅<a href="../requirements/" rel="nofollow ugc noopener noreferrer">需求与可追溯性</a>指南。</p>
+<h2 id="参考文献">参考文献</h2>
+<ul>
+<li>K. J. Åström 和 R. M. Murray，<em>Feedback Systems: An Introduction for Scientists and Engineers</em>，第 2 版，
+Princeton University Press，2021：回路成形、裕度与灵敏度（第 10 至 12 章），PID（第 11 章），可在
+<a href="https://fbswiki.org" rel="nofollow ugc noopener noreferrer">fbswiki.org</a> 免费获取</li>
+<li>G. F. Franklin、J. D. Powell 和 A. Emami-Naeini，<em>Feedback Control of Dynamic Systems</em>，Pearson：根轨迹、
+频率响应和 Nyquist 判据</li>
+<li>S. Skogestad 和 I. Postlethwaite，<em>Multivariable Feedback Control: Analysis and Design</em>，第 2 版，Wiley，2005：
+灵敏度峰值及增益和相位裕度的界</li>
+<li>K. J. Åström 和 T. Hägglund，<em>Advanced PID Control</em>，ISA，2006</li>
+<li>G. F. Franklin、J. D. Powell 和 M. L. Workman，<em>Digital Control of Dynamic Systems</em>，第 3 版，Addison-Wesley，
+1998（第 6 章：离散等效）</li>
+<li>K. J. Åström 和 B. Wittenmark，<em>Computer-Controlled Systems</em>，第 3 版，Prentice Hall，1997</li>
+<li>J. A. Nelder 和 R. Mead，“A simplex method for function minimization”，<em>The Computer Journal</em> 7(4)，308-313，1965</li>
+<li>J. C. Lagarias、J. A. Reeds、M. H. Wright 和 P. E. Wright，“Convergence properties of the Nelder-Mead simplex
+method in low dimensions”，<em>SIAM Journal on Optimization</em> 9(1)，112-147，1998</li>
+<li>L. Ljung，<em>System Identification: Theory for the User</em>，第 2 版，Prentice Hall，1999</li>
+<li>A. Saltelli 等，<em>Global Sensitivity Analysis: The Primer</em>，Wiley，2008</li>
+<li><a href="https://ctms.engin.umich.edu/CTMS/index.php?aux=Home" rel="nofollow ugc noopener noreferrer">Control Tutorials (CTMS)</a>，密歇根大学：
+PID、根轨迹、频域和数字设计的完整示例</li>
+<li><a href="https://python-control.readthedocs.io" rel="nofollow ugc noopener noreferrer">Python Control Systems Library</a>，即 SimuCraft 环境中的 <code>control</code> 包，
+可在脚本中核对结果</li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.cont2discrete.html" rel="nofollow ugc noopener noreferrer">SciPy：scipy.signal.cont2discrete</a>
+和 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html" rel="nofollow ugc noopener noreferrer">scipy.optimize.minimize</a>，
+离散化器和优化器所使用的函数</li>
+<li>Wikipedia（英文）：<a href="https://en.wikipedia.org/wiki/PID_controller" rel="nofollow ugc noopener noreferrer">PID controller</a>、
+<a href="https://en.wikipedia.org/wiki/Loop_shaping" rel="nofollow ugc noopener noreferrer">Loop shaping</a>、
+<a href="https://en.wikipedia.org/wiki/Phase_margin" rel="nofollow ugc noopener noreferrer">Phase margin</a>、
+<a href="https://en.wikipedia.org/wiki/Nyquist_stability_criterion" rel="nofollow ugc noopener noreferrer">Nyquist stability criterion</a>、
+<a href="https://en.wikipedia.org/wiki/Root_locus_analysis" rel="nofollow ugc noopener noreferrer">Root locus analysis</a>、
+<a href="https://en.wikipedia.org/wiki/Bilinear_transform" rel="nofollow ugc noopener noreferrer">Bilinear transform</a>、
+<a href="https://en.wikipedia.org/wiki/Zero-order_hold" rel="nofollow ugc noopener noreferrer">Zero-order hold</a>、
+<a href="https://en.wikipedia.org/wiki/Nelder%E2%80%93Mead_method" rel="nofollow ugc noopener noreferrer">Nelder-Mead method</a>、
+<a href="https://en.wikipedia.org/wiki/Non-linear_least_squares" rel="nofollow ugc noopener noreferrer">Non-linear least squares</a>、
+<a href="https://en.wikipedia.org/wiki/Monte_Carlo_method" rel="nofollow ugc noopener noreferrer">Monte Carlo method</a>、
+<a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient" rel="nofollow ugc noopener noreferrer">Pearson correlation coefficient</a></li>
+</ul>
+<h2 id="视频">视频</h2>
+<p>video: Laplace transforms and the transfer function (Control Bootcamp)</p>
+<p>video: Loop shaping example for cruise control (Control Bootcamp)</p>
+<p>video: Sensitivity and robustness (Control Bootcamp)</p>
+<p>video: Understanding transient response in second-order systems</p>
+<p>video: Important PID concepts (Understanding PID Control, part 7)</p>
+<p>video: How to design PID controllers with Control System Designer</p>
+<p>video: Frequency response: extracting the damping ratio and natural frequency</p>
+<p>video: Intro to Control 16.4: Nyquist stability criterion</p>
+<p>video: Control Systems, Lecture 11: Root locus, part 1</p>
+<p>video: Discrete control #2: discretize! Going from continuous to discrete (Brian Douglas)</p>
+<p>video: Zero-order hold sampling (detailed explanation)</p>
+<p>video: Nelder-Mead algorithm animation</p>
+<p>video: What is system identification?</p>
+<p>video: A simple solution for really hard problems: Monte Carlo simulation</p>
+</div>
+<nav aria-label="应用领域中的更多指南" class="pager">
+<a class="button button-secondary" href="../discrete-event-simulation/" rel="next">下一篇：离散事件仿真</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/control-design/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/control-design/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/control-design/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/control-design/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

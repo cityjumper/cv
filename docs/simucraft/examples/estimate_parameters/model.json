@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "description": "Parameter estimation: a heater raises the temperature of a part, modelled as a first-order lag K/(tau*s + 1). data/heater_step_measured.csv holds a measured step test (noisy). Control Design > Parameter Estimation: signal 'temperature rise', data file data/heater_step_measured.csv, variables K and tau, then Estimate: SimuCraft fits K and tau so the simulation matches the measurement.",
+  "sim": {
+    "stop_time": "300",
+    "step": "0.5",
+    "solver": "ode4"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "type": "Step",
+      "name": "Heater on",
+      "pos": [
+        30,
+        60
+      ],
+      "params": {
+        "step_time": "10",
+        "final_value": "1"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Gain",
+      "name": "Gain K",
+      "pos": [
+        150,
+        60
+      ],
+      "params": {
+        "K": "K"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Transfer Fcn",
+      "name": "Thermal lag",
+      "pos": [
+        260,
+        55
+      ],
+      "params": {
+        "numerator": "[1]",
+        "denominator": "[tau 1]"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Scope",
+      "name": "Temperature",
+      "pos": [
+        460,
+        55
+      ],
+      "params": {}
+    }
+  ],
+  "lines": [
+    {
+      "src": [
+        1,
+        0
+      ],
+      "dst": [
+        2,
+        0
+      ],
+      "name": "power"
+    },
+    {
+      "src": [
+        2,
+        0
+      ],
+      "dst": [
+        3,
+        0
+      ]
+    },
+    {
+      "src": [
+        3,
+        0
+      ],
+      "dst": [
+        4,
+        0
+      ],
+      "name": "temperature rise",
+      "log": true
+    }
+  ],
+  "workspace": "K = 1.0     # degC per unit heater power (guess)\ntau = 10.0  # s (guess)"
+}

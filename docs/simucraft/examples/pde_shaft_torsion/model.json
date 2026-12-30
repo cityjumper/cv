@@ -1,0 +1,267 @@
+{
+ "version": 1,
+ "sim": {
+  "stop_time": "1",
+  "step": "1"
+ },
+ "workspace": "a = 0.02       # m, the side of the square / the angle's legs\nt_web = 0.003  # m, the angle's wall\n",
+ "blocks": [
+  {
+   "id": 1,
+   "type": "General PDE",
+   "name": "Square shaft",
+   "pos": [
+    120,
+    60
+   ],
+   "params": {
+    "analysis": "stationary",
+    "geometry": "Rectangle(-a/2, -a/2, a, a)",
+    "mesh_size": "a/24",
+    "materials": "all: c=1 f=2",
+    "bcs": "all: dirichlet 0",
+    "outputs": "J = 2*integral(u)\ntau_max = max(gradu)",
+    "image": "true",
+    "image_field": "gradu",
+    "image_width": "240"
+   }
+  },
+  {
+   "id": 2,
+   "type": "General PDE",
+   "name": "Cross-section",
+   "pos": [
+    120,
+    260
+   ],
+   "params": {
+    "analysis": "stationary",
+    "geometry": "Polygon([(0, 0), (a, 0), (a, t_web), (t_web, t_web), (t_web, a), (0, a)])",
+    "mesh_size": "t_web/6",
+    "refine": "",
+    "materials": "all: c=1 f=2",
+    "bcs": "all: dirichlet 0",
+    "outputs": "J = 2*integral(u)\ntau_max = max(gradu)",
+    "image": "true",
+    "image_field": "gradu",
+    "image_width": "240"
+   }
+  },
+  {
+   "id": 3,
+   "type": "Display",
+   "name": "Square: J / a^4",
+   "pos": [
+    420,
+    20
+   ],
+   "params": {}
+  },
+  {
+   "id": 4,
+   "type": "Display",
+   "name": "Square: tau_max / (G theta a)",
+   "pos": [
+    420,
+    80
+   ],
+   "params": {}
+  },
+  {
+   "id": 5,
+   "type": "Display",
+   "name": "Angle: J (m^4)",
+   "pos": [
+    420,
+    220
+   ],
+   "params": {}
+  },
+  {
+   "id": 6,
+   "type": "Display",
+   "name": "Angle: tau_max / (G theta)",
+   "pos": [
+    420,
+    280
+   ],
+   "params": {}
+  },
+  {
+   "id": 7,
+   "type": "Gain",
+   "name": "per a^4",
+   "pos": [
+    300,
+    20
+   ],
+   "params": {
+    "K": "1/a**4"
+   }
+  },
+  {
+   "id": 8,
+   "type": "Gain",
+   "name": "per a",
+   "pos": [
+    300,
+    80
+   ],
+   "params": {
+    "K": "1/a"
+   }
+  },
+  {
+   "id": 9,
+   "type": "Image Viewer",
+   "name": "Square: shear stress",
+   "pos": [
+    600,
+    40
+   ],
+   "params": {
+    "sample_time": "1",
+    "max_frames": "2",
+    "max_width": "240"
+   }
+  },
+  {
+   "id": 10,
+   "type": "Image Viewer",
+   "name": "Angle: shear stress",
+   "pos": [
+    600,
+    240
+   ],
+   "params": {
+    "sample_time": "1",
+    "max_frames": "2",
+    "max_width": "240"
+   }
+  },
+  {
+   "id": 11,
+   "type": "Constant",
+   "name": "Thin-walled estimate",
+   "pos": [
+    120,
+    400
+   ],
+   "params": {
+    "value": "2*(a - t_web/2)*t_web**3/3"
+   }
+  },
+  {
+   "id": 12,
+   "type": "Display",
+   "name": "Angle: J thin-walled (m^4)",
+   "pos": [
+    420,
+    400
+   ],
+   "params": {}
+  }
+ ],
+ "lines": [
+  {
+   "src": [
+    1,
+    0
+   ],
+   "dst": [
+    7,
+    0
+   ]
+  },
+  {
+   "src": [
+    7,
+    0
+   ],
+   "dst": [
+    3,
+    0
+   ],
+   "name": "j_square",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    1
+   ],
+   "dst": [
+    8,
+    0
+   ]
+  },
+  {
+   "src": [
+    8,
+    0
+   ],
+   "dst": [
+    4,
+    0
+   ],
+   "name": "tau_square",
+   "log": true
+  },
+  {
+   "src": [
+    1,
+    2
+   ],
+   "dst": [
+    9,
+    0
+   ]
+  },
+  {
+   "src": [
+    2,
+    0
+   ],
+   "dst": [
+    5,
+    0
+   ],
+   "name": "j_angle",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    1
+   ],
+   "dst": [
+    6,
+    0
+   ],
+   "name": "tau_angle",
+   "log": true
+  },
+  {
+   "src": [
+    2,
+    2
+   ],
+   "dst": [
+    10,
+    0
+   ]
+  },
+  {
+   "src": [
+    11,
+    0
+   ],
+   "dst": [
+    12,
+    0
+   ],
+   "name": "j_thin",
+   "log": true
+  }
+ ]
+}

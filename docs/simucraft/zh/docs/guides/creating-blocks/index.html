@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>创建模块 - SimuCraft 指南</title>
+<meta content="模块不需要名为 step 的函数。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/creating-blocks" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/creating-blocks" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/creating-blocks" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/creating-blocks" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/creating-blocks" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/creating-blocks" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/creating-blocks" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="创建模块 - SimuCraft 指南" property="og:title"/>
+<meta content="模块不需要名为 step 的函数。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/creating-blocks" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-extending-simucraft">扩展 SimuCraft</a></li>
+<li aria-current="page" lang="zh">创建模块</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">创建模块</h1>
+<p class="lead" lang="zh">模块不需要名为 step 的函数。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/creating-blocks/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/creating-blocks/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/creating-blocks/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/creating-blocks/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc" open="">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#1-选择哪种途径">1. 选择哪种途径？</a></li>
+<li class="toc-2"><a href="#2-python-模块">2. Python 模块</a></li>
+<li class="toc-3"><a href="#2a-无状态模块">2a. 无状态模块</a></li>
+<li class="toc-3"><a href="#2b-离散状态模块">2b. 离散状态模块</a></li>
+<li class="toc-3"><a href="#2c-连续状态模块">2c. 连续状态模块</a></li>
+<li class="toc-3"><a href="#2d-直通feedthrough">2d. 直通（Feedthrough）</a></li>
+<li class="toc-3"><a href="#2e-参数与控件">2e. 参数与控件</a></li>
+<li class="toc-3"><a href="#2f-端口">2f. 端口</a></li>
+<li class="toc-2"><a href="#3-编译型及其他语言的代码仅限联合仿真">3. 编译型及其他语言的代码：仅限联合仿真</a></li>
+<li class="toc-2"><a href="#4-创建模块后的检查清单">4. 创建模块后的检查清单</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p>模块<strong>不需要</strong>名为 <code>step</code> 的函数。内置模块（例如 Gain、Integrator 或 Saturation）只是一个 Python 类，只覆写它需要的方法。你可能想到的 <code>step</code> 函数只属于一个地方：用 C、Rust、Julia 或其他语言编写、通过协议与仿真通信的 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> 组件。本指南介绍所有途径，然后推荐其中一种。</p>
+<h2 id="1-选择哪种途径">1. 选择哪种途径？</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>途径</th>
+<th>语言</th>
+<th>代码存放位置</th>
+<th>适用情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Python 模块类</strong>（推荐的默认途径）</td>
+<td>Python</td>
+<td><code>python/user_blocks/*.py</code>，或库中</td>
+<td>逻辑是公式、状态机或滤波器。几乎所有模块都属于这一类。</td>
+</tr>
+<tr>
+<td><strong>New Block 向导</strong></td>
+<td>Python</td>
+<td>Library → <strong>New Block</strong> 会写入 <code>user_blocks/&lt;file&gt;.py</code></td>
+<td>你希望得到一个已经包含端口、参数和状态的起始文件。之后再编辑生成的类。</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation：C</strong></td>
+<td>C</td>
+<td>你的 <code>.c</code> 文件，首次运行时构建</td>
+<td>你已经有 C 代码，例如被控对象模型或控制器。</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation：Rust</strong></td>
+<td>Rust</td>
+<td>你的 <code>.rs</code> 文件或 Cargo 项目</td>
+<td>你有 Rust 代码，或者想使用 crate。</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation：Julia</strong></td>
+<td>Julia</td>
+<td>你的 <code>.jl</code> 文件或 Julia 项目</td>
+<td>你有 Julia 代码，或者想使用其中的包。</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation：Python 辅助程序</strong></td>
+<td>Python</td>
+<td>独立的进程，可选择使用其自己的 uv 项目</td>
+<td>代码必须在另一个 Python 版本或环境中运行。</td>
+</tr>
+<tr>
+<td><strong>Co-Simulation：可执行程序</strong></td>
+<td>任意</td>
+<td>任何逐行读写的程序</td>
+<td>该语言没有辅助程序：Go、Fortran、shell 脚本。</td>
+</tr>
+<tr>
+<td><strong>FMI 3.0</strong></td>
+<td>任意</td>
+<td>一个 <code>.fmu</code> 文件，或作为 FMU 运行的组件</td>
+<td>模型来自其他工具（Modelica、框图工具等）。</td>
+</tr>
+<tr>
+<td><strong>DCP</strong></td>
+<td>任意</td>
+<td>一个 DCP 1.0 从站，位于本机或其他计算机上</td>
+<td>独立的设备或计算机已经在运行该模型。</td>
+</tr>
+</tbody>
+</table></div>
+<p>从 Python 模块类开始。只有当代码已经以其他语言存在，或者必须在自己的环境中运行时，才选择联合仿真途径。联合仿真会增加一个进程、一套协议以及一步的输出延迟（见 <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">联合仿真</a>）。</p>
+<p><strong>只有联合仿真组件实现 <code>init</code> 和 <code>step</code>。</strong> Python 模块只需实现第 2 节列表中它所需的方法。无状态模块只需要 <code>output</code>。带状态的模块还需要 <code>n_states</code> 和 <code>derivative</code>。</p>
+<h2 id="2-python-模块">2. Python 模块</h2>
+<p>Python 模块是带有 <code>@block</code> 装饰器的 <code>Block</code> 子类。基类位于 <code>python/src/simucraft/core.py</code>。请从包中导入它：</p>
+<pre tabindex="0"><code class="language-python">from simucraft import Block, Param, block
+</code></pre>
+<p>以下是你可以覆写的成员：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>成员</th>
+<th>调用时机</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setup(self)</code></td>
+<td>模块构建时调用一次</td>
+<td>读取 <code>self.p</code>（已求值的参数）；设置 <code>self.sample_time</code></td>
+</tr>
+<tr>
+<td><code>n_states(self)</code> / <code>initial_state(self)</code></td>
+<td>构建时</td>
+<td>连续状态的数量及其初始值</td>
+</tr>
+<tr>
+<td><code>output(self, t, x, u)</code></td>
+<td>每次求值时</td>
+<td>返回输出列表，每个输出端口一项</td>
+</tr>
+<tr>
+<td><code>derivative(self, t, x, u)</code></td>
+<td>连续模块的每次求值时</td>
+<td>返回 dx/dt，每个状态一项</td>
+</tr>
+<tr>
+<td><code>update(self, t, x, u)</code></td>
+<td>输出计算之后；连续模块（<code>sample_time</code> 为 0）在每个主步，离散模块仅在采样命中时</td>
+<td>修改保存在 <code>self</code> 上的离散状态</td>
+</tr>
+<tr>
+<td><code>poles(self)</code></td>
+<td>用于稳定性检查</td>
+<td>返回线性动态的极点</td>
+</tr>
+<tr>
+<td><code>checks(self, ctx)</code></td>
+<td>模型检查</td>
+<td>返回 <code>(level, message)</code> 警告</td>
+</tr>
+<tr>
+<td><code>close(self)</code></td>
+<td>运行结束时</td>
+<td>释放资源</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>n_states</code> 和 <code>initial_state</code> 必须开销小且具有确定性。引擎在编译模型时可能会多次调用 <code>n_states()</code>。</p>
+<p>类属性用于描述模块：<code>type_name</code>、<code>category</code>、<code>label</code>、<code>params</code>、<code>inputs</code>、<code>outputs</code>、<code>size</code>、<code>feedthrough</code>、<code>sample_time</code>、<code>doc</code> 和 <code>references</code>，以及其他属性；完整列表见 <code>python/src/simucraft/core.py</code> 中的 <code>Block</code>。示例有 <code>description</code>、<code>icon</code>、<code>rate</code>、<code>record</code> 和 <code>allow_unconnected</code>。输入以浮点数、布尔值或 numpy 数组的形式传入（见 <a href="../signals-and-dimensions/" rel="nofollow ugc noopener noreferrer">信号与维度</a>）。</p>
+<h3 id="2a-无状态模块">2a. 无状态模块</h3>
+<p>最简单的模块，只编写 <code>output</code>。下面是 <code>python/user_blocks/soft_saturation.py</code> 中的 <code>SoftSaturation</code>：</p>
+<pre tabindex="0"><code class="language-python">import math
+
+from simucraft import Block, Param, block
+
+
+@block
+class SoftSaturation(Block):
+    """Smooth saturation: limit * tanh(u / limit)."""
+    type_name = "Soft Saturation"
+    category = "Discontinuities"
+    label = "tanh"
+    params = [Param.slider("limit", 1, "Limit", min=0.1, max=10, step=0.1)]
+    size = (44, 40)
+
+    def output(self, t, x, u):
+        lim = self.p["limit"]
+        return [lim * math.tanh(u[0] / lim)]
+</code></pre>
+<h3 id="2b-离散状态模块">2b. 离散状态模块</h3>
+<p>带有采样时间的模块会在两次采样之间保持其状态。在 <code>setup</code> 中设置 <code>self.sample_time</code>。引擎在每一步调用 <code>output</code>，并在采样命中时设置 <code>self.hit</code>。只在命中时重新计算输出。在 <code>update</code> 中修改状态，它只在命中时运行。输出以不同于 <code>sample_time</code> 的速率运行的模块（例如每 <math display="inline"><mrow><mi>M</mi></mrow></math> 个样本保留一个，或收集帧），通过 <code>out_rate()</code> 返回该周期，并设置 <code>rate_transition = True</code>，使速率检查能够识别它（参见<a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">采样时间</a>）。该模式参照 <code>library/discrete.py</code> 中的 <code>Discrete</code> 基类，这里为单个模块展开编写。它是内置 Unit Delay 的简化版本，类型名为 "My Unit Delay"，以免与内置模块冲突：</p>
+<pre tabindex="0"><code class="language-python">from simucraft import Block, Param, block
+
+
+@block
+class UnitDelay(Block):
+    """Delay the input by one sample: y[k] = u[k-1]."""
+    type_name = "My Unit Delay"
+    category = "Discrete"
+    label = "1/z"
+    feedthrough = False  # 输出来自已保存的状态，而不是 u
+    params = [Param.expr("initial", 0, "Initial condition"),
+              Param.number("sample_time", 0.1, "Sample time", min=1e-6, step=0.01, unit="s")]
+    size = (40, 40)
+
+    def setup(self):
+        self.sample_time = float(self.p["sample_time"])
+        self.state = float(self.p["initial"])
+        self.y = self.state
+
+    def output(self, t, x, u):
+        if self.hit:
+            self.y = self.state
+        return [self.y]
+
+    def update(self, t, x, u):
+        self.state = u[0]
+</code></pre>
+<p>在命中时，<code>output</code> 将已保存的状态复制到 <code>self.y</code> 中。它在每一步都返回 <code>self.y</code>。<code>update</code> 随后将输入保存到 <code>self.state</code> 中，因此某一次命中的输出就是上一次命中时的输入。两次采样之间，<code>output</code> 返回 <code>self.y</code> 中保持的值，因此输出保持不变。</p>
+<h3 id="2c-连续状态模块">2c. 连续状态模块</h3>
+<p>带有状态的连续模块由求解器对其积分。覆写 <code>n_states</code>、<code>initial_state</code>、<code>derivative</code> 和 <code>output</code>。该模式参照 <code>library/continuous.py</code> 中的 <code>Integrator</code>。下面是一个一阶惯性环节 <math display="inline"><mrow><mi>τ</mi><mover><mi>y</mi><mo>˙</mo></mover><mo>=</mo><mi>K</mi><mi>u</mi><mo>−</mo><mi>y</mi></mrow></math>：</p>
+<pre tabindex="0"><code class="language-python">from simucraft import Block, Param, block
+
+
+@block
+class FirstOrderLag(Block):
+    """First-order lag: tau * y' = K * u - y."""
+    type_name = "First-Order Lag"
+    category = "Continuous"
+    params = [Param.expr("K", 1, "Gain"),
+              Param.expr("tau", 0.1, "Time constant", unit="s", help="Must be positive")]
+    feedthrough = False  # output() 只读取状态
+
+    def setup(self):
+        if self.p["tau"] &lt;= 0:
+            raise ValueError("tau must be &gt; 0")
+
+    def n_states(self):
+        return 1
+
+    def initial_state(self):
+        return [0.0]
+
+    def poles(self):
+        return [complex(-1.0 / self.p["tau"])]
+
+    def output(self, t, x, u):
+        return [x[0]]
+
+    def derivative(self, t, x, u):
+        return [(self.p["K"] * u[0] - x[0]) / self.p["tau"]]
+</code></pre>
+<p>由于 <code>output</code> 不读取 <code>u</code>，设置 <code>feedthrough = False</code> 后，反馈回路可以经过此模块闭合，而不会形成代数环。<code>derivative</code> 确实读取 <code>u</code>，这是允许的。如果可以，请提供 <code>poles</code>，以便求解器的稳定性检查了解模块的动态特性。</p>
+<h3 id="2d-直通feedthrough">2d. 直通（Feedthrough）</h3>
+<p><code>feedthrough</code> 表示 <code>output</code> 是否读取输入 <code>u</code>。默认值为 <code>True</code>。当 <code>output</code> 只依赖状态或已保存的值时，将其设为 <code>False</code>，如 <code>UnitDelay</code> 和 <code>Integrator</code> 中那样。如果反馈回路只经过直通模块，则它是代数环，引擎会停止并报告 "algebraic loop detected"。</p>
+<h3 id="2e-参数与控件">2e. 参数与控件</h3>
+<p><code>params</code> 的每一项都是一个 <code>Param</code>。第一个参数是名称。模型将每个值存储为字符串，引擎将其求值后放入 <code>self.p[name]</code>。构造函数如下：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>构造函数</th>
+<th>控件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Param.expr(name, default, label)</code></td>
+<td>单行表达式</td>
+<td>大多数参数的默认选择</td>
+</tr>
+<tr>
+<td><code>Param.text</code> / <code>Param.code</code></td>
+<td>纯文本 / 多行代码</td>
+<td>不作为数值求值</td>
+</tr>
+<tr>
+<td><code>Param.number(name, default, label, min, max, step)</code></td>
+<td>数值框</td>
+<td><code>unit=</code> 显示单位</td>
+</tr>
+<tr>
+<td><code>Param.slider(name, default, label, min, max, step)</code></td>
+<td>滑块</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Param.dropdown(name, default, options, label)</code></td>
+<td>组合框</td>
+<td><code>options</code> 是字符串列表</td>
+</tr>
+<tr>
+<td><code>Param.dtype_combo(name, default, options, label)</code></td>
+<td>可编辑组合框</td>
+<td>自由文本，<code>options</code> 作为预设菜单；用于数据类型，保存前会检查 <code>fixdt(signed, word length, fraction length)</code></td>
+</tr>
+<tr>
+<td><code>Param.checkbox(name, default, label)</code></td>
+<td>开/关</td>
+<td>值为 <code>True</code> 或 <code>False</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>每个关键字参数都接受 <code>help=</code>（在 Properties 中显示的文本）、<code>unit=</code>、<code>group=</code>（可折叠的分组）和 <code>enabled_if=</code>（必须开启的复选框名称）。为每个参数提供 <code>help</code> 文本，说明其含义和单位。例如，Gain 模块使用 <code>Param.expr("K", 1, "Gain", help="Scalar, vector or matrix, e.g. 2, [1 2] or [1 0; 0 2]")</code>。</p>
+<h3 id="2f-端口">2f. 端口</h3>
+<p><code>inputs</code> 和 <code>outputs</code> 可以是整数，也可以是读取参数的规则。整数是固定值：</p>
+<pre tabindex="0"><code class="language-python">inputs = 2
+outputs = 1
+</code></pre>
+<p>规则是一个字典，包含 <code>param</code>（参数名）和 <code>rule</code>。端口数量由参数的文本决定：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>端口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signs</code></td>
+<td>每个 <code>+</code> 或 <code>-</code> 一个（Sum 使用）</td>
+</tr>
+<tr>
+<td><code>muldiv</code></td>
+<td>每个 <code>*</code> 或 <code>/</code> 一个（Product 使用）</td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>参数中的数字，至少为 1</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>参数中的数字，至少为 0</td>
+</tr>
+<tr>
+<td><code>csv</code></td>
+<td>每个逗号或换行一个，至少为 1</td>
+</tr>
+<tr>
+<td><code>names</code></td>
+<td>每个逗号或换行一个，可以为 0。<code>plus</code> 复选框会再增加一个</td>
+</tr>
+<tr>
+<td><code>lines</code></td>
+<td>每个非空行一个，<code>#</code> 开始注释。<code>plus</code> 复选框会再增加一个</td>
+</tr>
+<tr>
+<td><code>flag</code></td>
+<td>复选框开启时为一个端口，关闭时没有端口</td>
+</tr>
+<tr>
+<td><code>optional</code></td>
+<td>一个端口，复选框开启时再加一个</td>
+</tr>
+</tbody>
+</table></div>
+<p>对于 <code>flag</code> 和 <code>optional</code>，<code>param</code> 本身指定复选框参数。对于 <code>names</code> 和 <code>lines</code>，<code>param</code> 指定文本参数，<code>plus</code> 指定复选框，如 <code>{"param": "outputs", "rule": "names", "plus": "state_output"}</code>。</p>
+<p><code>base</code> 为任意规则增加固定数量的端口，例如 <code>{"param": "inputs", "rule": "lines", "base": 1}</code> 表示一个固定输入再加每行一个输入。</p>
+<pre tabindex="0"><code class="language-python">inputs = {"param": "signs", "rule": "signs"}
+</code></pre>
+<p><code>output</code> 应按端口顺序，为每个输出端口返回一个值。</p>
+<h2 id="3-编译型及其他语言的代码仅限联合仿真">3. 编译型及其他语言的代码：仅限联合仿真</h2>
+<p>Rust、C 和 Julia 模块只能通过 <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Co-Simulation</a> 模块构建。组件是一个独立程序，包含两个函数 <code>init</code> 和 <code>step</code>。<code>python/src/simucraft/cosim/lib/</code> 中的辅助程序实现了逐行协议。各语言的完整模板、协议和时序规则见 <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">联合仿真</a>。下面的代码形式使用的是实际的辅助函数名。</p>
+<p><strong>C</strong>（<code>#include "simucraft_cosim.h"</code>，<code>sc_run(n_in, n_out, init, step)</code>）：</p>
+<pre tabindex="0"><code class="language-c">#include "simucraft_cosim.h"
+
+static void init(const sc_params *p, double t0, double h) { /* sc_param(p, "gain", 1.0) 读取参数 */ }
+
+static void step(double t, double dt, const double *u, double *out) { out[0] = u[0]; }
+
+int main(void) { return sc_run(1, 1, init, step); }
+</code></pre>
+<p><strong>Rust</strong>（使用 <code>include!</code> 引入辅助程序，实现 <code>impl Component</code>，<code>run(n_in, n_out, &amp;mut c)</code>）：</p>
+<pre tabindex="0"><code class="language-rust">include!(concat!(env!("SIMUCRAFT_COSIM_LIB"), "/simucraft_cosim.rs"));
+
+struct Gain { k: f64 }
+
+impl Component for Gain {
+    fn init(&amp;mut self, p: &amp;Params, _t0: f64, _h: f64) { self.k = p.get("gain", 1.0); }
+    fn step(&amp;mut self, _t: f64, _dt: f64, u: &amp;[f64], y: &amp;mut [f64]) { y[0] = self.k * u[0]; }
+}
+
+fn main() { run(1, 1, &amp;mut Gain { k: 1.0 }); }
+</code></pre>
+<p><strong>Julia</strong>（<code>SimuCraftCosim.run(step; n_in, n_out, init)</code>）：</p>
+<pre tabindex="0"><code class="language-julia">include(joinpath(ENV["SIMUCRAFT_COSIM_LIB"], "SimuCraftCosim.jl"))
+using .SimuCraftCosim
+
+const s = Dict("gain" =&gt; 1.0)
+init(p, t0, h) = s["gain"] = get(p, "gain", 1.0)
+step(t, dt, u) = [s["gain"] * u[1]]
+
+SimuCraftCosim.run(step; n_in = 1, n_out = 1, init = init)
+</code></pre>
+<p><strong>Python 辅助程序</strong>（<code>from simucraft.cosim import run</code>，<code>run(step, n_in, n_out, init)</code>）：</p>
+<pre tabindex="0"><code class="language-python">from simucraft.cosim import run
+
+
+def step(t, dt, u):
+    return [2.0 * u[0]]
+
+
+run(step, n_in=1, n_out=1)
+</code></pre>
+<p>每种语言在 <code>python/src/simucraft/cosim/templates/</code> 中都有经过测试的完整模板，<a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">联合仿真</a> 指南展示了所有模板。上面的代码片段只展示函数的形式和辅助函数名称，并不是完整的组件。请从你所用语言的经过测试的模板开始，然后修改其中的 step。<code>init</code> 在四个辅助程序中都是可选的：Python 接受 <code>init=None</code>，C 接受空（null）的 <code>init</code>，Rust 有默认的 <code>init</code> 方法，Julia 接受默认的 <code>init=</code>。</p>
+<p><strong>你必须接受的限制：</strong></p>
+<ul>
+<li>每个输入和输出都是标量。向量和矩阵信号必须拆分为标量端口。</li>
+<li>输出比输入滞后一个通信步。该模块没有直通。</li>
+<li>通信步长在整个运行期间固定。快于该步长的动态必须在组件内部进行子步进。</li>
+<li>每个联合仿真模块运行自己的进程，但 FMU 例外，它在仿真进程中运行。编译型语言在首次运行时仍会构建。</li>
+</ul>
+<p><strong>以下情况不要使用联合仿真</strong>：逻辑是公式或小型滤波器（请编写 Python 模块）；需要向量信号或采样精确的事件；或者步长延迟会扭曲快速回路。此时请使用 Python 途径。</p>
+<h2 id="4-创建模块后的检查清单">4. 创建模块后的检查清单</h2>
+<ol>
+<li><strong>参数。</strong> <code>params</code> 的每一项都有控件、默认值，以及说明含义和单位的 <code>help</code> 文本。</li>
+<li><strong>文档。</strong> 编写 <code>doc</code> 属性，或在模块旁放置 <code>docs/&lt;block_type&gt;.md</code> 文件，并写入公式。见 <a href="../writing-blocks-and-docs/" rel="nofollow ugc noopener noreferrer">编写模块及其文档</a>。</li>
+<li><strong>测试。</strong> 在 <code>python/tests/</code> 中添加一个带一行文档字符串的 pytest。用已知输入检查输出，并通过 <code>simulate</code> 运行一个小模型。</li>
+<li><strong>示例。</strong> 添加一个使用该模块的示例模型，并在 <code>examples/tests/</code> 中编写其模型测试。见 <a href="../testing-models/" rel="nofollow ugc noopener noreferrer">测试模型</a>。</li>
+<li><strong>翻译。</strong> 在与英文页面相同的变更中更新所有翻译（<code>.zh.md</code>、<code>.hi.md</code>、<code>.es.md</code>、<code>.fr.md</code>）。仓库约定是所有语言同步更新（<code>/translate-docs</code>）。</li>
+</ol>
+</div>
+<nav aria-label="扩展 SimuCraft中的更多指南" class="pager">
+<a class="button button-secondary" href="../writing-blocks-and-docs/" rel="next">下一篇：编写模块及其文档</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/creating-blocks/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/creating-blocks/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/creating-blocks/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/creating-blocks/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

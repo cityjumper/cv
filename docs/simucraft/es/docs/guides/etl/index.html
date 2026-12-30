@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>ETL: tablas, transformaciones y cargas - guías de SimuCraft</title>
+<meta content="La biblioteca ETL trabaja con tablas completas: lee un archivo o una base de datos, limpia y reestructura las filas, y escribe el resultado." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/etl" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/etl" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/etl" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/etl" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/etl" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/etl" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/etl" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="ETL: tablas, transformaciones y cargas - guías de SimuCraft" property="og:title"/>
+<meta content="La biblioteca ETL trabaja con tablas completas: lee un archivo o una base de datos, limpia y reestructura las filas, y escribe el resultado." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/es/docs/guides/etl" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="El logotipo de SimuCraft, una S dibujada como un cable de señal que va de un bloque azul a un bloque naranja, sobre una cuadrícula de diagrama." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Principal">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Ejemplos</a>
+
+<a href="../../../languages/">Lenguajes</a>
+<a aria-current="true" href="../../">Documentación</a>
+<a href="../../../about/">Acerca de</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Ruta de navegación" class="breadcrumb">
+<ol>
+<li><a href="../../">Documentación</a></li>
+<li><a href="../../#group-domains">Dominios</a></li>
+<li aria-current="page" lang="es">ETL: tablas, transformaciones y cargas</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="es">ETL: tablas, transformaciones y cargas</h1>
+<p class="lead" lang="es">La biblioteca ETL trabaja con tablas completas: lee un archivo o una base de datos, limpia y reestructura las filas, y escribe el resultado.</p></header>
+<nav aria-label="Idioma de la página" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/etl/" hreflang="en" lang="en">English</a></li><li><a class="chip" href="../../../../zh/docs/guides/etl/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/etl/" hreflang="hi" lang="hi">हिन्दी</a></li><li><span aria-current="page" class="chip" lang="es">Español</span></li><li><a class="chip" href="../../../../fr/docs/guides/etl/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>En esta página</summary>
+<ul lang="es">
+<li class="toc-2"><a href="#conceptos">Conceptos</a></li>
+<li class="toc-3"><a href="#extraer-transformar-cargar">Extraer, transformar, cargar</a></li>
+<li class="toc-3"><a href="#una-tabla-en-una-línea-se-construye-una-vez-en-t--0">Una tabla en una línea se construye una vez, en t = 0</a></li>
+<li class="toc-3"><a href="#la-carga-escribe-solo-después-de-la-ejecución">La carga escribe solo después de la ejecución</a></li>
+<li class="toc-3"><a href="#check-model-nunca-escribe">Check Model nunca escribe</a></li>
+<li class="toc-3"><a href="#el-entorno-sql-no-tiene-acceso-a-archivos">El entorno SQL no tiene acceso a archivos</a></li>
+<li class="toc-3"><a href="#tipos-de-puerto-señal-o-tabla">Tipos de puerto: señal o tabla</a></li>
+<li class="toc-3"><a href="#puentes-a-señales-temporales">Puentes a señales temporales</a></li>
+<li class="toc-3"><a href="#redes-rf-en-una-línea">Redes RF en una línea</a></li>
+<li class="toc-2"><a href="#tutorial-limpiar-un-registro-y-escribirlo">Tutorial: limpiar un registro y escribirlo</a></li>
+<li class="toc-2"><a href="#streaming-flujo-de-registros">Streaming (flujo de registros)</a></li>
+<li class="toc-3"><a href="#tiempo-de-procesamiento-tiempo-de-evento-y-marca-de-agua">Tiempo de procesamiento, tiempo de evento y marca de agua</a></li>
+<li class="toc-3"><a href="#un-flujo-no-es-una-tabla-ni-una-señal">Un flujo no es una tabla ni una señal</a></li>
+<li class="toc-3"><a href="#escritura-mientras-avanza-la-ejecución">Escritura mientras avanza la ejecución</a></li>
+<li class="toc-3"><a href="#límites">Límites</a></li>
+<li class="toc-2"><a href="#gis-etl-espacial">GIS: ETL espacial</a></li>
+<li class="toc-3"><a href="#ráster">Ráster</a></li>
+<li class="toc-2"><a href="#conceptos-de-proveedor">Conceptos de proveedor</a></li>
+<li class="toc-2"><a href="#ejemplos">Ejemplos</a></li>
+<li class="toc-2"><a href="#referencias">Referencias</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="es">
+<p>La biblioteca <strong>ETL</strong> trabaja con tablas completas: lee un archivo o una base de datos, limpia y reestructura las filas, y escribe el resultado. Está junto a los bloques de señal. Una tabla puede pasar a la parte de señales de un modelo, y las señales pueden registrarse en una tabla, mediante dos bloques puente.</p>
+<p>Los bloques ETL siguen el patrón habitual de los almacenes de datos, <strong>Extract, Transform, Load</strong> (extraer, transformar, cargar). La biblioteca tiene 14 bloques, y una biblioteca <strong>Streaming</strong> con 9 más para los registros que llegan a lo largo del tiempo de simulación (véase la sección Streaming más abajo):</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Bloques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extract (extraer)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Read Table</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Query Table</a></td>
+</tr>
+<tr>
+<td>Transform (transformar)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Filter Rows</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Derived Column</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Select Columns</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Join</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Aggregate</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Sort</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Deduplicate</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Union</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Data Quality</a></td>
+</tr>
+<tr>
+<td>Load (cargar)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Write Table</a></td>
+</tr>
+<tr>
+<td>Bridges (puentes)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Table To Signals</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Signals To Table</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="conceptos">Conceptos</h2>
+<h3 id="extraer-transformar-cargar">Extraer, transformar, cargar</h3>
+<ul>
+<li><strong>Extract</strong> lee una tabla desde un archivo (CSV, TSV, Excel, Parquet, JSON) o desde una consulta a una base de datos SQLite o DuckDB.</li>
+<li><strong>Transform</strong> toma una tabla y devuelve una tabla. Sus ajustes son SQL: un filtro es una condición <code>WHERE</code>, una columna derivada es una expresión, una unión es una coincidencia de claves. El SQL es el dialecto de DuckDB.</li>
+<li><strong>Load</strong> escribe una tabla en un archivo o en una base de datos. Write Table es el único bloque de esta guía que escribe un archivo al final de la ejecución.</li>
+</ul>
+<p>Encadénelos con líneas, como haría con los bloques de señal. La línea de un bloque al siguiente transporta la tabla completa.</p>
+<h3 id="una-tabla-en-una-línea-se-construye-una-vez-en-t--0">Una tabla en una línea se construye una vez, en t = 0</h3>
+<p>Una línea que transporta una tabla no es una señal. Contiene una tabla completa en memoria, y los bloques ETL son constantes: cada uno se ejecuta una vez, antes del primer paso del solver, en el orden que exigen las líneas. El modelo no vuelve a ejecutar una transformación en cada paso.</p>
+<p>Esto también significa que la tabla se mantiene completa: una tabla que no quepa en memoria no se puede usar. Los registros que llegan a lo largo del tiempo de simulación, en pequeños lotes, son tarea de los bloques de streaming descritos más abajo.</p>
+<h3 id="la-carga-escribe-solo-después-de-la-ejecución">La carga escribe solo después de la ejecución</h3>
+<p>Write Table escribe su archivo al terminar la ejecución, después del último paso. Los señales del modelo no son necesarias para esto, así que los datos se escriben una sola vez, al final, a partir de la tabla terminada.</p>
+<p>Una ejecución que nunca se inicia no escribe nada.</p>
+<h3 id="check-model-nunca-escribe">Check Model nunca escribe</h3>
+<p>Check Model (véase <a href="../sample-times-and-checks/" rel="nofollow ugc noopener noreferrer">tiempos de muestreo y comprobaciones del modelo</a>) compila el modelo y comprueba los tipos de puerto, tamaños y tiempos de muestreo. Nunca ejecuta el modelo ni llama al paso de escritura. Comprobar un modelo con un Write Table, To Spreadsheet o To Database no deja ningún archivo, y no pide aprobación para un archivo fuera del proyecto; solo lo rechaza. Solo una ejecución escribe.</p>
+<h3 id="el-entorno-sql-no-tiene-acceso-a-archivos">El entorno SQL no tiene acceso a archivos</h3>
+<p>Los bloques de transformación ejecutan su SQL en una conexión DuckDB bloqueada. La conexión no puede leer ni escribir archivos, cargar extensiones ni cambiar sus propios ajustes. Un SQL de transformación que intente <code>read_csv('secret.csv')</code> o <code>FROM 'data.parquet'</code> detiene la ejecución con un error.</p>
+<p>Solo los bloques Extract y Load, y los bloques de streaming, GIS y ráster, tocan archivos. Limitan cada ruta al proyecto del modelo (véase <a href="../data-import-export/#ubicación-del-archivo" rel="nofollow ugc noopener noreferrer">Ubicación del archivo</a>), y un archivo fuera de él necesita su aprobación. Así, un modelo se puede mover con sus datos, y una transformación no puede llegar fuera del proyecto. Los bloques de consulta que leen una base de datos ejecutan su consulta DuckDB en un proceso aparte bloqueado, sin acceso a archivos fuera del proyecto; una base de datos externa aprobada se sigue abriendo.</p>
+<p>Las variables del espacio de trabajo están disponibles en el SQL de transformación como <code>$name</code>. Se enlazan como parámetros de consulta, así que un valor nunca se pega en el texto SQL.</p>
+<h3 id="tipos-de-puerto-señal-o-tabla">Tipos de puerto: señal o tabla</h3>
+<p>Cada puerto tiene un tipo, <strong>signal</strong> (señal) o <strong>table</strong> (tabla). Una línea solo puede unir puertos del mismo tipo. Si conecta una tabla a un puerto de señal, el compilador rechaza el modelo y le indica el bloque puente que debe usar. Del mismo modo, una señal no puede ir directamente a un bloque de tabla.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Quiere</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>una columna de una tabla como señal en el tiempo</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Table To Signals</a></td>
+</tr>
+<tr>
+<td>las señales de una ejecución como tabla</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Signals To Table</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="puentes-a-señales-temporales">Puentes a señales temporales</h3>
+<p><strong>Table To Signals</strong> reproduce las columnas de una tabla como señales. Lee la tabla en el tiempo actual, interpolando entre filas, de modo que un ciclo de conducción registrado o una serie medida puedan accionar una planta. Véase la página del bloque para la matemática de la interpolación.</p>
+<p><strong>Signals To Table</strong> registra señales en una tabla. La tabla está vacía mientras avanza la ejecución y completa al terminar. Eso lo convierte en un destino para los resultados: los bloques de tabla y Write Table pueden usar la tabla completa, pero un bloque de señal no puede leerla durante la ejecución. El compilador rechaza esa conexión y explica que la tabla está disponible tras la ejecución.</p>
+<h3 id="redes-rf-en-una-línea">Redes RF en una línea</h3>
+<p>Los bloques <strong>RF</strong> añaden un tipo de línea más, la <strong>red RF</strong>: una línea transporta los parámetros S de una red completa sobre una malla de frecuencias (un <code>Network</code> de scikit-rf), no un valor por paso de tiempo. Las fuentes (<a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Touchstone File</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Attenuator</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Transmission Line</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">RF Load</a>) la emiten una sola vez, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Cascade</a> une redes, y <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Network Response</a> y <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">VSWR and Return Loss</a> convierten una en señales ordinarias frente a la frecuencia. Como las tablas y los flujos, una línea RF solo une puertos RF, y el compilador nombra el bloque puente cuando se mezclan. Véase el ejemplo <a href="../../../../examples/rf_bandpass_cascade/es/" rel="nofollow ugc noopener noreferrer">RF bandpass cascade</a>.</p>
+<h2 id="tutorial-limpiar-un-registro-y-escribirlo">Tutorial: limpiar un registro y escribirlo</h2>
+<p>Esto construye una pequeña cadena de limpieza: leer un CSV, conservar las filas válidas, añadir una columna y escribir el resultado.</p>
+<ol>
+<li>Añada un bloque <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Read Table</a>. Ponga <em>File</em> en su CSV, por ejemplo <code>log.csv</code>, en la carpeta del modelo (dentro de su proyecto).</li>
+<li>Añada un bloque <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Filter Rows</a> después. Ponga <em>Conditions</em> con una línea por caso. Empiece con <code>status = 'ok'</code> y active <em>Output for the other rows</em> para conservar los rechazos.</li>
+<li>Conecte la salida 1 de Filter Rows a un bloque <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Derived Column</a>. Ponga <em>Columns</em> en una columna nueva, por ejemplo <code>energy_kwh = power_kw * hours</code>.</li>
+<li>Añada un bloque <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Write Table</a>. Ponga <em>File</em> en <code>clean.csv</code>, y <em>If it exists</em> en <code>replace</code>.</li>
+<li>Conecte la salida de Derived Column a Write Table. Compruebe el modelo: no se escribe nada.</li>
+<li>Ejecute el modelo. <code>clean.csv</code> aparece en la carpeta del modelo al terminar la ejecución.
+Para verlo, seleccione Write Table y pulse <strong>Open data</strong> en el panel de Propiedades: el archivo se abre en la pestaña de datos.</li>
+<li>Para conservar también los rechazos, conecte la salida 2 de Filter Rows a un segundo Write Table con el archivo <code>rejects.csv</code>.</li>
+</ol>
+<p>Para usar una columna como señal, añada un bloque <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Table To Signals</a> después de Read Table, ponga su <em>Time column</em> en la columna de tiempo del registro, y <em>Columns</em> en la columna que quiera. Conecte su salida a cualquier bloque de señal. La tabla se lee una vez, y la señal se interpola en cada paso.</p>
+<h2 id="streaming-flujo-de-registros">Streaming (flujo de registros)</h2>
+<p>Los bloques <strong>Streaming</strong> procesan los registros en micro-lotes a lo largo del tiempo de simulación: ventanas, filtros, eliminación de duplicados, búsquedas y un sumidero de base de datos que se escribe mientras avanza la ejecución. Un tercer tipo de puerto, <strong>stream</strong>, transporta los registros (véase ADR 0031, <code>docs/adr/0031-record-streams-on-signal-lines.md</code>).</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Bloques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sources (fuentes)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Table To Stream</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Signals To Stream</a></td>
+</tr>
+<tr>
+<td>Transform (transformar)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream Filter</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream Dedupe</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream Lookup</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Window Aggregate</a></td>
+</tr>
+<tr>
+<td>Sinks and bridges (sumideros y puentes)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream To Signals</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream To Table</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream To Database</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tiempo-de-procesamiento-tiempo-de-evento-y-marca-de-agua">Tiempo de procesamiento, tiempo de evento y marca de agua</h3>
+<ul>
+<li><strong>El tiempo de procesamiento es el tiempo de simulación.</strong> Solo una fuente tiene tiempo de muestreo, el intervalo de disparo. En cada disparo emite un lote con los registros que llegaron desde el disparo anterior, posiblemente un lote vacío para que el tiempo avance. Los demás bloques heredan la frecuencia y procesan cada lote exactamente una vez, de modo que los pasos internos del solver nunca procesan un registro dos veces. Nunca se lee el reloj de pared: el mismo modelo y los mismos datos dan el mismo resultado.</li>
+<li><strong>El tiempo de evento es una columna</strong>: cuándo ocurrió el registro. Puede diferir del orden de llegada, lo que hace que el flujo esté <em>desordenado</em>.</li>
+<li>La fuente genera una <strong>marca de agua</strong> (watermark): el mayor tiempo de evento liberado hasta ahora menos el <em>Maximum delay</em>. Nunca retrocede. Una ventana se emite cuando la marca de agua supera su final (más el <em>Allowed lateness</em>). Un registro que llega después de que se emitieron sus ventanas es <strong>tardío</strong>: se descarta o se envía a una segunda salida.</li>
+<li>Con <em>Flush at the end</em>, la marca de agua pasa a infinito en el último tiempo de muestreo, de modo que las ventanas abiertas se emiten antes de terminar la ejecución.</li>
+</ul>
+<h3 id="un-flujo-no-es-una-tabla-ni-una-señal">Un flujo no es una tabla ni una señal</h3>
+<p>Un flujo no puede entrar en un puerto de tabla o de señal, y el compilador indica qué puente usar: Table To Stream y Signals To Stream crean flujos, Stream To Signals y Stream To Table los terminan. Una tabla construida por Stream To Table existe solo después de la ejecución, así que no puede volver a alimentar un flujo.</p>
+<h3 id="escritura-mientras-avanza-la-ejecución">Escritura mientras avanza la ejecución</h3>
+<p><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Stream To Database</a> abre su base de datos al iniciar una ejecución (nunca en Check Model) y escribe cada lote en una sola transacción, de modo que un lector ve ventanas completas. Con <em>replace</em>, el mismo modelo da una tabla idéntica en cada ejecución; <em>upsert</em> sobre las claves de ventana hace idempotentes las repeticiones; y los lotes ya confirmados se conservan si una ejecución se detiene.</p>
+<h3 id="límites">Límites</h3>
+<ul>
+<li>Los bloques de streaming son solo de Python: Generate Code los informa como no soportados, y la exportación a FMU y las ejecuciones del servidor de co-simulación no inician el sumidero de base de datos.</li>
+<li>Cada lote cuesta O(registros) en pandas. Stream Filter cuesta aproximadamente una llamada a DuckDB por lote no vacío. Una fuente con más de 100000 disparos (tiempo de parada dividido por tiempo de muestreo) produce una advertencia.</li>
+<li>El estado de las ventanas y de la eliminación de duplicados está acotado: se descarta a medida que la marca de agua avanza. Una ventana deslizante puede solaparse como máximo con 100 ventanas por registro.</li>
+<li>Una tabla de búsqueda es una instantánea tomada al iniciar la ejecución; para una tabla de base de datos, conecte un Query Table a su entrada.</li>
+</ul>
+<h2 id="gis-etl-espacial">GIS: ETL espacial</h2>
+<p>Los bloques <strong>GIS</strong> realizan un ETL espacial al estilo de FME sobre las mismas líneas: las entidades son filas de tabla con una columna de geometría, y una Geofence etiqueta los registros de un flujo por zona (véase ADR 0032, <code>docs/adr/0032-geometry-as-ewkt-columns-on-table-and-stream-lines.md</code>).</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Bloques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extract (extraer)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Read Features</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Points From Columns</a></td>
+</tr>
+<tr>
+<td>Transform (transformar)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Reproject</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Buffer</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Clip</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Spatial Join</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Dissolve</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Geometry Properties</a>, <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Replace Geometry</a></td>
+</tr>
+<tr>
+<td>Load (cargar)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Write Features</a></td>
+</tr>
+<tr>
+<td>Streams (flujos)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Geofence</a></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Una geometría es texto.</strong> Una celda de geometría es EWKT, por ejemplo <code>SRID=4326;POINT (-0.12 51.5)</code>, en una columna llamada <code>geometry</code> por defecto. Pasa sin cambios por SQL, Join, Aggregate, CSV y flujos, y el sistema de coordenadas viaja en cada celda. La pestaña de datos tipa la columna como <code>geometry(EPSG:4326)</code> y recorta las celdas largas.</li>
+<li><strong>Un sistema de coordenadas por columna.</strong> Solo se admiten códigos EPSG. Una columna que mezcla sistemas detiene el bloque y señala las filas: use Reproject. Buffer y las preguntas en metros rechazan los grados.</li>
+<li><strong>Archivos.</strong> Read Features y Write Features leen y escriben GeoJSON, GeoPackage, Shapefile y FlatGeobuf, en relación con el proyecto del modelo (véase <a href="../data-import-export/#ubicación-del-archivo" rel="nofollow ugc noopener noreferrer">Ubicación del archivo</a>). Como Write Table, Write Features escribe después de la ejecución, nunca en Check Model.</li>
+<li><strong>Confianza.</strong> Un archivo de datos que acompaña a un modelo (GeoJSON, GeoPackage, Shapefile) es tan fiable como el propio modelo: abra modelos y sus datos solo desde fuentes de confianza. Read Features y Write Features aceptan solo archivos locales (no URL).</li>
+<li><strong>Necesita geopandas.</strong> Los bloques usan geopandas (shapely, pyproj, pyogrio), instalado con <code>uv sync</code>. Donde no está disponible (Windows en ARM, donde pyogrio no tiene wheel) los bloques se detienen con "GIS blocks need geopandas".</li>
+</ul>
+<h3 id="ráster">Ráster</h3>
+<p>Un ráster (una cuadrícula de celdas, como un modelo de elevación) es un <strong>archivo, no un valor en una línea</strong> (ADR 0032, adenda). Los bloques nombran un GeoTIFF o COG local (<code>.tif</code>, <code>.tiff</code>, relativo al proyecto del modelo; sin URL ni ruta <code>/vsi</code> de GDAL) y una banda, contada desde 1. Los combinan con las columnas de geometría de arriba, así que se aplican los mismos bloques ETL.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Bloques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extract (extraer)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Read Raster</a> (una fila por celda: <code>row</code>, <code>col</code>, <code>value</code> y el centro de la celda como punto), <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Raster Statistics</a> (una fila para toda la banda)</td>
+</tr>
+<tr>
+<td>Transform (transformar)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Sample Raster</a> (el valor en cada punto de una tabla o un flujo), <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Zonal Statistics</a> (media, mínimo, máximo, suma, recuento por polígono)</td>
+</tr>
+<tr>
+<td>Load (cargar)</td>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Write Raster</a> (valores de puntos en la cuadrícula de un ráster plantilla)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>El nodata queda vacío.</strong> Las celdas con el valor nodata del archivo (o el <em>Nodata value</em> del bloque) están vacías en todas las tablas; un centinela como -9999 nunca aparece. Un punto fuera del ráster, o sobre una celda nodata, recibe un valor vacío.</li>
+<li><strong>El CRS puede diferir.</strong> Sample Raster y Zonal Statistics transforman los puntos o polígonos al CRS del ráster, así que puntos en metros UTM pueden muestrear un DEM en longitud y latitud. Solo códigos EPSG; los ráster girados se rechazan.</li>
+<li><strong>Límites.</strong> Un ráster de hasta 25 millones de celdas se lee en memoria una vez por ejecución; Read Raster da como máximo 1 000 000 de filas (use su <em>Window</em>). No hay álgebra de ráster, reproyección por deformación ni mosaicos.</li>
+<li><strong>Necesita rasterio</strong>, que <code>uv sync</code> instala con Python 3.12 o posterior. Donde falte, los bloques se detienen con "raster blocks need rasterio".</li>
+</ul>
+<h2 id="conceptos-de-proveedor">Conceptos de proveedor</h2>
+<p>Muchas personas conocen primero estas ideas en otra herramienta. Esta tabla asocia cada bloque con el concepto al que más se parece.</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Concepto</th>
+<th>Herramienta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read Table</td>
+<td>entrada de archivo plano</td>
+<td>Alteryx <em>Input Data</em>, SSIS <em>Flat File Source</em></td>
+</tr>
+<tr>
+<td>Query Table</td>
+<td>entrada de base de datos</td>
+<td>Talend <em>tDBInput</em></td>
+</tr>
+<tr>
+<td>Filter Rows</td>
+<td>división condicional (una salida por condición)</td>
+<td>SSIS <em>Conditional Split</em></td>
+</tr>
+<tr>
+<td>Derived Column</td>
+<td>columna calculada</td>
+<td>SSIS <em>Derived Column</em>, Talend <em>tMap</em></td>
+</tr>
+<tr>
+<td>Select Columns</td>
+<td>elegir, renombrar y convertir columnas</td>
+<td>Alteryx <em>Select</em></td>
+</tr>
+<tr>
+<td>Join</td>
+<td>búsqueda o unión por claves</td>
+<td>Informatica <em>Lookup</em>, Talend <em>tMap</em></td>
+</tr>
+<tr>
+<td>Aggregate</td>
+<td>agrupar y agregar</td>
+<td>KNIME <em>GroupBy</em>, SSIS <em>Aggregate</em></td>
+</tr>
+<tr>
+<td>Sort</td>
+<td>ordenar y limitar</td>
+<td>SSIS <em>Sort</em></td>
+</tr>
+<tr>
+<td>Deduplicate</td>
+<td>conservar una fila por clave</td>
+<td>Alteryx <em>Unique</em></td>
+</tr>
+<tr>
+<td>Union</td>
+<td>apilar tablas</td>
+<td>SSIS <em>Union All</em></td>
+</tr>
+<tr>
+<td>Data Quality</td>
+<td>reglas por fila, con rechazos</td>
+<td><em>tests</em> de dbt</td>
+</tr>
+<tr>
+<td>Write Table</td>
+<td>salida a un archivo o base de datos</td>
+<td>Alteryx <em>Output Data</em>, SSIS <em>OLE DB Destination</em></td>
+</tr>
+<tr>
+<td>Table To Signals</td>
+<td>ninguno (puente de SimuCraft)</td>
+<td>una fuente indexada por tiempo</td>
+</tr>
+<tr>
+<td>Table To Stream, Signals To Stream</td>
+<td>fuente con desorden acotado</td>
+<td>fuente Flink o Kafka con estrategia de marca de agua</td>
+</tr>
+<tr>
+<td>Stream Filter, Stream Dedupe, Stream Lookup</td>
+<td>filtro, eliminación de duplicados, unión por búsqueda</td>
+<td>operadores de Flink y Spark Structured Streaming</td>
+</tr>
+<tr>
+<td>Window Aggregate</td>
+<td>ventanas tumbling, sliding y de sesión con retardo</td>
+<td>asignadores de ventanas de Flink, <code>window</code> de Spark</td>
+</tr>
+<tr>
+<td>Stream To Database</td>
+<td>sumidero transaccional</td>
+<td>sumidero JDBC de Flink o Spark</td>
+</tr>
+<tr>
+<td>Signals To Table</td>
+<td>ninguno (puente de SimuCraft)</td>
+<td>un destino de registro</td>
+</tr>
+<tr>
+<td>Read Features, Write Features</td>
+<td>lector y escritor espacial</td>
+<td>FME <em>Reader</em> y <em>Writer</em>, capas vectoriales de QGIS</td>
+</tr>
+<tr>
+<td>Points From Columns</td>
+<td>puntos a partir de x e y</td>
+<td>FME <em>VertexCreator</em></td>
+</tr>
+<tr>
+<td>Reproject, Buffer, Clip, Dissolve</td>
+<td>transformación de coordenadas, buffer, recorte, disolución</td>
+<td>FME <em>Reprojector</em>, <em>Bufferer</em>, <em>Clipper</em>, <em>Dissolver</em></td>
+</tr>
+<tr>
+<td>Spatial Join</td>
+<td>unión por ubicación</td>
+<td>FME <em>SpatialFilter</em>, QGIS <em>Join attributes by location</em></td>
+</tr>
+<tr>
+<td>Geometry Properties, Replace Geometry</td>
+<td>medida, punto central, caja envolvente, envolvente convexa, generalizar</td>
+<td>FME <em>AreaCalculator</em>, <em>CenterPointExtractor</em>, <em>Generalizer</em></td>
+</tr>
+<tr>
+<td>Geofence</td>
+<td>en qué zona está un objeto en movimiento</td>
+<td>FME <em>PointOnAreaOverlayer</em>, un servicio de geovallas de flotas</td>
+</tr>
+<tr>
+<td>Read Raster, Write Raster, Raster Statistics</td>
+<td>lector y escritor de ráster, estadísticas de banda</td>
+<td><em>RasterReader</em> y <em>RasterWriter</em> de FME, <code>gdalinfo -stats</code> de GDAL</td>
+</tr>
+<tr>
+<td>Sample Raster, Zonal Statistics</td>
+<td>valores del ráster en puntos, estadísticas por zona</td>
+<td><em>Sample raster values</em> y <em>Zonal statistics</em> de QGIS, <em>RasterCellValueExtractor</em> de FME</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ejemplos">Ejemplos</h2>
+<p>Los bloques ETL en modelos completos se muestran en estos ejemplos:</p>
+<ul>
+<li>
+<p><a href="../../../../examples/etl_factory_quality/es/" rel="nofollow ugc noopener noreferrer">Datos de sensores de fábrica: control de calidad, unión y resumen</a>: una regla de Data Quality con rechazos, un Join, un Aggregate y salida CSV.</p>
+</li>
+<li>
+<p><a href="../../../../examples/etl_heater_measured_vs_model/es/" rel="nofollow ugc noopener noreferrer">Prueba de escalón del calefactor: datos medidos frente a un modelo de primer orden</a>: Read Table, Filter Rows, una Derived Column y Table To Signals, con <code>$K</code> en SQL.</p>
+</li>
+<li>
+<p><a href="../../../../examples/etl_drive_cycle_log/es/" rel="nofollow ugc noopener noreferrer">Registro de un ciclo de conducción: de Excel a un lazo de velocidad y de vuelta a una base de datos</a>: Table To Signals, Signals To Table y un upsert en DuckDB con <code>$run_id</code>.</p>
+</li>
+<li>
+<p><a href="../../../../examples/etl_streaming_kpis/es/" rel="nofollow ugc noopener noreferrer">Sensores en streaming: KPI de ventanas, marcas de agua y una base de datos en vivo</a>: Table To Stream, Stream Dedupe, Filter y Lookup, Window Aggregate con una salida tardía, y Stream To Database.</p>
+</li>
+<li>
+<p><a href="../../../../examples/gis_vehicle_geofence/es/" rel="nofollow ugc noopener noreferrer">Geovalla de vehículo: zonas, UTM y eventos de entrada y salida</a>: Read Features, Reproject, Geometry Properties y Write Features sobre las zonas, y una Geofence sobre un vehículo simulado con tiempo de permanencia por zona.</p>
+</li>
+<li>
+<p><a href="../../../../examples/gis_elevation_route/es/" rel="nofollow ugc noopener noreferrer">Ruta de elevación: un vehículo sobre un DEM</a>: Sample Raster sobre un GeoTIFF en longitud y latitud, perfil de elevación y pendiente más pronunciada en SQL, Raster Statistics y Zonal Statistics.</p>
+</li>
+</ul>
+<h2 id="referencias">Referencias</h2>
+<ul>
+<li>Kimball y Caserta, <em>The Data Warehouse ETL Toolkit</em> (Wiley, 2004): las etapas de extracción, transformación y carga.</li>
+<li><a href="https://en.wikipedia.org/wiki/Extract,_transform,_load" rel="nofollow ugc noopener noreferrer">Extract, transform, load (Wikipedia)</a></li>
+<li><a href="https://duckdb.org/docs/sql/introduction" rel="nofollow ugc noopener noreferrer">DuckDB SQL reference</a>: el dialecto del SQL de transformación.</li>
+<li>ADR 0032, geometría como columnas EWKT, en <code>docs/adr/0032-geometry-as-ewkt-columns-on-table-and-stream-lines.md</code>.</li>
+<li>ADR 0007, valores de tabla en líneas de señal, en <code>docs/adr/0007-table-values-on-signal-lines.md</code>.</li>
+<li>Akidau et al., <em>The Dataflow Model</em>, VLDB 2015: tiempo de evento, ventanas y marcas de agua.</li>
+</ul>
+</div>
+<nav aria-label="Más guías en Dominios" class="pager">
+<a class="button button-secondary" href="../image-processing/" rel="prev">Anterior: Procesamiento de imágenes</a><a class="button button-secondary" href="../data-import-export/" rel="next">Siguiente: Importación y exportación de datos</a></nav>
+<p class="hint">Esta guía forma parte de la documentación del commit 6462bda de SimuCraft. La aplicación incluye las mismas guías en Ayuda y luego Documentación.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Los resultados de validación y las comparaciones se muestran solo como los registró la plataforma; no hay valoraciones.</p>
+<nav aria-label="Pie de página">
+
+
+
+</nav>
+<nav aria-label="Idioma" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/etl/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../../../zh/docs/guides/etl/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/etl/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><span aria-current="true" lang="es">Español</span></li>
+<li><a href="../../../../fr/docs/guides/etl/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Basics and protocols - Co-simulation - SimuCraft guides</title>
+<meta content="When the simulation starts, the block builds the component if needed (C and Rust), starts it in the model's folder and sends it init." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/01-basics-and-protocols" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/01-basics-and-protocols" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/co-simulation/01-basics-and-protocols" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/co-simulation/01-basics-and-protocols" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/co-simulation/01-basics-and-protocols" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/co-simulation/01-basics-and-protocols" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/01-basics-and-protocols" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Basics and protocols - Co-simulation - SimuCraft guides" property="og:title"/>
+<meta content="When the simulation starts, the block builds the component if needed (C and Rust), starts it in the model's folder and sends it init." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/co-simulation/01-basics-and-protocols" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../../ide/">IDE</a>
+<a href="../../../../examples/">Examples</a>
+
+<a href="../../../../languages/">Languages</a>
+<a aria-current="true" href="../../../">Docs</a>
+<a href="../../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../../">Docs</a></li>
+<li><a href="../../../#group-integration">Integration</a></li>
+<li><a href="../">Co-simulation</a></li>
+<li aria-current="page" lang="en">Basics and protocols</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Basics and protocols</h1>
+<p class="lead" lang="en">When the simulation starts, the block builds the component if needed (C and Rust), starts it in the model's folder and sends it init.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../../zh/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../../hi/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<nav aria-label="Chapters" class="guide-chapters">
+<h2 class="guide-side-h">Chapters</h2>
+<ol>
+<li><a href="../">Co-simulation</a></li>
+<li><span aria-current="page" lang="en">Basics and protocols</span></li>
+<li><a href="../02-writing-components/">Writing components</a></li>
+<li><a href="../03-approving-and-testing/">Approving and testing</a></li>
+<li><a href="../04-fmu-and-ssp/">FMU and SSP</a></li>
+</ol>
+</nav>
+<details class="guide-toc" open="">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#how-it-works">How it works</a></li>
+<li class="toc-2"><a href="#adding-a-component-to-a-model">Adding a component to a model</a></li>
+<li class="toc-2"><a href="#vector-and-matrix-ports">Vector and matrix ports</a></li>
+<li class="toc-2"><a href="#timing-the-communication-step-and-the-one-step-lag">Timing: the communication step and the one-step lag</a></li>
+<li class="toc-2"><a href="#the-protocol">The protocol</a></li>
+<li class="toc-2"><a href="#protocols-text-binary-fmi-20-fmi-30-and-dcp">Protocols: Text, Binary, FMI 2.0, FMI 3.0 and DCP</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<h2 id="how-it-works">How it works</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Master</th>
+<th>Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What</td>
+<td>the SimuCraft simulation engine</td>
+<td>your program, one process per Co-Simulation block</td>
+</tr>
+<tr>
+<td>Owns</td>
+<td>time, the solver, every other block</td>
+<td>its own state</td>
+</tr>
+<tr>
+<td>Talks through</td>
+<td>the component's standard input</td>
+<td>its standard output</td>
+</tr>
+</tbody>
+</table></div>
+<p>When the simulation starts, the block builds the component if needed (C and Rust), starts it in the model's folder and
+sends it <code>init</code>. Then, at every <strong>communication point</strong> <code>t0, t0 + h, t0 + 2h, …</code> it sends the block's inputs with
+<code>step</code> and reads back the outputs. At the end it sends <code>quit</code>. Each message is one line of text, so a component needs
+nothing more than reading and writing lines.</p>
+<p>Several Co-Simulation blocks run several processes. They never talk to each other directly: their signals go through the
+model's lines, like any other block's.</p>
+<h2 id="adding-a-component-to-a-model">Adding a component to a model</h2>
+<ol>
+<li>Drag a <strong>Co-Simulation</strong> block (Ports &amp; Subsystems) into the model.</li>
+<li>Choose its <strong>Language</strong> (Python, Julia, C, Rust, or Executable for any other program) and its <strong>Source file</strong>, relative
+to the model file, for example <code>cosim/plant.c</code>. If the file does not exist yet, <strong>Create from template</strong> in Properties
+writes a working component (a gain and a first-order lag) to start from.</li>
+<li>Set <strong>Inputs</strong> and <strong>Outputs</strong> to the component's number of input and output values. (A port that carries a vector or a
+matrix counts as one port here: see <a href="#vector-and-matrix-ports" rel="nofollow ugc noopener noreferrer">Vector and matrix ports</a>.)</li>
+<li>Write its <strong>Parameters</strong>, one <code>name = value</code> per line. Values may use workspace variables (<code>gain = Kp * 2</code>); they are
+sent to the component when the simulation starts.</li>
+<li>Choose the <strong>Communication step</strong>: how often values are exchanged (see Timing below).</li>
+<li>Run. The first run of a C or Rust component compiles it; later runs reuse the program until the source changes. The first
+run of each program asks you to approve it (see <a href="../03-approving-and-testing/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">Approving programs a model starts</a>).</li>
+</ol>
+<p>Properties shows under <strong>Runs with</strong> what will run the block on this machine: the compiler or runtime, its path and its
+exact version, or why it cannot run.</p>
+<p>A component written with the Julia, Rust or C component SDK runs the same way, through a <strong>Model Reference</strong> block with
+<em>Execution</em> = Co-simulation whose model is the component folder. See
+<a href="../../julia-component-sdk/" rel="nofollow ugc noopener noreferrer">Writing components in Julia</a>, <a href="../../rust-component-sdk/" rel="nofollow ugc noopener noreferrer">Writing components in Rust</a> and <a href="../../c-component-sdk/" rel="nofollow ugc noopener noreferrer">Writing components in C</a>.</p>
+<h2 id="vector-and-matrix-ports">Vector and matrix ports</h2>
+<p>By default every port is a scalar. To send a vector or a matrix through one port, give the shape in <strong>Input shapes</strong>
+(<code>in_dims</code>) and <strong>Output shapes</strong> (<code>out_dims</code>) in Properties, one entry per port, separated by <code>;</code>: <code>1</code> or nothing is a
+scalar, <code>3</code> or <code>[3]</code> a vector of 3, <code>[2 3]</code> (or <code>2x3</code>) a matrix of 2 rows and 3 columns. Ports without an entry stay
+scalars, so a model without these entries is unchanged. Each direction carries at most 4096 elements.</p>
+<ul>
+<li>The block sends all elements of all inputs in <strong>one flat list, row by row</strong> (an input of shape <code>[2 3]</code> is 6 numbers:
+row 1, then row 2), and reshapes the flat list the component replies into the shapes of the outputs.</li>
+<li>The component counts <strong>elements</strong>, not ports. With <code>in_dims</code> = <code>[3]; [2 2]</code> and <code>out_dims</code> = <code>[2 2]; 1</code> its <code>ready</code>
+reply is <code>ready 7 5</code>. Inputs and Outputs of the block stay the number of ports (2 and 2 here).</li>
+<li>The block checks the shapes. A signal whose shape is not the one in <code>in_dims</code> is an error that names the block, and so is a
+component whose element counts differ from the shapes (for a component <code>comp.py</code> that reports 7 inputs and 6 outputs: <em>Component: in_dims / out_dims give 7 input and 5 output element(s) (every element of every array counts) but comp.py has 7 / 6: set the shapes (or Inputs and Outputs) to match</em>).
+A reply with another number of values than announced stops the run.</li>
+<li>An FMU or a component run through the FMI 3.0 bridge exposes each element as a scalar variable: the element <code>i</code> (counted
+from 1, row by row) of port <code>k</code> is <code>uk[i]</code> for an input and <code>yk[i]</code> for an output, for example <code>u2[1]</code> to <code>u2[4]</code> for a
+2 x 2 matrix input on port 2. A scalar port stays <code>uk</code> or <code>yk</code>. An FMU that you load keeps its own variable names: its
+variables, in the order of the model description, are the elements, and the shapes only group them.</li>
+<li>The protocol does not change: section 12 of <code>PROTOCOL.md</code> has the rules for components.</li>
+</ul>
+<h2 id="timing-the-communication-step-and-the-one-step-lag">Timing: the communication step and the one-step lag</h2>
+<p>The block exchanges values only at the communication points. Between them, everything is held:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Exchange at</th>
+<th>Inputs sent</th>
+<th>Outputs received</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t0</code></td>
+<td>zeros (nothing has been computed yet), or the <code>t0</code> inputs for an FMU (see below)</td>
+<td>the component's initial outputs (it does not advance)</td>
+</tr>
+<tr>
+<td><code>t0 + h</code></td>
+<td>the inputs at <code>t0</code>, held over <code>[t0, t0 + h]</code></td>
+<td>the outputs at <code>t0 + h</code></td>
+</tr>
+<tr>
+<td><code>t0 + 2h</code></td>
+<td>the inputs at <code>t0 + h</code>, held over <code>[t0 + h, t0 + 2h]</code></td>
+<td>the outputs at <code>t0 + 2h</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>So <strong>a component's outputs lag its inputs by one communication step</strong>, except for an FMU at <code>t0</code>.</p>
+<p><strong>An FMU at <code>t0</code>.</strong> An FMU can compute its initial outputs from its inputs. When its <code>ModelStructure</code> (FMI 3.0) or
+<code>InitialUnknowns</code> (FMI 2.0) says an output depends on an input, SimuCraft sets the block's inputs at <code>t0</code> before the
+FMU's initialization ends, so its <code>t0</code> outputs use the <code>t0</code> inputs, as they do in fmpy. An FMU that does not list its
+dependencies is assumed to depend on all its inputs. Every later exchange follows the table. If the block is in a
+feedback loop, the <code>t0</code> inputs would make an algebraic loop, so the FMU keeps the old timing for that block: its <code>t0</code>
+outputs come from its input start values, its inputs reach it from the first step, and the model check says so.</p>
+<p>The lag has three consequences:</p>
+<ul>
+<li>After <code>t0</code>, a Co-Simulation block has no direct feedthrough: it can close a feedback loop, with no algebraic loop.</li>
+<li>A loop through <math display="inline"><mrow><mi>n</mi></mrow></math> co-simulation blocks gains <math display="inline"><mrow><mi>n</mi><mspace></mspace><mi>h</mi></mrow></math> of delay. At the loop's crossover frequency <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub></mrow></math> that costs
+about <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mspace></mspace><mi>n</mi><mspace></mspace><mi>h</mi></mrow></math> radians of phase margin. With <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow></math> ms, four blocks and <math display="inline"><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>=</mo><mn>10</mn></mrow></math> rad/s, that is
+0.04 rad (2°); with <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>50</mn></mrow></math> ms it would be more than 100° and the loop would oscillate.</li>
+<li>Choose <math display="inline"><mrow><mi>h</mi></mrow></math> at least 10 to 20 times smaller than the fastest time constant the exchange has to follow. A component
+whose own dynamics are faster than <math display="inline"><mrow><mi>h</mi></mrow></math> integrates them internally in smaller sub-steps (the motor of the example uses
+ten RK4 sub-steps per exchange).</li>
+</ul>
+<h2 id="the-protocol">The protocol</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Master sends</th>
+<th>Component replies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init &lt;t0&gt; &lt;h&gt; &lt;n&gt; &lt;name_1&gt; &lt;value_1&gt; … &lt;name_n&gt; &lt;value_n&gt;</code></td>
+<td><code>ready &lt;n_in&gt; &lt;n_out&gt; [description]</code></td>
+</tr>
+<tr>
+<td><code>step &lt;t&gt; &lt;u_1&gt; … &lt;u_n_in&gt;</code></td>
+<td><code>y &lt;y_1&gt; … &lt;y_n_out&gt;</code></td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td>(exits with status 0, no reply)</td>
+</tr>
+<tr>
+<td>any request</td>
+<td><code>error &lt;message&gt;</code>: the simulation stops and shows the message</td>
+</tr>
+</tbody>
+</table></div>
+<p>Numbers are written like <code>1</code>, <code>-0.25</code>, <code>1.5e-3</code>, <code>inf</code> or <code>nan</code>. Parameter names are one word. The description (the rest
+of the <code>ready</code> line) is shown to the user, for example <code>Rust, rustc 1.84.0</code>.</p>
+<p>The rules a component must follow:</p>
+<ol>
+<li>One reply line per request, in order, flushed straight away.</li>
+<li>Nothing else on standard output: logs and debug output go to standard error.</li>
+<li><code>ready</code> gives the real number of inputs and outputs (elements, when a port is a vector or a matrix); they must match the block.</li>
+<li>Every input and output value is a number; port 1 of the block is the first value, and the elements of a vector or matrix
+port follow row by row.</li>
+<li><code>init</code> sets up the state, with a default for every parameter.</li>
+<li><code>step t</code> advances from the previous step's time to <code>t</code> with the inputs held, then gives the outputs at <code>t</code>. The first
+step is at <code>t0</code> with <code>dt = 0</code>: give the initial outputs without advancing.</li>
+<li>Exit with status 0 on <code>quit</code> or when standard input ends; answer <code>error &lt;message&gt;</code> rather than crashing.</li>
+<li>Do not depend on the wall clock or on real-time pacing.</li>
+</ol>
+<h2 id="protocols-text-binary-fmi-20-fmi-30-and-dcp">Protocols: Text, Binary, FMI 2.0, FMI 3.0 and DCP</h2>
+<p>The block's <strong>Protocol</strong> chooses how values reach the component. All four give the same results, to the last bit:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>The component is</th>
+<th>Values travel as</th>
+<th>Choose it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Text</strong></td>
+<td>a program built with a SimuCraft helper, in any language</td>
+<td>text lines (above)</td>
+<td>the simplest components, easy to test by hand</td>
+</tr>
+<tr>
+<td><strong>Binary</strong></td>
+<td>the same program, unchanged</td>
+<td>64-bit IEEE 754 floats</td>
+<td>a little less work per exchange; NaN payloads</td>
+</tr>
+<tr>
+<td><strong>FMI 2.0</strong></td>
+<td>a co-simulation FMU of FMI 2.0</td>
+<td>function calls inside the simulation process</td>
+<td>the many FMUs and SSPs that are still FMI 2.0, with Real, Integer and Boolean variables</td>
+</tr>
+<tr>
+<td><strong>FMI 3.0</strong></td>
+<td>a co-simulation FMU (Functional Mock-up Unit)</td>
+<td>function calls inside the simulation process</td>
+<td>models exported from other tools (Modelica, block-diagram tools, …), with Float64, Int32 and Boolean variables</td>
+</tr>
+<tr>
+<td><strong>DCP</strong></td>
+<td>a DCP 1.0 slave, on this machine or another</td>
+<td>UDP datagrams</td>
+<td>a separate device or computer, an existing DCP slave</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>No precision is lost with text.</strong> Every number is written as the shortest decimal that reads back as the same 64-bit
+value (Rust <code>{:?}</code>, Julia <code>string</code>, Python <code>repr</code>, C <code>%.17g</code>), so text carries doubles exactly; the tests send thousands
+of random values, subnormals, ±0, ±inf and the extremes through every language and check them bit for bit. A component
+of your own MUST do the same (never <code>%g</code> or <code>%f</code>).</p>
+<p><strong>Binary.</strong> With <em>Binary</em>, SimuCraft sends <code>binary</code> after <code>ready</code>; the helper answers <code>ok binary</code> and both sides switch to
+frames of little-endian doubles: <code>S</code>, <code>t</code> and the inputs; then <code>Y</code> and the outputs (<code>Q</code> to quit, <code>E</code> and a message for an
+error). Every helper supports it, so the same source works with both; a program that does not answer <code>ok binary</code> stops
+the simulation with a clear message. The frame format is section 5 of <code>PROTOCOL.md</code>.</p>
+<p><strong>FMI 3.0.</strong> Set <em>Source file</em> to a <code>.fmu</code> file or to an unzipped FMU folder (with <code>modelDescription.xml</code>). The FMU must
+support co-simulation. Its scalar inputs, outputs and parameters may be <code>Float64</code>, <code>Int32</code> or <code>Boolean</code>: an <code>Int32</code> or
+<code>Boolean</code> port follows the same rules as the FMI 2.0 Integer and Boolean ports below. Other types (Float32, Int8 to UInt64,
+Enumeration, String, Binary, Clock) and array variables are refused as inputs and outputs; parameters of those types are
+skipped. The block's <em>Parameters</em> set the FMU's parameters by name (an <code>Int32</code> parameter must be a whole number in the int32
+range). An FMU that ships a binary for this machine (<code>binaries/x86_64-darwin/</code>, <code>aarch64-darwin</code>, <code>x86_64-linux</code>,
+<code>x86_64-windows</code>, …) is loaded as it is; one that ships only <code>sources/</code> is compiled with the C compiler, against the
+official FMI 3.0 headers, into <code>.simucraft/build/fmu/</code>. The FMU runs inside the simulation process. Its <code>t0</code> inputs are set
+before its initialization ends when its outputs depend on them (see <a href="#timing-the-communication-step-and-the-one-step-lag" rel="nofollow ugc noopener noreferrer">Timing</a>).
+A component source wrapped by the bridge keeps the timing of the table, with a first exchange that only reads outputs. <strong>A component in any
+language works as an FMU too</strong>: give its source file (<code>.py</code>, <code>.jl</code>, <code>.c</code>, <code>.rs</code>) with Protocol = FMI 3.0, and SimuCraft's
+FMI 3.0 bridge (a small FMU written in C) starts it, locally or in a container, and talks to it in binary mode, one frame per
+<code>fmi3DoStep(t_last, t − t_last)</code>.</p>
+<p><strong>FMI 2.0.</strong> Set <em>Source file</em> to a <code>.fmu</code> file or an unzipped FMU folder, and <em>Protocol</em> to FMI 2.0 (an FMU runs under
+either FMI label: SimuCraft reads <code>fmiVersion</code> and uses the matching interface). The FMU must be co-simulation; a
+model-exchange-only FMU is refused. Real variables are Float64 ports. <strong>Integer</strong> and <strong>Enumeration</strong> variables are
+<code>int32</code> ports and <strong>Boolean</strong> variables are <code>boolean</code> ports, and the block keeps those types on its outputs. An input to
+an <code>int32</code> port is rounded towards minus infinity (floor) and saturated at the int32 limits; a <code>boolean</code> input is true
+when it is non-zero; a NaN input to either is an error. String variables are refused. The binary is looked up in
+<code>binaries/darwin64/</code> (macOS), <code>linux64/</code> or <code>win64/</code> (<code>*32</code> on a 32-bit machine), then in the FMI 3.0 folder name
+(<code>aarch64-darwin/</code>); an FMU with only <code>sources/</code> is compiled with the C compiler, in C99 against the official FMI 2.0
+headers. A binary for another architecture does not load, and the error names it. A component source (<code>.py</code>, <code>.jl</code>,
+<code>.c</code>, <code>.rs</code>) is always run through the FMI 3.0 bridge, so FMI 2.0 with a component source is an error. As in FMI 3.0, the
+<code>t0</code> inputs are set before initialization ends when <code>InitialUnknowns</code> says an output depends on an input (see
+<a href="#timing-the-communication-step-and-the-one-step-lag" rel="nofollow ugc noopener noreferrer">Timing</a>). Loading an FMU
+runs its native code in the simulation process with your permissions, so load only FMUs you trust. SimuCraft asks you
+before the first load of each FMU, and nothing of the FMU is unpacked, compiled or loaded until you approve its exact
+bytes (see <a href="../03-approving-and-testing/#approving-programs-a-model-starts" rel="nofollow ugc noopener noreferrer">Approving programs a model starts</a> and ADR 0042).</p>
+<p><strong>DCP.</strong> DCP (Distributed Co-simulation Protocol, Modelica Association) runs a slave over UDP in non-real-time mode.
+<strong>Every SimuCraft helper is also a DCP slave</strong>: the same Python, Julia, C or Rust component works with Protocol = DCP,
+unchanged. Two ways:</p>
+<ul>
+<li><em>From a source</em>: leave <em>DCP address</em> empty. SimuCraft builds the component, asks it for its slave description, starts
+it on a free port (locally, or in a container with the port published on 127.0.0.1) and drives it: register,
+configure, initialize, run, then <code>DAT_input_output</code> and <code>STC_do_step</code> every communication step, and stop. In C,
+<code>simucraft_dcp.h</code> also lets a slave name its variables and give its parameters defaults.</li>
+<li><em>Already running</em>: set <em>DCP address</em> to <code>host:port</code> and <em>DCP description</em> to the slave's description file (<code>.xml</code>).
+SimuCraft only talks to it; it can run on another machine or in a container, written with any DCP library. A slave
+built with a SimuCraft helper listens on <code>SIMUCRAFT_DCP_PORT</code> and prints its description with <code>SIMUCRAFT_DCP_DESCRIBE=1</code>.</li>
+</ul>
+<p>Only Float64 variables and UDP over IPv4 are supported. The time resolution is chosen so that one step is exactly the
+communication step. The environment variables of a DCP slave are in section 6 of <code>PROTOCOL.md</code>.</p>
+<p>The four <a href="../../../../examples/cosim_protocols/" rel="nofollow ugc noopener noreferrer">cosim_protocols</a> examples are the same motor speed loop, one per protocol, with
+the same motor equations (<code>motor_model.h</code>) behind a stdio helper, an FMU and a DCP slave.</p>
+<hr/>
+<p><a href="../" rel="nofollow ugc noopener noreferrer">Overview</a> · <a href="../02-writing-components/" rel="nofollow ugc noopener noreferrer">Next: Writing components -&gt;</a></p>
+</div>
+<nav aria-label="Chapters" class="pager">
+<a class="button button-secondary" href="../" rel="prev">Previous: Co-simulation</a><a class="button button-secondary" href="../02-writing-components/" rel="next">Next: Writing components</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../../zh/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../../hi/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/co-simulation/01-basics-and-protocols/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

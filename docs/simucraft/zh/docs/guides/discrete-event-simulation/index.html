@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>离散事件仿真 - SimuCraft 指南</title>
+<meta content="Discrete Event 库用于建模事情在彼此分开的时刻发生的系统：顾客到达、机器加工完一个零件、患者见到医生、通道开放。" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/discrete-event-simulation" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/discrete-event-simulation" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/discrete-event-simulation" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/discrete-event-simulation" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/discrete-event-simulation" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/discrete-event-simulation" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/discrete-event-simulation" hreflang="x-default" rel="alternate"/>
+<link href="../../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="zh_CN" property="og:locale"/>
+<meta content="en_US" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="离散事件仿真 - SimuCraft 指南" property="og:title"/>
+<meta content="Discrete Event 库用于建模事情在彼此分开的时刻发生的系统：顾客到达、机器加工完一个零件、患者见到医生、通道开放。" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/discrete-event-simulation" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="SimuCraft 标志：一条信号线画成字母 S，从蓝色模块连到橙色模块，背景是图表网格。" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="主导航">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">示例</a>
+
+<a href="../../../languages/">语言</a>
+<a aria-current="true" href="../../">文档</a>
+<a href="../../../about/">关于</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="导航路径" class="breadcrumb">
+<ol>
+<li><a href="../../">文档</a></li>
+<li><a href="../../#group-domains">应用领域</a></li>
+<li aria-current="page" lang="zh">离散事件仿真</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="zh">离散事件仿真</h1>
+<p class="lead" lang="zh">Discrete Event 库用于建模事情在彼此分开的时刻发生的系统：顾客到达、机器加工完一个零件、患者见到医生、通道开放。</p></header>
+<nav aria-label="页面语言" class="lang-switch">
+<ul class="chips plain">
+<li><a class="chip" href="../../../../docs/guides/discrete-event-simulation/" hreflang="en" lang="en">English</a></li><li><span aria-current="page" class="chip" lang="zh">中文</span></li><li><a class="chip" href="../../../../hi/docs/guides/discrete-event-simulation/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../../es/docs/guides/discrete-event-simulation/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../../fr/docs/guides/discrete-event-simulation/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>本页内容</summary>
+<ul lang="zh">
+<li class="toc-2"><a href="#概念">概念</a></li>
+<li class="toc-2"><a href="#模块">模块</a></li>
+<li class="toc-2"><a href="#实体连接">实体连接</a></li>
+<li class="toc-2"><a href="#时长和属性是-python-表达式">时长和属性是 Python 表达式</a></li>
+<li class="toc-2"><a href="#随机数与重复运行">随机数与重复运行</a></li>
+<li class="toc-2"><a href="#信号的输入与输出">信号的输入与输出</a></li>
+<li class="toc-2"><a href="#统计量">统计量</a></li>
+<li class="toc-2"><a href="#动画">动画</a></li>
+<li class="toc-3"><a href="#场景真实系统的图片">场景：真实系统的图片</a></li>
+<li class="toc-2"><a href="#事件日志">事件日志</a></li>
+<li class="toc-2"><a href="#自定义逻辑simpy-process-模块">自定义逻辑：SimPy Process 模块</a></li>
+<li class="toc-2"><a href="#代码与批准">代码与批准</a></li>
+<li class="toc-2"><a href="#策略重复运行与优化">策略、重复运行与优化</a></li>
+<li class="toc-2"><a href="#示例">示例</a></li>
+<li class="toc-2"><a href="#参考资料">参考资料</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="zh">
+<p><strong>Discrete Event</strong> 库用于建模事情在彼此分开的时刻发生的系统：顾客到达、机器加工完一个零件、患者见到医生、通道开放。在这些<strong>事件</strong>之间
+没有任何变化，因此时间从一个事件跳到下一个事件。排队系统（商店、医院、机场、呼叫中心、工厂、仓库、网络）都采用这种方式建模。</p>
+<p>模块之间通过<strong>实体连接</strong>传递<strong>实体</strong>（顾客、患者、零件、乘客、数据包）。实体在队列中等待、接受服务、被延迟、被路由和成批处理，并使用员工等
+共享的<strong>资源</strong>。这些模块运行在 Python 标准的离散事件库 <a href="https://simpy.readthedocs.io" rel="nofollow ugc noopener noreferrer">SimPy</a> 上，并嵌入 SimuCraft 的时间驱动引擎中。
+因此实体流与信号共享同一个模型：队列长度可以输入示波器、逻辑和状态图，信号则可以打开闸门、改变服务台数量或设定到达率。</p>
+<p>运行之后，<strong>Entity Animation</strong> 模块会把事件日志回放为交互式动画。实体在真实系统的图片（平面图）或模块框图上移动，旁边是实时图表。</p>
+<h2 id="概念">概念</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>实体</strong></td>
+<td>在模型中流动的对象。它有类型和自由定义的<strong>属性</strong>（<code>priority</code>、<code>acuity</code>、<code>drink</code>、<code>size</code>）</td>
+</tr>
+<tr>
+<td><strong>事件</strong></td>
+<td>状态发生变化的时刻：一次到达、一次服务结束、一次故障、一扇闸门打开</td>
+</tr>
+<tr>
+<td><strong>队列</strong></td>
+<td>按 FIFO、LIFO 或优先级顺序等待的实体</td>
+</tr>
+<tr>
+<td><strong>服务台</strong></td>
+<td>为最多 <em>c</em> 个实体同时提供一段（随机）服务时间的服务</td>
+</tr>
+<tr>
+<td><strong>资源</strong></td>
+<td>由实体<strong>获取</strong>（seize）、之后再<strong>释放</strong>（release）的共享单位：医生、床位、起重机</td>
+</tr>
+<tr>
+<td><strong>阻塞</strong></td>
+<td>只有下一个模块接收时，实体才会离开当前模块。已完成服务、但后继已满的服务台会保留其实体和容量（即<em>阻塞</em>），就像机器前的输送带已满</td>
+</tr>
+<tr>
+<td><strong>统计量</strong></td>
+<td>运行中测得的量：模块中的数量、等待时间、利用率、吞吐量、系统内停留时间</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="模块">模块</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>作用</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Generator</a></td>
+<td>以随机或固定间隔创建实体，或创建<strong>速率由信号给定</strong>的泊松流</td>
+<td>到达、订单、零件</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Queue</a></td>
+<td>按 FIFO / LIFO / 优先级存放实体，可设置容量（满时阻塞或丢弃）</td>
+<td>排队、缓冲区</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Server</a></td>
+<td><em>c</em> 个服务台、服务时间、可选的<strong>故障</strong>，服务台数量可由信号给定</td>
+<td>柜台、机器、扫描仪</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Delay</a></td>
+<td>让每个实体等待一段时间，无容量限制；在动画中实体沿路径移动</td>
+<td>步行、运输、干燥</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Terminator</a></td>
+<td>实体离开模型；统计其数量及其在系统内的时间</td>
+<td>出口</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Output Switch</a></td>
+<td>路由到 <em>n</em> 个输出之一：轮询、概率、表达式、<strong>最短队列</strong>、首个可用</td>
+<td>选择、通道、返工循环</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Gate</a></td>
+<td>控制信号 &gt; 0.5 时放行实体</td>
+<td>营业时间、通道、控制逻辑</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Set Attribute</a></td>
+<td>用 Python 语句给属性赋值</td>
+<td>分诊、路由标签、颜色</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Resource Pool</a></td>
+<td>共享单位；单位数量可由信号给定（班次）</td>
+<td>员工、床位、设备</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Seize</a> / <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Release</a></td>
+<td>从资源池中获取和归还单位；实体在 Seize 中等待，若给定则按优先级排序</td>
+<td>医生诊治、使用起重机</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Batch</a> / <a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Unbatch</a></td>
+<td>把 <em>N</em> 个实体合并为一个，再将其拆开</td>
+<td>箱子、托盘、小组</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">SimPy Process</a></td>
+<td>以 SimPy 生成器编写的自定义逻辑（<code>yield timeout(...)</code>、<code>yield from seize(...)</code>）</td>
+<td>其他模块无法表达的任何内容</td>
+</tr>
+<tr>
+<td><a href="../../#blocks" rel="nofollow ugc noopener noreferrer">Entity Animation</a></td>
+<td>运行后的动画视图，以及事件日志导出</td>
+<td>展示与检查模型</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="实体连接">实体连接</h2>
+<p>实体端口是指示实体流向的<strong>三角形</strong>（输入在左，输出在右）。实体连接以青绿色加箭头绘制。从输出拖到输入，或从输入拖到输出均可：
+连接总是按实体流动的方向存储。规则如下：</p>
+<ul>
+<li>一个实体输出只能馈送<strong>一个</strong>模块。要分流，请使用 <strong>Entity Output Switch</strong>。</li>
+<li>多个输出可以馈送同一个输入：各股流量<strong>汇合</strong>，如同多个扫描仪通向同一条通道。</li>
+<li>每个实体输出都必须连接。每条流的末端都要接一个 <strong>Entity Terminator</strong>。</li>
+</ul>
+<h2 id="时长和属性是-python-表达式">时长和属性是 Python 表达式</h2>
+<p>时间是对每个实体求值的表达式。实体为 <code>e</code>，其属性也可以直接按名称使用，时间为 <code>t</code>，并可使用模型工作区变量：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>5</code>、<code>takt</code></td>
+<td>常数（或工作区变量）</td>
+</tr>
+<tr>
+<td><code>exponential(2.5)</code></td>
+<td>均值为 2.5 的指数分布（无记忆性：泊松到达、随机服务）</td>
+</tr>
+<tr>
+<td><code>uniform(1, 3)</code>、<code>triangular(2, 4, 9)</code></td>
+<td>均匀分布；三角分布（最小值、最可能值、最大值）</td>
+</tr>
+<tr>
+<td><code>normal(10, 2)</code></td>
+<td>正态分布，在 0 处截断，因此时长不会为负</td>
+</tr>
+<tr>
+<td><code>lognormal(30, 10)</code></td>
+<td>对数正态分布，<strong>均值为 30，标准差为 10</strong>（针对变量本身）</td>
+</tr>
+<tr>
+<td><code>erlang(3, 6)</code>、<code>gamma(k, theta)</code>、<code>weibull(k, lam)</code></td>
+<td>3 阶段、均值为 6 的 Erlang 分布；伽马分布；威布尔分布</td>
+</tr>
+<tr>
+<td><code>discrete({'A': 0.7, 'B': 0.3})</code>、<code>randint(1, 4)</code>、<code>bernoulli(0.1)</code></td>
+<td>属性：按概率选择、整数、真/假</td>
+</tr>
+<tr>
+<td><code>lognormal(60, 15) if acuity &lt;= 2 else exponential(20)</code></td>
+<td>Python 能根据实体计算的任何表达式</td>
+</tr>
+</tbody>
+</table></div>
+<p>生成器的 <strong>Attributes</strong> 和 <strong>Set Attribute</strong> 模块会对每个实体运行 Python 语句，例如
+<code>acuity = discrete({1: 0.1, 2: 0.3, 3: 0.6})</code>。属性 <code>icon</code>、<code>color</code> 和 <code>label</code> 会改变实体在动画中的绘制方式。</p>
+<p>这些模块运行 Python。纯语句（赋值、<code>if</code>、<code>for</code>、<code>while</code>、<code>import numpy as np</code>）以受限方式运行，无需批准。<code>def</code>、<code>lambda</code>、其他导入、
+<code>type()</code> 或 <code>getattr</code> 等内置函数，或者像 <code>e.color = 'red'</code> 这样的属性写入，会要求你在模块首次运行前批准其代码（参见<a href="./#代码与批准" rel="nofollow ugc noopener noreferrer">代码与批准</a>）。
+按名称写入属性（<code>color = 'red'</code>）即可保持为纯语句。</p>
+<h2 id="随机数与重复运行">随机数与重复运行</h2>
+<p>每个进行采样的模块都有自己的随机流，它由工作区变量 <strong><code>des_seed</code></strong>（默认为 0）和模块名称导出。因此运行可以复现。添加或修改一个模块不会改变其他模块的随机数，
+所以同一模型的两个变体会在相同的到达序列下比较（<em>公共随机数</em>）。改变 <code>des_seed</code> 会得到一次独立的<strong>重复运行</strong>。随机模型的单次运行只是一个样本：
+应通过多次重复运行来比较设计，例如使用 <strong>Control Design → Parameter Sweep</strong> 对 <code>des_seed</code> 进行扫描，并报告均值及置信区间。</p>
+<h2 id="信号的输入与输出">信号的输入与输出</h2>
+<p><strong>统计量输出。</strong> 每个模块都有一个 <em>Statistic outputs</em> 参数：以逗号分隔的名称列表，每个名称都会增加一个信号输出端口。</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>名称</th>
+<th>模块</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n</code></td>
+<td>所有带停留的模块</td>
+<td>此刻模块中的实体数</td>
+</tr>
+<tr>
+<td><code>in</code>、<code>out</code></td>
+<td>所有模块</td>
+<td>进入 / 离开的实体数</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>所有带停留的模块</td>
+<td>实体在模块中停留的平均时间（按离开的实体计）</td>
+</tr>
+<tr>
+<td><code>navg</code>、<code>max</code></td>
+<td>所有带停留的模块</td>
+<td>模块中数量的时间平均值和最大值</td>
+</tr>
+<tr>
+<td><code>dropped</code></td>
+<td>队列、生成器</td>
+<td>被丢弃的实体（队列已满，或下一个模块已满）</td>
+</tr>
+<tr>
+<td><code>busy</code>、<code>util</code>、<code>down</code>、<code>blocked</code>、<code>capacity</code></td>
+<td>服务台</td>
+<td>忙碌的服务台数、平均利用率、故障时为 1、等待离开的已完成实体数、服务台数量</td>
+</tr>
+<tr>
+<td><code>count</code>、<code>tis</code>、<code>thru</code>、<code>tis_max</code></td>
+<td>终结器</td>
+<td>离开的实体数、系统内平均 / 最长时间、吞吐量</td>
+</tr>
+<tr>
+<td><code>busy</code>、<code>available</code>、<code>util</code>、<code>waiting</code>、<code>capacity</code></td>
+<td>资源池</td>
+<td>使用中的单位、空闲单位、平均利用率、等待的实体、单位数</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>生成器</td>
+<td>创建的实体数</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>信号输入。</strong> <strong>Entity Gate</strong> 有一个控制输入。勾选 <em>Arrival rate from input</em>（生成器）、<em>Number of servers from input</em>（服务台）
+或 <em>Number of units from input</em>（资源池）即可增加一个输入。函数随时间变化、查找表、状态图或任何逻辑都可以驱动这些输入。</p>
+<p><strong>时序。</strong> 模型中所有离散事件模块都在同一个 SimPy 环境中运行，引擎在每个主步长 <em>t</em> 推进它：先发生所有直到 <em>t</em>（含）的事件，然后读取统计量输出，
+然后锁存信号输入并在 <em>t</em> 时刻生效。无论步长大小，事件都保持其精确时刻；步长只决定信号交换的频率。步长应远小于模型中的时间尺度（例如服务需要数分钟时取 0.5 min）。
+该网络没有直接馈通，因此像“队列长度 → 继电器 → 闸门”这样的反馈不是代数环。</p>
+<h2 id="统计量">统计量</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>统计量</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模块中的平均数量（<math display="inline"><mrow><mi>L</mi></mrow></math>）</td>
+<td><math display="inline"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>T</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>n</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow></math>（时间加权平均）</td>
+</tr>
+<tr>
+<td>模块中的平均时间（<math display="inline"><mrow><mi>W</mi></mrow></math>）</td>
+<td>离开的实体的平均停留时间</td>
+</tr>
+<tr>
+<td>利用率</td>
+<td><math display="inline"><mrow><mfrac><mrow><mo>∫</mo><mtext>busy</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow><mrow><mo>∫</mo><mtext>capacity</mtext><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace></mspace><mi>d</mi><mi>t</mi></mrow></mfrac></mrow></math></td>
+</tr>
+<tr>
+<td>吞吐量</td>
+<td>每单位时间通过终结器的实体数</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Little 定律</strong> <math display="inline"><mrow><mi>L</mi><mo>=</mo><mi>λ</mi><mi>W</mi></mrow></math> 将它们联系起来，适用于稳定系统中的任何模块，也可用于检验模型：长时间运行的统计量会非常接近地满足该定律。
+这些数值包括运行开始时的阶段，此时模型为空。当稳态结果很重要时，可通过比较更长运行的数值，或在热身期之后读取信号，来去除热身期。</p>
+<p>动画的 <strong>Statistics</strong> 标签页会在运行结束时列出每个模块。在测试中，
+<code>simucraft.testkit.run_model(...).des("Queue")</code> 会返回相同的数值。</p>
+<h2 id="动画">动画</h2>
+<p>添加一个 <strong>Entity Animation</strong> 模块（无端口）并运行模型。<strong>双击</strong>该模块，或在其属性中按 <strong>▶ Play animation</strong>，即可在 SimuCraft 的网页视图（停靠在右侧）中播放运行过程。
+<strong>Open in browser</strong> 会在你的浏览器中打开同一页面。该页面是一个可离线工作的单一 HTML 文件，因此你无需 SimuCraft 即可把它发送给他人。
+若没有 Entity Animation 模块，运行仍会写出默认动画。</p>
+<p>在页面上，你可以播放、暂停（空格键）、改变速度（该模块的 <em>Playback speed</em> 的倍数，单位为每秒的模型时间单位），并拖动时间滑块。
+用鼠标平移和缩放场景；双击可使其适配视图。将鼠标悬停在实体上可查看其属性以及它在模块中停留了多久。右侧是 KPI 卡片、
+带当前时间游标的图表，以及 <strong>Statistics</strong> 标签页。</p>
+<p>你所看到的内容：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>绘制内容</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>排成一列或一个网格的实体</td>
+<td>在队列或 Seize 中等待，按其离开的顺序排列（优先级队列按优先级顺序）</td>
+</tr>
+<tr>
+<td>位于槽位上的实体</td>
+<td>正在服务；绿色槽位表示忙碌，<strong>橙色环</strong>表示已完成但<strong>阻塞</strong>，红色边框表示服务台<strong>故障</strong>，虚线槽位表示关闭（服务台较少）</td>
+</tr>
+<tr>
+<td>沿路径移动的实体</td>
+<td>在 Entity Delay 中（步行、运输）</td>
+</tr>
+<tr>
+<td>实体旁边的单位图标</td>
+<td>该实体持有的资源单位（例如医生与患者在一起）；空闲单位在资源池中等待</td>
+</tr>
+<tr>
+<td>绿色 / 红色条</td>
+<td>Entity Gate，开启 / 关闭</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>3D</strong> 按钮会以三维方式展示同一回放：场景的图片成为地面，实体变为公告牌或方块（巴士、船舶、集装箱），服务台槽位变为会改变颜色的台板，你可以用鼠标旋转视角。
+场景可以以三维方式打开（<code>"view": "3d"</code>）。</p>
+<p>动画是 SimuCraft 的播放器，基于知名的开源库构建：<a href="https://d3js.org" rel="nofollow ugc noopener noreferrer">D3</a> 绘制二维场景（SVG，支持平移和缩放），<a href="https://threejs.org" rel="nofollow ugc noopener noreferrer">Three.js</a> 绘制三维视图，
+<a href="https://plotly.com/javascript/" rel="nofollow ugc noopener noreferrer">Plotly</a> 绘制图表。所有库都已打包，因此无需下载任何内容。</p>
+<p><strong>从零开始构建场景</strong>（绘制平面图、放置模块、线条、槽位和路径，以及样式和三维效果）在 <a href="../des-animation-scenes/" rel="nofollow ugc noopener noreferrer">构建动画场景</a> 指南中有逐步说明。</p>
+<h3 id="场景真实系统的图片">场景：真实系统的图片</h3>
+<p>没有场景时，布局跟随模块框图。<strong>场景文件</strong>（JSON，即模块的 <em>Scene file</em>，相对于模型）会把模块放置在真实系统的图片之上：</p>
+<pre tabindex="0"><code class="language-json">{
+  "width": 960, "height": 540,
+  "background": "coffee_shop.svg",
+  "ink": "#cfd6dd",
+  "blockStyle": "badge",
+  "clock": {"start": "07:30"},
+  "entities": {"size": 18, "colorBy": "drink",
+               "colors": {"espresso": "#d08c4c", "latte": "#f1dcc0", "tea": "#7cc58a"}},
+  "blocks": {
+    "Line":     {"x": 140, "y": 281, "w": 410, "h": 30, "dir": "left"},
+    "Baristas": {"x": 590, "y": 222, "w": 300, "h": 40, "slots": [[625, 242], [725, 242], [825, 242]]},
+    "Pickup":   {"x": 640, "y": 290, "w": 280, "h": 120, "style": "none",
+                 "path": [[725, 262], [820, 330], [910, 410], [950, 415]]},
+    "Set tag":  {"hidden": true}
+  },
+  "charts": [{"title": "Customers in line", "blocks": ["Line"]}, {"title": "Time in shop", "kind": "tis"}],
+  "kpis": [{"label": "In line", "block": "Line", "stat": "n"}, {"label": "Served", "block": "Exit", "stat": "count"}]
+}
+</code></pre>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>键</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code>、<code>height</code></td>
+<td>场景的坐标系（背景会被拉伸以适配）</td>
+</tr>
+<tr>
+<td><code>background</code></td>
+<td>图片（SVG、PNG、JPEG），相对于场景文件，嵌入页面中</td>
+</tr>
+<tr>
+<td><code>ink</code></td>
+<td>图片上标签和计数的颜色</td>
+</tr>
+<tr>
+<td><code>blockStyle</code></td>
+<td>模块的绘制方式：<code>box</code>（边框、名称和计数）、<code>label</code>（名称和计数）、<code>badge</code>（仅计数）、<code>none</code></td>
+</tr>
+<tr>
+<td><code>clock.start</code></td>
+<td>显示一天中的时间（<code>"08:00"</code>）而非模型时间（时间单位必须为 <code>s</code>、<code>min</code> 或 <code>h</code>）</td>
+</tr>
+<tr>
+<td><code>entities</code></td>
+<td><code>size</code>；<code>colorBy</code> 为属性，配合每个值的 <code>colors</code>；按实体类型的 <code>icons</code> 和 <code>colors</code></td>
+</tr>
+<tr>
+<td><code>blocks</code></td>
+<td>按模块名称：<code>x</code>、<code>y</code>、<code>w</code>、<code>h</code>（区域）；<code>dir</code>（<code>left</code>、<code>right</code>、<code>up</code>、<code>down</code>：线条从其端头向哪个方向增长）；<code>slots</code>（服务台位置或队列中第一个位置）；<code>spacing</code>；<code>path</code>（延迟中遵循的折线）；<code>style</code>；<code>label</code>；<code>hidden</code>；<code>badgeDx</code>、<code>badgeDy</code></td>
+</tr>
+<tr>
+<td><code>links</code></td>
+<td><code>"show"</code> 或 <code>"hidden"</code>：是否绘制实体连接（无背景时默认显示）</td>
+</tr>
+<tr>
+<td><code>legend</code></td>
+<td><code>[{"label", "color", "icon"}]</code>，代替自动图例</td>
+</tr>
+<tr>
+<td><code>charts</code></td>
+<td><code>[{"title", "blocks": [...]}]</code>（模块中实体随时间的变化）或 <code>{"kind": "tis"}</code>（终结器处系统内时间的直方图）</td>
+</tr>
+<tr>
+<td><code>kpis</code></td>
+<td><code>[{"label", "block", "stat"}]</code>，其中 <code>stat</code> 为 <code>n</code>、<code>mean</code>、<code>util</code>、<code>count</code>、<code>tis</code> 或 <code>wip</code>（模型中的实体）</td>
+</tr>
+<tr>
+<td><code>view</code>、<code>view3d</code></td>
+<td><code>"view": "3d"</code> 以三维方式打开；<code>view3d</code> 设置实体形状（<code>box</code>、<code>sphere</code>、<code>sprite</code>）、相机和模块高度；模块的 <code>yaw3d</code> 使静止的实体转向（参见<a href="../des-animation-scenes/" rel="nofollow ugc noopener noreferrer">构建动画场景</a>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>示例中的平面图位于 <code>examples/scenes/</code>，它们是普通的 SVG 文件，可在任何矢量编辑器（例如 Inkscape）中复制和编辑。</p>
+<h2 id="事件日志">事件日志</h2>
+<p>Entity Animation 模块中的 <em>Event log file</em> 会在每次运行后写出运行的事件：</p>
+<ul>
+<li>
+<p><strong><code>.csv</code></strong>：每个事件一行：时间、实体、实体类型、事件（<code>create</code>、<code>enter</code>、<code>done</code>、<code>dispose</code>、<code>drop</code>、<code>seize</code>、<code>release</code>、<code>set</code>、<code>batch</code>、<code>state</code>）、模块、模块类型及详细信息。可在电子表格或 pandas 中打开。</p>
+</li>
+<li>
+<p><strong><code>.xes</code></strong>：用于<strong>过程挖掘</strong>的 IEEE 1849 标准。每个实体是一个案例，在每个模块中的每次停留是一个活动，并带有开始和完成时间。PM4Py、ProM、Disco 和 Celonis 等工具可读取它，以发现过程图、回放过程，并找出瓶颈和变体。例如使用 PM4Py：</p>
+<pre tabindex="0"><code class="language-python">import pm4py
+log = pm4py.read_xes("ed_log.xes")
+net, im, fm = pm4py.discover_petri_net_inductive(log)
+pm4py.view_petri_net(net, im, fm)
+</code></pre>
+</li>
+<li>
+<p><strong><code>.json</code></strong>：动画所用的完整轨迹。</p>
+</li>
+</ul>
+<h2 id="自定义逻辑simpy-process-模块">自定义逻辑：SimPy Process 模块</h2>
+<p>当流程模块不够用时，可以把实体的停留写成一个 SimPy 生成器：</p>
+<pre tabindex="0"><code class="language-python">yield from seize("Crane")          # wait for a unit of the pool named Crane
+yield timeout(uniform(20, 30))     # unloading
+release("Crane")
+if e.containers &gt; 40:
+    yield timeout(10)              # customs check for large ships
+e.color = "orange"
+</code></pre>
+<p><code>env</code> 是 <code>simpy.Environment</code>，因此任何 SimPy 事件都可用（<code>env.timeout</code>、<code>AnyOf</code> 等）。该模块有一个容量（同时在其中的实体数），
+其停留在代码返回时结束。</p>
+<p>这一切背后的数学原理（事件调度、随机变量、排队规则、统计、输出分析以及与排队论的对照检验）见 <a href="../discrete-event-mathematics/" rel="nofollow ugc noopener noreferrer">离散事件仿真的数学原理</a> 指南。</p>
+<h2 id="代码与批准">代码与批准</h2>
+<p>模型中的 Python 只要不是纯语句，就会以你的权限运行，因此 SimuCraft 会在首次运行之前请求批准：</p>
+<ul>
+<li><strong>SimPy Process</strong>：总是会询问，因为其生成器拥有完整的 Python 能力。在干净的检出中，示例模型可免于询问。</li>
+<li><strong>Set Attribute</strong> 和 <strong>Entity Generator</strong>：纯语句无需询问即可运行。<code>def</code>、<code>lambda</code>、其他导入、<code>type()</code> 或 <code>getattr</code> 等内置函数，或属性写入都会询问，
+每个模块及其代码的每个版本询问一次。</li>
+<li>模型的<strong>工作区代码</strong>会以同样的方式询问（参见<a href="../workspace/" rel="nofollow ugc noopener noreferrer">模型工作区与变量</a>）。</li>
+</ul>
+<p>对话框为 <em>Run code from this model?</em>。更改时间表达式或数值不会再次询问。参见
+<a href="../co-simulation/#批准模型启动的程序" rel="nofollow ugc noopener noreferrer">批准模型启动的程序</a>。</p>
+<h2 id="策略重复运行与优化">策略、重复运行与优化</h2>
+<p>随机模型的单次运行只是一个样本。要比较策略或选择设计，可在 Python 脚本或测试中使用 <code>simucraft.des.experiment</code>：</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run(model, ws, seed)</code></td>
+<td>使用工作区值 <code>ws</code> 运行一次（例如 <code>{"servers": 3, "rule": "'fifo'"}</code>），并设置 <code>des_seed = seed</code></td>
+</tr>
+<tr>
+<td><code>replicate(model, ws, measure, reps)</code></td>
+<td>对独立重复运行计算 <code>measure(run)</code>：均值、标准差和 95 % 置信区间</td>
+</tr>
+<tr>
+<td><code>compare(model, configs, measure, reps)</code></td>
+<td>在<strong>相同种子</strong>（公共随机数）上运行每种配置，并给出相对于第一种配置的配对差值</td>
+</tr>
+<tr>
+<td><code>anneal(model, space, objective, measure)</code></td>
+<td>对离散设计空间（服务台数量、功率、规则）进行<strong>模拟退火</strong>，每个设计都在相同种子上评估，结果会被缓存</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>measure</code> 可以是运行结果的任意函数，例如 <code>lambda r: r.des("Queue")["mean_time"]</code>。实验期间不会写出动画页面。
+<a href="../../#example-des_bus_depot_optimize" rel="nofollow ugc noopener noreferrer">公交车场优化</a>示例比较了四种充电策略，并针对年度成本优化充电器的数量和功率。
+该方法见<a href="../discrete-event-mathematics/" rel="nofollow ugc noopener noreferrer">数学指南</a>的第 7 节。</p>
+<h2 id="示例">示例</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>展示内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../../examples/des_coffee_shop/zh/" rel="nofollow ugc noopener noreferrer">咖啡店</a></td>
+<td>早高峰期间的队列和咖啡师；到达率由信号给定</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_emergency_department/zh/" rel="nofollow ugc noopener noreferrer">急诊科</a></td>
+<td>分诊护士、轮班医生、按危重程度排优先级、抢救、留观</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_manufacturing_line/zh/" rel="nofollow ugc noopener noreferrer">制造生产线</a></td>
+<td>有限缓冲区与阻塞、故障、废品、装箱</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_airport_security/zh/" rel="nofollow ugc noopener noreferrer">机场安检</a></td>
+<td>最短通道选择，由状态图根据队列长度开启通道的主管</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_bus_depot/zh/" rel="nofollow ugc noopener noreferrer">电动公交车场</a></td>
+<td>充电策略（FIFO、最低电量、最早发车、最小余量）与截止时间；以三维方式打开</td>
+</tr>
+<tr>
+<td><a href="../../#example-des_bus_depot_optimize" rel="nofollow ugc noopener noreferrer">公交车场优化</a></td>
+<td>多个夜晚的策略、充电器与功率的模拟退火、确认</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_port_terminal/zh/" rel="nofollow ugc noopener noreferrer">集装箱码头</a></td>
+<td>泊位与起重机作为两个资源池，在 SimPy Process 中分配起重机，通过闸门的潮汐</td>
+</tr>
+<tr>
+<td><a href="../../../../examples/des_network_router/zh/" rel="nofollow ugc noopener noreferrer">网络路由器</a></td>
+<td>数据包类别、带优先级的丢弃式尾部缓冲区、各类别的时延；无需场景即可动画展示</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="参考资料">参考资料</h2>
+<ul>
+<li>A. M. Law, <em>Simulation Modeling and Analysis</em>, 5th ed., McGraw-Hill, 2015</li>
+<li>J. Banks, J. S. Carson, B. L. Nelson, D. M. Nicol, <em>Discrete-Event System Simulation</em>, 5th ed., Pearson, 2010</li>
+<li>S. Robinson, <em>Simulation: The Practice of Model Development and Use</em>, 2nd ed., Palgrave, 2014</li>
+<li>J. D. C. Little, "A proof for the queuing formula L = λW", <em>Operations Research</em> 9(3), 1961</li>
+<li>SimPy 文档：<a href="https://simpy.readthedocs.io" rel="nofollow ugc noopener noreferrer">https://simpy.readthedocs.io</a></li>
+<li>IEEE 1849-2016, <em>Standard for eXtensible Event Stream (XES)</em>；W. van der Aalst, <em>Process Mining</em>, 2nd ed., Springer, 2016</li>
+<li>S. Kirkpatrick, C. D. Gelatt, M. P. Vecchi, "Optimization by simulated annealing", <em>Science</em> 220(4598), 1983</li>
+</ul>
+</div>
+<nav aria-label="应用领域中的更多指南" class="pager">
+<a class="button button-secondary" href="../control-design/" rel="prev">上一篇：控制设计工作流</a><a class="button button-secondary" href="../discrete-event-mathematics/" rel="next">下一篇：离散事件仿真的数学原理</a></nav>
+<p class="hint">本指南属于 SimuCraft 提交 6462bda 的文档。应用中的“帮助”，再选“文档”里有同样的指南。</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../../static/brand/simucraft.svg" width="24"/>SimuCraft 市场。验证结果和对比只按平台的记录显示，没有评分。</p>
+<nav aria-label="页脚">
+
+
+
+</nav>
+<nav aria-label="语言" class="lang-nav">
+<ul>
+<li><a href="../../../../docs/guides/discrete-event-simulation/" hreflang="en" lang="en">English</a></li>
+<li><span aria-current="true" lang="zh">中文</span></li>
+<li><a href="../../../../hi/docs/guides/discrete-event-simulation/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../../es/docs/guides/discrete-event-simulation/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../../fr/docs/guides/discrete-event-simulation/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

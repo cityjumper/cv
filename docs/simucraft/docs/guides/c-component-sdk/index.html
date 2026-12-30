@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Writing components in C - SimuCraft guides</title>
+<meta content="A C component is a C source file that declares its ports and parameters with the header simucraftcomponent.h, is tested by plain C programs, and is checked, run and published by the same simucraft component commands as…" name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/c-component-sdk" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/c-component-sdk" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/c-component-sdk" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/c-component-sdk" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/c-component-sdk" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/c-component-sdk" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/c-component-sdk" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Writing components in C - SimuCraft guides" property="og:title"/>
+<meta content="A C component is a C source file that declares its ports and parameters with the header simucraftcomponent.h, is tested by plain C programs, and is checked, run and published by the same simucraft component commands as…" property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/c-component-sdk" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-extending-simucraft">Extending SimuCraft</a></li>
+<li aria-current="page" lang="en">Writing components in C</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Writing components in C</h1>
+<p class="lead" lang="en">A C component is a C source file that declares its ports and parameters with the header simucraftcomponent.h, is tested by plain C programs, and is checked, run and published by the same simucraft component commands as…</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/c-component-sdk/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/c-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/c-component-sdk/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/c-component-sdk/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#start-a-component">Start a component</a></li>
+<li class="toc-2"><a href="#a-stateless-component">A stateless component</a></li>
+<li class="toc-2"><a href="#a-discrete-component">A discrete component</a></li>
+<li class="toc-2"><a href="#choices-groups-and-hooks">Choices, groups and hooks</a></li>
+<li class="toc-3"><a href="#choices-enumerations">Choices (enumerations)</a></li>
+<li class="toc-3"><a href="#groups-enabled_if-and-widget">Groups, enabled_if and widget</a></li>
+<li class="toc-3"><a href="#the-check-hook">The check hook</a></li>
+<li class="toc-3"><a href="#the-states-hook">The states hook</a></li>
+<li class="toc-3"><a href="#official-c-twins-as-templates">Official C twins as templates</a></li>
+<li class="toc-2"><a href="#printing">Printing</a></li>
+<li class="toc-2"><a href="#how-components-are-tested">How components are tested</a></li>
+<li class="toc-2"><a href="#dependencies-the-toolchain-and-the-lock">Dependencies, the toolchain and the lock</a></li>
+<li class="toc-2"><a href="#use-a-component-in-a-model">Use a component in a model</a></li>
+<li class="toc-2"><a href="#the-wizard-and-the-editor">The wizard and the editor</a></li>
+<li class="toc-2"><a href="#commands">Commands</a></li>
+<li class="toc-2"><a href="#safety">Safety</a></li>
+<li class="toc-2"><a href="#problems">Problems</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>A C component is a C source file that declares its ports and parameters with the header <code>simucraft_component.h</code>, is tested by
+plain C programs, and is checked, run and published by the same <code>simucraft component</code> commands as a Python, Julia or Rust
+component. C is the fourth language of the <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Python component SDK</a>: the manifest, the validator, the
+reference datasets and the registry are the same. There is one validator (Python), so a C component gets exactly the verdict
+described in <a href="../component-validation/" rel="nofollow ugc noopener noreferrer">Validating components</a>.</p>
+<p>You need a C compiler: gcc or clang (on macOS <code>xcode-select --install</code>, on Linux your distribution's gcc, on Windows MinGW-w64
+gcc or LLVM clang). SimuCraft uses the one it finds: the <code>CC</code> environment variable, then <code>cc</code>, <code>gcc</code> or <code>clang</code> (or
+<code>SIMUCRAFT_CC</code>). <strong>MSVC's <code>cl.exe</code> is not supported yet</strong>; SimuCraft says so when that is all there is. The compiler can also be chosen in
+Settings (<em>C compiler</em>), and the Environments tab shows which one was found: see
+<a href="../environments/" rel="nofollow ugc noopener noreferrer">Environments for Julia, Rust and C</a>. <code>CC</code> may carry arguments (<code>ccache gcc</code>, <code>gcc -m32</code>). The header is plain C11 and needs nothing but the C library. It assumes
+the "C" numeric locale: do not call <code>setlocale(LC_ALL, "")</code> in a component, or a decimal comma would break the protocol.</p>
+<p>There are two forms, as for the other languages:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Use it for</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stateless</td>
+<td>A formula with no memory: the output depends on the current input only</td>
+<td><code>examples/components/wind-chill-c</code></td>
+</tr>
+<tr>
+<td>Discrete</td>
+<td>A filter, controller or estimator with state, advanced once per sample time</td>
+<td><code>examples/components/low-pass-c</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="start-a-component">Start a component</h2>
+<pre tabindex="0"><code class="language-bash">uv run python -m simucraft component init my-gain --language c
+uv run python -m simucraft component validate my-gain
+uv run python -m simucraft component test my-gain
+</code></pre>
+<p><code>init</code> creates a folder that passes both checks straight away:</p>
+<pre tabindex="0"><code class="language-text">my-gain/
+  manifest.yaml
+  c/build.json               # compiler flags and system libraries: the project file
+  c/toolchain.lock           # the compiler, its version, the target and the flags: the lock file
+  c/src/my_gain.c            # the component (no main)
+  c/tests/test_component.c   # the component's own tests: C programs
+  references/cases.csv       # the expected outputs, written by running the code
+  docs/README.md             # generated from the manifest
+  .gitignore
+</code></pre>
+<p><code>component test</code> runs the reference datasets and then every program in <code>c/tests</code>:</p>
+<pre tabindex="0"><code class="language-text">  PASS cases (4 rows, version 1)
+  PASS c/tests/example_call
+local/my-gain 0.1.0: tests passed (1 reference dataset, 1 test)
+</code></pre>
+<p>Use <code>--kind class</code> for a stateful discrete component and <code>--id org/name</code> to choose the component id. You can also use the
+<strong>New Component</strong> wizard in the IDE and set <em>Language</em> to C.</p>
+<p>Everything is compiled into a cache folder (<code>~/.cache/simucraft/components/...</code>, or the model's <code>.simucraft/build</code> folder for a
+model), never into the component, so the folder stays clean and can be read-only. A build is done once for a given set of
+sources, flags and compiler; the newest three builds of a project are kept.</p>
+<h2 id="a-stateless-component">A stateless component</h2>
+<pre tabindex="0"><code class="language-c">#include &lt;math.h&gt;
+
+#include "simucraft_component.h"
+
+enum { P_k };   /* the index of each parameter in p[], in table order */
+
+static const sc_port INPUTS[] = { {"T", "degC", "Air temperature"}, {"v", "km/h", "Wind speed"} };
+static const sc_port OUTPUTS[] = { {"y", "degC", "Perceived temperature"} };
+static const sc_parameter PARAMS[] = {
+    SC_REAL_LIM("k", 0.3965, "", "Model coefficient of the T*v^0.16 term", SC_MIN(0.0)),
+};
+
+static void wind_chill_c_output(const double *p, const double *x, const double *u, double t, double *y) {
+    const double w = pow(u[1], 0.16);
+    (void)x; (void)t;
+    y[0] = 13.12 + 0.6215 * u[0] - 11.37 * w + p[P_k] * u[0] * w;
+}
+
+SC_COMPONENT(wind_chill_c) = {
+    .type_name = "Wind Chill (C)",
+    .category = "Weather",
+    .description = "Perceived temperature of cold air that moves (Environment Canada formula, ...)",
+    SC_PORTS(INPUTS, OUTPUTS), SC_PARAMS(PARAMS),
+    .output = wind_chill_c_output,
+};
+</code></pre>
+<ul>
+<li>A component is a global <code>sc_component</code> made with <code>SC_COMPONENT(name)</code>. It is a table you can read: no macros that generate
+code, no registration. The name is the descriptor; the manifest's <code>entry</code> is <code>&lt;source file&gt;:&lt;descriptor&gt;</code>
+(<code>wind_chill_c:wind_chill_c</code>).</li>
+<li><code>sc_port</code> is <code>{name, unit, description}</code>. The unit is plain text (<code>"degC"</code>, <code>"km/h"</code>, <code>""</code> for none); the validator checks it
+against SimuCraft's unit vocabulary (<code>C401</code>, <code>C402</code>).</li>
+<li>Parameters are numbers, integers or booleans: <code>SC_REAL(name, default, unit, help)</code>, <code>SC_INTEGER(...)</code> and
+<code>SC_BOOLEAN(name, default, help)</code>. <code>SC_REAL_LIM</code> and <code>SC_INTEGER_LIM</code> take limits after the help text: <code>SC_MIN(x)</code>,
+<code>SC_MAX(x)</code>, <code>SC_STEP(x)</code> and <code>SC_LABEL(text)</code>. Every parameter needs a help text.</li>
+<li>The parameters arrive as <code>p[]</code>, a <code>double</code> per table entry, in table order (an integer is a whole number, a boolean is 0 or
+1). Name the indexes with an <code>enum</code> as above; the wizard writes it.</li>
+<li><code>output(p, x, u, t, y)</code> writes one number per output port into <code>y</code>. <code>u</code> holds the inputs in the order of <code>inputs</code>. <code>x</code> is the
+state (unused here) and <code>t</code> the time. A function writes into the array it is given and never into <code>x</code> or <code>u</code>.</li>
+<li>Leave <code>.kind</code> out and the component is stateless with direct feedthrough. <code>SC_PORTS(in, out)</code> sets both port lists;
+<code>SC_INPUTS</code> and <code>SC_OUTPUTS</code> set one (a component with no input uses only <code>SC_OUTPUTS</code>).</li>
+<li>Link the maths library by listing it in <code>build.json</code> (see "Dependencies").</li>
+</ul>
+<h2 id="a-discrete-component">A discrete component</h2>
+<pre tabindex="0"><code class="language-c">enum { P_alpha, P_x0, P_sample_time };   /* sample_time is added last */
+
+static const sc_parameter PARAMS[] = {
+    SC_REAL_LIM("alpha", 0.2, "", "Smoothing factor: 1 passes the input on, 0 holds the output", SC_MIN(0.0), SC_MAX(1.0)),
+    SC_REAL("x0", 0.0, "m", "Initial output"),
+};
+
+static void init(const double *p, double *x) { x[0] = p[P_x0]; }
+static void output(const double *p, const double *x, const double *u, double t, double *y) { (void)p; (void)u; (void)t; y[0] = x[0]; }
+static void step(const double *p, const double *x, const double *u, double t, double *xn) {
+    (void)t;
+    xn[0] = x[0] + p[P_alpha] * (u[0] - x[0]);
+}
+
+SC_COMPONENT(low_pass_c) = {
+    .type_name = "Low Pass (C)", .category = "Filters", .description = "First-order discrete low-pass filter",
+    SC_PORTS(INPUTS, OUTPUTS), SC_PARAMS(PARAMS),
+    .kind = SC_STATEFUL, .time = SC_DISCRETE, .sample_time = 0.1, .n_states = 1, .feedthrough = 0,
+    .init = init, .output = output, .step = step,
+};
+</code></pre>
+<ul>
+<li>The state is <code>n_states</code> doubles. <code>init(p, x)</code> sets the first state (leave it out and the state starts at zero), <code>step(p, x, u, t, xn)</code>
+writes the state after the sample at time <code>t</code> into <code>xn</code> (called once per sample time), <code>output(p, x, u, t, y)</code> the outputs.</li>
+<li><code>.time = SC_DISCRETE</code> adds the parameter <code>sample_time</code> as the <strong>last</strong> entry of <code>p[]</code> (do not declare it yourself).
+<code>.feedthrough = 0</code> says <code>output</code> does not read <code>u</code>.</li>
+<li><code>.time = SC_CONTINUOUS</code> with <code>.derivative = f</code> (<code>f(p, x, u, t, dx)</code>) is described and tested, but cannot run in a model yet
+(as for the other languages).</li>
+<li>The SDK checks the declaration when it describes the component: duplicate port and parameter names, a sample time that is not
+above 0, a missing function, a state size of zero. It also guards the arrays it hands to your functions: a write past the
+declared <code>n_states</code> or number of outputs is reported (<code>step wrote past the 1 declared state</code>), not left to corrupt memory.</li>
+</ul>
+<p>Only scalar ports are supported (the types a Model Reference can pass anyway). Parameters are numbers, integers, booleans and
+choices (below). Text and array parameters and vector ports are not supported yet; they come later.</p>
+<h2 id="choices-groups-and-hooks">Choices, groups and hooks</h2>
+<h3 id="choices-enumerations">Choices (enumerations)</h3>
+<p>A choice is a parameter that takes one of a list of named options. Declare the list as a <code>static const char *const</code> array and
+use <code>SC_ENUM</code> (or <code>SC_ENUM_X</code>, which also takes the group, <code>enabled_if</code> and widget):</p>
+<pre tabindex="0"><code class="language-c">static const char *const ANTI_WINDUP[] = {"conditional", "clamp"};
+
+SC_ENUM_X("anti_windup", 0, "What the integrator does while the output is saturated", ANTI_WINDUP,
+          SC_GROUP("Output saturation"), SC_ENABLED_IF("limit_output")),
+</code></pre>
+<ul>
+<li><code>SC_ENUM(name, default_index, help, OPTIONS)</code>. The default is an <strong>index</strong> into the list (<code>0</code> is <code>"conditional"</code>). The
+manifest shows the name and the list. The number of options is the size of the array.</li>
+<li>In the code <code>p[P_anti_windup]</code> is the <strong>0-based index</strong> as a <code>double</code>, always a whole number. Compare it with the index:
+<code>if (p[P_anti_windup] == 1.0) { /* clamp */ }</code>. The name never reaches the maths.</li>
+<li>The value comes from one of two places, with the same meaning:
+<ul>
+<li>the JSON-lines RPC (the <code>component test</code> harness and the editor's preview) takes the option's <strong>name</strong> (<code>"clamp"</code>) or a
+whole <strong>index</strong> in range (<code>1</code>). Anything else is an error reply that lists the options:
+<code>parameter anti_windup must be one of conditional, clamp, got "x"</code>;</li>
+<li>a Model Reference (co-simulation) sends the <strong>index</strong>. The text protocol carries numbers only, so SimuCraft turns the name
+in <em>Component parameters</em> (<code>anti_windup = "clamp"</code>) into its index before the program starts. A number outside the list
+stops the run with an error.</li>
+</ul>
+</li>
+<li>The SDK refuses a choice with no options, an option name that is empty or appears twice, and a default outside the list.</li>
+</ul>
+<h3 id="groups-enabled_if-and-widget">Groups, enabled_if and widget</h3>
+<p>Three optional hints say where a parameter is shown in the Properties panel. They come after the help text, in the <code>*_LIM</code>,
+<code>*_X</code> and <code>SC_ENUM_X</code> macros, and are empty unless you give them:</p>
+<pre tabindex="0"><code class="language-c">SC_REAL_LIM("P", 2.0, "", "Proportional gain", SC_MIN(0), SC_MAX(50), SC_STEP(0.1), SC_WIDGET("slider"), SC_GROUP("Gains")),
+SC_REAL_LIM("upper", 10.0, "", "Upper output limit", SC_GROUP("Output saturation"), SC_ENABLED_IF("limit_output")),
+</code></pre>
+<ul>
+<li><code>SC_GROUP("Gains")</code>: the section the parameter is listed under.</li>
+<li><code>SC_ENABLED_IF("limit_output")</code>: the name of a boolean parameter of the component. The field is editable only while it is on.</li>
+<li><code>SC_WIDGET("slider")</code>: the editing widget. Left out, the default widget is used.</li>
+</ul>
+<p>They are written into the manifest's parameter entries (<code>group</code>, <code>enabled_if</code>, <code>widget</code>), and the drift check compares them like
+the rest of the description.</p>
+<h3 id="the-check-hook">The check hook</h3>
+<p><code>.check</code> refuses parameter values the maths cannot run with. Leave it out to accept everything. It returns nonzero and writes the
+reason into <code>msg</code>:</p>
+<pre tabindex="0"><code class="language-c">static int pid_c_check(const double *p, char *msg, size_t n) {
+    if (p[P_N] &lt; 1.0) {                       /* P_N: the index of N in p[] */
+        snprintf(msg, n, "N must be at least 1");
+        return 1;
+    }
+    return 0;
+}
+
+/* in the descriptor: .check = pid_c_check, */
+</code></pre>
+<p>It is called with the parameters <strong>before</strong> <code>init</code>, <code>output</code>, <code>step</code> and <code>derivative</code>. In an RPC reply the message is the error;
+in a model the program does not start and the message is shown. Use it for rules that a <code>SC_MIN</code> or <code>SC_MAX</code> cannot state, such
+as <code>lower</code> must not exceed <code>upper</code>, or a cutoff below the Nyquist frequency.</p>
+<h3 id="the-states-hook">The states hook</h3>
+<p>When the number of states depends on a parameter, give <code>.states</code>. Leave it out and the declared <code>.n_states</code> is used.</p>
+<pre tabindex="0"><code class="language-c">static int bw_states(const double *p) {
+    int order = (int)p[P_order];              /* check refuses a bad order: the function must still return a size */
+    return order &lt; 1 ? 4 : 2 * ((order + 1) / 2);   /* two delays per second-order section */
+}
+
+/* in the descriptor: .states = bw_states, */
+</code></pre>
+<p>The SDK refuses a size outside 1 to <code>SC_MAX_STATES</code>. <code>init</code>, <code>step</code> and <code>derivative</code> get that many numbers for the given
+parameters. The manifest still declares <code>.n_states</code>, the size at the default parameters.</p>
+<h3 id="official-c-twins-as-templates">Official C twins as templates</h3>
+<p>Two components of the <a href="../component-collection/" rel="nofollow ugc noopener noreferrer">collection</a> are written in C, with the features of this section:</p>
+<ul>
+<li><code>components/pid-c</code>: a discrete PID controller with the <code>anti_windup</code> choice, groups, <code>enabled_if</code>, sliders, and a <code>.check</code>
+that refuses a non-finite gain, <code>N</code> below 1 and <code>lower</code> above <code>upper</code>.</li>
+<li><code>components/butterworth-c</code>: a discrete Butterworth low-pass filter whose <code>.states</code> follows the <code>order</code>, with a <code>.check</code> for the
+order (a whole number from 1 to 10) and for a cutoff below the Nyquist frequency.</li>
+</ul>
+<p>Both have no global state. Copy them as a starting point for a controller or a filter with state.</p>
+<h2 id="printing">Printing</h2>
+<p>You can use <code>printf</code>. In a model the program's standard output <strong>is</strong> the co-simulation protocol, so the program moves it away
+first: it keeps a private copy of the real standard output for its replies and points standard output at standard error, in
+both modes. A <code>printf</code> in a component therefore shows up on standard error, where SimuCraft shows it, and never breaks a reply.
+(Do not close or reopen standard output yourself, and do not print lines that start with <code>ok </code> or <code>FAIL </code> from a test program:
+they are read as test cases.)</p>
+<h2 id="how-components-are-tested">How components are tested</h2>
+<p><code>component test</code> validates the folder, compiles the program once, starts it in its <code>--rpc</code> mode, checks that the manifest
+matches what the code describes, runs every reference dataset and then runs the programs in <code>c/tests</code>.</p>
+<p>The reference datasets call the maths directly: <code>output</code> and, at each sample hit, <code>step</code>, with no co-simulation delay. So a
+dataset means the same in a C, a Rust, a Julia and a Python component, and <code>component test --update</code> rewrites the <code>y:</code> columns
+from the code in the same way. The rules are those of the specification (<code>docs/marketplace/COMPONENT_SPEC.md</code>, section 8).</p>
+<p>A test program is a file <code>c/tests/test_*.c</code> with a <code>main()</code>. It is compiled with your <code>src/*.c</code> (so it can call the component)
+and the flags of <code>build.json</code>, and run in the component folder. <strong>Exit 0 is a pass.</strong> With <code>simucraft_component_test.h</code> each
+test function prints <code>ok &lt;name&gt;</code> or <code>FAIL &lt;name&gt;: &lt;message&gt;</code>, and SimuCraft turns those lines into cases:</p>
+<pre tabindex="0"><code class="language-c">#include "simucraft_component_test.h"
+
+extern const sc_component low_pass_c;
+
+static void example_call(void) {
+    double p[3], x[1], xn[1];
+    const double u[1] = {1.0};
+    sc_defaults(&amp;low_pass_c, p);                    /* the defaults, sample_time last */
+    sc_test_set(&amp;low_pass_c, p, "alpha", 0.5);      /* by name: a typo fails the test */
+    low_pass_c.init(p, x);
+    low_pass_c.step(p, x, u, 0.0, xn);
+    SC_CHECK_CLOSE(xn[0], 0.5, 1e-9);               /* numbers; SC_CHECK_CLOSE_ARRAY(a, b, n, tol) for arrays */
+}
+
+int main(void) {
+    SC_RUN(example_call);
+    return sc_test_finish();
+}
+</code></pre>
+<p>The expected numbers of the generated test are what the code computed when the file was written: edit them when you change the
+code. A failing check stops that test function only. A program that does not compile, crashes or exits non-zero without a <code>FAIL</code>
+line is one failed case with the compiler output or the signal, and the other programs still run. A program that does not
+finish in time is stopped together with everything it started.</p>
+<p>The SDK has tests of its own: <code>component/c/tests/test_sdk.c</code> (the JSON reader with a fuzz, the description, the replies, the
+co-simulation stepping). Compile and run it with
+<code>cc -std=c11 -Wall -Wextra -Werror -pedantic -I component/c -I cosim/lib component/c/tests/test_sdk.c -lm</code>.</p>
+<h2 id="dependencies-the-toolchain-and-the-lock">Dependencies, the toolchain and the lock</h2>
+<p>C has no package manager. A C component's project file is <code>c/build.json</code>:</p>
+<pre tabindex="0"><code class="language-json">{
+  "cflags": ["-O2"],
+  "libs": ["m"]
+}
+</code></pre>
+<ul>
+<li><code>cflags</code> are passed to the compiler. SimuCraft builds with <code>-std=gnu11 -ffp-contract=off</code> (not strict <code>-std=c11</code>, which hides <code>M_PI</code>, <code>strdup</code> and
+<code>clock_gettime</code> on glibc, so a component that builds on macOS would not build on Linux); a later <code>-std=...</code> in <code>cflags</code> wins.
+<code>-o</code>, <code>--output</code>, <code>-c</code>, <code>-E</code>, <code>-S</code>, <code>-M*</code> (dependency output), <code>-save-temps</code> and <code>@file</code> are refused, because SimuCraft chooses the output. Flags are not sandboxed: compiling is running the author's code.</li>
+<li><code>libs</code> are <strong>system libraries only</strong>, linked as <code>-l&lt;name&gt;</code> (<code>m</code>, <code>pthread</code>): no versions, no paths. The maths library <code>-lm</code> is
+always linked on Linux and macOS (it is harmless); list everything else you use. A link error such as <code>undefined reference</code> says
+so and points here. The manifest's <code>requires</code>
+mirrors <code>libs</code> (a difference is <code>C807</code>, a list without a <code>build.json</code> is <code>C808</code>). Headers of your own go in <code>c/include</code>;
+<code>c/src/*.c</code> are all compiled.</li>
+<li><code>c/toolchain.lock</code> is the lock file. It records the compiler, its version line, the target, the flags and libs and a hash of
+the SDK header, because a binary cannot be reproduced across compilers. <code>component lock</code> writes it and nothing else changes it.
+If the compiler or its version on the machine that runs <code>component test</code> differs from the recorded one, <code>build.json</code> changed
+or the SDK header changed since, the result shows one <code>WARN</code> line, <strong>not a failure</strong> (a different target alone is not warned). The editor shows the same as "out of date".</li>
+<li><code>language_version</code> in the manifest is the compiler choice: <code>cc</code> (the machine's own) or the name of a compiler.</li>
+</ul>
+<p>Add a library with the editor, with <code>component set-deps</code>, or by editing <code>build.json</code> and <code>requires</code>.</p>
+<h2 id="use-a-component-in-a-model">Use a component in a model</h2>
+<p>A C component runs in a model as a <strong>Model Reference</strong> block with <em>Execution</em> = <strong>Co-simulation</strong>. Its <em>Model file</em> is the
+component folder.</p>
+<ul>
+<li>Drag the component from the Library. SimuCraft places a Model Reference with the folder, the port counts and the
+communication step (the component's sample time) already set. <em>Component parameters</em> are <code>name = value</code> lines that replace
+the defaults, with workspace variables allowed: <code>alpha = alpha_f</code>.</li>
+<li>The component runs as its own program, compiled into the model's <code>.simucraft/build</code> folder, through SimuCraft's C
+co-simulation bridge (<code>simucraft_cosim.h</code>). The model is still run by SimuCraft: no new block and no new runtime. It runs on
+this machine only (not in Docker or on a remote host), because it is compiled here with the header of this SimuCraft.</li>
+<li>The program has two modes: with <code>--rpc</code> it serves the JSON-lines protocol that SimuCraft's tools use; with no argument it
+speaks the co-simulation text protocol (and, with <code>SIMUCRAFT_DCP_PORT</code> set, DCP).</li>
+<li>Its outputs lag its inputs by one communication step, as for every co-simulated block. A discrete component takes the sample
+steps that fell in the last communication step, then returns its output; a component without state computes from the
+inputs at once, so it outputs <code>f(u(t - h))</code>. A discrete component with no feedthrough, with the communication step equal
+to its sample time, gives exactly the numbers of its reference dataset. See <a href="../co-simulation/" rel="nofollow ugc noopener noreferrer">Co-simulation</a>.</li>
+<li>A bad sample time or a wrong state size is one line on standard error (<code>error: the sample time must be a number above 0, got 0</code>), which the model shows.</li>
+</ul>
+<p>The example model is <a href="../../../examples/c_components/" rel="nofollow ugc noopener noreferrer">c_components.json</a>.</p>
+<p>A Model Reference sends the choice parameters as their option index (see "Choices" above). What it does not do yet: inline
+execution (a component is not a model file), ports that are not scalar, text and array parameters, complex values, and
+continuous-time components.</p>
+<h2 id="the-wizard-and-the-editor">The wizard and the editor</h2>
+<p>The <strong>New Component</strong> wizard has a <em>Language</em> choice in the Kind section. With C it writes <code>c/src/&lt;name&gt;.c</code>, <code>c/build.json</code> and
+<code>c/tests/test_component.c</code>, and its preview shows them. The numbers in the preview of the tests are computed when the folder
+is created, because the preview does not start the compiler. The descriptor is named after the component (<code>Gain Lag</code> is
+<code>gain_lag</code>; a name that is a C keyword or a C library function gets <code>_component</code> added). A vector port or a text parameter is
+refused with a message that says so.</p>
+<p>The component editor shows what the status says for a C component: <em>Dependencies (cc)</em> (the libs of <code>build.json</code>), the lock
+line (the recorded compiler), <em>Edit in code</em> (opens the C file at <code>SC_COMPONENT</code>), new test files (<code>c/tests/test_&lt;name&gt;.c</code>) and the
+same reference rows as for Python.</p>
+<h2 id="commands">Commands</h2>
+<p>The commands are those of <a href="../component-sdk/" rel="nofollow ugc noopener noreferrer">Writing components in Python</a>. The differences:</p>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>For C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component init DIR --language c</code></td>
+<td>A C component (needs a compiler). It is always locked, so <code>--no-lock</code> is ignored</td>
+</tr>
+<tr>
+<td><code>component lock [PATH]</code></td>
+<td>Writes <code>c/toolchain.lock</code> (and a default <code>c/build.json</code> when there is none)</td>
+</tr>
+<tr>
+<td><code>component set-deps PATH --spec FILE|-</code></td>
+<td>Rewrites the libs of <code>build.json</code>, <code>requires</code> and <code>toolchain.lock</code> together</td>
+</tr>
+<tr>
+<td><code>component add-test PATH [--name N]</code></td>
+<td><code>c/tests/test_&lt;name&gt;.c</code> with a test skeleton</td>
+</tr>
+<tr>
+<td><code>component test PATH</code></td>
+<td>Reference datasets, then the programs in <code>c/tests</code></td>
+</tr>
+<tr>
+<td><code>component publish PATH --registry DIR</code></td>
+<td>Packs the folder, <code>build.json</code> and <code>toolchain.lock</code> included</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="safety">Safety</h2>
+<p>A C component is code. <code>validate</code>, <code>inspect</code> and <code>docs</code> never compile or run it. <code>test</code>, <code>publish</code>, the editor's status and a model
+that use the component compile it and run the program, which is a separate process, a step towards component isolation
+(ADR 0016) but not a sandbox: it can read and write your files, and the flags in <code>build.json</code> can name tools the compiler runs.
+Run only components you trust.</p>
+<h2 id="problems">Problems</h2>
+<div aria-label="Table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause and what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C components need a C compiler, which was not found</code></td>
+<td>Install gcc or clang, or set <code>CC</code> to the compiler</td>
+</tr>
+<tr>
+<td><code>CC is set to ..., but ... was not found</code></td>
+<td><code>CC</code> names a program that is not there: fix it or unset it</td>
+</tr>
+<tr>
+<td><code>MSVC's cl.exe cannot build C components yet</code></td>
+<td>Install MinGW-w64 gcc or LLVM clang and set <code>CC</code> to it</td>
+</tr>
+<tr>
+<td><code>build.json does not exist</code></td>
+<td>Run <code>simucraft component lock</code>, or create <code>c/build.json</code></td>
+</tr>
+<tr>
+<td><code>compiling the C component ... failed</code></td>
+<td>The compiler's message follows: fix the C code or the flags</td>
+</tr>
+<tr>
+<td><code>the component has no output function</code> / <code>... declared twice</code></td>
+<td>The descriptor is wrong: see "A discrete component"</td>
+</tr>
+<tr>
+<td><code>step wrote past the 1 declared state</code></td>
+<td>A function wrote more numbers than <code>n_states</code> (or the outputs): fix the index or the declared size</td>
+</tr>
+<tr>
+<td><code>the sample time must be a number above 0</code></td>
+<td>The <code>sample_time</code> parameter is 0, negative or NaN</td>
+</tr>
+<tr>
+<td><code>parameter anti_windup must be one of conditional, clamp, got "x"</code></td>
+<td>A choice given a name that is not in its list (or an index out of range). Use one of the options</td>
+</tr>
+<tr>
+<td><code>the choice "mode" lists "a" twice</code> / <code>the default of the choice "mode" is 2 but there are 2 option(s)</code></td>
+<td>Fix the options array or the default index of <code>SC_ENUM</code></td>
+</tr>
+<tr>
+<td><code>the number of states is 0 for these parameters: it must be 1 to ...</code></td>
+<td>The <code>.states</code> function returned a size outside 1 to <code>SC_MAX_STATES</code> for these parameters</td>
+</tr>
+<tr>
+<td><code>WARN this machine's toolchain differs from the one in toolchain.lock</code></td>
+<td>Only a warning. Run <code>simucraft component lock</code> to record this compiler</td>
+</tr>
+<tr>
+<td><code>C807 requires disagrees with the project file's dependencies</code></td>
+<td><code>requires</code> and the libs of <code>build.json</code> differ. Make them the same list</td>
+</tr>
+<tr>
+<td><code>a Model Reference passes scalar signals</code></td>
+<td>A port is a vector. Use scalar ports to place the component in a model</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<nav aria-label="More guides in Extending SimuCraft" class="pager">
+<a class="button button-secondary" href="../rust-component-sdk/" rel="prev">Previous: Writing components in Rust</a><a class="button button-secondary" href="../component-validation/" rel="next">Next: Validating components</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/c-component-sdk/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/c-component-sdk/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/c-component-sdk/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/c-component-sdk/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>

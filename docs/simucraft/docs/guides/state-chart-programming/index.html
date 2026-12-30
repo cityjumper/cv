@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>Programming state charts - SimuCraft guides</title>
+<meta content="This guide is about designing state charts: how to turn a requirement into states and transitions, the patterns that come up again and again, how to test a chart, and the mistakes to avoid." name="description"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/state-chart-programming" rel="canonical"/><link href="https://cityjumper.github.io/cv/simucraft/docs/guides/state-chart-programming" hreflang="en" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/zh/docs/guides/state-chart-programming" hreflang="zh" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/hi/docs/guides/state-chart-programming" hreflang="hi" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/es/docs/guides/state-chart-programming" hreflang="es" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/fr/docs/guides/state-chart-programming" hreflang="fr" rel="alternate"/>
+<link href="https://cityjumper.github.io/cv/simucraft/docs/guides/state-chart-programming" hreflang="x-default" rel="alternate"/>
+<link href="../../../static/brand/favicon.ico" rel="icon" sizes="16x16 32x32 48x48"/>
+<link href="../../../static/brand/simucraft.svg" rel="icon" type="image/svg+xml"/>
+<link href="../../../static/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="SimuCraft" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="zh_CN" property="og:locale:alternate"/>
+<meta content="hi_IN" property="og:locale:alternate"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="fr_FR" property="og:locale:alternate"/>
+<meta content="Programming state charts - SimuCraft guides" property="og:title"/>
+<meta content="This guide is about designing state charts: how to turn a requirement into states and transitions, the patterns that come up again and again, how to test a chart, and the mistakes to avoid." property="og:description"/><meta content="https://cityjumper.github.io/cv/simucraft/docs/guides/state-chart-programming" property="og:url"/> <meta content="https://cityjumper.github.io/cv/simucraft/static/brand/og.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="The SimuCraft logo, an S drawn as a signal wire from a blue block to an orange block, on a diagram grid." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="../../../static/site.css" rel="stylesheet"/>
+<script defer="" src="../../../static/js/copy.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="topbar">
+<a class="brand" href="../../../"><img alt="" class="brand-mark" height="32" src="../../../static/brand/simucraft.svg" width="32"/><span>SimuCraft</span></a>
+
+<nav aria-label="Main">
+<a href="../../../ide/">IDE</a>
+<a href="../../../examples/">Examples</a>
+
+<a href="../../../languages/">Languages</a>
+<a aria-current="true" href="../../">Docs</a>
+<a href="../../../about/">About</a>
+
+<a href="https://cityjumper.github.io/cv/hobbies/#simucraft">CV</a></nav>
+</header> <main class="page" id="main" tabindex="-1">
+<nav aria-label="Breadcrumb" class="breadcrumb">
+<ol>
+<li><a href="../../">Docs</a></li>
+<li><a href="../../#group-modelling">Modelling</a></li>
+<li aria-current="page" lang="en">Programming state charts</li>
+</ol>
+</nav>
+<header class="example-head">
+<h1 lang="en">Programming state charts</h1>
+<p class="lead" lang="en">This guide is about designing state charts: how to turn a requirement into states and transitions, the patterns that come up again and again, how to test a chart, and the mistakes to avoid.</p></header>
+<nav aria-label="Page language" class="lang-switch">
+<ul class="chips plain">
+<li><span aria-current="page" class="chip" lang="en">English</span></li><li><a class="chip" href="../../../zh/docs/guides/state-chart-programming/" hreflang="zh" lang="zh">中文</a></li><li><a class="chip" href="../../../hi/docs/guides/state-chart-programming/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a class="chip" href="../../../es/docs/guides/state-chart-programming/" hreflang="es" lang="es">Español</a></li><li><a class="chip" href="../../../fr/docs/guides/state-chart-programming/" hreflang="fr" lang="fr">Français</a></li> </ul>
+</nav>
+<details class="guide-toc">
+<summary>On this page</summary>
+<ul lang="en">
+<li class="toc-2"><a href="#from-a-requirement-to-a-chart">From a requirement to a chart</a></li>
+<li class="toc-2"><a href="#patterns">Patterns</a></li>
+<li class="toc-3"><a href="#hysteresis-onoff-control">Hysteresis (on/off control)</a></li>
+<li class="toc-3"><a href="#timers-and-timeouts">Timers and timeouts</a></li>
+<li class="toc-3"><a href="#debouncing-an-input">Debouncing an input</a></li>
+<li class="toc-3"><a href="#latching-a-request">Latching a request</a></li>
+<li class="toc-3"><a href="#sequences">Sequences</a></li>
+<li class="toc-3"><a href="#pause-and-resume">Pause and resume</a></li>
+<li class="toc-3"><a href="#decisions">Decisions</a></li>
+<li class="toc-3"><a href="#supervisor-and-fault-handling">Supervisor and fault handling</a></li>
+<li class="toc-3"><a href="#computations-in-functions">Computations in functions</a></li>
+<li class="toc-3"><a href="#counting-and-modes-with-data">Counting and modes with data</a></li>
+<li class="toc-2"><a href="#combining-a-chart-with-the-rest-of-the-model">Combining a chart with the rest of the model</a></li>
+<li class="toc-2"><a href="#testing-a-chart">Testing a chart</a></li>
+<li class="toc-2"><a href="#pitfalls">Pitfalls</a></li>
+<li class="toc-2"><a href="#references">References</a></li>
+</ul>
+</details>
+<div class="prose guide-prose" lang="en">
+<p>This guide is about <strong>designing</strong> state charts: how to turn a requirement into states and transitions, the patterns
+that come up again and again, how to test a chart, and the mistakes to avoid. How the editor works and the exact
+execution rules are in <a href="../state-charts/" rel="nofollow ugc noopener noreferrer">State charts</a>.</p>
+<h2 id="from-a-requirement-to-a-chart">From a requirement to a chart</h2>
+<ol>
+<li><strong>List the modes.</strong> A mode is a situation in which the system behaves the same way and waits for something:
+<em>off</em>, <em>heating</em>, <em>door open</em>, <em>fault</em>. Each becomes a <strong>state</strong>. If two "modes" differ only by a number, they are
+probably one state with local data.</li>
+<li><strong>List the events that change the mode</strong> — a threshold crossed, a button pressed, a timeout — and draw them as
+<strong>transitions</strong> with conditions. Ask, for every state, "what makes it leave?" and "what if two things happen at
+once?" (that decides the priorities).</li>
+<li><strong>Put the outputs where they change.</strong> An output set in an <strong>entry</strong> action stays until another state changes it;
+an output computed every wake-up goes in a <strong>during</strong> action. Keep actions short: they describe <em>what changes</em>, not
+long computations.</li>
+<li><strong>Group</strong> states that share behaviour (a common way out, a common output) in a <strong>superstate</strong>, and run independent
+machines side by side as <strong>parallel</strong> states.</li>
+<li><strong>Name</strong> states with nouns or adjectives that someone reading the chart will understand (<code>Precharge</code>, <code>DoorOpen</code>),
+data with their units in the comment of <em>Local data</em> or the workspace.</li>
+</ol>
+<h2 id="patterns">Patterns</h2>
+<h3 id="hysteresis-onoff-control">Hysteresis (on/off control)</h3>
+<p>Two states and two thresholds a <em>band</em> apart, so the output does not chatter around a single threshold:</p>
+<pre tabindex="0"><code>Off  --[T &lt; setpoint - band]--&gt;  On
+On   --[T &gt; setpoint + band]--&gt;  Off
+</code></pre>
+<p>Example: <a href="../../../examples/state_chart_thermostat/" rel="nofollow ugc noopener noreferrer">thermostat</a>.</p>
+<h3 id="timers-and-timeouts">Timers and timeouts</h3>
+<p><code>after(n, sec)</code> measures the time since the transition's <strong>source</strong> state was entered, so a state is its own timer:</p>
+<pre tabindex="0"><code>Boost --[after(1200, sec)]--&gt; Eco          # at most 20 minutes of boost
+Wait  --[after(5, sec)]--&gt;    Fault        # a timeout
+Wait  --[ack]--&gt;              Ready        # unless the answer comes first (give it priority 1)
+</code></pre>
+<p>Re-entering a state (a self-loop) restarts its timer. For a timer that must survive a change of child state, put the
+<code>after</code> on a transition of the <strong>superstate</strong>.</p>
+<h3 id="debouncing-an-input">Debouncing an input</h3>
+<p>Accept a change only when it has lasted a while:</p>
+<pre tabindex="0"><code>Released --[button]--&gt;                 Bouncing
+Bouncing --[!button]--&gt;                Released
+Bouncing --[after(3, tick)]--&gt;         Pressed     # stable for 3 wake-ups
+Pressed  --[!button]--&gt;                Released
+</code></pre>
+<h3 id="latching-a-request">Latching a request</h3>
+<p>A short pulse must not be lost while the main machine is busy: a small <strong>parallel</strong> region remembers it in local data
+and the main region consumes it:</p>
+<pre tabindex="0"><code>Button region:  Idle --[button]--&gt; Pressed {entry: pending = 1};  Pressed --[!button]--&gt; Idle
+Lights region:  Green --[after(min_green, sec)]--&gt; (junction) --[pending == 1]--&gt; Yellow
+Red entry:      walk = 1 if pending else 0;  pending = 0
+</code></pre>
+<p>Example: <a href="../../../examples/state_chart_traffic_light/" rel="nofollow ugc noopener noreferrer">traffic light</a>.</p>
+<h3 id="sequences">Sequences</h3>
+<p>A fixed sequence of steps is a chain of states with timed transitions — a sequential function chart. Put it in a
+<strong>subchart</strong> so the outer level only shows <em>Running</em>. Example: the programme of the
+<a href="../../../examples/state_chart_washing_machine/" rel="nofollow ugc noopener noreferrer">washing machine</a>.</p>
+<h3 id="pause-and-resume">Pause and resume</h3>
+<p>Leave a superstate on <em>pause</em> and come back to it through a <strong>history junction</strong>: it resumes the step it was in
+instead of starting over. Note that the step's own timer restarts when it is entered again; keep the time already
+spent in local data if it must continue.</p>
+<h3 id="decisions">Decisions</h3>
+<p>A <strong>connective junction</strong> with one transition per case, in priority order, and an unconditional last branch as the
+<em>else</em>, makes a decision tree that is evaluated in one wake-up:</p>
+<pre tabindex="0"><code>Idle --[after(10, sec)]--&gt; (J)
+(J) --[v &lt; v_deep]--&gt; Precharge      priority 1
+(J) --[v &lt; v_cv]--&gt;   CC             priority 2
+(J) --&gt;               Float          priority 3 (else)
+</code></pre>
+<p>Example: <a href="../../../examples/state_chart_battery_charger/" rel="nofollow ugc noopener noreferrer">battery charger</a>.</p>
+<h3 id="supervisor-and-fault-handling">Supervisor and fault handling</h3>
+<p>Wrap the normal operating states in a superstate <code>Operating</code> with one transition out to <code>Fault</code>: one arrow covers every
+inner state, and the exit actions of <code>Operating</code> put the outputs in a safe state. Give the fault transition priority 1
+so it wins over any other transition of the superstate.</p>
+<h3 id="computations-in-functions">Computations in functions</h3>
+<p>A calculation used in several places — a time from a load, a clamped regulator step, a lookup — belongs in a
+<strong>function</strong> with a clear interface (<code>i_new = cv_current(v, i)</code>), not copied into actions. Functions are easy to read in
+View Code and easy to test by hand. A function is a <code>def</code> in the chart, so its first run asks you to approve the chart's code (see
+<a href="../state-charts/#code-and-approval" rel="nofollow ugc noopener noreferrer">State charts</a>). Actions and conditions that use only plain statements run without a
+question.</p>
+<h3 id="counting-and-modes-with-data">Counting and modes with data</h3>
+<p>Local data keeps counters and memories: <code>cycles += 1</code> in an entry action counts how often a state was entered;
+<code>mode = 2</code> remembers a choice for later conditions. Prefer states for <em>behaviour</em> and data for <em>quantities</em>.</p>
+<h2 id="combining-a-chart-with-the-rest-of-the-model">Combining a chart with the rest of the model</h2>
+<ul>
+<li><strong>Keep the chart discrete and the plant continuous.</strong> The chart wakes up every <em>Sample time</em> and holds its outputs in
+between; the plant (Transfer Fcn, Integrator, physical blocks) runs continuously. Choose a sample time much shorter
+than the plant's time constants and than the timers you need.</li>
+<li><strong>Algebraic loops.</strong> A chart's outputs depend on its inputs in the same wake-up. If an input depends directly on an
+output (a terminal voltage that includes the current the chart sets), the model has an algebraic loop: measure the
+input through a <strong>Unit Delay</strong> or a Zero-Order Hold, as a real controller's ADC would.</li>
+<li><strong>Inputs are held</strong> during the wake-up: every condition in one wake-up sees the same values.</li>
+</ul>
+<h2 id="testing-a-chart">Testing a chart</h2>
+<ul>
+<li>Turn on <strong>Active state output</strong> and log it, or watch the open chart while the model runs; step through a finished
+run with the watch time.</li>
+<li>Write <strong>requirements</strong> on the outputs (Check Step Response, assertions) and run them in a test harness.</li>
+<li><strong>Check</strong> (Update Diagram) reports states that can never become active and errors in conditions and actions before
+the run.</li>
+<li><strong>View Code</strong> generates the chart as Python and a <code>test_matches_engine</code> test; the generated class is also a good
+place to read exactly what the chart does.</li>
+<li>Test the corner cases on purpose: two conditions true at once (priorities), an input that changes during a timer,
+a pause during each step.</li>
+</ul>
+<h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><strong>Nothing happens on the first wake-up</strong> except entering the default states: a transition whose condition is already
+true fires at the second wake-up.</li>
+<li><strong>One transition per wake-up</strong> in an exclusive hierarchy: a chain A → B → C takes two wake-ups. Use a junction when
+the decision must be made at once.</li>
+<li><strong>Parallel order matters</strong>: a region later in the order sees the data written by an earlier one in the same wake-up.
+Positions set the order; check the numbers in the corners.</li>
+<li><strong>Timer resolution</strong>: <code>after(0.25, sec)</code> with a 0.1 s sample time becomes true after 0.3 s.</li>
+<li><strong>Overlapping conditions</strong> without priorities are ambiguous to the reader: give every transition of a state a
+distinct priority and make the last one the general case.</li>
+<li><strong>Unreachable states</strong> usually mean a missing transition or a wrong default; Check lists them.</li>
+</ul>
+<h2 id="references">References</h2>
+<ul>
+<li>D. Harel, "Statecharts: a visual formalism for complex systems", <em>Science of Computer Programming</em> 8(3), 231–274, 1987</li>
+<li>D. Harel, M. Politi, <em>Modeling Reactive Systems with Statecharts: The STATEMATE Approach</em>, McGraw-Hill, 1998</li>
+<li>E. A. Lee, S. A. Seshia, <em>Introduction to Embedded Systems: A Cyber-Physical Systems Approach</em>, 2nd ed., MIT Press,
+2017 — chapters 3 to 6 (finite-state machines, composition, hierarchy, concurrency)</li>
+<li>M. Samek, <em>Practical UML Statecharts in C/C++</em>, 2nd ed., Newnes, 2008</li>
+<li>Object Management Group, <em>Unified Modeling Language</em> 2.5.1, 2017 — state machines (chapter 14)</li>
+<li>W3C, <a href="https://www.w3.org/TR/scxml/" rel="nofollow ugc noopener noreferrer">State Chart XML (SCXML)</a>, 2015</li>
+<li>IEC 61131-3, <em>Programmable controllers — Part 3: Programming languages</em> (Sequential Function Chart)</li>
+</ul>
+</div>
+<nav aria-label="More guides in Modelling" class="pager">
+<a class="button button-secondary" href="../state-charts/" rel="prev">Previous: State charts</a><a class="button button-secondary" href="../physical-modeling/" rel="next">Next: Physical modelling</a></nav>
+<p class="hint">This guide is part of the documentation of SimuCraft commit 6462bda. The app has the same guides under Help, then Documentation.</p>
+</main>
+<footer class="site-footer">
+<div class="page footer-inner">
+<p class="muted footer-brand"><img alt="" class="brand-mark" height="24" loading="lazy" src="../../../static/brand/simucraft.svg" width="24"/>SimuCraft Marketplace. Validation results and comparisons are shown only as the platform recorded them; there are no ratings.</p>
+<nav aria-label="Footer">
+
+
+
+</nav>
+<nav aria-label="Language" class="lang-nav">
+<ul>
+<li><span aria-current="true" lang="en">English</span></li>
+<li><a href="../../../zh/docs/guides/state-chart-programming/" hreflang="zh" lang="zh">中文</a></li>
+<li><a href="../../../hi/docs/guides/state-chart-programming/" hreflang="hi" lang="hi">हिन्दी</a></li>
+<li><a href="../../../es/docs/guides/state-chart-programming/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../../fr/docs/guides/state-chart-programming/" hreflang="fr" lang="fr">Français</a></li>
+</ul>
+</nav>
+</div>
+</footer></body>
+</html>
